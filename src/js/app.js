@@ -192,7 +192,7 @@
     camWins = [];
     for (let t = 0; t <= scn.duration + 1e-6; t += CAM.dt) camWins.push(boxOf(Math.max(0, t - CAM.back), Math.min(scn.duration, t + CAM.ahead)));
     $('scrub').max = scn.duration;
-    $('scnSummary').textContent = scn.summary;
+    glText($('scnSummary'), scn.summary);
     const [code, ttl] = splitTitle(scn.title);
     $('curCode').textContent = code; $('curTitle').textContent = ttl;
     $('btnScenarios').title = `${scn.category}${scn.topic ? ' · ' + scn.topic : ''} · senaryo seç`;
@@ -259,6 +259,8 @@
   }
 
   // ---------- Bilgi kartı ----------
+  // Sözlük (js/glossary.js): terimlere dokununca kısa açıklama + çizim
+  function glText(el, text) { if (window.SailGloss && SailGloss.mark) SailGloss.mark(el, text); else el.textContent = text; }
   function stepAt(t) { let i = 0; state.scn.steps.forEach((s, k) => { if (t >= s.t - 1e-6) i = k; }); return i; }
   function showStep(i, flash) {
     const steps = state.scn.steps; i = Math.max(0, Math.min(steps.length - 1, i));
@@ -266,7 +268,7 @@
     const s = steps[i];
     $('stepIdx').textContent = `Adım ${i + 1} / ${steps.length}`;
     [...$('stepBar').children].forEach((b, k) => { b.classList.toggle('cur', k === i); b.classList.toggle('done', k < i); });
-    $('stepTitle').textContent = s.title; $('stepText').textContent = s.text;
+    $('stepTitle').textContent = s.title; glText($('stepText'), s.text);
     $('btnPrev').disabled = i === 0; $('btnNext').disabled = i === steps.length - 1;
     if (flash && changed) { const c = $('infoCard'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
   }
@@ -1282,6 +1284,7 @@
 
   // ---------- Ayarlar (genel): görünüm anahtarları + sürüm ----------
   $('settingsBody').appendChild($('viewSettings')); $('viewSettings').hidden = false;
+  $('btnGloss').addEventListener('click', () => { openSettings(false); if (window.SailGloss) SailGloss.open(); });
   // Tekne sınıfı: bütün senaryolarda, ana sayfa küçük resimlerinde ve taktik kurucuda geçerli (BoatDraw.pref)
   function syncCls() {
     for (const b of $('clsSeg').children) b.setAttribute('aria-checked', String(b.dataset.c === BoatDraw.pref()));
