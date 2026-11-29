@@ -19,154 +19,63 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/app-shell.js"></script>
   <script src="js/datause.js"></script>
-  <link rel="stylesheet" href="css/ayar.css">
-  <script type="importmap">{ "imports": { "three": "./js/vendor/three.module.min.js", "sea3d": "./js/sea3d.js" } }</script>
+  <link rel="stylesheet" href="css/trim.css">
+  <script type="importmap">{ "imports": { "three": "./js/vendor/three.module.min.js", "sea3d": "./js/sea3d.js", "opti-ioda": "./js/opti-ioda.js", "trim-model": "./js/trim-model.js" } }</script>
 </head>
-<body class="trim acik">
+<body class="tr acik">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
   <header class="topbar acik">
     <a class="tool back-btn" href="./" title="Ana sayfa"><svg><use href="#i-back"/></svg><span class="lbl">Ana sayfa</span></a>
-    <h1 class="trim-h1">Optimist yelken ayarı <span class="draft">taslak</span></h1>
+    <h1 class="tr-h1">Optimist yelken ayarı</h1>
     <div class="tool-group"></div>
   </header>
 
-  <main class="trim-main">
-    <section class="trim-stage">
-      <div class="stage-bar">
-        <div class="seg seg-sm" id="segView"><button data-v="3d">3D</button><button data-v="ders">Arkadan ders</button></div>
-        <div class="seg seg-sm cam-btns" id="camBtns"><button data-c="34">Çapraz</button><button data-c="yan">Yandan</button><button data-c="arka">Arkadan</button><button data-c="ust">Üstten</button></div>
-        <span class="stage-hint">Sürükle: döndür · iki parmak: yakınlaştır</span>
+  <main class="tr-main">
+    <section class="tr-stage">
+      <div class="tr-bar">
+        <div class="tr-cams" id="cams">
+          <button data-c="capraz">Çapraz</button><button data-c="ruzgaralti">Rüzgaraltı</button><button data-c="arka">Arkadan</button><button data-c="alt">İçeriden</button><button data-c="yan">Yandan</button><button data-c="bag">Direk bağları</button>
+        </div>
       </div>
-      <div class="stage-view">
-        <div id="view3d"></div>
-        <svg id="lessonHud" class="lesson-hud" viewBox="0 0 80 80" aria-label="Rüzgar ve rota">
+      <div class="tr-view" id="view3d">
+        <svg class="tr-hud" id="hud" viewBox="0 0 80 80" aria-label="Rüzgar ve tekne">
           <circle cx="40" cy="40" r="37" class="hud-ring"/>
-          <g class="hud-boat"><path d="M40,26 C44,30 45,38 44,52 L36,52 C35,38 36,30 40,26 Z"/></g>
-          <g class="hud-wind"><path d="M40,6 L40,20" /><path d="M35,15 L40,22 L45,15" /></g>
+          <g id="hudBoat"><path d="M40,25 C44,29 45,38 44,54 L36,54 C35,38 36,29 40,25 Z" class="hud-boat"/></g>
+          <g id="hudWind"><path d="M40,4 L40,18" class="hud-w"/><path d="M35,13 L40,20 L45,13" class="hud-w"/></g>
         </svg>
-          <svg id="side" viewBox="-10 -64 720 630" preserveAspectRatio="xMidYMid meet" aria-label="Optimist yandan görünüş">
-            <defs>
-              <linearGradient id="sailFill" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#f8fafc" stop-opacity=".96"/>
-                <stop offset="1" stop-color="#dbe7f3" stop-opacity=".92"/>
-              </linearGradient>
-              <linearGradient id="hullGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e2e8f0"/><stop offset="1" stop-color="#b6c3d1"/>
-              </linearGradient>
-              <linearGradient id="foilGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#f1f5f9"/><stop offset=".35" stop-color="#ffffff"/><stop offset="1" stop-color="#a8b6c6"/>
-              </linearGradient>
-              <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#475569"/><stop offset=".4" stop-color="#cbd5e1"/><stop offset=".6" stop-color="#94a3b8"/><stop offset="1" stop-color="#334155"/>
-              </linearGradient>
-              <marker id="wArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#7dd3fc"/></marker>
-            </defs>
-            <g id="windLayer"></g>
-            <g id="water"></g>
-            <g id="ghost"></g>
-            <g id="rig"></g>
-            <g id="hull"></g>
-            <g id="callouts"></g>
-          </svg>
+        <div class="tr-shape" id="shapeTxt" aria-live="polite"></div>
+        <p class="tr-no3d" id="no3d" hidden>Bu cihazda 3D (WebGL) açılamadı. Ayarlar ve sonuçlar yine çalışır.</p>
       </div>
     </section>
 
-    <aside class="trim-panel">
-      <div class="lesson-card" id="lessonCard">
-        <div class="sec-head">Arkadan ders <span>dümen düz giderken rüzgar değişirse</span></div>
-        <div class="lesson-list" id="lessonList"></div>
-        <p class="lesson-now" id="lessonNow"></p>
-        <dl class="lesson-read">
-          <dt>Rüzgar açısı</dt><dd id="lrWind"></dd>
-          <dt>Yelken</dt><dd id="lrSail"></dd>
-          <dt>Dümen (yeke)</dt><dd id="lrTiller"></dd>
-          <dt>İskota</dt><dd id="lrSheet"></dd>
-          <dt>Sağanak</dt><dd id="lrGust"></dd>
-        </dl>
-        <div class="seg-row" id="gustRow" hidden>
-          <div class="seg-lbl">Sağanak</div>
-          <div class="seg" id="segGust"><button data-g="0.35">Hafif</button><button data-g="0.65">Orta</button><button data-g="1">Güçlü</button></div>
-        </div>
-        <div class="lesson-btns"><button id="btnPlay" class="reset-c">Oynat</button><button id="btnRestart" class="reset-c">Baştan</button></div>
-        <ol class="lesson-steps" id="lessonSteps"></ol>
-        <p class="lesson-note">Sarı ok yekenin hangi yöne gittiğini, sol üstteki pusula rüzgarı (mavi ok) ve teknenin başını gösterir. Açılar ve hızlar öğretim için yaklaşık.</p>
+    <aside class="tr-panel" id="panel">
+      <div class="tr-cond">
+        <div class="tr-row"><span class="tr-lbl">Rüzgar</span><div class="tr-seg" id="segWind"><button data-v="hafif">Hafif</button><button data-v="orta">Orta</button><button data-v="sert">Sert</button></div></div>
+        <div class="tr-row"><span class="tr-lbl">Seyir</span><div class="tr-seg" id="segCourse"><button data-v="orsa">Orsa</button><button data-v="apaz">Apaz</button><button data-v="pupa">Pupa</button></div></div>
       </div>
-      <nav class="tp-tabs" id="tpTabs" role="tablist" aria-label="Ayar adımları">
-        <button data-t="hava" role="tab"><b>1</b>Hava</button><button data-t="ayar" role="tab"><b>2</b>Ayarlar</button><button data-t="analiz" role="tab"><b>3</b>Analiz</button>
-      </nav>
-      <div class="tp-pane" data-t="hava">
-      <div class="seg-row">
-        <div class="seg-lbl">Rüzgar</div>
-        <div class="seg" id="segWind">
-          <button data-v="hafif">Hafif</button><button data-v="orta">Orta</button><button data-v="sert">Sert</button>
-        </div>
-      </div>
-      <div class="seg-row">
-        <div class="seg-lbl">Deniz</div>
-        <div class="seg" id="segSea">
-          <button data-v="duz">Düz</button><button data-v="dalgali">Dalgalı</button>
-        </div>
-      </div>
-      <div class="seg-row">
-        <div class="seg-lbl">Kaynak</div>
-        <select id="brandSel" class="brand-sel" aria-label="Yelken markası kılavuzu"></select>
-      </div>
-      <div class="seg-row wrap">
-        <div class="seg-lbl">Ayar</div>
-        <div class="seg" id="segMode">
-          <button data-v="orijinal">Orijinal</button><button data-v="ozel">Özel</button>
-        </div>
-        <button id="btnResetCustom" class="reset-c" title="Özel ayarı kılavuz değerlerine döndür" hidden>Sıfırla</button>
-        <button id="btnEditOrig" class="reset-c" title="Kılavuz değerlerini elle gir (yalnız sahip)" hidden>Orijinali düzenle</button>
-      </div>
-      <div class="seg-row edit-row"><button id="btnClearManual" class="reset-c" hidden>Bu hava için elle girilenleri sil</button></div>
 
-        <div class="p-card sum-card">
-          <div class="sum-head"><span class="sec-head">Önerilen ayar <span id="sumSrc"></span></span><button class="sum-edit" data-go="ayar">Düzenle</button></div>
-          <div class="sum-list" id="sumList"></div>
-        </div>
-      <p class="sync yerel" id="syncText"></p>
-      <p class="cond" id="condText"></p>
-      <p class="src" id="srcText"></p>
-
+      <div class="tr-res">
+        <div class="tr-meter"><span>Hız</span><i><b id="mSpeed"></b></i><em id="vSpeed"></em></div>
+        <div class="tr-meter" id="rowPoint"><span>Orsa açısı</span><i><b id="mPoint"></b></i><em id="vPoint"></em></div>
+        <div class="tr-facts"><span>Yatma <b id="vHeel"></b></span><span>Dümen <b id="vHelm"></b></span><span>Kurdeleler <b id="vTell"></b></span></div>
+        <ul class="tr-tips" id="tips"></ul>
+        <button class="tr-rec" id="btnRec"><svg><use href="#i-reset"/></svg>Kılavuzdaki ayara getir</button>
       </div>
-      <div class="tp-pane" data-t="ayar">
-        <p class="tp-hint">Bir ayarı değiştirince kendi <b>Özel</b> ayarın olur; kılavuz değeri bozulmaz. Üstteki 3D'de hemen görünür.</p>
-      <div class="warn" id="warnMini" hidden></div>
-      <div class="legend" id="legend" hidden><i></i> Sarı kesikli: kılavuzun orijinal ayarı</div>
+
+      <div class="tr-sec">Teknedeki ayarlar <span>dokun: 3D'de nerede olduğunu gör</span></div>
       <div id="ctrls"></div>
-      </div>
-      <div class="tp-pane" data-t="analiz">
-      <div class="p-card res-card" id="resCard">
-        <div class="sec-head">Ne olur? <span>kılavuz ayarına göre, yaklaşık</span></div>
-        <div class="res-row"><div id="gauges"></div><svg id="heelView" viewBox="0 0 80 70" aria-label="Arkadan görünüş: yatma"></svg></div>
-        <div class="trial-bar" id="trialBar" hidden><span id="trialName"></span><button id="btnFix">Düzelt</button></div>
-        <div class="warn" id="warn" hidden></div>
-      </div>
-      <div class="mist-row"><div class="seg-lbl">Hatayı göster</div><div class="mistakes" id="mistakes"></div></div>
 
-      <div class="p-card sec-card">
-        <div class="sec-tabs"><button data-t="kesit" class="on">Kesitler</button><button data-t="plan">Yelken planı</button></div>
-        <div class="full-badge" id="fullTxt"></div>
-        <svg id="sections" viewBox="0 0 300 230" aria-label="Yelken kesitleri üstten"></svg>
-        <svg id="plan" viewBox="0 0 300 230" aria-label="Yelken planı, düz yatırılmış" hidden></svg>
-      </div>
-      <div class="p-card zoom-card">
-        <div class="sec-head">Yakın: direk bağları</div>
-        <svg id="tiesZoom" viewBox="0 0 210 192" aria-label="Direk bağları yakın görünüş"></svg>
-      </div>
-
-      <details class="note">
-        <summary>Bu değerler ne kadar kesin?</summary>
-        <p>Direk eğimi (cm) ve bağ boşlukları (mm) kılavuzdaki sayılardır; gırcala, palanga, köşe ve orsa yakası
-        kaydırıcıları <b>göreli</b> (kılavuzlar bunları kırışık ve görüntüyle tarif ediyor, sayı vermiyor).
-        <b>?</b> işaretli değer o kılavuzda yok, taslak varsayılanıdır. Yelken şekli şematik; 3D'de ölçüler sınıf kuralına yakın,
-        direk bağı boşlukları görünsün diye büyütülmüş. Özel ayarların bu cihazda saklanır.</p>
+      <details class="tr-ioda">
+        <summary>Gerçek ölçüler (IODA sınıf kuralı)</summary>
+        <table id="iodaTbl"></table>
+        <p>Kaynak: International Optimist Class Rules 2020. Yelken kenarları ve gövde eni sınıf planından yaklaşık.
+          Hız, orsa açısı ve dümen hissi öğretim için yaklaşık; önerilen ayarlar OneSails, North ve Quantum kılavuzlarının ortak yönü.</p>
       </details>
-      </div>
+      <a class="tr-old" href="ayar-kilavuz.html">Marka kılavuzları ve arkadan ders (eski sayfa) ›</a>
     </aside>
   </main>
 
@@ -174,8 +83,6 @@
   <script src="js/report.js"></script>
   <script src="js/access.js"></script>
   <script src="js/fullscreen.js"></script>
-  <script type="module" src="js/velora-auth.js"></script>
-  <script src="js/ayar.js"></script>
-  <script type="module" src="js/ayar3d.js"></script>
+  <script type="module" src="js/trim-page.js"></script>
 </body>
 </html>
