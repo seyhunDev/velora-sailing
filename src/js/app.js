@@ -1576,6 +1576,63 @@
   // ---------- Ayarlar (genel): görünüm anahtarları + sürüm ----------
   $('settingsBody').appendChild($('viewSettings')); $('viewSettings').hidden = false;
   $('btnGloss').addEventListener('click', () => { openSettings(false); if (window.SailGloss) SailGloss.open(); });
+  $('btnRehber').addEventListener('click', () => { openSettings(false); openRehber(true); });
+
+  // ---------- Kısayollar + "Nasıl kullanılır?" rehberi (kullanıcı 2026-11-29: "nereden nasıl ulaşıyoruz, kolay olsun") ----------
+  // Ana sayfada üç iş kartının altında tek sıra kısayol (#nxQuick); rehber her bölümün nerede olduğunu çocuk diliyle anlatır,
+  // satıra dokunmak oraya götürür. Adres: index.html#rehber. Yeni bölüm eklenirse REHBER'e bir satır.
+  function quickGo(q) {
+    if (q === 'dersler') { if (!homeOn) { history.replaceState(null, '', location.pathname + location.search); setHome(true); } homeAll = CATS.find(c => !(window.SailTaktik && (c === SailTaktik.CAT || c === SailTaktik.PUBCAT))) || CATS[0]; homeQuery = ''; buildHome(); scrollTo(0, 0); const pg = $('homePage'); if (pg) pg.scrollTop = 0; }
+    else if (q === 'sozluk') { if (window.SailGloss) SailGloss.open(); }
+    else if (q === 'rehber') openRehber(true);
+    else if (q === 'canli') $('btnLive').click();
+    else if (q === 'ayarlar') openSettings(true);
+    else if (q === 'hesap') { const a = $('btnAccount'); if (a) setTimeout(() => a.click(), 0); }
+    else location.href = q;
+  }
+  $('nxQuick').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b || b.tagName === 'A') return; e.preventDefault(); quickGo(b.dataset.q); });
+  const REHBER = [
+    ['Öğren', [
+      ['i-play', 'Dersleri izle', 'Ana sayfada bir karta dokun. Hepsi için: Tüm dersler.', 'dersler'],
+      ['i-boat', 'Şimdi sen dene', 'Ders bitince çıkan kartta bir tekne seç ve kendin sür. Ders açıkken ⚙ Ayarlar → Şimdi sen dene.'],
+      ['i-book', 'Sözlük', 'Yazıda altı noktalı bir kelimeye dokun: kısa açıklama ve çizim. Hepsi Sözlük’te.', 'sozluk'],
+      ['i-next', 'Sonraki ders', 'Ders açıkken başlığın iki yanındaki ‹ › ile öncekine ya da sonrakine geç.'],
+    ]],
+    ['Kur', [
+      ['i-pen', 'Taktik oluştur', 'Tekneleri koy, rotayı çiz, Kaydet ve izle. Kaydettiklerin ana sayfada Taktiklerim satırında.', 'taktik.html'],
+    ]],
+    ['Yarış', [
+      ['i-flag', 'Antrenman yarışı', 'Tek başına, bilgisayarın teknelerine karşı.', 'sim.html'],
+      ['i-boat', 'Canlı yarış', 'Arkadaşlarınla açık bir odaya katıl.', 'canli'],
+      ['i-cup', 'Antrenör yarışları', 'Antrenör yarışı kurar ve kodu verir. Sporcu kodu yazar, yarışır, sıralamayı görür.', 'havuz.html'],
+    ]],
+    ['Ayarlar ve hesap', [
+      ['i-gear', 'Ayarlar', 'Sağ üstteki ⚙: tekne sınıfı (Optimist / ILCA), sesli anlatım, sahnede neler görünsün.', 'ayarlar'],
+      ['i-info', 'Hesap', 'Sağ üstteki harf: gizlilik, çıkış.', 'hesap'],
+    ]],
+  ];
+  let rehberDlg = null;
+  function openRehber(open) {
+    if (!rehberDlg) {
+      rehberDlg = document.createElement('div'); rehberDlg.className = 'set-dlg rh-dlg hidden';
+      rehberDlg.setAttribute('role', 'dialog'); rehberDlg.setAttribute('aria-modal', 'true'); rehberDlg.setAttribute('aria-label', 'Nasıl kullanılır?');
+      rehberDlg.innerHTML = `<div class="set-panel acik"><div class="set-head"><h2>Nasıl kullanılır?</h2><button class="btn-round" data-x title="Kapat (Esc)" aria-label="Kapat"><svg><use href="#i-close"/></svg></button></div>
+        <div class="set-body rh-body">${REHBER.map(([h, rows]) => `<div class="pop-title">${h}</div><div class="rh-list">${rows.map(([ic, t, m, go]) =>
+          `<${go ? 'button type="button"' : 'div'} class="rh-row${go ? ' go' : ''}"${go ? ` data-q="${go}"` : ''}><span class="rh-ic"><svg><use href="#${ic}"/></svg></span><span class="rh-tx"><b>${t}</b><small>${m}</small></span>${go ? '<svg class="rh-chev"><use href="#i-next"/></svg>' : ''}</${go ? 'button' : 'div'}>`).join('')}</div>`).join('')}</div></div>`;
+      document.body.appendChild(rehberDlg);
+      rehberDlg.addEventListener('click', e => {
+        if (e.target === rehberDlg || e.target.closest('[data-x]')) { openRehber(false); return; }
+        const r = e.target.closest('.rh-row[data-q]'); if (!r) return;
+        openRehber(false); quickGo(r.dataset.q);
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !rehberDlg.classList.contains('hidden')) openRehber(false); });
+    }
+    rehberDlg.classList.toggle('hidden', !open);
+    if (open) rehberDlg.querySelector('.rh-body').scrollTop = 0;
+    if (!open && location.hash === '#rehber') history.replaceState(null, '', location.pathname + location.search);
+  }
+  const rehberHash = () => { if (location.hash === '#rehber' && !TEK_ID) openRehber(true); };
+  addEventListener('hashchange', rehberHash); setTimeout(rehberHash, 0);
   // Tekne sınıfı: bütün senaryolarda, ana sayfa küçük resimlerinde ve taktik kurucuda geçerli (BoatDraw.pref)
   function syncCls() {
     for (const b of $('clsSeg').children) b.setAttribute('aria-checked', String(b.dataset.c === BoatDraw.pref()));
@@ -1599,13 +1656,21 @@
     ['btnVelora', () => "Velora'ya dön"],
     ['btnReport', () => 'Bildir'],
     ['btnAccount', () => 'Hesap'],
+    ['=sozluk', () => 'Sözlük', 'i-book'],          // gerçek düğmesi yok: doğrudan quickGo
+    ['=rehber', () => 'Nasıl kullanılır?', 'i-help'],
   ];
   function buildScnActs() {
     const box = $('scnActs'), on = !homeOn && !TEK_ID;
     box.hidden = !on; box.innerHTML = '';
     if (!on) return;
     const grid = document.createElement('div'); grid.className = 'scn-acts-grid';
-    for (const [id, lbl] of SCN_ACTS) {
+    for (const [id, lbl, ico] of SCN_ACTS) {
+      if (id[0] === '=') {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'scn-act';
+        b.innerHTML = `<svg><use href="#${ico}"/></svg><span>${lbl()}</span>`;
+        b.onclick = e => { e.stopPropagation(); openSettings(false); setTimeout(() => quickGo(id.slice(1)), 0); };
+        grid.appendChild(b); continue;
+      }
       const o = $(id);
       if (!o || o.hidden || o.classList.contains('hidden') || o.style.display === 'none') continue;
       if (id === 'btnReport' && document.documentElement.dataset.role !== 'sahip') continue;

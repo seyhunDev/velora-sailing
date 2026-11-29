@@ -2677,6 +2677,7 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-11-29', k: 'rehber', ad: 'Nasıl kullanılır?', metin: 'Hangi bölüm nerede? Ana sayfadaki kısayollardan ya da Ayarlar → Yardım’dan aç.', git: '#rehber' },
     { t: '2026-11-29', k: 'simdi-sen-dene', ad: 'Şimdi sen dene', metin: 'Senaryo bitince bir tekneyi sen sür: öbürleri senaryodaki gibi gider, sonunda yıldızını gör.' },
     { t: '2026-11-29', id: 'b2-rule11' },
     { t: '2026-11-29', id: 'b3-rule12' },

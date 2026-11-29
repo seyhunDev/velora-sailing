@@ -48,6 +48,9 @@
     <symbol id="i-voice-off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12.5V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-steps" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5v1.5A3 3 0 0 0 7.5 10.5M17 6h2.5v1.5a3 3 0 0 1-3 3M12 14v3.5M8.5 20h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
   <!-- ANA SAYFA (açılış): senaryolar + Simülatör / Yarışlar / Yelken ayarı; adreste senaryo (#id) yoksa görünür.
@@ -88,6 +91,14 @@
             <button class="ck-act" id="btnLive" type="button" aria-haspopup="dialog"><span class="ck-ic"><svg><use href="#i-boat"/></svg></span><span class="ck-tx"><b>Canlı yarış<span class="beta" title="Deneme sürümü: hata görürsen haber ver">Beta</span></b><small id="liveSub">Açık odalar, antrenör yarışı</small></span><svg class="ck-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
           </div>
         </div>
+        <!-- kısayollar (kullanıcı 2026-11-29 "nereden nasıl ulaşıyoruz, kolay olsun"): gömülü kalan bölümler tek sırada, hep aynı yerde.
+             data-q → app.js quickGo; yeni bir bölüm eklenirse buraya ve Rehber'e (app.js REHBER) bir satır -->
+        <nav class="nx-quick" id="nxQuick" aria-label="Kısayollar">
+          <button type="button" data-q="dersler"><svg><use href="#i-learn"/></svg><span>Tüm dersler</span></button>
+          <button type="button" data-q="sozluk"><svg><use href="#i-book"/></svg><span>Sözlük</span></button>
+          <a href="havuz.html" data-q="havuz"><svg><use href="#i-cup"/></svg><span>Antrenör yarışları</span></a>
+          <button type="button" data-q="rehber"><svg><use href="#i-help"/></svg><span>Nasıl kullanılır?</span></button>
+        </nav>
         <div id="nxRows"></div>
       </div>
       <div class="nx-all hidden" id="nxAll">
@@ -221,6 +232,7 @@
       <label class="switch row-sw"><span class="sw-lbl">Pis rüzgar (gölge)</span><input type="checkbox" id="chkShadows" checked><span class="track"><span class="knob"></span></span></label>
       <label class="switch row-sw"><span class="sw-lbl">Tekne izleri</span><input type="checkbox" id="chkTrails"><span class="track"><span class="knob"></span></span></label>
       <div class="pop-title">Yardım</div>
+      <button type="button" class="gl-open" id="btnRehber"><span>Nasıl kullanılır?</span><small>Hangi bölüm nerede, nasıl açılır</small><svg><use href="#i-next"/></svg></button>
       <button type="button" class="gl-open" id="btnGloss"><span>Sözlük</span><small>Yelken terimleri, kısa ve çizimli</small><svg><use href="#i-next"/></svg></button>
       <div class="pop-foot version" id="versionLabel"></div>
     </div>
