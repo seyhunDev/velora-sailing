@@ -249,7 +249,7 @@
   }
 
   // ---------- Rota üretici ----------
-  // segs: [{mode:'closehauled'|'run'|'heading'|'hold'|'back'|'goto', tack, h, dur, turn, speed, angle, x, y, r, rate}]
+  // segs: [{mode:'closehauled'|'run'|'heading'|'hold'|'back'|'goto'|'stop', tack, h, dur, turn, speed, angle, x, y, r, rate}]
   // Örnekleme adımı DT ile konum/heading entegre edilir; sonuç: [{t,x,y,h}]
   const DT = 0.05;
   function buildTrack(scn, start, segs, opts) {
@@ -273,7 +273,19 @@
       // goto: (x, y) noktasına git (Taktik oluştur rotaları). Nokta rüzgara 45°'den yakınsa orsada kalır;
       // dönüş hızı sınırlı (rate °/sn), noktaya varınca (ya da yanından geçip uzaklaşınca) segment biter, dur yalnız üst sınır.
       const go = seg.mode === 'goto';
-      const tEnd = t + (go ? (seg.dur || 120) : seg.dur);
+      // stop (Taktik oluştur, kullanıcı 2026-11-29): noktada dur. kind 'ruzgar' = rüzgara dön (baş rüzgarda, yelken boş),
+      // 'apaz' = apaza dön ve iskotayı tamamen boşalt. Pupada yelken boşaltılamaz: tekne önce apaza orsalar.
+      // Dönüş rüzgara göre açıyla yapılır (aynı yandan, rüzgar dönse de); seg.dur = dönüş + yavaşlama (0,8 sn) + seg.hold (durma süresi).
+      let stopA0 = 0, stopA1 = 0, stopT = 0;
+      if (seg.mode === 'stop') {
+        const w0 = windAt(scn.wind, t);
+        stopA0 = norm180(h - w0);
+        const side = Math.abs(stopA0) > 165 && seg.side ? seg.side : (stopA0 < 0 ? -1 : 1);
+        if (Math.sign(stopA0) !== side) stopA0 += 360 * side;      // pupada öbür yandan: açı sürekli kalsın (rüzgardan geçmez)
+        stopA1 = seg.kind === 'ruzgar' ? side * 2 : side * (seg.angle || 95);
+        stopT = Math.max(0.6, Math.abs(stopA1 - stopA0) / 60);
+      }
+      const tEnd = t + (go ? (seg.dur || 120) : seg.mode === 'stop' ? stopT + 0.8 + (seg.hold || 0) : seg.dur);
       let best = Infinity;
       while (t < tEnd - 1e-9) {
         const w = windAt(scn.wind, t);
@@ -296,8 +308,9 @@
         else if (seg.mode === 'run') target = runHeading(w, seg.tack, seg.angle);
         else if (seg.mode === 'hold') target = seg.h != null ? seg.h : w; // rüzgara karşı dur
         else if (seg.mode === 'back') target = seg.h != null ? seg.h : hStart;   // yelken ters: rota aynı, tekne geri gider
+        else if (seg.mode === 'stop') { const q = Math.min(1, (t - tStart) / stopT), e = q * q * (3 - 2 * q); target = w + stopA0 + (stopA1 - stopA0) * e; }
         else target = seg.h;
-        const k = go ? 1 : turn > 0 ? Math.min(1, (t - tStart) / turn) : 1;
+        const k = go || seg.mode === 'stop' ? 1 : turn > 0 ? Math.min(1, (t - tStart) / turn) : 1;
         h = go ? target : lerpAngle(hStart, target, k);
         // dönüş bitince hedefi takip et (rüzgar değişirse rota değişir)
         if (k >= 1) h = target;
@@ -305,7 +318,9 @@
         let vt = speedFor(twa, base) * (seg.speed == null ? 1 : seg.speed) * gustK(scn, x, y, t);
         if (seg.mode === 'hold') vt = base * (seg.speed == null ? 0.1 : seg.speed);
         if (seg.mode === 'back') vt = -base * (seg.speed == null ? 0.2 : seg.speed);   // K22.3: geri giden tekne
-        v += (vt - v) * Math.min(1, DT / TAU);
+        // durma: yelken boşalınca tekne süzülerek yavaşlar (rüzgara dönünce daha çabuk: baş rüzgarda fren yapar)
+        if (seg.mode === 'stop') vt = base * (seg.kind === 'ruzgar' ? 0 : 0.06);
+        v += (vt - v) * Math.min(1, DT / (seg.mode === 'stop' ? (seg.kind === 'ruzgar' ? 0.9 : 1.1) : TAU));
         // engel kaçınma: önümüzde şamandıra/hakem botu varsa yana kaç, sonra rotaya dön
         // istenen rota (h) engele çarpıyorsa teğet rotaya yumuşakça dön, geçince yumuşakça rotaya dön
         const st = steerAround(x, y, h, obstacles, v, { mem });
@@ -326,7 +341,8 @@
           x += fd.x * seg.slip * DT; y += fd.y * seg.slip * DT;
         }
         t += DT;
-        samples.push(seg.mode === 'back' ? { t, x, y, h: hUsed, v, note: seg.note || '', back: true } : { t, x, y, h: hUsed, v, note: seg.note || '' });
+        samples.push(seg.mode === 'back' ? { t, x, y, h: hUsed, v, note: seg.note || '', back: true }
+          : seg.mode === 'stop' ? { t, x, y, h: hUsed, v, note: seg.note || '', stop: seg.kind } : { t, x, y, h: hUsed, v, note: seg.note || '' });
       }
     }
     return samples;
@@ -375,7 +391,7 @@
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (track[m].t <= t) lo = m; else hi = m; }
     const a = track[lo], b = track[hi];
     const k = (t - a.t) / (b.t - a.t);
-    return { t, x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), h: lerpAngle(a.h, b.h, k), v: a.v != null && b.v != null ? lerp(a.v, b.v, k) : a.v, note: a.note, back: a.back };
+    return { t, x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), h: lerpAngle(a.h, b.h, k), v: a.v != null && b.v != null ? lerp(a.v, b.v, k) : a.v, note: a.note, back: a.back, stop: a.stop };
   }
 
   // ---------- Yelken geometrisi ----------

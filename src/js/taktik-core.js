@@ -41,7 +41,7 @@
     b.route = b.route.map(p => {
       if (!SAILS[p.m]) { prev = p; return p; }
       const d = Math.hypot(p.x - prev.x, p.y - prev.y), f = E.fwd(sailHeading(w, p.m, p.s));
-      const q = { x: Math.round(prev.x + f.x * d), y: Math.round(prev.y + f.y * d), m: p.m, s: p.s };
+      const q = { x: Math.round(prev.x + f.x * d), y: Math.round(prev.y + f.y * d), m: p.m, s: p.s, ...(p.st ? { st: p.st } : {}) };
       prev = q; return q;
     });
   }
@@ -119,6 +119,18 @@
     try { localStorage.setItem(KEY, JSON.stringify(list().filter(d => d.id !== id))); } catch (e) { /* yok */ }
   }
 
+  // ---------- Noktada durma (kullanıcı 2026-11-29) ----------
+  // rota noktası st: { d: süre (sn), k: 'auto' | 'ruzgar' (rüzgara dön) | 'apaz' (apazda yelkeni boşalt) }
+  // Pupada (ve geniş apazda) yelken boşaltılamaz, rüzgarı tutmaya devam eder: Otomatik orada apaza orsalar.
+  const STOP_KINDS = { auto: 'Otomatik', ruzgar: 'Rüzgara dön', apaz: 'Apazda' };
+  const STOP_SECS = [1, 2, 3, 5];
+  function cleanStop(st) {
+    if (!st || !(+st.d > 0)) return {};
+    return { st: { d: Math.max(0.5, Math.min(10, Math.round(+st.d * 2) / 2)), k: STOP_KINDS[st.k] ? st.k : 'auto' } };
+  }
+  // seyir açısına (|TWA|) göre gerçek durma biçimi: Otomatik orsada rüzgara döner, apazdan pupaya kadar apazda boşaltır
+  const stopKind = (k, twa) => k === 'ruzgar' || k === 'apaz' ? k : (twa < 70 ? 'ruzgar' : 'apaz');
+
   // yalnız bilinen alanlar, tam sayıya yuvarlanmış (paylaşım bağlantısı kısa kalsın)
   function clean(d) {
     const pt = p => ({ x: r1(p.x), y: r1(p.y) });
@@ -137,7 +149,7 @@
       boats: (d.boats || []).slice(0, MAX_BOATS).map((b, i) => ({
         id: String(b.id || LETTERS[i]).slice(0, 2), name: String(b.name || '').slice(0, 20), color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : COLORS[i % COLORS.length],
         ...pt(b), role: ROLES.includes(b.role) ? b.role : '', ...(b.ignore ? { ignore: true } : {}),
-        route: (b.route || []).slice(0, MAX_PTS).map(p => SAILS[p.m] ? { ...pt(p), m: p.m, s: p.s < 0 ? -1 : 1 } : pt(p))
+        route: (b.route || []).slice(0, MAX_PTS).map(p => ({ ...(SAILS[p.m] ? { ...pt(p), m: p.m, s: p.s < 0 ? -1 : 1 } : pt(p)), ...cleanStop(p.st) }))
       })),
       updated: d.updated || 0
     };
@@ -183,7 +195,7 @@
       // Orsa seçilerek çizilen bacak: tekne o kontrada ORSADA gider (rüzgar dönerse rotası da döner: çeken / açan rüzgar)
       if (p.m === 'orsa') {
         const tack = p.s < 0 ? 'starboard' : 'port';
-        pts.push({ x: p.x, y: p.y, ch: tack, dist: Math.hypot(p.x - cur.x, p.y - cur.y), turn: h != null && tackOfH(h, w) !== tack ? 1.2 : 0.5 });
+        pts.push({ x: p.x, y: p.y, ch: tack, dist: Math.hypot(p.x - cur.x, p.y - cur.y), turn: h != null && tackOfH(h, w) !== tack ? 1.2 : 0.5, st: p.st });
         h = E.tackHeading(w, tack); cur = p; continue;
       }
       const brg = bearing(cur, p), off = E.norm180(brg - w);
@@ -204,6 +216,29 @@
     if (lg.h0 == null) return E.tackHeading(w, 'starboard');
     const off = E.norm180(lg.h0 - w);
     return Math.abs(off) < 42 ? w + (off < 0 ? -42 : 42) : lg.h0;
+  }
+
+  // rota noktaları → segmentler; durma noktasında 'stop' segmenti. Durduktan sonra tekne sıfırdan hızlanır:
+  // orsa bacağının süresine ivme kaybı (≈ TAU) eklenir, goto daha yavaş döner (yavaş teknenin dümeni az tutar).
+  function stopSegs(pts, b, w) {
+    const out = [];
+    let prev = { x: b.x, y: b.y }, after = false;
+    pts.forEach((p, k) => {
+      const legH = p.ch ? E.tackHeading(w, p.ch) : bearing(prev, p);
+      if (p.ch) out.push({ mode: 'closehauled', tack: p.ch, dur: Math.round((p.dist / BASE + (after ? E.RACE_TAU + 0.6 : 0)) * 100) / 100, turn: after ? 1.6 : p.turn });
+      else out.push(after ? { mode: 'goto', x: p.x, y: p.y, rate: 55 } : { mode: 'goto', x: p.x, y: p.y });
+      after = false;
+      if (p.st) {
+        const twa = Math.abs(E.norm180(legH - w)), kind = stopKind(p.st.k, twa), nx = pts[k + 1];
+        // pupadan hangi yana orsalasın: sonraki bacağın olduğu yana (yoksa iskele kontra tarafı)
+        const nH = nx ? (nx.ch ? E.tackHeading(w, nx.ch) : bearing(p, nx)) : legH, nOff = E.norm180(nH - w);
+        out.push({ mode: 'stop', kind, hold: p.st.d, side: Math.abs(nOff) > 1 && Math.abs(nOff) < 179 ? Math.sign(nOff) : 1, slip: kind === 'apaz' ? 2.5 : 0,
+          note: kind === 'ruzgar' ? 'Rüzgara döndü, duruyor' : 'Yelken boş, duruyor', hAfter: legH, from: twa > 120 && kind === 'apaz' ? 'pupa' : '' });
+        after = true;
+      }
+      prev = p;
+    });
+    return out;
   }
 
   // taslak → senaryo (oynatıcı biçimi). opts.code: kartta görünen kod (B1 …)
@@ -241,7 +276,7 @@
     scn.boats = d.boats.map((b, i) => {
       const lg = legs(b, w), h = startHeading(b, w, lg);
       tackPts.push(...lg.tacks.map(p => ({ ...p, color: b.color })));
-      const segs = lg.pts.length ? lg.pts.map(p => p.ch ? { mode: 'closehauled', tack: p.ch, dur: Math.round(p.dist / BASE * 100) / 100, turn: p.turn } : { mode: 'goto', x: p.x, y: p.y }) : [{ mode: 'hold', h, dur: 1, speed: 0 }];
+      const segs = lg.pts.length ? stopSegs(lg.pts, b, w) : [{ mode: 'hold', h, dur: 1, speed: 0 }];
       return { id: b.id || LETTERS[i], name: b.name || `Tekne ${b.id || LETTERS[i]}`, color: b.color, role: b.role || undefined, start: { x: b.x, y: b.y, h }, v0: lg.pts.length ? BASE * 0.9 : 0, segs, ignore: !!b.ignore };
     });
     // süre: en son varan tekne + 2 sn; erken varanlar son rotasıyla yavaşça devam eder
@@ -257,6 +292,7 @@
       const last = ends[i], rest = scn.duration - last.t;
       if (rest <= 0) return;
       if (b.segs[0].mode === 'hold') b.segs[0].dur = scn.duration;
+      else if (b.segs[b.segs.length - 1].mode === 'stop') b.segs.push({ mode: 'heading', h: b.segs[b.segs.length - 1].hAfter, dur: rest, speed: 0.35, turn: 1.5 });   // durduktan sonra son bacağın yönüyle yavaşça
       else b.segs.push({ mode: 'heading', h: last.h, dur: rest, speed: 0.35, turn: 0 });
     });
     scn.tackPts = tackPts;
@@ -279,6 +315,24 @@
       steps.push({ t: d.shift.t, title: `Rüzgar ${a}° ${right ? 'sağa' : 'sola'} döndü`,
         text: `Rüzgar ${right ? 'sağa' : 'sola'} döndü. ${right ? 'Sancak' : 'İskele'} kontradaki tekneler için rüzgar çekti: daha yükseğe gidip hedefe yaklaşırlar. ${right ? 'İskele' : 'Sancak'} kontradakiler için rüzgar açtı: rotaları düşer, hedeften uzaklaşırlar. Rüzgar açınca tramola at.` });
     }
+    // durmalar: her durmanın başladığı an bir adım (ne yaptığını çocuk diliyle anlatır)
+    scn.boats.forEach((b, i) => {
+      const tr = tracks[i]; let was = false, n = 0;
+      const stops = b.segs.filter(s => s.mode === 'stop');
+      for (const s of tr) {
+        if (s.stop && !was) {
+          const sg = stops[n++]; if (!sg) break;
+          const sec = String(sg.hold).replace('.', ',');
+          const txt = sg.kind === 'ruzgar'
+            ? `${b.name} orsalayıp başını rüzgara çevirdi. Yelken boşaldı, pırpırlıyor; tekne yavaşlayıp duruyor. ${sec} sn sonra kafayı açar, iskotayı çeker ve hızlanır.`
+            : sg.from === 'pupa'
+              ? `${b.name} pupada duramaz, yelken boşalsa da rüzgarı tutar. Önce orsalayıp apaza döndü, sonra iskotayı tamamen boşalttı: tekne duruyor. ${sec} sn sonra iskotayı çeker ve hızlanır.`
+              : `${b.name} kafayı biraz açıp apaza döndü ve iskotayı tamamen boşalttı. Yelken pırpırlıyor, tekne duruyor. ${sec} sn sonra iskotayı çeker ve hızlanır.`;
+          steps.push({ t: Math.round(s.t * 10) / 10, title: `${b.name} duruyor`, text: txt });
+        }
+        was = !!s.stop;
+      }
+    });
     if (d.gusts.length && !d.notes.length) steps.push({ t: 0.5, title: 'Sağanak', text: 'Koyu su sağanak demek. Rüzgar orada daha sert, içine giren tekne hızlanır. Sağanak rüzgarla birlikte aşağı kayar.' });
     for (const ev of scn.refEvents) steps.push({ t: ev.t, title: ev.title, text: ev.text });
     // sağanağa giriş: her teknenin girdiği anlar (oynatıcıda "iskotayı çek" oku ve notu); ilk girişte adım + hız farkı
@@ -539,7 +593,7 @@
     },
   };
 
-  const api = { cloud,  TEMPLATES, fromTemplate, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
+  const api = { cloud, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
   // ekleme düğmeleri bu değerlere bakar: role göre (sahip için HARD)
   for (const [k, f] of Object.entries({ MAX_BOATS: 'boats', MAX_MARKS: 'marks', MAX_PTS: 'pts', MAX_NOTES: 'notes', MAX_GUSTS: 'gusts', MAX_TACTICS: 'tactics' }))
     Object.defineProperty(api, k, { get: () => lim(f), enumerable: true });

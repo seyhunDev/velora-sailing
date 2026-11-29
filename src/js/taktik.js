@@ -208,12 +208,14 @@
       el('path', { d: `M${m.x},${m.y - 26} l 12,4 l -12,4 z`, fill: '#ff8c42' }, mg);
     });
   }
+  // seçili tekne: tekne kartı ya da onun bir rota noktası seçiliyken
+  const selBoat = i => !!sel && (sel.kind === 'boat' || sel.kind === 'pt') && sel.i === i;
   function drawRoutes() {
     const g = $('tkRoutes'); g.innerHTML = '';
     const h = $('tkHandles'); h.innerHTML = '';
     if (!prev) prev = T.preview(doc);
     doc.boats.forEach((b, i) => {
-      const on = sel && sel.kind === 'boat' && sel.i === i;
+      const on = selBoat(i);
       const tr = prev.tracks[i], pts = [];
       // hesaplanan yol (zikzaklar dahil): teknenin gerçekten gideceği yer
       for (let k = 0; k < tr.length; k += 4) pts.push(`${tr[k].x.toFixed(0)},${tr[k].y.toFixed(0)}`);
@@ -235,6 +237,16 @@
       b.route.forEach((p, k) => {
         const pg = el('g', { 'data-k': 'pt', 'data-i': i, 'data-j': k, class: 'tk-drag' }, h);
         el('circle', { cx: p.x, cy: p.y, r: 18 * ui, fill: 'transparent' }, pg);
+        if (sel && sel.kind === 'pt' && sel.i === i && sel.j === k) el('circle', { cx: p.x, cy: p.y, r: 15 * Math.min(ui, 1.6), fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '4 3' }, pg);
+        // durma noktası: ‖ 2 sn rozeti
+        if (p.st) {
+          const z = Math.min(ui, 1.6), tx = `${String(p.st.d).replace('.', ',')} sn`, w = (tx.length * 6.4 + 22) * z, x0 = p.x - w / 2, y0 = p.y - 30 * z;
+          const sg = el('g', { opacity: on ? 1 : .8 }, pg);             // rozete dokunmak da noktayı açar
+          el('rect', { x: x0, y: y0, width: w, height: 17 * z, rx: 8.5 * z, fill: on ? '#fff' : 'rgba(2,21,38,.78)', stroke: b.color, 'stroke-width': 1.5 }, sg);
+          el('rect', { x: x0 + 7 * z, y: y0 + 4.5 * z, width: 2.4 * z, height: 8 * z, fill: on ? '#0b1a33' : '#fff' }, sg);
+          el('rect', { x: x0 + 11.2 * z, y: y0 + 4.5 * z, width: 2.4 * z, height: 8 * z, fill: on ? '#0b1a33' : '#fff' }, sg);
+          el('text', { x: x0 + 17 * z, y: y0 + 12.5 * z, 'font-size': 10.5 * z, 'font-weight': 800, fill: on ? '#0b1a33' : '#fff' }, sg).textContent = tx;
+        }
         el('circle', { cx: p.x, cy: p.y, r: (on ? 9 : 6) * Math.min(ui, 1.6), fill: on ? '#fff' : b.color, stroke: on ? b.color : '#fff', 'stroke-width': on ? 3 : 1.5 }, pg);
         if (on) el('text', { x: p.x, y: p.y + 4 * Math.min(ui, 1.6), 'text-anchor': 'middle', 'font-size': 10 * Math.min(ui, 1.6), 'font-weight': 800, fill: '#0b1a33', 'pointer-events': 'none' }, pg).textContent = k + 1;
       });
@@ -259,7 +271,7 @@
   function drawBoats() {
     const g = $('tkBoats'); g.innerHTML = '';
     doc.boats.forEach((b, i) => {
-      const on = sel && sel.kind === 'boat' && sel.i === i;
+      const on = selBoat(i);
       const sb = prev.scn.boats[i], h = sb.start.h;
       const bg = el('g', { 'data-k': 'boat', 'data-i': i, class: 'tk-drag' + (on ? ' on' : '') }, g);
       el('circle', { cx: b.x, cy: b.y, r: 32 * ui, fill: 'transparent' }, bg);
@@ -293,9 +305,29 @@
   // ---------- Seçili nesne kartı ----------
   function drawSel() {
     const c = $('tkSel');
-    if (!sel || (sel.kind !== 'boat' && sel.kind !== 'mark' && sel.kind !== 'gust' && sel.kind !== 'pin')) { c.classList.add('hidden'); c.innerHTML = ''; return; }
+    if (!sel || (sel.kind !== 'boat' && sel.kind !== 'mark' && sel.kind !== 'gust' && sel.kind !== 'pin' && sel.kind !== 'pt')) { c.classList.add('hidden'); c.innerHTML = ''; return; }
     c.classList.remove('hidden');
-    if (sel.kind === 'boat') {
+    if (sel.kind === 'pt') {
+      const b = doc.boats[sel.i], p = b && b.route[sel.j]; if (!p) { sel = b ? { kind: 'boat', i: sel.i } : null; return drawSel(); }
+      const a = sel.j ? b.route[sel.j - 1] : b, twa = Math.abs(E.norm180((T.SAILS[p.m] ? T.sailHeading(doc.wind, p.m, p.s) : T.bearing(a, p)) - doc.wind));
+      const st = p.st, real = st ? T.stopKind(st.k, twa) : null, downwind = twa > 120;
+      const how = !st ? 'Tekne burada durmadan geçer. Durması için süre seç.'
+        : real === 'ruzgar' ? `Orsalayıp başını rüzgara çevirir: yelken boşalır, tekne durur.${downwind ? ' Pupadan rüzgara dönmek uzun sürer.' : ''}`
+        : downwind ? '<b>Pupada durulmaz:</b> yelken boşalsa da rüzgarı tutar. Tekne önce apaza orsalar, sonra iskotayı boşaltır.'
+        : twa < 70 ? 'Kafayı biraz açıp apaza döner, iskotayı tamamen boşaltır: yelken pırpırlar, tekne durur.'
+        : 'Apazda iskotayı tamamen boşaltır: yelken pırpırlar, tekne durur.';
+      c.innerHTML = `<div class="tk-sel-h"><span class="tk-dot" style="background:${b.color}"></span><b class="tk-sel-t">${esc(b.name || 'Tekne ' + b.id)} · ${sel.j + 1}. nokta</b>
+          <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
+        <div class="tk-lbl">Burada dur</div>
+        <div class="tk-seg" role="group" aria-label="Durma süresi">${[[0, 'Durmaz'], ...T.STOP_SECS.map(v => [v, v + ' sn'])].map(([v, l]) => `<button data-stopd="${v}" class="${(st ? st.d : 0) === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+        ${st ? `<div class="tk-lbl">Nasıl durur?</div>
+        <div class="tk-seg" role="group" aria-label="Nasıl durur">${Object.entries(T.STOP_KINDS).map(([k, l]) => `<button data-stopk="${k}" class="${st.k === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
+        <p class="tk-sel-p">${how}${st ? ' Sonra 3-4 sn’de yeniden hızlanır.' : ''}</p>
+        <div class="tk-sel-a">
+          <button class="tb" data-a="boat">‹ Tekne</button>
+          <button class="tb danger" data-a="delpt"><svg><use href="#i-trash"/></svg>Noktayı sil</button>
+        </div>`;
+    } else if (sel.kind === 'boat') {
       const b = doc.boats[sel.i]; if (!b) { sel = null; return drawSel(); }
       const n = b.route.length;
       c.innerHTML = `<div class="tk-sel-h"><span class="tk-dot" style="background:${b.color}"></span>
@@ -304,7 +336,7 @@
         <div class="tk-colors">${T.COLORS.map(col => `<button class="tk-col${col === b.color ? ' on' : ''}" data-col="${col}" style="background:${col}" aria-label="Renk"></button>`).join('')}</div>
         <div class="tk-lbl">Seyir</div>
         <div class="tk-seg" role="group" aria-label="Seyir">${[['', 'Serbest'], ...Object.entries(T.SAILS).map(([k, v]) => [k, v.label])].map(([k, l]) => `<button data-sail="${k}" class="${k === sail ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <p class="tk-sel-p">${n ? `<b>${n}</b> nokta. ` : ''}<b>Suya dokun:</b> ${sail ? `tekne ${T.SAILS[sail].label.toLocaleLowerCase('tr')} açısıyla gider.` : 'tekne oraya gider.'}${n ? ' İnce ayar için noktayı sürükle.' : ''}</p>
+        <p class="tk-sel-p">${n ? `<b>${n}</b> nokta. ` : ''}<b>Suya dokun:</b> ${sail ? `tekne ${T.SAILS[sail].label.toLocaleLowerCase('tr')} açısıyla gider.` : 'tekne oraya gider.'}${n ? ' İnce ayar için noktayı sürükle; orada durdurmak için noktaya dokun.' : ''}</p>
         <div class="tk-lbl">Rolü</div>
         <div class="tk-seg" role="group" aria-label="Rolü">${[['', 'Otomatik'], ['hak', 'Hak sahibi'], ['yol', 'Yol verir']].map(([k, l]) => `<button data-role="${k}" class="${(b.role || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
         <div class="tk-lbl">Karşılaşınca</div>
@@ -387,9 +419,21 @@
     if (rb && sel && sel.kind === 'boat') { doc.boats[sel.i].role = rb.dataset.role; changed(); return; }
     const col = near('[data-col]');
     if (col && sel && sel.kind === 'boat') { doc.boats[sel.i].color = col.dataset.col; changed(); return; }
+    const sd = near('[data-stopd]'), sk = near('[data-stopk]');
+    if ((sd || sk) && sel && sel.kind === 'pt') {
+      const p = doc.boats[sel.i].route[sel.j];
+      if (sd) { const v = +sd.dataset.stopd; if (v) p.st = { d: v, k: p.st ? p.st.k : 'auto' }; else delete p.st; }
+      else if (p.st) p.st.k = sk.dataset.stopk;
+      changed(); return;
+    }
     const a = near('[data-a]'); if (!a || !sel) return;
     const act = a.dataset.a;
     if (act === 'close') { sel = null; render(); return; }
+    if (sel.kind === 'pt') {
+      if (act === 'boat') { sel = { kind: 'boat', i: sel.i }; render(); return; }
+      if (act === 'delpt') { doc.boats[sel.i].route.splice(sel.j, 1); sel = { kind: 'boat', i: sel.i }; }
+      changed(); return;
+    }
     if (sel.kind === 'boat') {
       const b = doc.boats[sel.i];
       if (act === 'undo') b.route.pop();
@@ -477,7 +521,7 @@
   $('tkUndo').onclick = () => {
     if (!undo.length) return;
     const d = JSON.parse(undo.pop()); last = JSON.stringify(d);
-    doc = d; if (sel && ((sel.kind === 'boat' && !doc.boats[sel.i]) || (sel.kind === 'mark' && !doc.marks[sel.i]) || (sel.kind === 'gust' && !(doc.gusts || [])[sel.i]))) sel = null;
+    doc = d; if (sel && (((sel.kind === 'boat' || sel.kind === 'pt') && !doc.boats[sel.i]) || (sel.kind === 'mark' && !doc.marks[sel.i]) || (sel.kind === 'gust' && !(doc.gusts || [])[sel.i]))) sel = null;
     changed({ noUndo: true });
   };
   // Yeni: hazır başlangıç sahnesi seç (şimdiki taslak zaten kayıtlı, bir şey kaybolmaz)
@@ -556,10 +600,12 @@
     const d = drag; drag = null;
     if (d.moved) { if (d.o) changed(); return; }
     // dokunma
+    // nokta kartı açıkken suya / sağanağa dokunmak tekne kartına döner (yanlışlıkla nokta eklenmesin)
+    if (sel && sel.kind === 'pt' && (d.k === 'water' || d.k === 'gust')) { sel = { kind: 'boat', i: sel.i }; render(); return; }
     if (d.k === 'boat') sel = sel && sel.kind === 'boat' && sel.i === d.i ? null : { kind: 'boat', i: d.i };
     else if (d.k === 'mark') sel = { kind: 'mark', i: d.i };
     else if (d.k === 'gust') { if (sel && sel.kind === 'boat') return addPoint(d.p0); sel = { kind: 'gust', i: d.i }; }
-    else if (d.k === 'pt') { if (!(sel && sel.kind === 'boat' && sel.i === d.i)) sel = { kind: 'boat', i: d.i }; else return addPoint(d.p0); }
+    else if (d.k === 'pt') sel = selBoat(d.i) ? (sel.kind === 'pt' && sel.j === d.j ? { kind: 'boat', i: d.i } : { kind: 'pt', i: d.i, j: d.j }) : { kind: 'boat', i: d.i };   // seçili teknenin noktası: durma kartı
     else if (d.k === 'pin') sel = sel && sel.kind === 'pin' ? null : { kind: 'pin' };
     else if (d.k === 'cb') sel = null;
     else if (sel && sel.kind === 'boat') return addPoint(d.p0);
@@ -808,6 +854,7 @@
     if (e.key === 'Escape') { if (pv.open) pvClose(); else if (!$('tkDlg').classList.contains('hidden')) closeDlg(); else if (sel) { sel = null; render(); } }
     if ((e.key === 'Delete' || e.key === 'Backspace') && sel && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
       if (sel.kind === 'boat') { const b = doc.boats[sel.i]; if (b.route.length) b.route.pop(); else { doc.boats.splice(sel.i, 1); sel = null; } }
+      else if (sel.kind === 'pt') { doc.boats[sel.i].route.splice(sel.j, 1); sel = { kind: 'boat', i: sel.i }; }
       else if (sel.kind === 'mark') { doc.marks.splice(sel.i, 1); sel = null; }
       changed(); e.preventDefault();
     }
