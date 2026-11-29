@@ -395,6 +395,7 @@ body.driving .main-row, body.driving .strip-host, body.driving.lay-strip .bottom
 .db-done { background: #16a34a; border-color: #22c55e; color: #fff; }
 .db-done:hover { background: #15803d; }
 .db-reset { color: var(--muted); }
+.drive-bar .db-exit { display: none; }
 .drive-bar .db-speed { min-width: 48px; padding: 0 10px; font-variant-numeric: tabular-nums; }
 .db-speed.changed { background: var(--accent-soft); color: var(--accent); border-color: rgba(212,255,58,.45); }
 @media (max-width: 640px) { .db-reset .db-lbl, #hpPlayLbl, .drive-bar .db-dot { display: none; } .drive-bar .db-reset, .drive-bar .db-play { padding: 0 10px; } .drive-bar .db-speed { min-width: 44px; padding: 0 6px; } .drive-bar { max-width: calc(100% - 16px); } }
@@ -527,6 +528,8 @@ body.driving .drive-bar { left: 318px; margin: 0 auto; }
   body.driving.lay-rail .drive-bar { left: auto; right: 8px; margin: 0; top: calc(8px + var(--sat)); }
   /* sürüm etiketi sağ alttaki İskota düğmesine binmesin: sürerken altta ortada, hız kutusunun altında */
   body.driving .drive-bar .tb { height: 34px; min-height: 34px; padding: 0 11px; }
+  /* üst çubuk gizli → çıkış düğmesi sürüş çubuğunda (kullanıcı 2026-11-29 "devam etmek istemedim, çıkmam lazım") */
+  body.driving .drive-bar .db-exit { display: inline-flex; color: #fecaca; background: rgba(248,113,113,.16); border: 1px solid rgba(248,113,113,.35); text-decoration: none; }
   .drive-bar .db-seg, .drive-bar .cb-lbl, .drive-bar .db-lbl { display: none; }
   .drive-bar .db-speed { display: inline-flex; min-width: 44px; padding: 0 8px; }
   .drive-bar .count-bar { padding-left: 2px; }

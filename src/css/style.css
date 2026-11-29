@@ -607,6 +607,11 @@ html.is-phone.is-portrait .ver-badge { z-index: 1001; }
 .rg-in { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 300px; }
 .rg-in b { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 .rg-in span { font-size: 15px; line-height: 1.5; color: var(--text2); }
+.rg-x { position: absolute; top: calc(14px + var(--sat)); left: 14px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--raised2, rgba(255,255,255,.1)); color: var(--text); border: 1px solid var(--border); }
+.rg-x svg { width: 22px; height: 22px; }
+.rg-home { margin-top: 14px; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 23px;
+  border: 1px solid var(--border-strong, var(--border)); color: var(--text); font-size: 15px; font-weight: 700; text-decoration: none; }
 .rg-phone { width: 120px; height: 120px; color: var(--accent); margin-bottom: 8px; }
 .rg-dev { transform-origin: 60px 60px; animation: rgTurn 2.4s ease-in-out infinite; }
 .rg-arrow { opacity: .55; }

@@ -54,7 +54,9 @@
       if (document.getElementById('rotateGate')) return;
       const d = document.createElement('div');
       d.id = 'rotateGate'; d.className = 'rotate-gate'; d.setAttribute('role', 'alert');
-      d.innerHTML = `<div class="rg-in">
+      // ✕ ve "Ana sayfaya dön": kullanıcı yan çevirmek istemeyebilir (2026-11-29); Velora çerçevesinde de Sailing ana sayfasına döner
+      d.innerHTML = `<a class="rg-x" href="./" aria-label="Kapat, ana sayfaya dön" title="Ana sayfaya dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a>
+      <div class="rg-in">
         <svg class="rg-phone" viewBox="0 0 120 120" aria-hidden="true">
           <g class="rg-dev"><rect x="38" y="16" width="44" height="88" rx="9" fill="none" stroke="currentColor" stroke-width="5"/>
           <rect x="54" y="23" width="12" height="3" rx="1.5" fill="currentColor"/></g>
@@ -63,6 +65,7 @@
         </svg>
         <b>Telefonu yan çevir</b>
         <span>Simülatör telefonda yatay ekranda kullanılır. Parkur ve kumanda yan çevrilince tam sığar.</span>
+        <a class="rg-home" href="./">Ana sayfaya dön</a>
       </div>`;
       document.body.appendChild(d);
     };
