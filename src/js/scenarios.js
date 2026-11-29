@@ -1270,6 +1270,298 @@
     addBoatLabels: { pin: 'Önde (iç)', middle: 'Arkada', committee: 'Dışta' }
   });
 
+  /* ---------- Kurallar dersleri (kullanıcı 2026-11-29: "Kurallar grubunu doldur") ----------
+     Kural 11, 12, 13, 15/16, ceza turu, erken çıkınca geri dönüş, bitiş hattı. Kurallar 2025-2028 (RRS):
+     Bölüm 2 ihlali iki tur (K44.1), şamandıraya değme bir tur (K31), geri dönen ve ceza atan tekne yol verir (K22). */
+  const GF = (id, x, y, tack, dur) => ({ id, name: 'Filo', color: '#b8c7d6', crowd: true, start: { x, y, h: tack === 'port' ? 45 : 315 }, v0: 30,
+    segs: [{ mode: 'closehauled', tack, dur, turn: 0 }] });
+  // ceza turu: rotadan başlayıp sağa (saat yönünde) 90°'lik dört dönüş = bir tam tur (bir tramola + bir kavança)
+  const fullTurn = (h0, note) => [1, 2, 3, 4].map(k => ({ mode: 'heading', h: (h0 + 90 * k) % 360, dur: 0.95, turn: 0.95, note: k === 1 ? note : undefined }));
+
+  // ---------- B2: Kural 11 ----------
+  S.push({
+    id: 'b2-rule11',
+    category: 'Kurallar', topic: 'Yol hakkı',
+    title: 'B2 · Kural 11: Rüzgarüstündeki tekne yol verir',
+    summary: 'Aynı kontrada yan yana giden iki teknede rüzgarüstündeki tekne yol verir. Rüzgaraltındaki tekne orsa edebilir, ama yavaşça yapmalı ve öbürüne kaçacak yer bırakmalı.',
+    duration: 16,
+    baseSpeed: 30,
+    wind: 0,
+    boats: [
+      { id: 'L', name: 'Rüzgaraltı', role: 'hak', color: '#2a9d8f',
+        start: { x: 640, y: 600, h: 315 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'starboard', dur: 4, turn: 0 },
+          { mode: 'heading', h: 340, dur: 3.5, turn: 1.6, note: 'Orsa ediyor' },
+          { mode: 'closehauled', tack: 'starboard', dur: 8.5, turn: 1.2 }
+        ] },
+      { id: 'W', name: 'Rüzgarüstü', role: 'yol', color: '#e76f51',
+        start: { x: 678, y: 564, h: 315 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'starboard', dur: 4.3, turn: 0 },
+          { mode: 'heading', h: 350, dur: 3.5, turn: 1.3, note: 'Yol veriyor' },
+          { mode: 'closehauled', tack: 'starboard', dur: 8.2, turn: 1.2 }
+        ] },
+      GF('1', 900, 470, 'starboard', 16), GF('2', 390, 650, 'starboard', 16)
+    ],
+    steps: [
+      { t: 0, title: 'Aynı kontra, yan yana', text: 'İki tekne de sancak kontrada ve yan yana gidiyor. Yeşil L aşağıda, yani rüzgaraltında. Turuncu W yukarıda, yani rüzgarüstünde.' },
+      { t: 2, title: 'Kim yol verir?', text: 'Aynı kontrada yan yana giden iki teknede rüzgarüstündeki tekne yol verir. Buna Kural 11 diyoruz. Yani W, L\'den uzak durmak zorunda.' },
+      { t: 4, title: 'L orsa ediyor', text: 'L burnunu rüzgara doğru çeviriyor, buna orsa etmek diyoruz. L hak sahibi olduğu için bunu yapabilir.' },
+      { t: 5, title: 'W de orsa ediyor', text: 'W hemen orsa edip L\'den uzak duruyor. Yapmasaydı çarpışırlardı ve ceza W\'ye yazılırdı.' },
+      { t: 8, title: 'Yavaş orsa et', text: 'L de dikkatli olmalı. Rotasını değiştiren hak sahibi tekne öbürüne kaçacak yer bırakır, buna Kural 16 diyoruz. Bu yüzden L yavaşça orsa etti, birden dönmedi.' },
+      { t: 12, title: 'Özet', text: 'Aynı kontrada yan yanaysanız yukarıdaki tekne yol verir. Rüzgaraltındaysan orsa edip rakibini yukarı itebilirsin. Rüzgarüstündeysen arayı açık tut.' }
+    ],
+    addBoat: { pin: { x: 520, y: 640 }, middle: { x: 760, y: 640 }, committee: { x: 880, y: 600 } },
+    addBoatLabels: { pin: 'Aşağıda', middle: 'Arkada', committee: 'Yukarıda' }
+  });
+
+  // ---------- B3: Kural 12 ----------
+  S.push({
+    id: 'b3-rule12',
+    category: 'Kurallar', topic: 'Yol hakkı',
+    title: 'B3 · Kural 12: Arkadaki tekne yol verir',
+    summary: 'Aynı kontrada biri öbürünün tam arkasındaysa arkadaki tekne yol verir. Arkadaki hızlıysa öndekinin kıçına binmez; yanından, tercihen rüzgaraltından temiz havaya geçer.',
+    duration: 16,
+    baseSpeed: 30,
+    wind: 0,
+    boats: [
+      { id: 'F', name: 'Öndeki', role: 'hak', color: '#2a9d8f',
+        start: { x: 640, y: 560, h: 315 }, v0: 30,
+        segs: [{ mode: 'closehauled', tack: 'starboard', dur: 16, turn: 0 }] },
+      { id: 'A', name: 'Arkadaki', role: 'yol', color: '#e76f51', noShadow: true,
+        start: { x: 700, y: 620, h: 315 }, v0: 36,
+        segs: [
+          { mode: 'closehauled', tack: 'starboard', dur: 2.5, turn: 0, speed: 1.25 },
+          { mode: 'heading', h: 296, dur: 4.5, turn: 1.0, speed: 1.25, note: 'Kıça binmez, yana kayar' },
+          { mode: 'closehauled', tack: 'starboard', dur: 9, turn: 1.0, speed: 1.25 }
+        ] },
+      GF('1', 900, 440, 'starboard', 16), GF('2', 400, 660, 'starboard', 16)
+    ],
+    steps: [
+      { t: 0, title: 'Biri arkada', text: 'İki tekne de sancak kontrada. Turuncu A, yeşil F\'nin tam arkasında ve sağanak aldığı için daha hızlı gidiyor.' },
+      { t: 2, title: 'Kim yol verir?', text: 'Aynı kontrada arkadaki tekne öndekine yol verir. Buna Kural 12 diyoruz. A, F\'nin kıçına çarpamaz.' },
+      { t: 3, title: 'A yana kayıyor', text: 'A burnunu biraz düşürüp F\'nin rüzgaraltına kayıyor. Hem yol vermiş oluyor, hem de F\'nin pis rüzgarından çıkıp temiz havaya geçiyor.' },
+      { t: 8, title: 'Yan yana', text: 'A artık F\'nin yanında ve rüzgaraltında. Şimdi yan yanalar, o yüzden Kural 11 geçerli ve hak A\'ya geçti. Ama yeni hak kazanan tekne öbürüne kaçacak yer bırakır, buna Kural 15 diyoruz.' },
+      { t: 12, title: 'Özet', text: 'Arkadaysan öndekinin kıçına binme. Yanından geç, tercihen rüzgaraltından. Öndeysen rotanda devam et, arkadaki sana yol verir.' }
+    ],
+    addBoat: { pin: { x: 520, y: 640 }, middle: { x: 760, y: 650 }, committee: { x: 880, y: 600 } },
+    addBoatLabels: { pin: 'Aşağıda', middle: 'Arkada', committee: 'Yukarıda' }
+  });
+
+  // ---------- B4: Kural 13 ----------
+  S.push({
+    id: 'b4-rule13',
+    category: 'Kurallar', topic: 'Yol hakkı',
+    title: 'B4 · Kural 13: Tramola atan tekne yol verir',
+    summary: 'Tramola atan tekne, rüzgara karşı geçtiği andan orsa rotasına oturana kadar herkese yol verir. Başka teknenin hemen önüne tramola atarsan o tekne kaçmak zorunda kalır ve ceza sana yazılır.',
+    duration: 14,
+    baseSpeed: 30,
+    wind: 0,
+    boats: [
+      { id: 'H', name: 'Burnunun dibine', role: 'hata', color: '#e76f51',
+        start: { x: 170, y: 600, h: 45 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'port', dur: 4.35, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.65, turn: 1.8, note: 'Çok yakın tramola' }
+        ] },
+      { id: 'S', name: 'Sancak kontra', role: 'hak', color: '#2a9d8f',
+        start: { x: 430, y: 600, h: 315 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'starboard', dur: 5.0, turn: 0 },
+          { mode: 'heading', h: 350, dur: 2.8, turn: 0.8, note: 'Kaçmak zorunda kaldı' },
+          { mode: 'closehauled', tack: 'starboard', dur: 6.2, turn: 1.2 }
+        ] },
+      { id: 'D', name: 'Erken ve geniş', role: 'dogru', color: '#c77dff',
+        start: { x: 560, y: 600, h: 45 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'port', dur: 3.0, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 11, turn: 1.8, note: 'Geniş yerde tramola' }
+        ] },
+      { id: 'R', name: 'Sancak kontra', role: 'hak', color: '#1f77b4',
+        start: { x: 860, y: 600, h: 315 }, v0: 30,
+        segs: [{ mode: 'closehauled', tack: 'starboard', dur: 14, turn: 0 }] }
+    ],
+    steps: [
+      { t: 0, title: 'İki iskele tekne', text: 'Turuncu H ve mor D iskele kontrada. İkisi de sancak kontradaki bir teknenin önüne tramola atacak. Bakalım hangisi doğru yapıyor.' },
+      { t: 3, title: 'D erken tramola atıyor', text: 'D, mavi R\'ye daha çok uzakken tramola atıyor. Tramolası bittiğinde R\'nin önünde ve rüzgaraltında geniş bir yer var.' },
+      { t: 4.4, title: 'H çok yakın', text: 'H ise yeşil S\'nin burnunun dibine tramola atıyor. Tramola atan tekne, orsa rotasına oturana kadar herkese yol verir. Buna Kural 13 diyoruz.' },
+      { t: 6, title: 'S kaçmak zorunda', text: 'H tramola atarken yavaşladı ve S\'nin önünde kaldı. S çarpmamak için orsa edip kaçıyor. Bu yüzden H kuralı çiğnedi ve ceza turu atması gerekir.' },
+      { t: 10, title: 'Özet', text: 'Bir teknenin önüne tramola atacaksan erken at ve en az iki boy yer bırak. Tramolanı bitirip hızlanana kadar o tekne sana yaklaşmamalı.' }
+    ],
+    addBoat: { pin: { x: 300, y: 640 }, middle: { x: 520, y: 650 }, committee: { x: 760, y: 640 } }
+  });
+
+  // ---------- B6: Kural 15 ve 16 ----------
+  S.push({
+    id: 'b6-rule15-16',
+    category: 'Kurallar', topic: 'Yol hakkı',
+    title: 'B6 · Kural 16: Hak sahibi de kaçacak yer bırakır',
+    summary: 'Hak sahibi tekne rotasını değiştirirse öbür tekneye kaçacak yer bırakır. İskele tekne arkadan geçmeye çalışırken sancak tekne bordalayıp onun yolunu kesemez. Yeni hak kazanan tekne de öbürüne kaçacak zaman verir.',
+    duration: 13,
+    baseSpeed: 30,
+    wind: 0,
+    boats: [
+      { id: 'S', name: 'Sancak · yolu kesiyor', role: 'hata', color: '#e76f51',
+        start: { x: 680, y: 560, h: 315 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'starboard', dur: 4.4, turn: 0 },
+          { mode: 'heading', h: 255, dur: 2.2, turn: 1.0, note: 'Bordalayıp yolunu kesiyor' },
+          { mode: 'closehauled', tack: 'starboard', dur: 6.4, turn: 1.4 }
+        ] },
+      { id: 'P', name: 'İskele · arkadan geçiyor', role: 'yol', color: '#2a9d8f',
+        start: { x: 340, y: 560, h: 45 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'port', dur: 3.6, turn: 0 },
+          { mode: 'heading', h: 100, dur: 1.4, turn: 1.0, note: 'Arkasından geçecek' },
+          { mode: 'heading', h: 160, dur: 2.2, turn: 0.9, note: 'Kaçmak zorunda kaldı' },
+          { mode: 'closehauled', tack: 'port', dur: 5.8, turn: 1.6 }
+        ] },
+      GF('1', 880, 640, 'starboard', 13), GF('2', 300, 690, 'starboard', 13)
+    ],
+    steps: [
+      { t: 0, title: 'Kesişen iki tekne', text: 'Yeşil P iskele kontrada, turuncu S sancak kontrada. Kural 10 der ki iskele kontradaki P yol verir.' },
+      { t: 3.6, title: 'P arkadan geçecek', text: 'P erken davranıp bordalıyor ve S\'nin arkasından geçmeye başlıyor. Doğru yapıyor.' },
+      { t: 4.6, title: 'S yolunu kesiyor', text: 'Ama S de bordalayıp P\'nin gittiği yere dönüyor. P\'yi kaçırmamak, yarışta geride bırakmak istiyor.' },
+      { t: 5.6, title: 'Kural 16', text: 'Hak sahibi tekne rotasını değiştirirse öbür tekneye kaçacak yer bırakır. Buna Kural 16 diyoruz. P zor kaçtı, bu yüzden kuralı çiğneyen S oldu.' },
+      { t: 8.5, title: 'Kural 15', text: 'Bir de Kural 15 var. Tramola atıp ya da arkadan gelip yeni hak kazanan tekne, öbürüne kaçması için zaman verir. Yani hak senin olsa bile rakibini sıkıştırmak için birden dönemezsin.' },
+      { t: 11, title: 'Özet', text: 'Hak sende olsa bile rotanı yavaş değiştir ve rakibine kaçacak yer bırak. Hak kazandığın an rakibin hemen kaçamayabilir, ona zaman ver.' }
+    ],
+    addBoat: { pin: { x: 300, y: 640 }, middle: { x: 520, y: 650 }, committee: { x: 760, y: 640 } }
+  });
+
+  // ---------- B11: Ceza turu ----------
+  S.push({
+    id: 'b11-penalty-turns',
+    category: 'Kurallar', topic: 'Ceza ve geri dönüş',
+    title: 'B11 · Ceza turu: bir tur mu, iki tur mu?',
+    summary: 'Şamandıraya değen tekne bir tur ceza atar (Kural 31). Başka bir tekneye karşı yol hakkı kuralını çiğneyen tekne iki tur atar (Kural 44). Önce diğer teknelerden uzaklaş, hemen at; tur atarken herkese yol ver.',
+    duration: 20,
+    baseSpeed: 30,
+    wind: 0,
+    marks: [{ x: 330, y: 270, label: 'Şamandıra', zone: false, soft: true }],
+    boats: [
+      { id: 'T', name: 'Şamandıraya değdi', role: 'hata', color: '#e76f51',
+        start: { x: 448, y: 369, h: 315 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'starboard', dur: 7, turn: 0, note: 'Şamandıraya değdi' },
+          { mode: 'heading', h: 225, dur: 2.2, turn: 1.6 },
+          { mode: 'run', tack: 'starboard', dur: 1.2, turn: 0.6 },
+          ...fullTurn(210, 'Bir tur ceza'),
+          { mode: 'run', tack: 'starboard', dur: 5.8, turn: 0.4 }
+        ] },
+      { id: 'S', name: 'Sancak kontra', role: 'hak', color: '#2a9d8f',
+        start: { x: 820, y: 620, h: 315 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'starboard', dur: 4.7, turn: 0 },
+          { mode: 'heading', h: 350, dur: 1.9, turn: 0.6, note: 'Kaçmak zorunda kaldı' },
+          { mode: 'closehauled', tack: 'starboard', dur: 13.4, turn: 1.0 }
+        ] },
+      { id: 'P', name: 'Geç kaldı', role: 'hata', color: '#c77dff',
+        start: { x: 560, y: 620, h: 45 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'port', dur: 4.3, turn: 0 },
+          { mode: 'heading', h: 115, dur: 1.8, turn: 0.7, note: 'Son anda kaçtı' },
+          { mode: 'closehauled', tack: 'port', dur: 2.4, turn: 1.0 },
+          ...fullTurn(45, 'İki tur ceza'), ...fullTurn(45),
+          { mode: 'closehauled', tack: 'port', dur: 3.9, turn: 0.4 }
+        ] }
+    ],
+    steps: [
+      { t: 0, title: 'İki ayrı olay', text: 'Kuralı çiğneyen tekne ceza turu atarak yarışa devam edebilir. Solda turuncu T şamandırayı dönüyor. Sağda iskele kontradaki mor P, sancak kontradaki yeşil S\'ye doğru gidiyor.' },
+      { t: 5.2, title: 'T şamandıraya değdi', text: 'T şamandıraya çok yakından geçti ve teknesiyle ona değdi. Şamandıraya değmek yasak, buna Kural 31 diyoruz.' },
+      { t: 5.8, title: 'P geç kaldı', text: 'P yol vermesi gerekirken son ana kadar bekledi. S çarpmamak için orsa etmek zorunda kaldı ve protesto diye bağırdı. P, Kural 10\'u çiğnedi.' },
+      { t: 8.7, title: 'İki tur', text: 'Başka bir tekneye karşı kural çiğneyen tekne iki tur atar. Buna Kural 44 diyoruz. P, S\'den uzaklaştı ve hemen arka arkaya iki tur atmaya başladı.' },
+      { t: 10.5, title: 'Bir tur', text: 'Şamandıraya değen tekne ise bir tur atar. T şamandıradan biraz uzaklaşıp hemen tam bir tur atıyor. Bir turun içinde bir tramola ve bir kavança vardır.' },
+      { t: 14.5, title: 'Tur atarken yol ver', text: 'Ceza turu atan tekne herkese yol verir. Yanında başka tekne varsa önce açık bir yere çık, sonra turunu at.' },
+      { t: 17.5, title: 'Özet', text: 'Şamandıraya değersen bir tur, başka tekneye karşı kural çiğnersen iki tur. Bekleme: uzaklaş, hemen at, kimseye engel olma.' }
+    ],
+    addBoat: { pin: { x: 520, y: 650 }, middle: { x: 700, y: 650 }, committee: { x: 900, y: 640 } }
+  });
+
+  // ---------- A13: Erken çıktın, geri dön ----------
+  S.push({
+    id: 'a13-ocs-return',
+    category: 'Kurallar', topic: 'Ceza ve geri dönüş',
+    title: 'A13 · Erken çıktın: geri dön, yeniden start al',
+    summary: 'Start işaretinde burnun start hattının önündeyse erken çıkmışsındır. Hakem botu X bayrağını çeker. Geri dönüp tamamen hattın gerisine geçer, sonra yeniden start alırsın. Geri dönerken start alan herkese yol verirsin (Kural 22).',
+    duration: 26,
+    baseSpeed: 32,
+    wind: 0,
+    line: { pin: { x: 230, y: 440 }, boat: { x: 750, y: 440 } },
+    startAt: 10,
+    recall: { from: 10, to: 14.2 },
+    committeeLabel: 'right',
+    boats: [
+      { id: 'E', name: 'Erken çıkan', role: 'hata', color: '#e76f51',
+        start: { x: 410, y: 466, h: 330 }, v0: 2,
+        segs: [
+          { mode: 'hold', h: 330, dur: 6.6, speed: 0.05, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 4.2, turn: 0.8, note: 'Erken çıktı' },
+          { mode: 'heading', h: 170, dur: 3.0, turn: 1.6, note: 'Geri dönüyor' },
+          { mode: 'heading', h: 320, dur: 1.8, turn: 1.6 },
+          { mode: 'closehauled', tack: 'starboard', dur: 10.4, turn: 0.6, note: 'Yeniden start' }
+        ] },
+      { id: 'D', name: 'Zamanında', role: 'dogru', color: '#2a9d8f',
+        start: { x: 490, y: 476, h: 330 }, v0: 2,
+        segs: [
+          { mode: 'hold', h: 330, dur: 8.0, speed: 0.05, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 18.0, turn: 0.8 }
+        ] }
+    ],
+    crowdLife: { gap: 40 },
+    crowd: [{ slot: 0.6 }, { slot: 0.7 }, { slot: 0.8 }, { slot: 0.9 }, { slot: 0.65, row: 1 }, { slot: 0.85, row: 1 }],
+    steps: [
+      { t: 0, title: 'Starta 10 saniye', text: 'Filo start hattının gerisinde bekliyor. Hazırlık bayrağı P bayrağı: erken çıkan geri dönüp yeniden geçer. Turuncu E pin tarafında, yeşil D ortada.' },
+      { t: 6.6, title: 'E erken doldurdu', text: 'E yelkenini erken doldurdu ve çok hızlandı. D ise biraz daha bekliyor.' },
+      { t: 10, title: 'Start: X bayrağı', text: 'Start işareti verildiğinde E\'nin burnu start hattının önündeydi. Hakem botu X bayrağını çekip bir kez daha düdük çaldı. Bu bayrak, erken çıkan tekne var demek.' },
+      { t: 11.5, title: 'E geri dönüyor', text: 'Erken çıktığını anlayan tekne hemen geri döner ve tamamen start hattının gerisine geçer. E yanında boş yer olduğu için pin tarafından geri dönüyor.' },
+      { t: 12.6, title: 'Herkese yol ver', text: 'Geri dönen tekne, start alan bütün teknelere yol verir. Buna Kural 22 diyoruz. Filonun içinden geri dönmeye çalışma, boş tarafa git.' },
+      { t: 14.2, title: 'Tamamen geride', text: 'E artık tamamen start hattının gerisinde, hakem botu da X bayrağını indirdi. Şimdi E yeniden start alabilir.' },
+      { t: 17.2, title: 'Yeniden start', text: 'E start hattını yeniden geçti ve artık yarışta. Ama bu arada filo çok uzaklaştı.' },
+      { t: 21, title: 'Özet', text: 'E birkaç saniye önce çıktı, ama sonunda herkesin gerisinde kaldı. Emin değilsen yarım boy geride bekle. Erken çıktıysan beklemeden hemen dön.' }
+    ],
+    addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
+    startSlots: { pin: [0.35], middle: [0.5], committee: [0.9] },
+    expectEarly: ['E']
+  });
+
+  // ---------- E4: Bitiş hattı ----------
+  S.push({
+    id: 'e4-finish-line',
+    category: 'Kurallar', topic: 'Bitiş',
+    title: 'E4 · Bitiş hattı: yakın uca git',
+    summary: 'Bitiş hattı da start hattı gibi rüzgara tam dik değildir. Rüzgaraltında kalan uç sana daha yakındır, oradan bitir. Son boyda rüzgara dönüp süzülerek geç; teknenin herhangi bir yeri hattı geçtiği an bitirmiş olursun.',
+    duration: 15,
+    baseSpeed: 30,
+    wind: 0,
+    line: { pin: { x: 260, y: 320 }, boat: { x: 740, y: 180 }, finish: true },
+    rungs: { boat: 'D', from: 1, to: 6.4 },
+    boats: [
+      { id: 'D', name: 'Yakın uç', role: 'dogru', color: '#2a9d8f',
+        start: { x: 520, y: 470, h: 315 }, v0: 30,
+        segs: [
+          { mode: 'closehauled', tack: 'starboard', dur: 6.4, turn: 0 },
+          { mode: 'heading', h: 0, dur: 2.2, turn: 0.6, note: 'Rüzgara dön, süzül' },
+          { mode: 'heading', h: 285, dur: 6.4, turn: 1.6, note: 'Bitirdi, uzaklaşıyor' }
+        ] },
+      { id: 'Y', name: 'Uzak uç', role: 'hata', color: '#e76f51',
+        start: { x: 880, y: 470, h: 315 }, v0: 30,
+        segs: [{ mode: 'closehauled', tack: 'starboard', dur: 15, turn: 0 }] },
+      GF('1', 760, 570, 'starboard', 15)
+    ],
+    steps: [
+      { t: 0, title: 'Bitişe geliyoruz', text: 'Son ayaktayız ve bitiş hattı önümüzde. Bir ucunda hakem botu, öbür ucunda bitiş şamandırası var. Yeşil D ile turuncu Y aynı hızla gidiyor ve merdivende aynı basamakta.' },
+      { t: 2, title: 'Hangi uç yakın?', text: 'Bitiş hattı da rüzgara tam dik değil. Şamandıra ucu rüzgaraltında kalıyor, yani sana daha yakın. Starttaki avantajlı ucun tersi gibi düşün: bitişte rüzgaraltındaki uç kazandırır.' },
+      { t: 4.5, title: 'D yakın uca gidiyor', text: 'D bitiş şamandırasına doğru gidiyor. Y ise uzaktaki hakem botu ucuna gidiyor.' },
+      { t: 6.4, title: 'Rüzgara dön, süzül', text: 'D bitişe bir boy kala burnunu rüzgara çeviriyor ve süzülerek geçiyor. Böylece burnu bitiş hattına daha çabuk varıyor.' },
+      { t: 7.8, title: 'D bitirdi', text: 'Teknenin herhangi bir yeri bitiş hattını geçtiği an yarışı bitirmiş olursun. D bitirdi, Y ise hâlâ yolda.' },
+      { t: 11.8, title: 'Özet', text: 'Y, D ile aynı hızda gitti ama iki boy geride bitirdi. Bitişe gelirken iki uca da bak, yakın uca git. Bitirince hattan uzaklaş, arkadan gelenlere engel olma.' }
+    ],
+    addBoat: { pin: { x: 520, y: 640 }, middle: { x: 700, y: 650 }, committee: { x: 900, y: 640 } },
+    addBoatLabels: { pin: 'Solda', middle: 'Ortada', committee: 'Sağda' }
+  });
+
   // ---------- E1: geniş gir, dar çık ----------
   S.push({
     id: 'e1-wide-in-tight-out',
@@ -2348,7 +2640,14 @@
     ['d4-gate-choice', 'Şamandıra', 'Pupa şamandırası ve kapı', 'Pupa kapısı: boş şamandırayı seç', 'Herkes bir şamandıraya yığılırsa sen boş olanı dön.'],
     // Kurallar
     ['b1-rule10', 'Kurallar', 'Yol hakkı', 'Kural 10: iskele kontra yol verir', 'Kesişirken iskele kontradaki tekne yol verir: arkadan geç ya da tramola at.'],
+    ['b2-rule11', 'Kurallar', 'Yol hakkı', 'Kural 11: rüzgarüstündeki yol verir', 'Aynı kontrada yan yanaysanız yukarıdaki tekne uzak durur.'],
+    ['b3-rule12', 'Kurallar', 'Yol hakkı', 'Kural 12: arkadaki yol verir', 'Arkadaysan öndekinin kıçına binme; yanından, rüzgaraltından geç.'],
+    ['b4-rule13', 'Kurallar', 'Yol hakkı', 'Kural 13: tramola atan yol verir', 'Bir teknenin önüne tramola atacaksan erken at, geniş yer bırak.'],
+    ['b6-rule15-16', 'Kurallar', 'Yol hakkı', 'Kural 15 ve 16: hak sahibi de yer bırakır', 'Hak sende olsa bile rotanı birden değiştirip rakibinin yolunu kesemezsin.'],
     ['b8-rule18', 'Kurallar', 'Şamandıra', 'Kural 18: şamandıra yeri', 'Bölgeye girerken içte bindirmesi olan tekne dönüş yeri kazanır.'],
+    ['b11-penalty-turns', 'Kurallar', 'Ceza ve geri dönüş', 'Ceza turu: bir tur mu, iki tur mu?', 'Şamandıraya değersen bir tur, tekneye karşı kural çiğnersen iki tur.'],
+    ['a13-ocs-return', 'Kurallar', 'Ceza ve geri dönüş', 'Erken çıktın: geri dön', 'X bayrağı çekildiyse hemen dön, hattın gerisine geç, herkese yol ver.'],
+    ['e4-finish-line', 'Kurallar', 'Bitiş', 'Bitiş hattı: yakın uca git', 'Rüzgaraltındaki uç daha yakındır; son boyda rüzgara dönüp süzül.'],
     // Teknik
     ['it1-vang-strong', 'Teknik', 'Palanga', 'Pupaya dönmeden palangayı al', 'Şamandıradan önce: iskotayı al, bumbayı bastır, palangayı al.'],
     ['it1b-vang-light', 'Teknik', 'Palanga', 'Hafif havada palanga', 'Hafif havada palangayı yalnız boşluğu alacak kadar çek.'],
@@ -2378,6 +2677,13 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-11-29', id: 'b2-rule11' },
+    { t: '2026-11-29', id: 'b3-rule12' },
+    { t: '2026-11-29', id: 'b4-rule13' },
+    { t: '2026-11-29', id: 'b6-rule15-16' },
+    { t: '2026-11-29', id: 'b11-penalty-turns' },
+    { t: '2026-11-29', id: 'a13-ocs-return' },
+    { t: '2026-11-29', id: 'e4-finish-line' },
     { t: '2026-11-29', k: 'sozluk', ad: 'Sözlük', metin: 'Ders metninde altı noktalı bir terime dokun: kısa açıklama ve çizim açılır.', git: '#sozluk' },
     { t: '2026-11-29', k: 'yaris-beta', ad: 'Yarışlar beta’da', metin: 'Antrenman yarışı ve Canlı yarış deneme sürümünde. Bir aksilik görürsen haber ver.', git: 'sim.html' },
     { t: '2026-11-28', k: 'taktik-kacis', ad: 'Taktik oluştur: tekneler yol veriyor', metin: 'Yol vermesi gereken tekne kendiliğinden kaçar, kuralı da yazar.', git: 'taktik.html' },

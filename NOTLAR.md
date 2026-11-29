@@ -4,6 +4,7 @@
 > Kısa ve güncel tut: eskiyen maddeleri sil, tarih ver.
 
 ## Güncel durum (2026-11-14)
+- **Kurallar grubu doldu (kullanıcı 2026-11-29):** 7 yeni ders, KATALOG'da K2-K9: Kural 11 `b2-rule11`, Kural 12 `b3-rule12`, Kural 13 `b4-rule13`, Kural 15 ve 16 `b6-rule15-16` (Yol hakkı), ceza turu `b11-penalty-turns` ve erken çıkış `a13-ocs-return` (Ceza ve geri dönüş), bitiş hattı `e4-finish-line` (Bitiş). Hepsi Yeni eklenenler'de. Yeni senaryo alanları: `marks[].soft` (engel değil, tekne değebilir), `line.finish` (bitiş hattı çizimi, `startAt` yok), `recall: {from, to}` (X bayrağı). Ceza: RRS 2025-2028'de Bölüm 2 ihlali iki tur, şamandıraya değme bir tur (simülatör de iki tur).
 - **Sözlük (kullanıcı 2026-11-29):** senaryo adım metninde ve özette yelken terimleri noktalı altı çizili (`js/glossary.js` → `SailGloss.mark`, her terim bir metinde bir kez). Dokununca kısa açıklama + İngilizcesi + küçük SVG çizim (rüzgar hep yukarıdan) açılır; "Tüm sözlük" ve Ayarlar → Yardım → Sözlük tüm listeyi aranabilir açar; `index.html#sozluk` doğrudan açar (Yeni eklenenler kartı). 50 terim: seyirler, manevralar, kontralar, start (pin, hakem botu, boşluk, hat yayı, bayraklar), donanım (iskota, palanga, bumba, salma), Kural 10-22. Yeni terim: `TERMS`'e `{k, ad, en, p:[desen], m, d}`; desen küçük harf kök, ekler serbest; uzun desen önce eşleşir.
 - **Yarışlar beta + ana sayfa üst alanı (kullanıcı 2026-11-29):** Antrenman yarışı, Canlı yarış (kart + pencere başlığı), Simülatör ve Yarışlar sayfa başlıklarında limon çerçeveli **Beta** rozeti (`.beta`, style.css sonu); Yeni eklenenler'de "Yarışlar beta'da" duyuru kartı (`YENILER` `yaris-beta`, sim.html'e gider). Beta kalkınca: `.beta` span'larını sil (index/sim/havuz). Üst alan: ana sayfa içeriği üst çubukla aynı kenar boşluğunda (16 px; telefonda 10 px), logo ile öne çıkan kartın sol kenarı, hesap simgesi ile sağ kenarı hizalı; geniş ekranda içerik 1480 px'e kadar. Öne çıkan alan alçaldı (clamp 280-370, iPad dikey 300, yatay telefon 220), çizim %56 genişlikte. Yatay telefonda "TAKTİK OLUŞTUR" tek satır (eskiden iki satıra kırılıp düğmeyi kesiyordu).
 - **Yeni eklenenler (kullanıcı 2026-11-28):** ana sayfada üç iş kartının altında, satırların en üstünde **Yeni eklenenler** satırı (yeni senaryolar + özellik kartları) ve her listede limon **Yeni** rozeti; öne çıkan alan önce yeni senaryoları gösterir. **Tamam ✕** → o an görünenler görüldü (kişiye göre, localStorage `ps.yeni.v1`), satır kalkar, sonra eski düzen (izlenmeyenler başta). İzlenen senaryo yeni sayılmaz; 30 günden eski satır kendiliğinden düşer. Veri: `scenarios.js` → `YENILER` (`{t, id}` senaryo, `{t, k, ad, metin, git}` özellik).
@@ -165,6 +166,7 @@
 - [ ] **Kullanıcı senaryoları (sonraki aşama):** Firebase Auth + Firestore, link ile paylaşım, Firebase Hosting. Simülatör yarış kayıtları için biçim hazır: `SailRecords` girdisi (`setup` + `ops` + `summary`) aynen Firestore belgesi olabilir.
 
 ## Kararlar
+- 2026-11-29 · Kurallar grubu alt başlıkları: Yol hakkı · Şamandıra · Ceza ve geri dönüş · Bitiş. Erken çıkış ve bitiş hattı dersleri Taktik değil Kurallar grubunda (koordinatör listesi). Ceza turu sayıları RRS 2025-2028 K44.1/K31'e göre (iki tur / bir tur); geri dönen ve tur atan tekne yol verir: Kural 22.
 - 2026-11-28 · Taktik oluştur'da yol vermesi gereken tekne kendiliğinden kaçar (varsayılan); yalnız "Yol vermez" işaretli tekne kaçmaz. Tramola ile kaçış yok, basit tutuldu (kullanıcı: "bu kadar çok karıştırma, sadece üst üste geçmesin").
 - 2026-11-28 · Taktik oluştur'da kayıt yalnız Kaydet ile (kullanıcı); kaydedilmemiş hâl cihazda taslak. Önizleme sayfa değiştirmez, oynatıcı taktik.html içinde önceden yüklü çerçevede (`index.html?izle=onizle`). Oynatıcıyı başka sayfalara gömmek gerekirse aynı yol kullanılır.
 - 2026-11-28 · **Önceki/sonraki senaryo yine üst çubukta (kullanıcı):** senaryo açıkken doğrudan sıradakine geçebilmeli. Üst çubuk: Geri · ‹ ad › · Ayarlar (‹ › başlıkla tek parça, 44 px, alçak ekranda 40 px). Ayarlar penceresindeki önceki/sonraki kutuları kaldırıldı. Sıra = seçici/KATALOG sırası (kategori → konu), kilitliler atlanır; Shift+→/← klavyede de çalışır. Senaryo açıkken başka senaryoya geçiş (‹ ›, seçici) `goHash` ile adresi değiştirir (replaceState), geçmişe kayıt eklemez; Geri her zaman tek dokunuşla ana sayfaya döner.
@@ -292,6 +294,13 @@
 | İA2c | `ia2c-pick-gap` | ✅ | İA2b'nin alt senaryosu (2026-11-12): rüzgar 5° (hakem botu ucu avantajlı), 7 tekne, üç boşluk: pin yanında DAR (2-3), ortada GENİŞ (4-5), hakem botu tarafında GENİŞ avantajlı (6-7); `gaps` katmanı. S 2 dk kala bakar (`clockScale: 4`), filonun altından avantajlı boşluğa gider, 7'nin hemen rüzgaraltına sokulur (~45 px). D 1 dk kala bakar, dar boşluğa sıkışır; startta komşuları K11/K14 ile yer açar. Sonraki varyant fikirleri: "İA2b ailesi fikir listesi". | İA2b, A1, A5 |
 | B1 | `b1-rule10` | ✅ | Tek tekne bordalama. Fikir: lee-bow varyantı. | B2 |
 | B8 | `b8-rule18` | ✅ | Zone + bindirme. 2026-11-22: gri filo dizisi (`fleetTrain`): I'nın önünde 2, arkasında 3, O'nun arkasında 2 tekne aynı layline'dan. Fikir: 18.3 zone içinde tramola varyantı. | B9 |
+| B2 | `b2-rule11` | ✅ | 2026-11-29: L orsa eder (340°), W de orsa edip uzak durur; K16 notu. 2 gri filo. Fikir: K17 (arkadan gelip rüzgaraltında bindiren uygun rotadan yukarı çıkamaz). | B3, B6 |
+| B3 | `b3-rule12` | ✅ | 2026-11-29: A sağanakla hızlı (`speed` 1.25, `noShadow`), kıça binmeden rüzgaraltından geçer; K15 notu. | B2 |
+| B4 | `b4-rule13` | ✅ | 2026-11-29: iki çift yan yana: H çok yakın tramola (hata, S orsa eder), D geniş yerde tramola. | C4 |
+| B6 | `b6-rule15-16` | ✅ | 2026-11-29: S bordalayıp arkadan geçen P'nin yolunu keser (K16 hatası); K15 metinde. Fikir: K15'i ayrı sahneyle göster. | C4, B2 |
+| B11 | `b11-penalty-turns` | ✅ | 2026-11-29: T şamandıraya değer (`soft` şamandıra) → bir tur; P geç kaçar → iki tur. Turlar `fullTurn` (4 × 90° heading). Fikir: bitişte cezasız geçme. | E2 |
+| A13 | `a13-ocs-return` | ✅ | 2026-11-29: P bayrağı, X bayrağı (`recall`), E pin tarafından döner, tamamen geride, yeniden start. Fikir: I bayrağında uçtan dolaşma. | A12, İA13 |
+| E4 | `e4-finish-line` | ✅ | 2026-11-29: `line.finish`; D yakın (rüzgaraltı) uçta rüzgara dönüp süzülür, Y uzak uçta ~2 boy geride. Merdiven 6,4 sn'ye kadar. | A1 |
 | C1 | `c1-header-tack` | ✅ | Salınımlı rüzgar. 2026-11-23: gri filo, 2 tekne T gibi tramola atar, 3 tekne K gibi devam eder. Fikir: pusula okuması katmanı. | C2, C3 |
 | A9 | `a9-clear-air-tack` | ✅ | 2026-11-23. İkinci sırada pis hava, X t≈8.5'te tramola, 9-10'un kıçından sağa; `shadowLen: 150`. Fark sonunda ~0,9 boy (rungs). Fikir: X'in sağında da tekne olan varyant (önce bordala, sonra tramola). | A9b, C1 |
 | A9b | `a9b-foot-out` | ✅ | 2026-11-23. Tramola yolu gri 1/2 ile kapalı; S bordalayıp 4-5 arasındaki boşluğa kayar, H sıkıştırır; varsayılan gölge (uzun gölgede boşluk da kirli kalıyordu). Fark ~1,4 boy. Fikir: güvenli rüzgaraltı (safe leeward) dersi (motorda backwind yok). | A9 |
@@ -414,9 +423,14 @@
 | Ş1-Ş3 | E2, E1, D4 | ✅ | Filo var, sorun yok. Not: Ş1'de şamandıra yazısını tekneler örtüyor (motor yazısı, dokunulmadı). |
 | K1 | `b1-rule10` | ✅ | Tekneler alt kenardaydı, 45 px yukarı. İki teknelik temel kural dersi olarak kaldı. |
 | K2 | `b8-rule18` | ✅ | Şamandıra ve bölge üst çubuğun altında kalıyordu, sahne 82 px aşağı. |
+| K2-K9 (yeni) | B2, B3, B4, B6, B11, A13, E4 | ✅ | 2026-11-29 yeni dersler listeye göre yapıldı (K2 artık Kural 11; Kural 18 K6 oldu). |
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+### 2026-11-29 · Kurallar grubuna yeni dersler
+- Kullanıcı (fikir listesinden 2): Kurallar grubunu doldur. Kural 11, 12, 13, 15/16, ceza turu, erken çıkınca geri dönüş, bitiş hattı.
+- Yapılan: bkz. Güncel durum "Kurallar grubu doldu". Motor: `soft` şamandıra; arayüz: bitiş hattı yazıları, X bayrağı. Her ders node'da simüle edildi (çakışma yok, en yakın çift ≥34 px), `check-scenarios` temiz, masaüstü 1400×800 ve telefon 844×390 ekran görüntüsü.
+- Yarım kalan / fikir: K17, K14 (temas önleme), K19/20 (engel), K42; I bayrağıyla uçtan dolaşarak dönüş; bitişte ceza.
 ### 2026-11-29 · Yelken terimleri sözlüğü
 - Yapılan: `src/js/glossary.js` (50 terim, açıklama + çizim), metinde dokununca açılan kart, aranabilir tüm sözlük (Ayarlar → Yardım), `#sozluk`, YENILER kartı. Masaüstü/iPad yatay-dikey/telefon yatay ekran görüntüsüyle kontrol edildi.
 - Sonraki fikirler: taktik oluştur notlarında ve simülatör olay listesinde de işaretleme; çizimleri hareketli yapmak; terime sesli okuma.

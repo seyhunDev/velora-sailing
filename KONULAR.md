@@ -21,16 +21,16 @@ Durum sütunu: ✅ animasyon hazır · 🔜 sırada · ⬜ planlandı
 | # | Konu | Animasyonda ne gösterilecek | Durum |
 |---|------|-----------------------------|-------|
 | B1 | Kural 10 – Zıt kontralar: iskele sancağa yol verir | Kesişen iki tekne; iskele kontralı tekne bordalayarak (duck) arkasından geçer veya tramola atar. | ✅ |
-| B2 | Kural 11 – Aynı kontra, bindirmeli: rüzgarüstü yol verir | Rüzgaraltı teknenin orsa etmesi, rüzgarüstünün kaçınması. | 🔜 |
-| B3 | Kural 12 – Aynı kontra, bindirmesiz: arkadaki yol verir | Arkadan gelen tekne öndekine çarpamaz. | ⬜ |
-| B4 | Kural 13 – Tramola atarken yol ver | Tramola tamamlanana kadar hak yok. | ⬜ |
+| B2 | Kural 11 – Aynı kontra, bindirmeli: rüzgarüstü yol verir | Rüzgaraltı teknenin orsa etmesi, rüzgarüstünün kaçınması (`b2-rule11`, K16 notuyla). | ✅ |
+| B3 | Kural 12 – Aynı kontra, bindirmesiz: arkadaki yol verir | Arkadan gelen tekne öndekine çarpamaz; rüzgaraltından geçer, K15 notu (`b3-rule12`). | ✅ |
+| B4 | Kural 13 – Tramola atarken yol ver | Tramola tamamlanana kadar hak yok; çok yakın (hata) ve geniş tramola (`b4-rule13`). | ✅ |
 | B5 | Kural 14 – Teması önleme | Hak sahibi tekne de son anda kaçınmak zorunda. | ⬜ |
-| B6 | Kural 15/16 – Yeni hak kazanınca yer ver, rota değiştirirken yer ver | Lee-bow tramola sonrası diğer tekneye kaçınma fırsatı. | ✅ (C4 içinde) |
+| B6 | Kural 15/16 – Yeni hak kazanınca yer ver, rota değiştirirken yer ver | Lee-bow tramola sonrası diğer tekneye kaçınma fırsatı (C4). Ayrı ders: sancak tekne bordalayıp arkadan geçen iskelenin yolunu keser (`b6-rule15-16`). | ✅ |
 | B7 | Kural 17 – Rüzgaraltından bindirme kuran teknenin orsa sınırı | "Uygun rota" üstüne çıkamaz. | ⬜ |
 | B8 | Kural 18 – Şamandıra yeri (zone, bindirme, 3 tekne boyu) | Zone'a girerken bindirme varsa içteki tekneye yer verilir. 2025-28 değişikliği: zone'a ilk giren tekne. | ✅ |
 | B9 | Kural 18.3 – Zone içinde tramola | Zone içinde tramola atan tekne şamandıra yeri isteyemez. (E2 içinde gösterildi.) | ✅ (E2) |
 | B10 | Kural 19/20 – Engel ve "yer istiyorum" (room to tack) | Kıyı / demirli tekne önünde seslenme. | ⬜ |
-| B11 | Kural 31 / 44 – Şamandıraya temas, tek tur ceza, iki tur ceza | Ceza turu animasyonu. | ⬜ |
+| B11 | Kural 31 / 44 – Şamandıraya temas, tek tur ceza, iki tur ceza | Şamandıraya değen bir tur, K10 ihlali iki tur (RRS 2025-2028 K44.1); tur atan yol verir (`b11-penalty-turns`). | ✅ |
 | B12 | Kural 42 – İtme/pompalama yasağı (temel) | Hangi hareketler yasak. | ⬜ |
 
 # II. TAKTİK
@@ -52,7 +52,7 @@ Durum sütunu: ✅ animasyon hazır · 🔜 sırada · ⬜ planlandı
 | A9c | Start sonrası rüzgar çekerse | Pin'den çıktın, rüzgar çekti (seni şamandıraya yaklaştırıyor): tramola atma, devam et; rüzgar açınca ilk fırsatta tramola (`a9c-lift-hold`). HATA: rüzgar çekerken tramola atan şamandıradan uzaklaşır. | ✅ |
 | A11 | Yaklaşma rotaları: Vanderbilt ve "dip" | Uzaklaş–dön–geri (zamanla ölçülmüş), hattın rüzgarüstünden inip (dip start, yalnızca I bayrağı yokken) yer alma. | ⬜ |
 | A12 | Start sinyalleri ve bayraklar | P / I / U / siyah bayrak ve son 1 dakika kuralı; burnu çizgide olan tekne (UFD); geri çekilme (K22.3). 5-4-1-0 sırası ve AP/Birinci Tekrar bayrakları ayrıca eklenecek. | ✅ |
-| A13 | OCS düzeltme | Çizginin uçlarından dolaşma (I bayrağı), çizgiyi geri geçme (P bayrağı); kaybedilen süre. | ⬜ |
+| A13 | OCS düzeltme | P bayrağında X bayrağı, geri dönüş, K22 yol ver, kaybedilen süre (`a13-ocs-return`, Kurallar grubunda). I bayrağıyla uçtan dolaşma henüz yok. | ✅ |
 | A14 | Akıntı etkisi | Akıntı hatta doğru / hattan uzağa: bekleme mesafesi ve hızlanma zamanı değişir. | ⬜ |
 | A15 | Kalabalıkta pozisyon ve sıra | Birinci sıra vs ikinci sıra; ikinci sıranın gölgede kalması; "kötü start"tan kurtulma: erken tramola. | ⬜ |
 | A16 | İleri: geniş hat, pin avantajlı, pin'de karmaşa | 8-10 tekne; layline altında kalanlar, pin'de tramola (K13→K10), rüzgaraltı orsa hakkı, pin'e temas (K31), 2. sıra. | 🔜 |
@@ -86,7 +86,7 @@ Durum sütunu: ✅ animasyon hazır · 🔜 sırada · ⬜ planlandı
 | E1 | Geniş gir – dar çık (wide in, tight out) | Doğru ve yanlış dönüş yayları. | ✅ |
 | E2 | Orsa şamandırasına starboard layline'dan yaklaşma | Kalabalıkta sancak layline'ın değeri. E2: 6 teknelik sıra, D erken layline'a girer; P bölgede tramola atar (K18.3, K15), protesto, iki tur ceza. | ✅ |
 | E3 | Offset / gate (kapı) şamandırası seçimi | Hangi kapı ucu rüzgara yakın? D4'te kalabalık/boş kapı seçimi var; rüzgara yakın uç varyantı eksik. | ✅ (D4 içinde) |
-| E4 | Finiş çizgisi: avantajlı uç | Starttaki mantığın tersi. | ⬜ |
+| E4 | Finiş çizgisi: avantajlı uç | Rüzgaraltındaki uç yakın; son boyda rüzgara dön, süzül (`e4-finish-line`, Kurallar grubunda). | ✅ |
 
 ## F. Parkur Bilgisi
 

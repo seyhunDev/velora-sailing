@@ -92,11 +92,12 @@
       const { pin, boat: cb } = scn.line;
       fixed.push([{ x: pin.x, y: pin.y }, { x: pin.x, y: pin.y + 28 }], [{ x: cb.x - 20, y: cb.y - 50 }, { x: cb.x + 70, y: cb.y + 64 }]);
       if (scn.prepFlag) fixed.push([{ x: cb.x + 70 + textW(`Hazırlık bayrağı: ${scn.prepFlag}`, 11), y: cb.y - 46 }]);
+      if (scn.recall) fixed.push([{ x: cb.x + 70 + textW('X bayrağı: erken çıkan var', 11), y: cb.y - 46 }]);
     }
     for (const m of scn.marks || []) fixed.push([{ x: m.x, y: m.y - 28 }, { x: m.x + 16 + textW(m.label || '', 12) , y: m.y + 6 }]);
     const near = 170, b0 = { ...b };
     for (const f of fixed) {
-      const keep = full || (scn.prepFlag && scn.line) || f.some(p => p.x > b0.x0 - near && p.x < b0.x1 + near && p.y > b0.y0 - near && p.y < b0.y1 + near);
+      const keep = full || ((scn.prepFlag || scn.recall) && scn.line) || f.some(p => p.x > b0.x0 - near && p.x < b0.x1 + near && p.y > b0.y0 - near && p.y < b0.y1 + near);
       if (keep) f.forEach(p => add(p.x, p.y));
     }
     return b;
@@ -328,7 +329,7 @@
         el('text', { x: pin.x, y: pin.y + 60, 'text-anchor': 'middle', fill: '#ffd166', 'font-size': 12, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.45)', 'stroke-width': 3 }, g).textContent = 'Pin teknesi';
       } else {
         el('circle', { cx: pin.x, cy: pin.y, r: 7, fill: '#ff8c42', stroke: '#fff', 'stroke-width': 1.5 }, g);
-        el('text', { x: pin.x, y: pin.y + 24, 'text-anchor': 'middle', fill: '#ffd166', 'font-size': 12 }, g).textContent = 'Pin';
+        el('text', { x: pin.x, y: pin.y + 24, 'text-anchor': 'middle', fill: '#ffd166', 'font-size': 12 }, g).textContent = scn.line.finish ? 'Bitiş şamandırası' : 'Pin';
       }
       cbNode = E.drawCommitteeBoat(el, g);
       cbNode.setAttribute('transform', E.committeeBoatTransform(boat.x, boat.y, E.windAt(scn.wind, state.t)));
@@ -336,6 +337,10 @@
       // 'upright' → sağ üstte (botun sağında, hat hizasında bekleyen tekne varsa)
       const cbRight = scn.committeeLabel === 'right' || scn.committeeLabel === 'upright', cbUp = scn.committeeLabel === 'upright';
       el('text', { x: boat.x + (cbRight ? 30 : 14), y: boat.y + (cbUp ? -26 : cbRight ? 52 : 60), 'text-anchor': cbRight ? 'start' : 'middle', fill: '#ffd166', 'font-size': 12, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.45)', 'stroke-width': 3 }, g).textContent = 'Hakem botu';
+      if (scn.line.finish) {           // bitiş hattı (kullanıcı 2026-11-29, Kurallar dersleri): hattın ortasında yazı
+        const mx = (pin.x + boat.x) / 2, my = (pin.y + boat.y) / 2, a = Math.atan2(boat.y - pin.y, boat.x - pin.x) * 180 / Math.PI;
+        el('text', { x: mx, y: my - 10, transform: `rotate(${a.toFixed(1)} ${mx} ${my})`, 'text-anchor': 'middle', fill: '#ffd166', 'font-size': 13, 'font-weight': 700, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.45)', 'stroke-width': 3 }, g).textContent = 'BİTİŞ HATTI';
+      }
     }
     for (const m of scn.marks || []) {
       if (m.zone) {
@@ -643,6 +648,14 @@
       if (scn.windKn) {
         const strong = scn.windKn >= 15;
         el('text', { x: RX + 16, y: Y + H - 10, fill: strong ? '#fbbf24' : 'rgba(255,255,255,.62)', 'font-size': 10, 'font-weight': 700, 'letter-spacing': .6 }, hg).textContent = `${scn.windKn} KN${strong ? ' · KUVVETLİ' : ''}`;
+      }
+      // X bayrağı (bireysel geri çağırma): scn.recall = {from, to}; start sonrası erken çıkan varken hakem botunda
+      if (scn.recall && scn.line && state.t >= scn.recall.from && state.t < scn.recall.to) {
+        const bx = scn.line.boat.x + 34, by = scn.line.boat.y - 40;
+        el('line', { x1: bx, y1: by + 46, x2: bx, y2: by - 6, stroke: '#fff', 'stroke-width': 2 }, g);
+        el('rect', { x: bx, y: by - 6, width: 30, height: 20, fill: '#fff', stroke: '#1f4fa0', 'stroke-width': 1 }, g);
+        el('path', { d: `M${bx + 3},${by - 3} L${bx + 27},${by + 11} M${bx + 27},${by - 3} L${bx + 3},${by + 11}`, stroke: '#1f4fa0', 'stroke-width': 4 }, g);
+        el('text', { x: bx + 36, y: by + 8, fill: '#ffd166', 'font-size': 11, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.6)', 'stroke-width': 3 }, g).textContent = 'X bayrağı: erken çıkan var';
       }
       // hazırlık bayrağı: son 1 dakikada indirilir
       if (scn.prepFlag && scn.line) {

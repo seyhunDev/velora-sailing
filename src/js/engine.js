@@ -184,7 +184,7 @@
   // Senaryodaki şamandıralar, pin ve hakem botu: [{x,y,r}] (hakem botu: {hull:true, ax, ay, a, b, r}; w = rüzgar)
   function obstaclesOf(scn, w) {
     const o = [];
-    for (const m of scn.marks || []) o.push({ x: m.x, y: m.y, r: 14, rDraw: 9 });
+    for (const m of scn.marks || []) if (!m.soft) o.push({ x: m.x, y: m.y, r: 14, rDraw: 9 });   // soft: tekne kaçmaz (ceza dersinde şamandıraya değer)
     if (scn.line) {
       if (scn.line.pinBoat) { const c = pinBoatCenter(scn.line, w != null ? w : (scn.wind != null ? windAt(scn.wind, 0) : 0)); o.push({ x: c.x, y: c.y, r: 30, rDraw: 22 }); }
       else o.push({ x: scn.line.pin.x, y: scn.line.pin.y, r: 14, rDraw: 7 });
