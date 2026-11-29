@@ -2378,6 +2378,7 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-11-29', k: 'yaris-beta', ad: 'Yarışlar beta’da', metin: 'Antrenman yarışı ve Canlı yarış deneme sürümünde. Bir aksilik görürsen haber ver.', git: 'sim.html' },
     { t: '2026-11-28', k: 'taktik-kacis', ad: 'Taktik oluştur: tekneler yol veriyor', metin: 'Yol vermesi gereken tekne kendiliğinden kaçar, kuralı da yazar.', git: 'taktik.html' },
     { t: '2026-11-28', k: 'sonraki-senaryo', ad: 'Sıradaki senaryoya geç', metin: 'Senaryo açıkken başlığın yanındaki ‹ › ile öncekine ya da sonrakine geç.' },
     { t: '2026-11-27', id: 'a10-pin-tack-start' },

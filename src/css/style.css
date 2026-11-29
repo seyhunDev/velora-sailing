@@ -1471,3 +1471,42 @@ body.scn-user svg#course { touch-action: none; }
 .card .thumb .now.yeni { color: var(--accent-ink); background: var(--accent); }
 .row-tag.yeni { margin-right: 6px; }
 @media (max-width: 700px), (max-height: 500px) { .nx-ft { font-size: 12.5px; -webkit-line-clamp: 2; } .nx-feat .nx-thumb { padding: 10px 12px; gap: 5px; } .nx-feat .nx-thumb > svg { width: 20px; height: 20px; } }
+
+/* ==========================================================================
+   Yarış beta + ana sayfa üst alanı (kullanıcı 2026-11-29: "yarışı beta olarak duyuralım", "üst kısım tasarımsal olarak kötü duran")
+   - Beta rozeti: Antrenman yarışı, Canlı yarış, Simülatör ve Yarışlar başlıklarında küçük limon çerçeveli hap.
+   - Ana sayfa içeriği üst çubukla aynı kenar boşluğunda başlar (logo ile öne çıkan kartın sol kenarı hizalı); geniş ekranda alan daha geniş.
+   - Öne çıkan alan daha alçak (eski hali boş mavi alan bırakıyordu), senaryo çizimi daha geniş yer alır.
+   ========================================================================== */
+.beta { display: inline-flex; align-items: center; height: 17px; margin-left: 8px; padding: 0 6px; border-radius: 6px; vertical-align: 2px;
+  font-size: 10px; font-weight: 800; line-height: 1; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); box-shadow: inset 0 0 0 1.2px currentColor; white-space: nowrap; }
+.set-head h2 .beta, .topbar h1 .beta { vertical-align: 3px; }
+.nx, .nx-all { --gut: calc(16px + var(--sal)); --gutr: calc(16px + var(--sar)); max-width: 1480px; }
+.nx { padding-top: 12px; }
+.nx-hero { height: clamp(280px, 27vw, 370px); }
+.nx-art { width: 56%; }
+.nx-shade { background: linear-gradient(90deg, rgba(11,26,51,.9) 0%, rgba(11,26,51,.5) 38%, rgba(11,26,51,0) 52%); }
+.nx-info { width: 46%; padding-left: 32px; }
+.nx-dots { left: 32px; }
+.nx-acts { margin-top: 12px; }
+@media (max-width: 900px) and (min-width: 641px) {
+  .nx-hero { height: 300px; }
+  .nx-art { width: 54%; }
+  .nx-info { width: 50%; padding-left: 26px; } .nx-dots { left: 26px; }
+  .nx-title { font-size: 32px; }
+}
+@media (max-width: 640px), (max-height: 460px) {
+  .nx, .nx-all { --gut: calc(10px + var(--sal)); --gutr: calc(10px + var(--sar)); }
+  .nx { padding-top: 8px; }
+}
+@media (max-height: 500px) and (min-width: 641px) {
+  .nx-hero { height: 220px; }
+  .nx-make-tx { width: 54%; }
+  .nx-make b { font-size: 23px; white-space: nowrap; }
+  .nx-info { padding-left: 22px; } .nx-dots { left: 22px; }
+}
+@media (max-width: 640px) {
+  .nx-hero { height: 400px; }
+  .nx-art { width: 100%; }
+  .nx-info { width: 100%; padding-left: 18px; } .nx-dots { left: 18px; }
+}
