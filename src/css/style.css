@@ -1124,7 +1124,7 @@ html.tek .tek-close { display: inline-grid; margin-left: 6px; }
 html.tek .scn-top .tek-close { width: 40px; height: 40px; background: var(--raised); color: var(--text); }
 html.tek .scn-top .tek-close:hover { background: var(--raised2); }
 html.tek .scn-top .tek-close svg { width: 20px; height: 20px; }
-html.tek :is(#home, .home-back, .scn-step, #btnScenarios .chev, #btnEdit, #btnShare, #btnSettings, #btnReport, #btnAccount, .acc-chip, .fs-btn, #btnFull, #btnVelora, .gate, .consent-bar, #picker) { display: none !important; }
+html.tek :is(#home, .home-back, .scn-step, #btnScenarios .chev, #btnEdit, #btnShare, #btnDene, #btnSettings, #btnReport, #btnAccount, .acc-chip, .fs-btn, #btnFull, #btnVelora, .gate, .consent-bar, #picker) { display: none !important; }
 html.tek #btnScenarios { cursor: default; pointer-events: none; }
 html.tek .scn-group .scn-btn { border-radius: 12px; }
 .tek-done { position: fixed; inset: 0; z-index: 240; display: grid; place-items: center; padding: 16px; background: rgba(11, 26, 51, .55); }
@@ -1552,4 +1552,54 @@ body.scn-user svg#course { touch-action: none; }
   .gl-pop { grid-template-columns: 92px 1fr; gap: 8px; padding: 10px 10px 8px; }
   .gl-tx b { font-size: 14px; } .gl-tx p { font-size: 12.5px; line-height: 1.4; }
   .gl-row { grid-template-columns: 92px 1fr; }
+}
+
+/* ---------- Şimdi sen dene (senaryo sonunda elle sür, 2026-11-29) ---------- */
+.dene-card { padding-top: 14px; }
+.dene-card .quiz-opts button { flex-direction: row; }
+.dene-card .quiz-opts small { font-size: 11px; font-weight: 600; color: #a1a1aa; }
+.dene-t { margin: 0; font-size: 14px; line-height: 1.4; color: #d4d4d8; }
+.dene-x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #a1a1aa; cursor: pointer; display: grid; place-items: center; }
+.dene-x svg { width: 18px; height: 18px; }
+.dene-again { height: 42px; padding: 0 16px; border: 1px solid #3f3f46; border-radius: 12px; background: transparent; color: #f4f4f5; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.dene-acts { display: flex; gap: 8px; justify-content: flex-end; }
+.dene-acts > * { flex: 1 1 0; }
+.dene-stars { display: flex; justify-content: center; gap: 6px; font-size: 34px; line-height: 1; color: #3f3f46; }
+.dene-stars .on { color: #d4ff3a; }
+.dene-end .quiz-q { text-align: center; }
+.dene-res { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; line-height: 1.35; color: #e4e4e7; }
+.dene-res li { padding-left: 22px; position: relative; }
+.dene-res li::before { position: absolute; left: 0; top: 0; font-weight: 900; }
+.dene-res .ok::before { content: '✓'; color: #4ade80; } .dene-res .mid::before { content: '•'; color: #fbbf24; } .dene-res .bad::before { content: '✕'; color: #f87171; }
+body.dene-on .bottombar, body.dene-on #infoCard, body.dene-on #rigPanel, body.dene-on .brand-corner, body.dene-on #zoomCtl { display: none !important; }
+.dene-hud { position: absolute; z-index: 5; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 5px 6px 5px 14px;
+  border-radius: 999px; background: rgba(10, 16, 24, .82); color: #f4f4f5; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.dene-hud.hidden, .dene-pad.hidden { display: none; }
+.dh-me { display: inline-flex; align-items: center; gap: 6px; } .dh-me i { width: 12px; height: 12px; border-radius: 50%; }
+.dh-t { font-variant-numeric: tabular-nums; color: #a1a1aa; }
+.dh-hit { color: #4ade80; } .dh-hit.bad { color: #f87171; }
+.dh-b { height: 34px; min-width: 34px; padding: 0 8px; border: 0; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.dh-b svg { width: 18px; height: 18px; }
+.dh-count { display: none; }
+.dh-count.on { display: block; position: absolute; z-index: 5; left: 50%; top: 28%; transform: translate(-50%, -50%); font-size: 88px; font-weight: 900; color: #d4ff3a; text-shadow: 0 6px 30px rgba(0,0,0,.6); pointer-events: none; }
+.dene-pad { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+  padding: 0 calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left)); pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.dp-grp { display: flex; gap: 10px; pointer-events: auto; }
+.dene-pad button { font: inherit; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .1s, transform .08s; }
+.dp-rud { width: 84px; height: 76px; border-radius: 20px; border: 2px solid rgba(251,146,60,.5); background: rgba(10,16,24,.72); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.dp-rud span { font-size: 26px; line-height: 1; color: #fb923c; } .dp-rud b { font-size: 13px; letter-spacing: .06em; }
+.dp-rud.held { background: #fb923c; border-color: #fdba74; color: #2a1204; transform: scale(.96); } .dp-rud.held span { color: #2a1204; }
+.dp-b { height: 76px; min-width: 84px; padding: 0 12px; border-radius: 20px; border: 2px solid rgba(255,255,255,.25); background: rgba(10,16,24,.72); color: #fff; font-size: 14px; letter-spacing: .05em; }
+.dp-b:active { transform: scale(.95); }
+.dp-orsa { border-color: rgba(56,189,248,.6); } .dp-orsa.on { background: #0ea5e9; border-color: #38bdf8; color: #04202f; }
+.dene-pad .dp-tack { min-width: 112px; border: 0; background: #fb923c; color: #2a1204; font-size: 15px; }
+.dene-pad .dp-tack.jibe { background: #a78bfa; color: #1e1036; }
+.dp-sail { border-color: rgba(134,239,172,.55); } .dp-sail.on { background: #22c55e; border-color: #86efac; color: #052e16; }
+@media (hover: none) { .dene-kb { visibility: hidden; } }
+.dene-ring { animation: deneRing 1.6s ease-in-out infinite; }
+@keyframes deneRing { 50% { opacity: .35; } }
+@media (max-height: 460px), (max-width: 640px) {
+  .dp-rud, .dp-b { height: 60px; } .dp-rud { width: 66px; } .dp-b { min-width: 66px; padding: 0 8px; font-size: 12px; } .dene-pad .dp-tack { min-width: 88px; font-size: 13px; }
+  .dp-grp { gap: 8px; } .dene-hud { top: 6px; font-size: 13px; gap: 8px; } .dh-b span { display: none; }
+  .dene-card .quiz-opts button { height: 42px; } .dene-stars { font-size: 28px; }
 }

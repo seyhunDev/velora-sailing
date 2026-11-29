@@ -41,6 +41,7 @@
     vb: { x: 0, y: 0, w: COURSE.w, h: COURSE.h },      // ekranı dolduran görünüm alanı
     follow: true, stepIdx: 0, infoOpen: true, zoom: null, rungNotes: [], ls: 1
   };
+  let dene = null;                  // Şimdi sen dene: elle sürülen teknenin durumu (bkz. deneStart)
   let narrIdx = -1;                 // sesli anlatımda şu an okunan adım (-1: yok)
 
   const phoneMq = window.matchMedia('(max-width: 640px), (max-height: 460px)');
@@ -78,7 +79,7 @@
   // elle yakınlaştırma (uz: tekerlek, iki parmak, +/−) kameranın seçtiği yakınlığın üstüne çarpan (kullanıcı 2026-11-28)
   let uz = 1;
   const follow = () => !!(state.scn && state.scn.user);
-  function camOn() { if (state.zoom == null && follow()) return true; return state.zoom == null ? phoneMq.matches : state.zoom; }
+  function camOn() { if (dene) return true; if (state.zoom == null && follow()) return true; return state.zoom == null ? phoneMq.matches : state.zoom; }
   function boxOf(t0, t1, full) {
     const scn = state.scn, b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
     const add = (x, y) => { if (x < b.x0) b.x0 = x; if (x > b.x1) b.x1 = x; if (y < b.y0) b.y0 = y; if (y > b.y1) b.y1 = y; };
@@ -148,6 +149,11 @@
       const clampC = (c, lo, hi, half) => hi - lo <= 2 * half ? (lo + hi) / 2 : Math.max(lo + half, Math.min(hi - half, c));
       tg = { k, cx: clampC(win.cx, F.x0 - CAM.pad, F.x1 + CAM.pad, hw), cy: clampC(win.cy, F.y0 - CAM.padTop, F.y1 + CAM.pad, hh) };
     }
+    if (dene) {                                                 // Şimdi sen dene: kamera senin teknende (yakınlık aynı)
+      // teknenin gittiği yön daha çok görünsün (ileriye bakış); kamera yumuşak kaydığı için tramolada sarsılmaz
+      const b = dene.b, f = E.fwd(b.h), look = Math.min(a.w, a.h) / 2 / tg.k * 0.35;
+      tg = { k: tg.k, cx: b.x + f.x * look, cy: b.y + f.y * look };
+    }
     if (snap || !camCur) camCur = { ...tg };
     else { const f = 1 - Math.exp(-(dt || 0.016) * 2.5); for (const key of ['k', 'cx', 'cy']) camCur[key] += (tg[key] - camCur[key]) * f; }
     const { k, cx, cy } = camCur, w = W / k, h = H / k;
@@ -175,6 +181,7 @@
 
   // ---------- Senaryo yükleme ----------
   function loadScenario(scn) {
+    if (dene) deneExit(); deneOffer(false);
     state.scn = scn; state.t = 0; state.playing = false; state.stepIdx = 0; uz = 1;
     document.body.classList.toggle('scn-user', !!scn.user);
     state.watchNew = true;                                          // izleme sayacı yeniden (watchTick)
@@ -685,6 +692,7 @@
     drawWind(w); drawOverlays(w);
     const bl = $('boatLayer'); bl.innerHTML = '';
     frameNotes = [...state.rungNotes];
+    if (dene) deneDrawGhost(bl, w);
     for (const b of [...state.boats, ...state.extras]) drawBoat(bl, b, E.sampleTrack(b.track, state.t), w);
     drawNotes(el('g', {}, bl));
     drawHud(w);
@@ -700,11 +708,12 @@
   let tickErr = 0;
   function tick(ts) {
     try {
-      if (state.playing) {
+      if (dene) deneTick(Math.min(0.1, (ts - state.lastTs) / 1000));
+      else if (state.playing) {
         const dt = Math.min(0.1, (ts - state.lastTs) / 1000);
         state.t = narrHold(state.t + dt * state.speed);
         quizCheck();
-        if (state.t >= state.scn.duration) { state.t = state.scn.duration; state.playing = false; updatePlayButton(); }
+        if (state.t >= state.scn.duration) { state.t = state.scn.duration; state.playing = false; updatePlayButton(); deneOffer(true); }
         watchTick();
         render({ dt });
         narrSync();
@@ -757,11 +766,277 @@
     };
   }
 
+  // ---------- Şimdi sen dene (kullanıcı 2026-11-29) ----------
+  // Senaryo bitince çocuk aynı durumu bir teknesiyle elle sürer: dümen (sol/sağ), Orsa, Tramola/Kavança, yelkeni
+  // boşalt/doldur. Öbür tekneler (ve filo) senaryodaki rotalarında gider. Sürülen teknenin rotası anlık örnek
+  // dizisine (b.track) yazılır: çizim, izler, pis rüzgar ve kamera aynı yoldan onu görür. Senaryodaki yol soluk
+  // "hayalet" olarak kalır. Temas (tekne, şamandıra, hakem botu) ve erken start sayılır, sonunda yıldızlı özet.
+  const DENE = { dt: 0.05, rate: 75, tack: 110, hold: 80, count: 3 };
+  const denePick = () => {
+    const ord = { dogru: 0, hak: 1, undefined: 2, yol: 3, hata: 4 };
+    return state.boats.filter(b => !b.crowd && !b.extra).sort((a, b) => (ord[a.role] ?? 2) - (ord[b.role] ?? 2)).slice(0, 4);
+  };
+  function deneOffer(show) {
+    let c = $('deneOffer');
+    if (!show || !state.scn || PREV || dene) { if (c) c.classList.add('hidden'); return; }
+    const boats = denePick(); if (!boats.length) return;
+    if (!c) { c = document.createElement('div'); c.id = 'deneOffer'; c.className = 'quiz-card dene-card'; c.setAttribute('role', 'dialog'); document.querySelector('main.stage').appendChild(c); }
+    c.innerHTML = `<button class="dene-x" data-x="1" aria-label="Kapat"><svg><use href="#i-close"/></svg></button>
+      <div class="quiz-h">Şimdi sen dene</div>
+      <b class="quiz-q">${boats.length > 1 ? 'Hangi tekneyi sen süreceksin?' : 'Bu tekneyi sen sür!'}</b>
+      <p class="dene-t">Öbür tekneler senaryodaki gibi gider. Temas etme, erken çıkma.</p>
+      <div class="quiz-opts">${boats.map(b => `<button data-id="${esc(b.id)}"><i style="background:${b.color}"></i>${esc(b.id)}${ROLES[b.role] ? `<small>${ROLES[b.role].label}</small>` : ''}</button>`).join('')}</div>
+      <div class="quiz-f"><small class="dene-kb">Klavye: ← → dümen, T tramola</small><button class="dene-again" data-w="1">Tekrar izle</button></div>`;
+    c.onclick = e => {
+      const b = e.target.closest('[data-id]');
+      if (b) { deneStart(b.dataset.id); return; }
+      if (e.target.closest('[data-w]')) { deneOffer(false); state.t = 0; quizReset(); narrStop(); togglePlay(); return; }
+      if (e.target.closest('[data-x]')) deneOffer(false);
+    };
+    c.classList.remove('hidden');
+  }
+  function deneStart(id) {
+    const scn = state.scn, me = state.boats.find(b => b.id === id); if (!me) return;
+    deneOffer(false); quizHide(); narrStop();
+    if (dene) deneRestore();
+    state.playing = false; updatePlayButton();
+    const s0 = { ...E.sampleTrack(me.track, 0) }, w0 = E.windAt(scn.wind, 0);
+    s0.v = me.track[1] && me.track[1].v != null ? me.track[1].v : 0;     // ilk örnekte hız yok
+    dene = { me, orig: me.track, id, b: { x: s0.x, y: s0.y, h: s0.h, v: s0.v || 0, lastTack: -10 }, tack: E.sailState(s0.h, w0).tack,
+      rud: 0, keys: { l: 0, r: 0 }, helm: null, hold: false, eased: false, acc: 0, count: DENE.count, paused: false,
+      hits: [], cool: new Map(), note: '', noteT: 0, ocs: false, startGap: null, done: false, infoWas: state.infoOpen,
+      hull: E.hullOf(BoatDraw.pref()), obs: E.obstaclesOf(scn) };
+    // senaryoda tekne başta bekliyorsa (start öncesi) yelken boş başlar: doldurma anını çocuk seçer
+    if ((s0.v || 0) < 0.25 * (scn.baseSpeed || 55)) { dene.eased = true; dene.note = 'Yelken boş · gitmek için DOLDUR'; dene.noteT = 0; }
+    me.track = [{ t: 0, x: s0.x, y: s0.y, h: s0.h, v: dene.b.v, note: dene.note }];
+    state.t = 0; quizReset();
+    document.body.classList.add('dene-on');
+    setInfoOpen(false);
+    deneUi(); camCur = null; render({ snap: true });
+    if (window.SailTrack) SailTrack.log('try', { id: scn.id, boat: id });
+  }
+  function deneRestore() { if (dene) dene.me.track = dene.orig; }
+  function deneExit(keepT) {
+    if (!dene) return;
+    const was = dene.infoWas; deneRestore(); dene = null;
+    document.body.classList.remove('dene-on');
+    ['denePad', 'deneHud', 'deneEnd', 'deneCount'].forEach(i => { const n = $(i); if (n) n.classList.add('hidden'); });
+    if (!keepT) state.t = 0;
+    state.playing = false; updatePlayButton(); setFollow(true);
+    setInfoOpen(was); camCur = null; render({ snap: true });
+  }
+  // Fizik: senaryo motoruyla aynı hız modeli (speedFor × sağanak × pis rüzgar, ivme sabiti scenarioTau)
+  function deneStep(dt) {
+    const d = dene, scn = state.scn, b = d.b, base = scn.baseSpeed || 55, TAU = E.scenarioTau(scn);
+    const w = E.windAt(scn.wind, state.t), rate = DENE.rate * (0.5 + 0.5 * Math.min(1, Math.abs(b.v) / base));
+    const rud = (d.keys.r ? 1 : 0) - (d.keys.l ? 1 : 0) || d.rud;
+    if (rud) { b.h = E.norm360(b.h + rud * rate * dt); d.helm = null; d.hold = false; }
+    else if (d.helm) { const st = Math.min(d.helm.left, DENE.tack * dt); b.h = E.norm360(b.h + d.helm.dir * st); d.helm.left -= st; if (d.helm.left <= 0.01) d.helm = null; }
+    else if (d.hold) { const r0 = E.norm180(b.h - w), want = E.tackHeading(w, r0 < 0 ? 'starboard' : 'port'), m = DENE.hold * dt; b.h = E.norm360(b.h + Math.max(-m, Math.min(m, E.norm180(want - b.h)))); }
+    const rel = E.norm180(b.h - w), abs = Math.abs(rel), tk = rel < 0 ? 'starboard' : 'port';
+    if (tk !== d.tack) { d.tack = tk; b.lastTack = state.t; }
+    // öbür tekneler şu an nerede (pis rüzgar ve temas için)
+    const others = [...state.boats, ...state.extras].filter(o => o !== d.me).map(o => ({ ...E.sampleTrack(o.track, state.t), ref: o }));
+    const sh = state.show.shadows ? E.shadowK({ x: b.x, y: b.y, ref: d.me }, others.map(o => ({ x: o.x, y: o.y, v: o.v, ref: o.ref })), w, base) : { k: 0 };
+    let vt = d.eased ? base * 0.06 : E.speedFor(abs, base) * E.gustK(scn, b.x, b.y, state.t) * (1 - E.SHADOW.loss * sh.k);
+    b.v += (vt - b.v) * Math.min(1, dt / (vt < b.v ? Math.min(TAU, 1.1) : TAU));
+    const f = E.fwd(b.h); b.x += f.x * b.v * dt; b.y += f.y * b.v * dt;
+    b.x = Math.max(-400, Math.min(COURSE.w + 400, b.x)); b.y = Math.max(-400, Math.min(COURSE.h + 400, b.y));
+    // temas: şamandıra / pin / hakem botu
+    const half = d.hull.half, r = d.hull.r;
+    d.obs.forEach((o, i) => {
+      if (o.hull) E.orientObstacle(o, w);
+      const gap = E.hullObstacleGap(o, b.x, b.y, b.h, half) - r;
+      if (gap >= 0) return;
+      const c = o.hull ? E.obstacleNear(o, b.x, b.y) : o, dx = b.x - c.x, dy = b.y - c.y, dl = Math.hypot(dx, dy) || 1;
+      b.x += dx / dl * -gap; b.y += dy / dl * -gap; b.v *= 0.4;
+      const what = o.hull ? 'Hakem botuna değdin!' : scn.line && i === (scn.marks || []).length ? 'Pin\'e değdin!' : 'Şamandıraya değdin!';
+      deneHit('o' + i, what, o.hull ? 'Hakem botuna temas' : 'Şamandıraya temas (ceza turu, K31)');
+    });
+    // temas: öbür tekneler (gövde = baş-kıç doğrusu ± r)
+    const ax = b.x - f.x * half, ay = b.y - f.y * half, bx = b.x + f.x * half, by = b.y + f.y * half;
+    for (const o of others) {
+      if (Math.abs(o.x - b.x) > 70 || Math.abs(o.y - b.y) > 70) continue;
+      const g = E.fwd(o.h), dist = segDist(ax, ay, bx, by, o.x - g.x * half, o.y - g.y * half, o.x + g.x * half, o.y + g.y * half);
+      if (dist >= 2 * r) continue;
+      const dx = b.x - o.x, dy = b.y - o.y, dl = Math.hypot(dx, dy) || 1, push = 2 * r - dist;
+      b.x += dx / dl * push; b.y += dy / dl * push; b.v = Math.min(b.v, base * 0.35);
+      const rule = SailRules.classify({ ...b, tack: d.tack }, { ...o, lastTack: -10 }, w, state.t);
+      const rn = { 10: 'K10: iskele kontra yol verir', 11: 'K11: rüzgarüstü yol verir', 12: 'K12: arkadan gelen yol verir', 13: 'K13: tramola atan yol verir' }[rule];
+      deneHit('b' + o.ref.id, rule ? `Temas! ${rn}` : 'Temas! Hak sendeydi ama temastan kaçın (K14)', rule ? `${o.ref.id} teknesiyle, ${rn}` : `${o.ref.id} teknesiyle, hak sendeydi (K14)`);
+    }
+    // start anı: burun hattın üstündeyse erken start (OCS)
+    if (scn.line && scn.startAt > 0 && state.t < scn.startAt && state.t + dt >= scn.startAt) {
+      const bow = { x: b.x + f.x * 25, y: b.y + f.y * 25 }, u = SailRules.lineParam(scn.line, bow);
+      d.ocs = SailRules.lineSide(scn.line, bow) < 0 && u > -0.05 && u < 1.05;
+      d.startGap = lineGap(scn.line, bow); d.startV = b.v / base;
+      deneNote(d.ocs ? 'Erken çıktın! (OCS)' : d.startGap < 25 ? 'Harika start!' : 'Start! Doldur, hızlan');
+    }
+    state.t += dt;
+    if (d.note && state.t - d.noteT > 2.5) d.note = '';
+    d.me.track.push({ t: state.t, x: b.x, y: b.y, h: b.h, v: b.v, note: d.note });
+  }
+  function segDist(ax, ay, bx, by, cx, cy, dx, dy) {
+    const pd = (px, py, x1, y1, x2, y2) => { const vx = x2 - x1, vy = y2 - y1, L = vx * vx + vy * vy || 1, k = Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / L)); return Math.hypot(px - x1 - vx * k, py - y1 - vy * k); };
+    return Math.min(pd(ax, ay, cx, cy, dx, dy), pd(bx, by, cx, cy, dx, dy), pd(cx, cy, ax, ay, bx, by), pd(dx, dy, ax, ay, bx, by));
+  }
+  // burnun hatta uzaklığı (px, + = start tarafında)
+  function lineGap(line, p) {
+    const lx = line.boat.x - line.pin.x, ly = line.boat.y - line.pin.y, L = Math.hypot(lx, ly) || 1;
+    return (lx * (p.y - line.pin.y) - ly * (p.x - line.pin.x)) / L;
+  }
+  // senaryodaki yol: kesikli çizgi + soluk hayalet tekne; senin teknenin çevresinde halka
+  function deneDrawGhost(parent, w) {
+    const d = dene, g = el('g', { class: 'dene-ghost', 'pointer-events': 'none' }, parent);
+    let p = '';
+    for (const q of d.orig) if (!p || Math.round(q.t / DENE.dt) % 4 === 0) p += (p ? ' L' : 'M') + q.x.toFixed(1) + ',' + q.y.toFixed(1);
+    el('path', { d: p, fill: 'none', stroke: d.me.color, 'stroke-width': 2, 'stroke-dasharray': '5 6', opacity: 0.45 }, g);
+    const s = E.sampleTrack(d.orig, state.t), gb = el('g', { opacity: 0.32, transform: `translate(${s.x.toFixed(1)},${s.y.toFixed(1)}) rotate(${s.h.toFixed(1)})` }, g);
+    BoatDraw.draw(gb, BoatDraw.pref(), { color: d.me.color, pose: E.sailPose(s.h, w, { v: s.v, base: state.scn.baseSpeed || 55, t: state.t, seed: 1 }), t: state.t, seed: 1, heading: s.h, speed: 0.5 });
+    const b = d.b;
+    el('circle', { cx: b.x.toFixed(1), cy: b.y.toFixed(1), r: 34, fill: 'none', stroke: '#d4ff3a', 'stroke-width': 2.5, opacity: 0.85, class: 'dene-ring' }, g);
+  }
+  function deneNote(t) { dene.note = t; dene.noteT = state.t; }
+  function deneHit(key, note, why) {
+    const d = dene, last = d.cool.get(key);
+    d.cool.set(key, state.t);
+    if (last != null && state.t - last < 1.5) return;           // aynı temas sürüyor
+    d.hits.push(why); deneNote(note);
+    if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) { /* yok */ }
+  }
+  function deneTick(dt) {
+    const d = dene;
+    if (d.done || d.paused) return;
+    if (d.count > 0) { d.count -= dt; deneHudSync(); return; }
+    d.acc += dt * state.speed;
+    while (d.acc >= DENE.dt - 1e-9 && state.t < state.scn.duration) { d.acc -= DENE.dt; deneStep(DENE.dt); }
+    if (state.t >= state.scn.duration) { state.t = state.scn.duration; d.done = true; deneEnd(); }
+    deneHudSync();
+    render({ dt });
+  }
+  // ---- arayüz: üstte durum, altta dümen düğmeleri, sonda özet ----
+  function deneUi() {
+    const stage = document.querySelector('main.stage');
+    let hud = $('deneHud'), pad = $('denePad');
+    if (!hud) {
+      hud = document.createElement('div'); hud.id = 'deneHud'; hud.className = 'dene-hud';
+      hud.innerHTML = `<span class="dh-me"><i></i><b></b></span><span class="dh-t"></span><span class="dh-hit"></span>
+        <button class="dh-b" id="dhPause" title="Duraklat (boşluk)"><svg><use href="#i-pause"/></svg></button>
+        <button class="dh-b" id="dhStop" title="Bitir (Esc)"><svg><use href="#i-close"/></svg><span>Bitir</span></button>`;
+      stage.appendChild(hud);
+      const cnt = document.createElement('div'); cnt.id = 'deneCount'; cnt.className = 'dh-count'; stage.appendChild(cnt);
+      $('dhPause').onclick = () => deneTogglePause();
+      $('dhStop').onclick = () => deneExit(false);
+      pad = document.createElement('div'); pad.id = 'denePad'; pad.className = 'dene-pad'; pad.setAttribute('role', 'toolbar'); pad.setAttribute('aria-label', 'Dümen');
+      pad.innerHTML = `<div class="dp-grp"><button class="dp-rud" data-r="-1" title="Sola dön (←, basılı tut)"><span>◀</span><b>SOL</b></button><button class="dp-rud" data-r="1" title="Sağa dön (→, basılı tut)"><span>▶</span><b>SAĞ</b></button></div>
+        <div class="dp-grp"><button class="dp-b dp-orsa" id="dpOrsa" title="Orsa: tekne orsa rotasına girer ve orada kalır (O)"><b>ORSA</b></button>
+        <button class="dp-b dp-tack" id="dpTack" title="Tramola / kavança (T)"><b>TRAMOLA</b></button>
+        <button class="dp-b dp-sail" id="dpSail" title="Yelkeni boşalt / doldur (Y)"><b>BOŞALT</b></button></div>`;
+      stage.appendChild(pad);
+      pad.querySelectorAll('[data-r]').forEach(btn => {
+        const on = e => { e.preventDefault(); if (!dene) return; dene.rud = +btn.dataset.r; btn.classList.add('held'); try { btn.setPointerCapture(e.pointerId); } catch (x) { /* yok */ } };
+        const off = () => { if (dene && dene.rud === +btn.dataset.r) dene.rud = 0; btn.classList.remove('held'); };
+        btn.addEventListener('pointerdown', on); btn.addEventListener('pointerup', off); btn.addEventListener('pointercancel', off); btn.addEventListener('lostpointercapture', off);
+        btn.addEventListener('contextmenu', e => e.preventDefault());
+      });
+      $('dpOrsa').onclick = () => { if (dene) { dene.hold = !dene.hold; dene.helm = null; deneHudSync(); } };
+      $('dpTack').onclick = () => deneTurn();
+      $('dpSail').onclick = () => {
+        if (!dene) return;
+        dene.eased = !dene.eased;
+        // DOLDUR: burun rüzgardaysa yelken dolmaz; tekne kendiliğinden orsa rotasına kafa açar (Orsa)
+        if (!dene.eased && Math.abs(E.norm180(dene.b.h - E.windAt(state.scn.wind, state.t))) < 40) { dene.hold = true; dene.helm = null; }
+        deneHudSync();
+      };
+    }
+    const me = dene.me;
+    hud.querySelector('.dh-me i').style.background = me.color; hud.querySelector('.dh-me b').textContent = `Sen: ${me.id}`;
+    hud.classList.remove('hidden'); pad.classList.remove('hidden');
+    const end = $('deneEnd'); if (end) end.classList.add('hidden');
+    deneHudSync();
+  }
+  function deneTurn() {
+    const d = dene; if (!d || d.done) return;
+    const w = E.windAt(state.scn.wind, state.t), rel = E.norm180(d.b.h - w), stb = rel < 0;
+    if (Math.abs(rel) >= 100) { const target = w + (stb ? 150 : -150), dir = stb ? -1 : 1; d.helm = { dir, left: E.norm360((target - d.b.h) * dir) }; }
+    else { const target = E.tackHeading(w, stb ? 'port' : 'starboard'), dir = stb ? 1 : -1; d.helm = { dir, left: E.norm360((target - d.b.h) * dir) }; }
+    d.hold = false;
+  }
+  function deneTogglePause() { if (!dene || dene.done) return; dene.paused = !dene.paused; dene.acc = 0; deneHudSync(); }
+  function deneHudSync() {
+    const d = dene; if (!d) return;
+    const hud = $('deneHud'), scn = state.scn;
+    hud.querySelector('.dh-t').textContent = `${fmtClock(state.t)} / ${fmtClock(scn.duration)}`;
+    const n = d.hits.length + (d.ocs ? 1 : 0);
+    hud.querySelector('.dh-hit').textContent = n ? `${n} hata` : 'Hata yok';
+    hud.querySelector('.dh-hit').classList.toggle('bad', !!n);
+    const cn = $('deneCount');
+    cn.textContent = d.count > 0 ? String(Math.ceil(d.count)) : d.paused ? 'Durdu' : '';
+    cn.classList.toggle('on', d.count > 0 || d.paused);
+    $('dhPause').querySelector('use').setAttribute('href', d.paused ? '#i-play' : '#i-pause');
+    const w = E.windAt(scn.wind, state.t), abs = Math.abs(E.norm180(d.b.h - w));
+    const tb = $('dpTack'); tb.classList.toggle('jibe', abs >= 100); tb.querySelector('b').textContent = abs >= 100 ? 'KAVANÇA' : 'TRAMOLA';
+    $('dpOrsa').classList.toggle('on', d.hold);
+    const sl = $('dpSail'); sl.classList.toggle('on', d.eased); sl.querySelector('b').textContent = d.eased ? 'DOLDUR' : 'BOŞALT';
+  }
+  function deneEnd() {
+    const d = dene, scn = state.scn, me = d.me, base = scn.baseSpeed || 55;
+    const lines = [];
+    let stars = 3;
+    if (d.hits.length) { stars--; lines.push(`<li class="bad">${d.hits.length} temas · ilki ${esc(d.hits[0])}</li>`); }
+    else lines.push('<li class="ok">Temas yok</li>');
+    if (scn.line && scn.startAt > 0 && d.startGap != null) {
+      const g0 = E.sampleTrack(d.orig, scn.startAt), f0 = E.fwd(g0.h), gGap = lineGap(scn.line, { x: g0.x + f0.x * 25, y: g0.y + f0.y * 25 });
+      if (d.ocs) { stars--; lines.push('<li class="bad">Erken çıktın (OCS): geri dönüp yeniden start etmen gerekirdi</li>'); }
+      else lines.push(`<li class="${d.startGap < 40 ? 'ok' : 'mid'}">Start anında hatta ${(d.startGap / HULL).toFixed(1).replace('.', ',')} boy uzaktaydın (senaryodaki tekne ${(Math.max(0, gGap) / HULL).toFixed(1).replace('.', ',')}), hız %${Math.round(Math.max(0, d.startV) * 100)}</li>`);
+    }
+    // ilerleme: senaryodaki yola göre rüzgar yönünde (orsada rüzgarüstü, pupada rüzgaraltı) ne kadar önde
+    const w = E.windAt(scn.wind, scn.duration), fw = E.fwd(w), o0 = E.sampleTrack(d.orig, 0), o1 = E.sampleTrack(d.orig, scn.duration), m1 = me.track[me.track.length - 1];
+    const go = (o1.x - o0.x) * fw.x + (o1.y - o0.y) * fw.y, sgn = go < 0 ? -1 : 1;
+    if (Math.abs(go) > HULL) {
+      const diff = ((m1.x - o1.x) * fw.x + (m1.y - o1.y) * fw.y) * sgn / HULL, t = Math.abs(diff).toFixed(1).replace('.', ',');
+      if (diff < -1) stars--;
+      lines.push(`<li class="${diff >= -0.3 ? 'ok' : diff >= -1 ? 'mid' : 'bad'}">${Math.abs(diff) < 0.3 ? 'Senaryodaki tekneyle aynı yere vardın' : diff > 0 ? `Senaryodaki tekneden ${t} boy ileridesin` : `Senaryodaki tekneden ${t} boy geridesin`}</li>`);
+    }
+    stars = Math.max(0, stars);
+    let c = $('deneEnd');
+    if (!c) { c = document.createElement('div'); c.id = 'deneEnd'; c.className = 'quiz-card dene-card dene-end'; c.setAttribute('role', 'dialog'); document.querySelector('main.stage').appendChild(c); }
+    const head = stars === 3 ? 'Süper!' : stars === 2 ? 'Çok iyi!' : stars === 1 ? 'Fena değil' : 'Bir daha dene';
+    c.innerHTML = `<div class="dene-stars" aria-label="${stars} yıldız">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('')}</div>
+      <b class="quiz-q">${head}</b><ul class="dene-res">${lines.join('')}</ul>
+      <div class="dene-acts"><button class="dene-again" data-k="izle">Senaryoyu izle</button><button class="quiz-go" data-k="yine">Yeniden dene</button></div>`;
+    c.onclick = e => {
+      const k = e.target.closest('[data-k]'); if (!k) return;
+      const id = d.id;
+      if (k.dataset.k === 'yine') deneStart(id);
+      else { deneExit(false); togglePlay(); }
+    };
+    $('denePad').classList.add('hidden');
+    c.classList.remove('hidden');
+    if (window.SailTrack) SailTrack.log('try_end', { id: scn.id, boat: d.id, stars });
+  }
+  // klavye: ← → dümen (basılı), T tramola, O orsa, Y yelken, boşluk duraklat, Esc bitir
+  const DENE_KEY = { ArrowLeft: 'l', ArrowRight: 'r', KeyA: 'l', KeyD: 'r' };
+  function deneKey(e, down) {
+    if (!dene) return false;
+    if (DENE_KEY[e.code]) { dene.keys[DENE_KEY[e.code]] = down ? 1 : 0; e.preventDefault(); return true; }
+    if (!down) return true;
+    if (e.code === 'KeyT') deneTurn();
+    else if (e.code === 'KeyO') $('dpOrsa').click();
+    else if (e.code === 'KeyY') $('dpSail').click();
+    else if (e.code === 'Space') { e.preventDefault(); deneTogglePause(); }
+    else if (e.key === 'Escape') deneExit(false);
+    return true;
+  }
+  document.addEventListener('keyup', e => deneKey(e, false));
+
   function updatePlayButton() {
     const b = $('btnPlay'); b.querySelector('use').setAttribute('href', state.playing ? '#i-pause' : '#i-play');
     b.setAttribute('aria-label', state.playing ? 'Duraklat' : 'Oynat');
   }
   function togglePlay() {
+    if (dene) { deneTogglePause(); return; }
+    deneOffer(false);
     if (state.t >= state.scn.duration) { state.t = 0; narrStop(); quizReset(); }
     state.playing = !state.playing; if (state.playing) { setFollow(true); quizHide(); } updatePlayButton();
     // ses dokunuşun içinde başlasın (iOS): duraklatılmış anlatım kaldığı yerden, yoksa bu adımın anlatımı
@@ -833,7 +1108,7 @@
 
   // ---------- Olaylar ----------
   $('btnPlay').onclick = togglePlay;
-  $('btnReset').onclick = () => { quizHide(); quizReset(); state.t = 0; state.playing = false; narrStop(); updatePlayButton(); setFollow(true); render(); };
+  $('btnReset').onclick = () => { deneOffer(false); quizHide(); quizReset(); state.t = 0; state.playing = false; narrStop(); updatePlayButton(); setFollow(true); render(); };
   // hız: masaüstünde üç düğme; telefonda yalnız seçili görünür, dokununca sıradakine geçer
   $('speedSeg').onclick = e => {
     const btn = e.target.closest('button'); if (!btn) return;
@@ -882,7 +1157,7 @@
   new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== bbW) { bbW = w; fitBottom(); } }).observe(document.querySelector('.bottombar'));
   addEventListener('orientationchange', () => setTimeout(fitBottom, 300));
   window.fitBottomLater = () => requestAnimationFrame(fitBottom);
-  $('scrub').oninput = e => { quizHide(); state.t = +e.target.value; quizRewind(); narrStop(); setFollow(true); render(); };
+  $('scrub').oninput = e => { deneOffer(false); quizHide(); state.t = +e.target.value; quizRewind(); narrStop(); setFollow(true); render(); };
   $('btnAdd').onclick = addBoat; $('btnRemove').onclick = removeBoat;
   $('chkWind').onchange = e => { state.show.wind = e.target.checked; render(); };
   $('chkStartLay').onchange = e => { state.show.startLay = e.target.checked; render(); };
@@ -893,6 +1168,7 @@
   $('chkZoom').onchange = e => { state.zoom = e.target.checked; camCur = null; updateView(true); render({ snap: true }); };
   // tam ekran: js/fullscreen.js (üst çubuk düğmesi, ilk giriş sorusu)
   $('btnInfo').onclick = () => setInfoOpen(!state.infoOpen);
+  $('btnDene').onclick = () => { if (dene) return; state.playing = false; narrStop(); updatePlayButton(); deneOffer(true); };
   $('btnInfoClose').onclick = () => setInfoOpen(false);
   // Kart normalde animasyonu izler. Önceki/Sonraki ile gezince izleme durur ve "Bu ana git" belirir;
   // ona basınca (ya da oynat / zaman çubuğu / başa al) animasyon o ana gider, kart yeniden izler.
@@ -909,6 +1185,7 @@
   $('btnNext').onclick = () => browse(state.stepIdx + 1);
   $('btnGoto').onclick = () => { quizHide(); state.t = state.scn.steps[state.stepIdx].t; quizRewind(); state.playing = false; narrStop(); updatePlayButton(); setFollow(true); render(); };
   document.addEventListener('keydown', e => {
+    if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) && !homeOn && deneKey(e, true)) return;
     if (e.key === 'Escape') { openPicker(false); openSettings(false); if (window.SailAccess && SailAccess.closeMenu) SailAccess.closeMenu(); return; }
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (homeOn) return;
@@ -1274,6 +1551,7 @@
   }
   function setHome(on) {
     if (on === homeOn) return;
+    if (on) { if (dene) deneExit(); deneOffer(false); }
     homeOn = on;
     document.body.classList.toggle('home-on', on);
     // sağdaki düğme grubu (Bildir, Bilgi, Ayarlar, Tam ekran, Hesap) görünen çubuğa
@@ -1313,6 +1591,7 @@
   // (önceki/sonraki senaryo 2026-11-28'den beri yine başlığın yanında) Bilgi, Paylaş, Düzenle, Tam ekran, Velora'ya dön, Bildir, Hesap Ayarlar penceresinin başında
   // düğme olarak durur; her biri çubuktaki (gizli) asıl düğmeye basar, böylece davranış tek yerde kalır.
   const SCN_ACTS = [
+    ['btnDene', () => 'Şimdi sen dene'],
     ['btnInfo', () => state.infoOpen ? 'Bilgi kartını kapat' : 'Bilgi kartı'],
     ['btnShare', () => 'Paylaş'],
     ['btnEdit', () => 'Düzenle'],
