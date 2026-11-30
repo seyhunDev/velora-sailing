@@ -171,6 +171,7 @@
 - [ ] **Kullanıcı senaryoları (sonraki aşama):** Firebase Auth + Firestore, link ile paylaşım, Firebase Hosting. Simülatör yarış kayıtları için biçim hazır: `SailRecords` girdisi (`setup` + `ops` + `summary`) aynen Firestore belgesi olabilir.
 
 ## Kararlar
+- 2026-11-30 · Yelken ayarı (ayar.html) şimdilik gizli kalır: kısayol şeridine ve Nasıl kullanılır? rehberine eklenmez (kullanıcı kartta seçti; kılavuz verileri bekleniyor).
 - 2026-11-29 · **Yelken ayarı sayfası yeniden (kullanıcı: eskisini beğenmedi):** model IODA sınıf kuralı ölçüleriyle `opti-ioda.js`'te, ayar → şekil modeli `trim-model.js`'te (çizimden ayrı, node'da test edilir). Eski `ayar.js`/`ayar3d.js` sayfası silinmedi, `ayar-kilavuz.html` (marka kılavuzu verisi ve bulut kaydı orada). Palanga Optimist'te bumba emniyetidir (kural 3.5.5.2: çeneden ≤200 mm, direkteki kamaya); 3D'de bu yerde çizilir. Simülatördeki `optimist3d.js` henüz eski ölçülerle; istenirse `opti-ioda.js`'e geçirilebilir.
 - 2026-11-29 · Kurallar grubu alt başlıkları: Yol hakkı · Şamandıra · Ceza ve geri dönüş · Bitiş. Erken çıkış ve bitiş hattı dersleri Taktik değil Kurallar grubunda (koordinatör listesi). Ceza turu sayıları RRS 2025-2028 K44.1/K31'e göre (iki tur / bir tur); geri dönen ve tur atan tekne yol verir: Kural 22.
 - 2026-11-28 · Taktik oluştur'da yol vermesi gereken tekne kendiliğinden kaçar (varsayılan); yalnız "Yol vermez" işaretli tekne kaçmaz. Tramola ile kaçış yok, basit tutuldu (kullanıcı: "bu kadar çok karıştırma, sadece üst üste geçmesin").
@@ -268,7 +269,6 @@
 - 2026-11-27 · **Metinlerde tek başına "hatta" yazılmaz:** seslendirme onu "hatta" (bile) diye okur. Start hattı için "start hattına / start hattında" yazılır; `check-scenarios` uyarır.
 
 ## Açık sorular (kullanıcıya)
-- Yelken ayarı sayfası (ayar.html) 2026-11-23'ten beri ana sayfada yok; kısayollara / Nasıl kullanılır? rehberine yeniden eklensin mi? (2026-11-29)
 - İleri Teknik (İT1/İT1b) misafire açık; İleri Taktik gibi kayıtlılara kilitlensin mi? Palanga miktarı (orta-sert 'belirgin sıkı', hafif 'yalnız boşluk') kulübün halat işaretiyle sayısal verilebilir mi?
 - Yelken ayarı: J-Sails, Olimpic, CD kılavuzları (PDF) kullanıcıdan bekleniyor; "Van" hangi marka? OneSails mm dizisinin bağ sırası tepeden mi? Bumba yüksekliği kılavuzlarda yok (North: üst emniyet halatı sert havada yelkeni aşağı alır).
 - Misafire hangi bölümler kapalı olsun? Şimdilik İleri Taktik + Elle sür + yarış kaydı. Kayıt izni kutusu varsayılan işaretli; KVKK/GDPR'ye sıkı uyum için işaretsiz (açık rıza) olması daha doğru, kullanıcı karar verecek.
