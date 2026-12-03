@@ -117,15 +117,39 @@
     if (!e.target.closest('input, textarea, [contenteditable]')) e.preventDefault();
   });
 
-  // AÇILIŞ EKRANI (kullanıcı 2026-11-27 "açılırken boş arka plan yerine animasyonlu loading"): Velora'nın açılışıyla aynı dil.
-  // Koyu Sahne zemin (#0b0b0c), limon daire gelir, V yukarıdan inip daireyi oyar, altında VELORA SAILING ve dalga.
-  // İlk açılışta (oturumda bir kez) en az ~1 sn görünür; sonraki sayfa geçişlerinde 0,35 sn saydam bekler: sayfa o sürede
-  // hazırsa hiç görünmez. Sayfa 'load' olunca solar; ne olursa olsun 8 sn'de kalkar. window.VeloraBoot.hide() ile erken kaldırılır.
+  // AÇILIŞ EKRANI (kullanıcı 2026-11-27 animasyonlu loading; 2026-12-03 "Velora English'teki yeni yükleme ekranının aynısı"):
+  // Velora English (sesliasistan ChunkStudy.EnLoad + WordView.prepareEn) ile aynı dil ve mantık, her sayfada tek ortak bileşen.
+  // Limon halka dönerek çizilir, V'li daire yerine oturur, altında VELORA SAILING; ses dalgası ilerleme çubuğudur: sayfanın
+  // beklediği işler (sayfa yüklemesi + VeloraBoot.need / VeloraBoot.sound ile verilen sesler) gerçekten bittikçe soldan sağa
+  // sarıya boyanır ve titreşir, altında yüzde. Hepsi bitince "Hazır", dalga kabarır, ekran açılır; VeloraBoot.done(fn) çalışır.
+  // Önbellekteki sesler anında biter → dalga hemen dolar. İlk açılışta (oturumda bir kez) en az 1,3 sn (logo çizimi biter);
+  // sonraki sayfa geçişlerinde 0,35 sn saydam bekler: sayfa o sürede hazırsa hiç görünmez. Ne olursa olsun 8 sn'de açılır.
   (function boot() {
-    if (H.classList.contains('no-boot')) return;
+    const doneFns = [];
+    let finished = false;
+    const finish = () => { if (finished) return; finished = true; doneFns.splice(0).forEach(f => { try { f(); } catch (e) { /* yok */ } }); };
+    const api = { need: p => p, sound: u => Promise.resolve(u), progress: () => 1, hide: () => {}, done: f => { if (finished) f(); else doneFns.push(f); } };
+    window.VeloraBoot = api;
+    if (H.classList.contains('no-boot')) { addEventListener('DOMContentLoaded', finish); return; }
     let first = true;
     try { first = !sessionStorage.getItem('velora.boot'); sessionStorage.setItem('velora.boot', '1'); } catch (e) { /* gizli sekme */ }
-    const t0 = performance.now(), MIN = first ? 1100 : 0;
+    const t0 = performance.now(), MIN = first ? 1300 : 0, MAX = 8000;
+    // ilerleme: beklenen işlerin kaçı bitti (Velora English prepareEn ile aynı: n / hepsi)
+    let all = 0, n = 0, forced = false;
+    const need = p => {
+      all++;
+      Promise.resolve(p).catch(() => {}).then(() => { n++; });
+      return p;
+    };
+    // ses dosyasını gerçekten indirir (tarayıcı önbelleğine; daha önce indiyse anında biter). Sonuç: oynatılacak adres.
+    const got = new Map();
+    const sound = url => {
+      if (!got.has(url)) got.set(url, fetch(url).then(r => r.ok ? r.blob() : null).then(b => b && b.size ? URL.createObjectURL(b) : url).catch(() => url));
+      return need(got.get(url));
+    };
+    let loaded = document.readyState === 'complete';
+    need(new Promise(ok => { if (loaded) ok(); else addEventListener('load', () => { loaded = true; ok(); }); }));
+    const progress = () => forced ? 1 : all ? n / all : 0;
     const css = document.createElement('style');
     css.textContent = `
 html{background:#0b0b0c}
@@ -133,53 +157,75 @@ html{background:#0b0b0c}
   font-family:"Barlow Condensed","Inter",system-ui,-apple-system,sans-serif;transition:opacity .45s cubic-bezier(.4,0,.2,1)}
 .vboot.warm{animation:vbwarm .3s ease-out .35s both}
 .vboot.out{opacity:0;pointer-events:none}
-.vboot.out .vb-mark{transform:scale(1.08);transition:transform .45s cubic-bezier(.4,0,.2,1)}
-.vb-mark{display:flex;flex-direction:column;align-items:center;margin-top:-4vh}
-.vb-logo{width:min(26vmin,8.5rem);height:auto;overflow:visible}
-.vb-disc{transform-origin:50px 52px;transform-box:view-box;animation:vbcore .6s cubic-bezier(.2,.9,.3,1.3) .1s both,vbbreath 2.4s ease-in-out 1.4s infinite}
-.vb-v{transform-box:view-box;animation:vbvin .55s cubic-bezier(.2,.9,.3,1) .45s both}
-.vb-word{margin:1.1rem 0 0;font-size:clamp(1.6rem,6vmin,2.4rem);font-weight:800;letter-spacing:.04em;text-transform:uppercase;line-height:1;
-  animation:vbin .7s cubic-bezier(.2,.9,.3,1) .7s both}
+.vb-mark{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:-8vh;transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.vboot.out .vb-mark{transform:scale(1.06)}
+.vb-logo{width:92px;height:98px;overflow:visible}
+.vb-ring{stroke-dasharray:189;stroke-dashoffset:189;animation:vbdraw 1s cubic-bezier(.6,0,.3,1) forwards}
+.vb-disc{opacity:0;transform-origin:50px 52px;transform-box:view-box;transform:scale(.6);animation:vbpop .5s .75s cubic-bezier(.3,1.6,.5,1) forwards}
+.vb-word{margin:0;font-size:1.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;line-height:1}
 .vb-word em{font-style:normal;color:#d4ff3a}
-.vb-wave{display:block;width:min(40vmin,10rem);height:14px;margin-top:.9rem;animation:vbin .7s cubic-bezier(.2,.9,.3,1) .85s both}
-.vb-wave path{fill:none;stroke:#d4ff3a;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:14 10;animation:vbflow 1.1s linear infinite}
-.vb-sub{margin:.55rem 0 0;font:500 .72rem/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#a1a1aa;
-  animation:vbin .7s cubic-bezier(.2,.9,.3,1) .95s both,vbpulse 1.8s ease-in-out 1.7s infinite}
-@keyframes vbcore{from{transform:scale(0);opacity:0}}
-@keyframes vbvin{from{transform:translateY(-46px)}}
-@keyframes vbbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-@keyframes vbin{from{opacity:0;transform:translateY(8px)}}
-@keyframes vbpulse{0%,100%{opacity:1}50%{opacity:.45}}
-@keyframes vbflow{to{stroke-dashoffset:-24}}
+.vb-wave{display:flex;align-items:center;gap:3px;height:34px}
+.vb-wave i{display:block;width:4px;height:18%;border-radius:3px;background:rgba(255,255,255,.16);transition:background-color .2s}
+.vb-pct{margin:0;min-height:1.2em;font:700 .75rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.16em;color:#a1a1aa;font-variant-numeric:tabular-nums}
+.vb-up{opacity:0;animation:vbup .5s forwards}
+.vboot.warm .vb-ring,.vboot.warm .vb-disc,.vboot.warm .vb-up{animation-duration:.01s;animation-delay:0s}
+@keyframes vbdraw{to{stroke-dashoffset:0}}
+@keyframes vbpop{to{opacity:1;transform:scale(1)}}
+@keyframes vbup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes vbwarm{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.vboot *{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){.vb-ring,.vb-disc,.vb-up{animation-duration:.01s;animation-delay:0s!important}}`;
+    const N = 28, SHAPE = Array.from({ length: N }, (_, i) => 0.35 + 0.65 * Math.abs(Math.sin(i * 1.9) * Math.cos(i * 0.7)));
     const d = document.createElement('div');
     d.className = 'vboot' + (first ? '' : ' warm');
-    d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Yükleniyor');
+    d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Velora Sailing hazırlanıyor');
     d.innerHTML = `<div class="vb-mark">
-      <svg class="vb-logo" viewBox="2 2 96 100" aria-hidden="true"><defs><mask id="vbCut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="104">
-        <rect width="100" height="104" fill="#fff"/><path class="vb-v" d="M26 19 L35.6 19 C 42 35, 46 47.8, 50 55.8 L59.6 19 L74 19 L56.4 67 L43.6 67 Z" fill="#000"/></mask></defs>
-        <g mask="url(#vbCut)"><circle class="vb-disc" cx="50" cy="52" r="30" fill="#d4ff3a"/></g></svg>
-      <p class="vb-word" lang="en">Velora <em>Sailing</em></p>
-      <svg class="vb-wave" viewBox="0 0 160 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 Q 12 1 22 7 T 42 7 T 62 7 T 82 7 T 102 7 T 122 7 T 142 7 T 158 7"/></svg>
-      <p class="vb-sub">Hazırlanıyor</p></div>`;
+      <svg class="vb-logo" viewBox="18 18 64 68" aria-hidden="true"><defs><mask id="vbCut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+        <rect width="100" height="100" fill="#fff"/><path d="M26 19 L35.6 19 C 42 35, 46 47.8, 50 55.8 L59.6 19 L74 19 L56.4 67 L43.6 67 Z" fill="#000"/></mask></defs>
+        <circle class="vb-ring" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" fill="none" stroke="#d4ff3a" stroke-width="2.4"/>
+        <g class="vb-disc"><circle cx="50" cy="52" r="30" fill="#d4ff3a" mask="url(#vbCut)"/></g></svg>
+      <p class="vb-word vb-up" lang="en" style="animation-delay:1s">Velora <em>Sailing</em></p>
+      <div class="vb-wave vb-up" role="progressbar" aria-label="Sesler hazırlanıyor" aria-valuemin="0" aria-valuemax="100" style="animation-delay:1.2s">${'<i></i>'.repeat(N)}</div>
+      <p class="vb-pct vb-up" style="animation-delay:1.3s">0%</p></div>`;
     (document.head || H).appendChild(css);
     H.appendChild(d);
     // gövde gelince açılış ekranını onun içine al (kendi başına <html> altında da çizilir; bu yalnız düzen için)
     document.addEventListener('DOMContentLoaded', () => { if (d.parentNode === H) document.body.appendChild(d); });
-    let gone = false;
-    const hide = () => {
+    const wave = d.querySelector('.vb-wave'), bars = wave.children, pct = d.querySelector('.vb-pct');
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let p = 0, doneAt = 0, raf = 0, gone = false;
+    const close = () => {
       if (gone) return; gone = true;
-      const wait = Math.max(0, MIN - (performance.now() - t0));
-      setTimeout(() => requestAnimationFrame(() => {
-        d.classList.add('out');
-        setTimeout(() => d.remove(), 500);
-      }), wait);
+      d.classList.add('out'); finish();
+      setTimeout(() => d.remove(), 500);
     };
-    window.VeloraBoot = { hide };
-    if (document.readyState === 'complete') hide(); else addEventListener('load', hide);
-    setTimeout(hide, 8000);
+    const tick = now => {
+      if (gone && !d.isConnected) return;   // ekran kalktı: döngü biter
+      // hepsi bitti ve logo çizimi bitti (ya da 8 sn doldu) → %100
+      const ready = forced || (loaded && n >= all && now - t0 >= MIN) || now - t0 >= MAX;
+      // sayfa geçişi: ekran daha görünmeden (0,35 sn) her şey hazırsa beklemeden açılır
+      if (!first && ready && !doneAt && now - t0 < 350) { doneAt = now; close(); }
+      const want = ready ? 1 : Math.min(progress(), 0.99);
+      if (want > p) p += (want - p) * 0.12;
+      if (want === 1 && p > 0.99) p = 1;
+      const on = Math.round(p * N), s = now / 1000;
+      for (let i = 0; i < N; i++) {
+        const lit = i < on;
+        let h = lit ? SHAPE[i] * (reduce ? 1 : 0.6 + 0.4 * Math.sin(s * 6 + i * 0.8)) : 0.18;
+        if (doneAt) h = Math.min(1, SHAPE[i] * (1 + Math.max(0, 1 - (now - doneAt) / 400) * 0.8));
+        bars[i].style.height = Math.max(14, h * 100) + '%';
+        bars[i].style.backgroundColor = lit ? '#ffe14d' : 'rgba(255,255,255,.16)';
+      }
+      pct.textContent = doneAt ? 'Hazır' : Math.round(p * 100) + '%';
+      wave.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+      if (!doneAt && p === 1) {
+        doneAt = now;
+        setTimeout(close, 450);   // "Hazır" 0,45 sn görünür, dalga kabarır (Velora English)
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    Object.assign(api, { need, sound, progress, hide: () => { forced = true; } });
     // geri tuşuyla önbellekten dönülünce (bfcache) açılış ekranı kalmasın
-    addEventListener('pageshow', e => { if (e.persisted) d.remove(); });
+    addEventListener('pageshow', e => { if (e.persisted) { d.remove(); finish(); } });
   })();
 })();

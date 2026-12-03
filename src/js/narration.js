@@ -79,6 +79,30 @@
     if (j && j.voices) for (const [v, keys] of Object.entries(j.voices)) index[v] = new Set(keys);
   });
   const hasFile = (voice, k) => !!(index && index[voice] && index[voice].has(k));
+  // Önceden indirilen sesler (kullanıcı 2026-12-03, Velora English yüklemesiyle aynı): açılış ekranı (app-shell VeloraBoot)
+  // ilk senaryonun seslerini gerçekten indirir, dalga indikçe dolar; okurken indirilmiş dosya beklemeden çalar.
+  const pre = new Map();                  // adres → indirilmiş kopyanın adresi (blob:)
+  function preload(texts, voice) {
+    voice = voice || prefs.voice;
+    const boot = global.VeloraBoot;
+    return Promise.all((texts || []).map(text => {
+      const job = ready.then(() => {
+        const k = key(voice, text), src = `ses/${voice}/${k}.mp3`;
+        if (!hasFile(voice, k)) return null;
+        const p = boot && boot.sound ? boot.sound(src) : Promise.resolve(src);
+        return Promise.resolve(p).then(u => { if (u && u !== src) pre.set(src, u); });
+      });
+      return boot && boot.need ? boot.need(job) : job;
+    }));
+  }
+  // Dokunuş olmadan ses çalınabilir mi (tarayıcı otomatik oynatmaya izin veriyor mu): sessiz bir sesle denenir
+  function canAutoplay() {
+    try {
+      const a = new Audio(SILENT), p = a.play();
+      if (!p || !p.then) return Promise.resolve(false);
+      return p.then(() => { unlocked = true; return true; }, () => false);
+    } catch (e) { return Promise.resolve(false); }
+  }
 
   const audio = new Audio(); audio.preload = 'auto';
   let token = 0;                          // her yeni konuşma eskisini geçersiz kılar
@@ -123,7 +147,7 @@
     mode = 'file'; set(true);
     audio.onended = () => { if (my === token) set(false); };
     audio.onerror = () => { if (my === token) speakDevice(text, my); };   // dosya gelmezse cihaz sesi
-    audio.src = src; audio.currentTime = 0;
+    audio.src = pre.get(src) || src; audio.currentTime = 0;
     const p = audio.play(); if (p && p.catch) p.catch(() => { if (my === token && !paused) speakDevice(text, my); });
   }
   function speak(text, voice) {
@@ -165,6 +189,6 @@
     setOn(b) { prefs.on = !!b; save(); if (!b) stop(); },
     setVoice(v) { if (VOICES.some(x => x.id === v)) { prefs.voice = v; save(); } },
     busy: () => busy, paused: () => paused,
-    speak, stop, pause, resume, unlock, fileVoices, onBusy(fn) { onChange = fn; }
+    speak, stop, pause, resume, unlock, fileVoices, preload, canAutoplay, onBusy(fn) { onChange = fn; }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

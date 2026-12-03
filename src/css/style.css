@@ -24,6 +24,9 @@ html.is-phone.notch-r { --sal: min(env(safe-area-inset-left, 0px), 14px); }
 html, body { margin: 0; height: 100%; background: var(--water); color: var(--text); overflow: hidden;
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: manipulation;
   -webkit-font-smoothing: antialiased; }
+/* üst bar rengi (kullanıcı 2026-12-03): saat/pil (safe-area) alanı ve sayfanın kaydığı kenarlar sayfa zemininde (siyah), lacivert değil;
+   deniz rengi yalnız gövdede (sahne) kalır */
+html { background: var(--bg); }
 body { display: flex; flex-direction: column; height: 100dvh; }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }

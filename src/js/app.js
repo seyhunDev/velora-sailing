@@ -1893,6 +1893,16 @@
 
   fitViewBox(); loadScenario(fromHash()); setInfoOpen(true);
   setHome(TEK_ID ? false : !hasScn());
+  // Bağlantıyla doğrudan açılan senaryo (kullanıcı 2026-12-03, Velora English yüklemesi gibi): açılış ekranı bu senaryonun
+  // seslerini indirir (dalga dolar); ekran açılınca tarayıcı izin veriyorsa ders hemen oynar ve ilk adım okunur.
+  if (!PREV && (TEK || hasScn()) && state.scn && state.scn.id === (TEK ? TEK.id : location.hash.slice(1)) && narrActive()) {
+    const scn = state.scn;
+    SailNarr.preload(scn.steps.map(s => SailNarr.speechText(s.title, s.text)));
+    VeloraBoot.done(() => SailNarr.canAutoplay().then(ok => {
+      // giriş ekranı açıksa oynamaz (ders arkada konuşmasın)
+      if (ok && state.scn === scn && !state.playing && !homeOn && state.t === 0 && !document.documentElement.classList.contains('gate-open')) togglePlay();
+    }));
+  }
   requestAnimationFrame(ts => { state.lastTs = ts; requestAnimationFrame(tick); });
   if (PREV) try { window.parent.postMessage({ type: 'taktik-onizle', event: 'ready' }, location.origin); } catch (e) { /* yok */ }
 })();
