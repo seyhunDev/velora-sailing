@@ -626,8 +626,17 @@ html:not([data-role="sahip"]) .report-btn { display: none; }
 .report-btn { color: #fdba74; }
 .report-btn.sent { color: #4ade80; }
 .rep-dlg { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px;
-  background: rgba(4, 12, 22, .62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  background: rgba(0, 0, 0, .62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 .rep-dlg.hidden { display: none; }
+/* Bildir üst çubukta yok (2026-12-07): Ayarlar penceresinden ve hesap menüsünden açılır */
+.report-btn.rep-hidden { display: none !important; }
+.rep-toast { position: fixed; z-index: 70; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px);
+  max-width: min(560px, calc(100vw - 24px)); display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 14px;
+  background: var(--panel-solid); border: 1px solid var(--border); box-shadow: var(--shadow); color: var(--text2); font-size: 13.5px; line-height: 1.4;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.rep-toast.on { opacity: 1; transform: translate(-50%, 0); }
+.rep-toast svg { width: 20px; height: 20px; flex: 0 0 auto; color: #4ade80; }
+.rep-toast b { color: var(--text); }
 .rep-panel { width: min(520px, 100%); max-height: 100%; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--border);
   border-radius: 18px; box-shadow: var(--shadow); padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; color: var(--text); }
 .rep-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }

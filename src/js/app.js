@@ -1660,11 +1660,13 @@
     ['=rehber', () => 'Nasıl kullanılır?', 'i-help'],
   ];
   function buildScnActs() {
-    const box = $('scnActs'), on = !homeOn && !TEK_ID;
+    // ana sayfada da Ayarlar'ın başında Bildir (yalnız sahip; 2026-12-07 üst çubuktan buraya taşındı)
+    const owner = document.documentElement.dataset.role === 'sahip';
+    const box = $('scnActs'), on = !TEK_ID && (!homeOn || owner);
     box.hidden = !on; box.innerHTML = '';
     if (!on) return;
     const grid = document.createElement('div'); grid.className = 'scn-acts-grid';
-    for (const [id, lbl, ico] of SCN_ACTS) {
+    for (const [id, lbl, ico] of (homeOn ? SCN_ACTS.filter(a => a[0] === 'btnReport') : SCN_ACTS)) {
       if (id[0] === '=') {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'scn-act';
         b.innerHTML = `<svg><use href="#${ico}"/></svg><span>${lbl()}</span>`;

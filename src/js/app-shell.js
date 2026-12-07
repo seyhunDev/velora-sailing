@@ -111,6 +111,32 @@
     if (!canScroll(e.target, ay >= ax ? dy : 0, ax > ay ? dx : 0)) e.preventDefault();
   }, { passive: false });
 
+  // Klavye kapanınca sayfayı yerine koy (kullanıcı 2026-12-07, Bildirim penceresi): iOS yazı alanına odaklanınca kabuğu
+  // klavyenin üstüne kaydırır; kabuk kaymadığı için kapanınca geri gelmez, üst çubuk yukarıda "takılı" kalır, altta da
+  // sayfanın zemini (farklı renk) görünür. Odak bir yazı alanından çıkınca ve klavye kapanınca kaydırma sıfırlanır.
+  const unshift = () => {
+    if (isPage()) return;
+    const se = document.scrollingElement || H;
+    if (window.scrollX || window.scrollY || se.scrollTop || se.scrollLeft || (document.body && document.body.scrollTop)) {
+      window.scrollTo(0, 0); se.scrollTop = 0; se.scrollLeft = 0; if (document.body) document.body.scrollTop = 0;
+    }
+  };
+  const isField = el => !!el && el.matches && el.matches('input, textarea, select, [contenteditable]');
+  document.addEventListener('focusout', e => {
+    if (!isField(e.target)) return;
+    setTimeout(() => { if (!isField(document.activeElement)) unshift(); }, 80);
+  });
+  if (window.visualViewport) {
+    let vh = visualViewport.height;
+    visualViewport.addEventListener('resize', () => {
+      const grew = visualViewport.height > vh + 80; vh = visualViewport.height;
+      if (grew && !isField(document.activeElement)) setTimeout(unshift, 60);
+    });
+  }
+  addEventListener('pageshow', () => setTimeout(unshift, 0));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(unshift, 0); });
+  window.AppShell = Object.assign(window.AppShell || {}, { unshift });
+
   // Uzun basınca çıkan bağlam menüsü / görsel kaydet balonu sahnede ve düğmelerde çıkmasın
   document.addEventListener('contextmenu', e => {
     if (!touch || isPage()) return;
