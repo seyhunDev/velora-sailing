@@ -16,6 +16,7 @@
   let io = null, raf = 0;
 
   const el = (tag, attrs, parent) => {
+    if (window.SailPaper) attrs = SailPaper.fix(tag, attrs);   // kâğıt tasarım renkleri (app-shell.js)
     const n = document.createElementNS(NS, tag);
     for (const k in attrs) n.setAttribute(k, attrs[k]);
     if (parent) parent.appendChild(n);

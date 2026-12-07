@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0b0c">
+  <meta name="theme-color" content="#f4f3ef">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Velora">
   <meta name="format-detection" content="telephone=no">
   <link rel="manifest" href="manifest.webmanifest">
@@ -15,15 +15,16 @@
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400..800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..600&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/kagit.css">
   <script src="js/app-shell.js"></script>
   <script src="js/datause.js"></script>
 </head>
 <body class="pg-index">
   <!-- SİMGELER (tek yerde; <use href="#i-..."> ile kullanılır) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-logo" viewBox="0 0 100 100"><rect width="100" height="100" rx="23" fill="#0f0f11"/><circle cx="50" cy="52" r="30" fill="#d4ff3a"/><path d="M26 19 L35.6 19 C 42 35, 46 47.8, 50 55.8 L59.6 19 L74 19 L56.4 67 L43.6 67 Z" fill="#0f0f11"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#2f6f5e" stroke-width="5"/><path d="M33 33 L50 68 L67 33" fill="none" stroke="#2f6f5e" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -77,6 +78,7 @@
         <!-- üç iş: Taktik oluştur önde ve büyük (kullanıcı 2026-11-24 "ilk sıraya koy, önemli olsun, ince uzun"); yatayda alan ikiye bölünür:
              solda Taktik oluştur, sağda Antrenman yarışı ve Canlı yarış alt alta. Dikeyde Taktik oluştur tam genişlik üstte. -->
         <div class="nx-acts">
+          <div class="nx-yap-h">Yap</div>
           <a class="nx-make" id="lnkTaktik" href="taktik.html">
             <span class="nx-make-tx">
               <span class="nx-make-kick"><svg><use href="#i-pen"/></svg>Kendi taktiğini kur</span>
@@ -107,6 +109,15 @@
         <div class="home-list" id="homeList"></div>
       </div>
     </div>
+    <!-- Alt çubuk (kâğıt tasarım, kullanıcı 2026-12-07): yalnız simgeler, açık olanın altında yeşil çizgi, sağda Konuş (Velora asistanı) -->
+    <nav class="kg-tabbar" id="kgTabbar" aria-label="Bölümler">
+      <button type="button" class="kg-tb on" data-t="home" aria-label="Ana sayfa" title="Ana sayfa"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg></button>
+      <button type="button" class="kg-tb" data-t="dersler" aria-label="Tüm dersler" title="Tüm dersler"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5M8 7.5h7"/></svg></button>
+      <a class="kg-tb" href="taktik.html" aria-label="Taktik oluştur" title="Taktik oluştur"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg></a>
+      <a class="kg-tb" href="sim.html" aria-label="Antrenman yarışı" title="Antrenman yarışı"><svg viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11"/></svg></a>
+      <button type="button" class="kg-tb" data-t="sozluk" aria-label="Sözlük" title="Sözlük"><svg viewBox="0 0 24 24"><path d="M4 4.5h7v15H4zM13 4.5h7v15h-7z"/></svg></button>
+      <button type="button" class="kg-talk" id="btnTalk" aria-label="Konuş: Velora asistanı"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Konuş</span></button>
+    </nav>
   </section>
 
   <!-- CANLI YARIŞ: açık odalar (oda açma yalnız site sahibinde) + antrenör yarışı kodu. js/lobby.js -->

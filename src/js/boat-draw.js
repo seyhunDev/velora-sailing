@@ -74,8 +74,33 @@
     return { x: (SUN.x * c + SUN.y * sn) * k, y: (-SUN.x * sn + SUN.y * c) * k };
   }
 
+  // KÂĞIT tasarım (kullanıcı 2026-12-07): sahne kâğıt renginde → tekne ince çizgi: gövde rengin açık tonu, kenarı kendi rengi,
+  // yelken beyaz + ince kenar, gölge / köpük yok. Açık renkli (filo) tekneler soluk gri çizgi. Simülatör (data-koyu) eski çizim.
+  const PAPER = () => !!(global.SailPaper && global.SailPaper.on);
+  const hexRgb = h => { h = String(h || '#888').replace('#', ''); if (h.length === 3) h = h.replace(/./g, c => c + c); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) || 0); };
+  const mix = (h, k) => { const c = hexRgb(h), p = [244, 243, 239]; return '#' + c.map((v, i) => Math.round(p[i] + (v - p[i]) * k).toString(16).padStart(2, '0')).join(''); };
+  function drawPaper(g, cls, o) {
+    const G = geo(cls), m = G.m, K = G.K, Y = G.Y;
+    const c = hexRgb(o.color), lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+    const ink = lum > 0.62 ? '#8a877e' : global.SailPaper.color(o.color || '#26262a', 'line');
+    const fill = lum > 0.62 ? '#f4f3ef' : mix(ink, o.solid ? 1 : 0.2);
+    el('path', { d: G.hull, fill, stroke: ink, 'stroke-width': o.strokeW || 1.4, 'stroke-linejoin': 'round' }, g);
+    const yS = Y(m.loa), my = Y(m.mast), L = m.boom * K, t = o.t || 0, seed = o.seed || 0;
+    el('line', { x1: 0, y1: f1(yS), x2: 0, y2: f1(Y(m.loa - m.rudder.tiller)), stroke: ink, 'stroke-width': 1, 'stroke-linecap': 'round', opacity: 0.7 }, g);
+    let sh = null;
+    if (o.pose) {
+      const pose = Object.assign({}, o.pose, { belly: o.pose.belly * L / 27 });
+      sh = E.sailShape(pose, t, seed, L, my);
+      el('path', { d: sh.d, fill: '#ffffff', 'fill-opacity': 0.9, stroke: ink, 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, g);
+      el('line', { x1: 0, y1: f1(my), x2: f1(sh.tip.x), y2: f1(sh.tip.y), stroke: ink, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, g);
+    }
+    el('circle', { cx: 0, cy: f1(my), r: 1.8, fill: ink }, g);
+    return { tip: sh && sh.tip, mast: { x: 0, y: my } };
+  }
+
   function draw(g, cls, o) {
     o = o || {};
+    if (PAPER() && !o.dark) return drawPaper(g, cls, o);
     const G = geo(cls), m = G.m, K = G.K, Y = G.Y, X = G.X;
     const stroke = o.stroke === undefined ? '#fff' : o.stroke;
     const rich = o.rich !== false && ensureDefs();
@@ -172,5 +197,5 @@
     try { localStorage.setItem(PREF_KEY, c); } catch (e) { /* yok */ }
   }
 
-  global.BoatDraw = { draw, hullPath, geo, pref, setPref };
+  global.BoatDraw = { draw, hullPath, geo, pref, setPref, paper: PAPER };
 })(typeof window !== 'undefined' ? window : globalThis);

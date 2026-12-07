@@ -117,9 +117,62 @@
     if (!e.target.closest('input, textarea, [contenteditable]')) e.preventDefault();
   });
 
+
+  // KÂĞIT tasarım (kullanıcı 2026-12-07): sahne çizimlerindeki koyu deniz renklerini kâğıda çevirir. Koyu kalan tek sayfa
+  // simülatör (<html data-koyu>). SVG çizen el() yardımcıları (app.js, taktik.js, thumbs.js) her öğeyi SailPaper.fix'ten geçirir:
+  // yeşil/mavi → #2f6f5e, kırmızı → #c2473f, sarı/mor → soluk #8a877e, turuncu (şamandıra) → koyu yazı rengi,
+  // beyaz yazı/çizgi → koyu, koyu yarı saydam kutu → kâğıt, yazı çevresi (paint-order) → kâğıt.
+  const SailPaper = (() => {
+    const on = !H.hasAttribute('data-koyu');
+    const memo = new Map();
+    const parse = v => {
+      let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
+      if (m) { let h = m[1]; if (h.length === 3) h = h.replace(/./g, c => c + c); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 1]; }
+      m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(v);
+      if (m) return [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]];
+      if (v === 'white') return [255, 255, 255, 1];
+      return null;
+    };
+    const rgba = (hex, a) => a >= 0.999 ? hex : `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${+a.toFixed(3)})`;
+    function color(v, kind) {          // kind: 'text' | 'shape' | 'line' | 'halo'
+      const key = v + '|' + kind;
+      if (memo.has(key)) return memo.get(key);
+      const c = parse(String(v).trim());
+      let out = v;
+      if (c) {
+        const [r, g, b, a] = c, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 510, s = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255) || 1);
+        let h = 0;
+        if (mx !== mn) { const d = mx - mn; h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+        if (kind === 'halo') out = '#f4f3ef';
+        else if (s < 0.22 || l > 0.93 || l < 0.3) {
+          if (l > 0.6) out = kind === 'text' ? (a > 0.8 ? '#26262a' : '#8a877e') : kind === 'line' ? (a > 0.5 ? '#26262a' : rgba('#26262a', a * 0.6)) : (a > 0.8 ? '#f4f3ef' : rgba('#26262a', a * 0.35));
+          else if (l < 0.25) out = kind === 'shape' ? (a < 0.999 && a > 0.55 ? rgba('#f4f3ef', 0.94) : a < 0.999 ? rgba('#26262a', a * 0.28) : v) : kind === 'text' ? '#26262a' : rgba('#26262a', Math.max(a, 0.5));
+          else out = rgba('#8a877e', a);
+        } else if (h >= 75 && h < 265) out = rgba('#2f6f5e', a);
+        else if (h < 14 || h >= 330) out = rgba('#c2473f', a);
+        else if (h < 40) out = kind === 'shape' && a < 0.4 ? rgba('#26262a', a * 0.5) : rgba('#26262a', a);
+        else out = rgba('#8a877e', a);
+      }
+      memo.set(key, out);
+      return out;
+    }
+    function fix(tag, attrs) {
+      if (!on || !attrs) return attrs;
+      if (attrs['data-keep']) return attrs;   // gerçek renk (bayraklar, 18 knot turuncusu)
+      const o = Object.assign({}, attrs);
+      if (o.fill && o.fill !== 'none' && !/^url/.test(o.fill)) o.fill = color(o.fill, tag === 'text' ? 'text' : 'shape');
+      if (o.stroke && o.stroke !== 'none' && !/^url/.test(o.stroke)) o.stroke = color(o.stroke, o['paint-order'] === 'stroke' && tag === 'text' ? 'halo' : 'line');
+      if (o['stop-color']) o['stop-color'] = color(o['stop-color'], 'shape');
+      return o;
+    }
+    return { on, color, fix };
+  })();
+  window.SailPaper = SailPaper;
+
   // AÇILIŞ EKRANI (kullanıcı 2026-11-27 animasyonlu loading; 2026-12-03 "Velora English'teki yeni yükleme ekranının aynısı"):
   // Velora English (sesliasistan ChunkStudy.EnLoad + WordView.prepareEn) ile aynı dil ve mantık, her sayfada tek ortak bileşen.
-  // Limon halka dönerek çizilir, V'li daire yerine oturur, altında VELORA SAILING; ses dalgası ilerleme çubuğudur: sayfanın
+  // (2026-12-07 kâğıt: ince yeşil halka çizilir, içine V çizilir, altında Velora Sailing; dalga yeşile dolar.)
+  // Eski: limon halka dönerek çizilir, V'li daire yerine oturur, altında VELORA SAILING; ses dalgası ilerleme çubuğudur: sayfanın
   // beklediği işler (sayfa yüklemesi + VeloraBoot.need / VeloraBoot.sound ile verilen sesler) gerçekten bittikçe soldan sağa
   // sarıya boyanır ve titreşir, altında yüzde. Hepsi bitince "Hazır", dalga kabarır, ekran açılır; VeloraBoot.done(fn) çalışır.
   // Önbellekteki sesler anında biter → dalga hemen dolar. İlk açılışta (oturumda bir kez) en az 1,3 sn (logo çizimi biter);
@@ -152,21 +205,21 @@
     const progress = () => forced ? 1 : all ? n / all : 0;
     const css = document.createElement('style');
     css.textContent = `
-html{background:#0b0b0c}
-.vboot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#0b0b0c;color:#f4f4f5;
-  font-family:"Barlow Condensed","Inter",system-ui,-apple-system,sans-serif;transition:opacity .45s cubic-bezier(.4,0,.2,1)}
+html{background:#f4f3ef}
+.vboot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#f4f3ef;color:#26262a;
+  font-family:Inter,system-ui,-apple-system,sans-serif;transition:opacity .45s cubic-bezier(.4,0,.2,1)}
 .vboot.warm{animation:vbwarm .3s ease-out .35s both}
 .vboot.out{opacity:0;pointer-events:none}
-.vb-mark{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:-8vh;transition:transform .45s cubic-bezier(.4,0,.2,1)}
-.vboot.out .vb-mark{transform:scale(1.06)}
-.vb-logo{width:92px;height:98px;overflow:visible}
+.vb-mark{display:flex;flex-direction:column;align-items:center;gap:20px;margin-top:-8vh;transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.vboot.out .vb-mark{transform:scale(1.04)}
+.vb-logo{width:64px;height:64px;overflow:visible}
 .vb-ring{stroke-dasharray:189;stroke-dashoffset:189;animation:vbdraw 1s cubic-bezier(.6,0,.3,1) forwards}
-.vb-disc{opacity:0;transform-origin:50px 52px;transform-box:view-box;transform:scale(.6);animation:vbpop .5s .75s cubic-bezier(.3,1.6,.5,1) forwards}
-.vb-word{margin:0;font-size:1.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;line-height:1}
-.vb-word em{font-style:normal;color:#d4ff3a}
-.vb-wave{display:flex;align-items:center;gap:3px;height:34px}
-.vb-wave i{display:block;width:4px;height:18%;border-radius:3px;background:rgba(255,255,255,.16);transition:background-color .2s}
-.vb-pct{margin:0;min-height:1.2em;font:700 .75rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.16em;color:#a1a1aa;font-variant-numeric:tabular-nums}
+.vb-disc{stroke-dasharray:60;stroke-dashoffset:60;animation:vbdraw .5s .75s cubic-bezier(.4,0,.2,1) forwards}
+.vb-word{margin:0;font-size:1.6rem;font-weight:300;letter-spacing:.01em;line-height:1}
+.vb-word em{font-style:normal}
+.vb-wave{display:flex;align-items:center;gap:5px;height:34px}
+.vb-wave i{display:block;width:2px;height:18%;border-radius:1px;background:#e3e0d8;transition:background-color .2s}
+.vb-pct{margin:0;min-height:1.2em;font:300 .8rem/1.2 Inter,system-ui,sans-serif;color:#8a877e;font-variant-numeric:tabular-nums}
 .vb-up{opacity:0;animation:vbup .5s forwards}
 .vboot.warm .vb-ring,.vboot.warm .vb-disc,.vboot.warm .vb-up{animation-duration:.01s;animation-delay:0s}
 @keyframes vbdraw{to{stroke-dashoffset:0}}
@@ -179,13 +232,12 @@ html{background:#0b0b0c}
     d.className = 'vboot' + (first ? '' : ' warm');
     d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Velora Sailing hazırlanıyor');
     d.innerHTML = `<div class="vb-mark">
-      <svg class="vb-logo" viewBox="18 18 64 68" aria-hidden="true"><defs><mask id="vbCut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
-        <rect width="100" height="100" fill="#fff"/><path d="M26 19 L35.6 19 C 42 35, 46 47.8, 50 55.8 L59.6 19 L74 19 L56.4 67 L43.6 67 Z" fill="#000"/></mask></defs>
-        <circle class="vb-ring" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" fill="none" stroke="#d4ff3a" stroke-width="2.4"/>
-        <g class="vb-disc"><circle cx="50" cy="52" r="30" fill="#d4ff3a" mask="url(#vbCut)"/></g></svg>
+      <svg class="vb-logo" viewBox="18 20 64 64" aria-hidden="true">
+        <circle class="vb-ring" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" fill="none" stroke="#2f6f5e" stroke-width="1.6"/>
+        <path class="vb-disc" d="M38.5 40 L50 63 L61.5 40" fill="none" stroke="#2f6f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <p class="vb-word vb-up" lang="en" style="animation-delay:1s">Velora <em>Sailing</em></p>
       <div class="vb-wave vb-up" role="progressbar" aria-label="Sesler hazırlanıyor" aria-valuemin="0" aria-valuemax="100" style="animation-delay:1.2s">${'<i></i>'.repeat(N)}</div>
-      <p class="vb-pct vb-up" style="animation-delay:1.3s">0%</p></div>`;
+      <p class="vb-pct vb-up" style="animation-delay:1.3s">%0</p></div>`;
     (document.head || H).appendChild(css);
     H.appendChild(d);
     // gövde gelince açılış ekranını onun içine al (kendi başına <html> altında da çizilir; bu yalnız düzen için)
@@ -213,9 +265,9 @@ html{background:#0b0b0c}
         let h = lit ? SHAPE[i] * (reduce ? 1 : 0.6 + 0.4 * Math.sin(s * 6 + i * 0.8)) : 0.18;
         if (doneAt) h = Math.min(1, SHAPE[i] * (1 + Math.max(0, 1 - (now - doneAt) / 400) * 0.8));
         bars[i].style.height = Math.max(14, h * 100) + '%';
-        bars[i].style.backgroundColor = lit ? '#ffe14d' : 'rgba(255,255,255,.16)';
+        bars[i].style.backgroundColor = lit ? '#2f6f5e' : '#e3e0d8';
       }
-      pct.textContent = doneAt ? 'Hazır' : Math.round(p * 100) + '%';
+      pct.textContent = doneAt ? 'Hazır' : '%' + Math.round(p * 100);
       wave.setAttribute('aria-valuenow', String(Math.round(p * 100)));
       if (!doneAt && p === 1) {
         doneAt = now;

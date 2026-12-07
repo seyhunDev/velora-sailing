@@ -4,6 +4,7 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const $ = id => document.getElementById(id);
   const el = (tag, attrs, parent) => {
+    if (window.SailPaper) attrs = SailPaper.fix(tag, attrs);   // kâğıt tasarım renkleri (app-shell.js)
     const n = document.createElementNS(SVG_NS, tag);
     for (const k in attrs) n.setAttribute(k, attrs[k]);
     // sahne yazıları yakın görünümde --ls ile büyür (style.css: tekne ve gösterge katmanında --ls = 1)
@@ -17,12 +18,28 @@
   // senaryo grupları (scenarios.js KATALOG): ana sayfa sekmeleri ve kod renkleri
   const CAT_COLORS = { 'Start': 'var(--c-taktik)', 'Parkur': 'var(--c-teknik)', 'Şamandıra': 'var(--c-ileri)', 'Kurallar': 'var(--c-kural)', 'Teknik': 'var(--c-ileri-teknik)', 'Taktiklerim': 'var(--c-mine)' };
   // tekne rolleri: sahnede etiket kenarı + simge, kartta rozet
+  const PAPER = !!(window.SailPaper && SailPaper.on);   // kâğıt tasarım (2026-12-07): tek renk yeşil, hata kırmızı
   const ROLES = {
-    hak:   { label: 'Hak sahibi', glyph: '✓', color: '#34d399' },
-    yol:   { label: 'Yol verir',  glyph: '!', color: '#fbbf24' },
-    dogru: { label: 'Doğru',      glyph: '✓', color: '#34d399' },
-    hata:  { label: 'Hata',       glyph: '✕', color: '#f87171' }
+    hak:   { label: 'Hak sahibi', glyph: '✓', color: PAPER ? '#2f6f5e' : '#34d399' },
+    yol:   { label: 'Yol verir',  glyph: '!', color: PAPER ? '#26262a' : '#fbbf24' },
+    dogru: { label: 'Doğru',      glyph: '✓', color: PAPER ? '#2f6f5e' : '#34d399' },
+    hata:  { label: 'Hata',       glyph: '✕', color: PAPER ? '#c2473f' : '#f87171' }
   };
+  // kâğıtta ders teknelerinin rengi rolünden gelir: doğru / hak sahibi yeşil, hata kırmızı, yol veren koyu;
+  // rolsüz tekneler sırayla yeşil, koyu, soluk (iki rolsüz tekne aynı renk olmasın)
+  const PAPER_FREE = ['#2f6f5e', '#26262a', '#8a877e', '#5b7f74', '#6b675e'];
+  function paperColors(boats) {
+    if (!PAPER) return boats;
+    const used = new Set(boats.map(b => ROLES[b.role] && ROLES[b.role].color).filter(Boolean));
+    let k = 0;
+    return boats.map(b => {
+      if (ROLES[b.role]) return Object.assign(b, { color: ROLES[b.role].color });
+      let c = PAPER_FREE[k % PAPER_FREE.length];
+      while (used.has(c) && k < PAPER_FREE.length - 1) c = PAPER_FREE[++k];
+      k++; used.add(c);
+      return Object.assign(b, { color: c });
+    });
+  }
   const splitTitle = t => { const m = t.match(/^(\S+?\d+[a-z]?)\s*·\s*(.*)$/); return m ? [m[1], m[2]] : ['', t]; };
   // SVG içi kutuların genişliği metne göre: tahmini değil ölçülmüş genişlik (taşma olmasın)
   const measureCtx = document.createElement('canvas').getContext('2d');
@@ -186,7 +203,7 @@
     document.body.classList.toggle('scn-user', !!scn.user);
     state.watchNew = true;                                          // izleme sayacı yeniden (watchTick)
     quizReset(); quizHide();
-    state.boats = scn.boats.map(b => ({ ...b }));
+    state.boats = paperColors(scn.boats.map(b => ({ ...b })));
     // kalabalık filo: senaryoda tanımlı, kural motoruyla birlikte simüle edilen tekneler
     state.extras = (scn.crowd || []).map((c, i) => {
       const b = { id: c.id || String(i + 1), name: c.name || `Filo ${i + 1}`, color: c.color || CROWD_COLORS[i % CROWD_COLORS.length], tack: c.tack || 'starboard', extra: true, crowd: true };
@@ -448,7 +465,7 @@
     el('text', { x: cx, y: h / 2 + 4, fill: '#fff', 'font-size': 12, 'font-weight': 700 }, g).textContent = b.id;
     cx += idW + 5;                                          // kontra: küçük renkli kutu (sancak yeşil, iskele kırmızı — seyir feneri gibi)
     el('rect', { x: cx, y: 3, width: 14, height: h - 6, rx: 4, fill: tack === 'S' ? '#22c55e' : '#ef4444' }, g);
-    el('text', { x: cx + 7, y: h / 2 + 3.5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 10, 'font-weight': 800 }, g).textContent = tack;
+    el('text', { x: cx + 7, y: h / 2 + 3.5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 10, 'font-weight': 800, 'data-keep': 1 }, g).textContent = tack;
     if (spd) {
       cx += 17;
       el('rect', { x: cx, y: 3, width: spW, height: h - 6, rx: 4, fill: inGust ? '#fbbf24' : 'rgba(255,255,255,.16)' }, g);
@@ -635,7 +652,7 @@
     const hg = el('g', { transform: `translate(${vb.x.toFixed(1)},${vb.y.toFixed(1)}) scale(${k.toFixed(3)})`, style: '--ls: 1' }, g);
     // tek gösterge kartı (simülatörle aynı dil): solda pusula, start senaryosunda sağda saat
     const L = hudLayout(), X = 12, Y = 12, H = 100;
-    el('rect', { x: X, y: Y, width: L.W, height: H, rx: 16, fill: 'rgba(9,20,33,0.86)', stroke: 'rgba(148,178,208,.22)', 'stroke-width': 1 }, hg);
+    el('rect', { x: X, y: Y, width: L.W, height: H, rx: 16, fill: PAPER ? 'rgba(244,243,239,.85)' : 'rgba(9,20,33,0.86)', stroke: PAPER ? 'none' : 'rgba(148,178,208,.22)', 'stroke-width': 1 }, hg);   // kâğıtta kutu çizgisi yok
     const cx = X + 50, cy = Y + 44, r = 32;
     el('circle', { cx, cy, r, fill: 'rgba(255,255,255,.03)', stroke: 'rgba(255,255,255,.16)', 'stroke-width': 1 }, hg);
     for (let a = 0; a < 360; a += 30) {                           // pusula çentikleri
@@ -644,24 +661,25 @@
     }
     const d = E.fwd(w + 180);
     el('line', { x1: cx - d.x * 21, y1: cy - d.y * 21, x2: cx + d.x * 14, y2: cy + d.y * 14, stroke: '#7dd3fc', 'stroke-width': 3.2, 'stroke-linecap': 'round', 'marker-end': 'url(#arrowHead)' }, hg);
-    el('text', { x: cx, y: Y + H - 10, 'text-anchor': 'middle', fill: 'rgba(255,255,255,.62)', 'font-size': 10, 'font-weight': 700, 'letter-spacing': .6 }, hg).textContent = `RÜZGAR ${Math.round(E.norm360(w))}°`;
+    el('text', { x: cx, y: Y + H - 10, 'text-anchor': 'middle', fill: 'rgba(255,255,255,.62)', 'font-size': PAPER ? 11 : 10, 'font-weight': PAPER ? 400 : 700, 'letter-spacing': PAPER ? 0 : .6 }, hg).textContent = PAPER ? `Rüzgâr ${Math.round(E.norm360(w))}°` : `RÜZGAR ${Math.round(E.norm360(w))}°`;
     if (L.clock) {
       const { big, small, col } = L.clock, RX = X + 100;
       el('line', { x1: RX, y1: Y + 14, x2: RX, y2: Y + H - 14, stroke: 'rgba(148,178,208,.18)' }, hg);
       el('circle', { cx: RX + 20, cy: Y + 33, r: 3.5, fill: col }, hg);
-      el('text', { x: RX + 30, y: Y + 37, fill: 'rgba(255,255,255,.62)', 'font-size': 10, 'font-weight': 700, 'letter-spacing': 1 }, hg).textContent = small;
-      el('text', { x: RX + 16, y: Y + 72, fill: col, 'font-size': L.clock.fs, 'font-weight': 800, 'font-variant-numeric': 'tabular-nums', 'letter-spacing': -.5 }, hg).textContent = big;
+      el('text', { x: RX + 30, y: Y + 37, fill: 'rgba(255,255,255,.62)', 'font-size': PAPER ? 11 : 10, 'font-weight': PAPER ? 400 : 700, 'letter-spacing': PAPER ? 0 : 1 }, hg).textContent = PAPER ? small.charAt(0) + small.slice(1).toLocaleLowerCase('tr') : small;
+      el('text', { x: RX + 16, y: Y + 72, fill: col, 'font-size': L.clock.fs, 'font-weight': PAPER ? 300 : 800, 'font-variant-numeric': 'tabular-nums', 'letter-spacing': -.5 }, hg).textContent = big;
       // rüzgar şiddeti (senaryoda windKn varsa): saatin altında; 15 knot ve üstü "kuvvetli" diye vurgulanır
       if (scn.windKn) {
         const strong = scn.windKn >= 15;
-        el('text', { x: RX + 16, y: Y + H - 10, fill: strong ? '#fbbf24' : 'rgba(255,255,255,.62)', 'font-size': 10, 'font-weight': 700, 'letter-spacing': .6 }, hg).textContent = `${scn.windKn} KN${strong ? ' · KUVVETLİ' : ''}`;
+        if (PAPER) el('text', { x: RX + 16, y: Y + H - 10, fill: scn.windKn > 18 ? '#d9822b' : '#8a877e', 'data-keep': 1, 'font-size': 11 }, hg).textContent = `${scn.windKn} knot${strong ? ' · kuvvetli' : ''}`;   // kâğıt: turuncu yalnız 18 knot üstü
+        else el('text', { x: RX + 16, y: Y + H - 10, fill: strong ? '#fbbf24' : 'rgba(255,255,255,.62)', 'font-size': 10, 'font-weight': 700, 'letter-spacing': .6 }, hg).textContent = `${scn.windKn} KN${strong ? ' · KUVVETLİ' : ''}`;
       }
       // X bayrağı (bireysel geri çağırma): scn.recall = {from, to}; start sonrası erken çıkan varken hakem botunda
       if (scn.recall && scn.line && state.t >= scn.recall.from && state.t < scn.recall.to) {
         const bx = scn.line.boat.x + 34, by = scn.line.boat.y - 40;
         el('line', { x1: bx, y1: by + 46, x2: bx, y2: by - 6, stroke: '#fff', 'stroke-width': 2 }, g);
-        el('rect', { x: bx, y: by - 6, width: 30, height: 20, fill: '#fff', stroke: '#1f4fa0', 'stroke-width': 1 }, g);
-        el('path', { d: `M${bx + 3},${by - 3} L${bx + 27},${by + 11} M${bx + 27},${by - 3} L${bx + 3},${by + 11}`, stroke: '#1f4fa0', 'stroke-width': 4 }, g);
+        el('rect', { x: bx, y: by - 6, width: 30, height: 20, fill: '#fff', stroke: '#1f4fa0', 'stroke-width': 1, 'data-keep': 1 }, g);   // bayrak gerçek renginde (kâğıtta da)
+        el('path', { d: `M${bx + 3},${by - 3} L${bx + 27},${by + 11} M${bx + 27},${by - 3} L${bx + 3},${by + 11}`, stroke: '#1f4fa0', 'stroke-width': 4, 'data-keep': 1 }, g);
         el('text', { x: bx + 36, y: by + 8, fill: '#ffd166', 'font-size': 11, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.6)', 'stroke-width': 3 }, g).textContent = 'X bayrağı: erken çıkan var';
       }
       // hazırlık bayrağı: son 1 dakikada indirilir
@@ -671,8 +689,8 @@
         el('line', { x1: bx, y1: by + 46, x2: bx, y2: by - 6, stroke: '#fff', 'stroke-width': 2 }, g);
         if (up) {
           const col = { P: '#1f77b4', I: '#ffd166', U: '#e63946', Z: '#e63946', Siyah: '#111' }[scn.prepFlag] || '#ffd166';
-          el('rect', { x: bx, y: by - 6, width: 30, height: 20, fill: col, stroke: '#fff', 'stroke-width': 1 }, g);
-          el('text', { x: bx + 15, y: by + 9, 'text-anchor': 'middle', fill: scn.prepFlag === 'Siyah' ? '#fff' : '#fff', 'font-size': 13, 'font-weight': 700 }, g).textContent = scn.prepFlag === 'Siyah' ? '■' : scn.prepFlag;
+          el('rect', { x: bx, y: by - 6, width: 30, height: 20, fill: col, stroke: '#fff', 'stroke-width': 1, 'data-keep': 1 }, g);
+          el('text', { x: bx + 15, y: by + 9, 'text-anchor': 'middle', fill: scn.prepFlag === 'Siyah' ? '#fff' : '#fff', 'font-size': 13, 'font-weight': 700, 'data-keep': 1 }, g).textContent = scn.prepFlag === 'Siyah' ? '■' : scn.prepFlag;
         }
         el('text', { x: bx + 36, y: by + 8, fill: '#ffd166', 'font-size': 11, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.6)', 'stroke-width': 3 }, g).textContent = up ? `Hazırlık bayrağı: ${scn.prepFlag}` : 'Bayrak indi: son 1 dk';
       }
@@ -1494,6 +1512,7 @@
       clearTimeout(heroTimer);
       $('nxAllTitle').textContent = homeQuery.trim() ? 'Arama sonuçları' : homeAll;
       buildList($('homeTabs'), $('homeList'), homeAll || homeCat, homeQuery, c => { homeAll = c; buildHome(); }, true);
+      tabMark();
       return;
     }
     $('nxHero').innerHTML = ''; showHero(heroIdx); makeArt();
@@ -1539,6 +1558,7 @@
     const rec = recentIds().map(id => SCENARIOS.find(x => x.id === id)).filter(x => x && !x.user);
     if (rec.length) rows.appendChild(nxRow('İzlenenler', rec, null, null, ['Sıfırla', () => { clearRecent(); buildHome(); }]));
     rows.querySelectorAll('.nx-row').forEach((r, i) => r.style.setProperty('--d', `${Math.min(i, 6) * 60}ms`));
+    tabMark();
   }
   $('nxHero').addEventListener('pointerenter', () => { heroPaused = true; });
   $('nxHero').addEventListener('pointerleave', () => { heroPaused = false; });
@@ -1591,6 +1611,27 @@
     else location.href = q;
   }
   $('nxQuick').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b || b.tagName === 'A') return; e.preventDefault(); quickGo(b.dataset.q); });
+  // Alt çubuk (kâğıt tasarım 2026-12-07): Ana sayfa · Tüm dersler · Taktik · Yarış · Sözlük + Konuş (Velora asistanı).
+  // Konuş: Velora uygulamasının içindeysek çerçeveye haber verir (velora-sailing / talk), değilse Velora'yı açar.
+  const VELORA_URL = 'https://sesliasistan.netlify.app/';
+  function tabMark() {
+    const tb = $('kgTabbar'); if (!tb) return;
+    const list = !!(homeAll || homeQuery.trim());
+    tb.querySelectorAll('.kg-tb').forEach(b => b.classList.toggle('on', b.dataset.t === (list ? 'dersler' : 'home')));
+  }
+  if ($('kgTabbar')) $('kgTabbar').addEventListener('click', e => {
+    const b = e.target.closest('[data-t]');
+    if (b) {
+      e.preventDefault();
+      if (b.dataset.t === 'home') { homeAll = ''; homeQuery = ''; $('homeSearch').value = ''; buildHome(); const pg = $('homePage'); if (pg) pg.scrollTop = 0; }
+      else quickGo(b.dataset.t);
+      tabMark(); return;
+    }
+    if (e.target.closest('#btnTalk')) {
+      if (document.documentElement.classList.contains('is-embedded')) { try { parent.postMessage({ type: 'velora-sailing', event: 'talk' }, '*'); } catch (err) { /* yok */ } }
+      else location.href = VELORA_URL;
+    }
+  });
   const REHBER = [
     ['Öğren', [
       ['i-play', 'Dersleri izle', 'Ana sayfada bir karta dokun. Hepsi için: Tüm dersler.', 'dersler'],
