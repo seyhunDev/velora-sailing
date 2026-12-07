@@ -1611,9 +1611,7 @@
     else location.href = q;
   }
   $('nxQuick').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b || b.tagName === 'A') return; e.preventDefault(); quickGo(b.dataset.q); });
-  // Alt çubuk (kâğıt tasarım 2026-12-07): Ana sayfa · Tüm dersler · Taktik · Yarış · Sözlük + Konuş (Velora asistanı).
-  // Konuş: Velora uygulamasının içindeysek çerçeveye haber verir (velora-sailing / talk), değilse Velora'yı açar.
-  const VELORA_URL = 'https://sesliasistan.netlify.app/';
+  // Alt çubuk (kâğıt tasarım 2026-12-07): Ana sayfa · Tüm dersler · Taktik · Yarış · Sözlük (yalnız simgeler; asistan yok, kullanıcı 2026-12-07).
   function tabMark() {
     const tb = $('kgTabbar'); if (!tb) return;
     const list = !!(homeAll || homeQuery.trim());
@@ -1625,11 +1623,7 @@
       e.preventDefault();
       if (b.dataset.t === 'home') { homeAll = ''; homeQuery = ''; $('homeSearch').value = ''; buildHome(); const pg = $('homePage'); if (pg) pg.scrollTop = 0; }
       else quickGo(b.dataset.t);
-      tabMark(); return;
-    }
-    if (e.target.closest('#btnTalk')) {
-      if (document.documentElement.classList.contains('is-embedded')) { try { parent.postMessage({ type: 'velora-sailing', event: 'talk' }, '*'); } catch (err) { /* yok */ } }
-      else location.href = VELORA_URL;
+      tabMark();
     }
   });
   const REHBER = [

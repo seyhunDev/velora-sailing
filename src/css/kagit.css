@@ -141,22 +141,17 @@ html:not([data-koyu]) body.home-on .ver-badge { bottom: calc(66px + var(--sab));
 /* liste görünümü (Tüm dersler / arama) */
 .nx-back { background: none !important; color: var(--text) !important; }
 
-/* ---------- ALT ÇUBUK (yalnız simgeler + Konuş) ---------- */
+/* ---------- ALT ÇUBUK (yalnız simgeler) ---------- */
 .kg-tabbar { display: none; }
-html:not([data-koyu]) body.home-on .kg-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; display: flex; align-items: stretch;
+html:not([data-koyu]) body.home-on .kg-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; display: flex; align-items: stretch; justify-content: space-around;
   height: calc(62px + var(--sab)); padding: 0 calc(16px + var(--sar)) var(--sab) calc(16px + var(--sal)); background: var(--bg); border-top: 1px solid var(--border); }
 .kg-tb { flex: 1 1 0; max-width: 112px; display: grid; place-items: center; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); cursor: pointer; }
-.kg-tb svg, .kg-talk svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.kg-tb svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .kg-tb:hover { color: var(--text); }
 .kg-tb.on { color: var(--accent); border-bottom-color: var(--accent); }
-.kg-talk { align-self: center; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px 0 14px; border: 1px solid var(--accent);
-  border-radius: 99px; background: none; color: var(--accent); font-size: 15px; cursor: pointer; }
-.kg-talk:hover { background: var(--accent-soft); }
-.kg-talk svg { width: 20px; height: 20px; }
 @media (max-width: 640px) {
-  html:not([data-koyu]) body.home-on .kg-tabbar { padding-left: calc(4px + var(--sal)); padding-right: calc(8px + var(--sar)); }
+  html:not([data-koyu]) body.home-on .kg-tabbar { padding-left: calc(4px + var(--sal)); padding-right: calc(4px + var(--sar)); }
   .kg-tb { max-width: 58px; }
-  .kg-talk { height: 38px; padding: 0 12px 0 10px; font-size: 14px; }
 }
 html.tek .kg-tabbar { display: none !important; }
 
