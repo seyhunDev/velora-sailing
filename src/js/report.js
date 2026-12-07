@@ -155,6 +155,7 @@
       b.id = 'btnReport'; b.className = 'tool report-btn'; b.title = 'Bildirim gönder: ne oldu yaz, o ana kadarki veriyle Claude\'a gönder';
       b.innerHTML = ICON + '<span class="lbl">Bildir</span>';
       b.addEventListener('click', open);
+      b.hidden = false; b.classList.add('rep-hidden');   // üst çubukta görünmez (kullanıcı 2026-12-07): Ayarlar / hesap menüsünden açılır
       g.prepend(b);
     }
   }
@@ -213,13 +214,20 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const foot = html => { dlg.querySelector('#repFoot').innerHTML = html; };
   function withNote() { return { ...last, note: dlg.querySelector('#repNote').value.trim() }; }
-  function close() { if (dlg) dlg.classList.add('hidden'); }
+  function close() {
+    if (!dlg) return;
+    // iOS: yazarken klavye sayfayı yukarı kaydırır; kapatınca odak bırakılmazsa üst çubuk kayık "takılı" kalıyordu (2026-12-07)
+    const a = document.activeElement; if (a && dlg.contains(a)) a.blur();
+    dlg.classList.add('hidden');
+    if (window.AppShell) AppShell.unshift(); else window.scrollTo(0, 0);
+  }
   // Gönderince: pencere kapanır, not temizlenir, Bildir düğmesi birkaç saniye onay işaretiyle "Gönderildi" der.
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   let doneTimer = 0;
   function done(label, tip) {
     dlg.querySelector('#repNote').value = '';
     close();
+    toast(label, tip);
     const b = document.getElementById('btnReport'); if (!b) return;
     clearTimeout(doneTimer);
     b.classList.add('sent'); b.innerHTML = CHECK + `<span class="lbl">${esc(label)}</span>`; b.title = tip;
@@ -227,6 +235,15 @@
       b.classList.remove('sent'); b.innerHTML = ICON + '<span class="lbl">Bildir</span>';
       b.title = 'Bildirim gönder: ne oldu yaz, o ana kadarki veriyle Claude\'a gönder';
     }, label === 'Panoda' ? 9000 : 4000);
+  }
+
+  // düğme artık üst çubukta değil: sonucu kısa bir bildirimle göster
+  let toastEl = null, toastTimer = 0;
+  function toast(label, tip) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'rep-toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+    toastEl.innerHTML = CHECK + `<span><b>${esc(label)}</b> ${esc(tip || '')}</span>`;
+    toastEl.classList.add('on'); clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('on'), label === 'Panoda' ? 9000 : 4500);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();

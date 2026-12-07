@@ -127,18 +127,20 @@ const shot = async (p, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
   await p.evaluate(() => { window.__opened = []; window.open = () => ({ set location(v) { window.__opened.push(v.href || v); }, get location() { return { set href(v) { window.__opened.push(v); } }; } }); });
   await p.waitForTimeout(1500);   // açılınca zaten elle sürüş
   await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(400); await p.keyboard.up('ArrowLeft');
-  ok(await p.isVisible('#btnReport'), 'sahip hesabında Bildir düğmesi görünüyor');
-  await p.click('#btnReport'); await p.waitForTimeout(200);
+  ok(!(await p.isVisible('#btnReport')), 'Bildir üst çubukta yok (Ayarlar / hesap menüsünde)');
+  await p.click('#btnAccount'); await p.waitForTimeout(200);
+  ok(await p.isVisible('.acc-item[data-a="report"]'), 'sahip hesabında hesap menüsünde Bildirim gönder var');
+  await p.click('.acc-item[data-a="report"]'); await p.waitForTimeout(200);
   await p.fill('#repNote', 'Duman testi: elle sürerken bildirim');
   await shot(p, 'bildirim.png');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#repFile')]);
   const file = path.join(SHOTS || path.join(process.env.TMPDIR || '/tmp', 'velora-smoke'), 'bildirim.json');
   fs.mkdirSync(path.dirname(file), { recursive: true }); await dl.saveAs(file);
-  ok(!(await p.isVisible('#repDlg')) && /İndirildi/.test(await p.textContent('#btnReport')), 'dosya inince pencere kapandı, düğmede onay');
-  await p.click('#btnReport'); await p.waitForTimeout(200);
+  ok(!(await p.isVisible('#repDlg')) && /İndirildi/.test(await p.textContent('.rep-toast.on')), 'dosya inince pencere kapandı, onay bildirimi');
+  await p.evaluate(() => SailReport.open()); await p.waitForTimeout(200);
   await p.fill('#repNote', 'Duman testi: elle sürerken bildirim');
   await p.click('#repSend'); await p.waitForTimeout(600);
-  ok(!(await p.isVisible('#repDlg')) && /Gönderildi|Panoda/.test(await p.textContent('#btnReport')) && await p.$('#btnReport.sent'), 'gönderince pencere kapandı, düğmede onay işareti');
+  ok(!(await p.isVisible('#repDlg')) && /Gönderildi|Panoda/.test(await p.textContent('.rep-toast.on')), 'gönderince pencere kapandı, onay bildirimi');
   await shot(p, 'bildirim-gonderildi.png');
   const urls = await p.evaluate(() => window.__opened);
   const u = urls[0] ? new URL(urls[0]) : null;

@@ -259,6 +259,7 @@
         <div class="acc-sub"><span class="acc-role" data-role="${r}">${ROLE_NAMES[r]}</span>${acc && acc.email ? `<span class="acc-mail">${esc(acc.email)}</span>` : ''}</div></div></div>
       ${r === 'misafir' ? '<button class="acc-item" data-a="signup">Velora\'ya kaydol / gir <small>tüm bölümler açılır</small></button>' : ''}
       ${can('visits') ? '<a class="acc-item" href="ziyaret.html" data-a="visits">Ziyaret kayıtları</a>' : ''}
+      ${r === 'sahip' && window.SailReport ? '<button class="acc-item" data-a="report">Bildirim gönder</button>' : ''}
       ${window.VeloraData ? `<button class="acc-item" data-a="data">Veri kullanımı <small>bugün ${VeloraData.fmt(VeloraData.stats().today)}</small></button>` : ''}
       <button class="acc-item" data-a="privacy">Gizlilik ve verilerim <small>${c === false ? 'kayıt kapalı' : 'kayıt açık'}</small></button>
       ${r !== 'misafir' ? '<button class="acc-item" data-a="logout">Çıkış yap</button>' : ''}`;
@@ -271,6 +272,7 @@
       else if (a === 'privacy') openPrivacy();
       else if (a === 'data') window.VeloraData.open();
       else if (a === 'logout') logout();
+      else if (a === 'report') window.SailReport.open();
     });
     menu.classList.remove('hidden'); chip.classList.add('on');
   }
