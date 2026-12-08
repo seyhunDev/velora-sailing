@@ -17,7 +17,7 @@
 
   function render() {
     const list = rooms();
-    $('liveSub').textContent = lobby == null ? 'Açık odalar, antrenör yarışı' : list.length ? `${list.length} açık oda` : 'Şu an açık oda yok';
+    $('liveSub').textContent = 'Arkadaşlarınla aynı anda internetten yarış.' + (lobby && list.length ? ` ${list.length} açık oda var.` : '');
     $('liveN').textContent = lobby == null ? '' : String(list.length);
     $('liveHost').classList.toggle('hidden', !isOwner());
     $('liveHost').href = 'sim.html?online' + q;

@@ -1450,11 +1450,22 @@
     s.querySelector('.nx-dots').onclick = e => { const b = e.target.closest('button'); if (b) showHero(+b.dataset.k); };
     return s;
   }
+  // öne çıkan başlık en fazla 2 satır (kullanıcı 2026-12-08): sığmazsa yazı küçülür (en az 20 px); yine sığmazsa 2. satır … ile biter.
+  // Alan yüksekliği içeriğe göre; slayt değişince sayfa zıplamasın diye görülen en uzun slayt kadar kalır (pencere boyu değişince sıfırlanır)
+  function fitTitle(s) {
+    const t = s.querySelector('.nx-title'); if (!t) return;
+    t.style.fontSize = '';
+    let f = parseFloat(getComputedStyle(t).fontSize);
+    while (t.scrollHeight > t.clientHeight + 1 && f > 20) { f -= 1; t.style.setProperty('font-size', f + 'px', 'important'); }
+  }
+  function heroHold(box, s) { const h = s.offsetHeight; if (h > (parseFloat(box.style.minHeight) || 0)) box.style.minHeight = h + 'px'; }
+  addEventListener('resize', () => { const box = $('nxHero'), s = box && box.querySelector('.nx-slide:not(.out)'); if (!s) return; box.style.minHeight = ''; fitTitle(s); heroHold(box, s); });
   function showHero(i) {
     const box = $('nxHero'), list = heroList(); if (!list.length) return;
     heroIdx = (i + list.length) % list.length;
     const old = box.querySelector('.nx-slide:not(.out)');
     const s = heroSlide(list[heroIdx], list.length, heroIdx); box.appendChild(s);
+    fitTitle(s); heroHold(box, s);
     requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('in')));
     if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 700); }
     clearTimeout(heroTimer);
@@ -1567,7 +1578,7 @@
   function mineSub() {
     const n = window.SailTaktik ? SCENARIOS.filter(x => x.category === SailTaktik.CAT).length : 0;
     const max = window.SailTaktik ? SailTaktik.MAX_TACTICS : Infinity;   // sahip dışında en çok 10 (kullanıcı 2026-11-27)
-    if ($('mineSub')) $('mineSub').textContent = n ? `Tekneleri koy, rotayı çiz, oynat · ${n}${Number.isFinite(max) ? '/' + max : ''} taktiğin var` : 'Tekneleri koy, rotayı çiz, oynat';
+    if ($('mineSub')) $('mineSub').textContent = 'Tekneleri yerleştir, rotalarını çiz ve oynat.';
   }
   function setHome(on) {
     if (on === homeOn) return;
@@ -1599,7 +1610,7 @@
   $('btnRehber').addEventListener('click', () => { openSettings(false); openRehber(true); });
 
   // ---------- Kısayollar + "Nasıl kullanılır?" rehberi (kullanıcı 2026-11-29: "nereden nasıl ulaşıyoruz, kolay olsun") ----------
-  // Ana sayfada üç iş kartının altında tek sıra kısayol (#nxQuick); rehber her bölümün nerede olduğunu çocuk diliyle anlatır,
+  // Ana sayfada "Uygulamada neler var?" listesindeki satırlar (#nxQuick); rehber her bölümün nerede olduğunu çocuk diliyle anlatır,
   // satıra dokunmak oraya götürür. Adres: index.html#rehber. Yeni bölüm eklenirse REHBER'e bir satır.
   function quickGo(q) {
     if (q === 'dersler') { if (!homeOn) { history.replaceState(null, '', location.pathname + location.search); setHome(true); } homeAll = CATS.find(c => !(window.SailTaktik && (c === SailTaktik.CAT || c === SailTaktik.PUBCAT))) || CATS[0]; homeQuery = ''; buildHome(); scrollTo(0, 0); const pg = $('homePage'); if (pg) pg.scrollTop = 0; }
