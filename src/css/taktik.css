@@ -237,3 +237,68 @@ body.taktik { background: var(--bg); }
   background: var(--panel); border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.45), inset 0 0 0 1px var(--border); }
 @media (max-width: 640px), (max-height: 460px) { .tk-zoom { right: calc(6px + var(--sar)); padding: 3px; gap: 2px; } }
 .tk-pub { margin-top: 14px; padding-top: 2px; border-top: 1px solid var(--border); } /* Herkese açık (2026-11-28) */
+
+/* ---------- Tek panel (kullanıcı 2026-12-13: "bütün işlemler tek yerden, hep farklı yerlerde düğmeler çıkmasın") ----------
+   Yatay ekranda sağda bir sütun, dikey ekranda altta. Ekle · rüzgar · ipucu / bölgeler / seçili nesne (kayar) · geri al, yeni, yakınlaştırma. */
+.taktik { --tkpw: 320px; --tkph: 0px; }
+.taktik #tkSvg { inset: 0 var(--tkpw) var(--tkph) 0; width: auto; height: auto; }
+.tk-side { position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; width: var(--tkpw); display: flex; flex-direction: column; gap: 6px;
+  padding: 8px calc(8px + var(--sar)) calc(6px + var(--sab)) 8px; background: var(--bg); border-left: 1px solid var(--border); color: var(--text); }
+.tk-add { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; flex: 0 0 auto; }
+.tk-add .tk-btn { min-width: 0; width: 100%; height: 52px; padding: 0 2px; font-size: 11px; }
+.tk-add .tk-btn span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tk-side .tk-wind { position: static; flex: 0 0 auto; box-shadow: none; background: transparent; justify-content: space-between; padding: 4px 0;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0; }
+.tk-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 2px 2px 6px; }
+.tk-side .tk-hint { position: static; transform: none; max-width: none; text-align: left; box-shadow: none; background: transparent; padding: 0; font-size: 13px; color: var(--text2); }
+.tk-side .tk-sel { position: static; width: auto; max-height: none; overflow: visible; box-shadow: none; background: transparent; padding: 0; border-radius: 0; }
+.tk-side .tk-grip { display: none; }
+.tk-side .tk-ref { position: static; align-self: flex-start; box-shadow: none; flex: 0 0 auto; }
+.tk-foot { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; border-top: 1px solid var(--border); padding-top: 4px; }
+.tk-foot .tk-btn.sm { min-width: 54px; height: 44px; font-size: 11px; padding: 0 6px; }
+.tk-foot .tk-btn.sm svg { width: 19px; height: 19px; }
+.tk-foot .tk-ic { width: 38px; height: 38px; }
+.tk-sp { flex: 1 1 auto; }
+.taktik .tk-toast { bottom: calc(16px + var(--sab)); }
+/* bölge listesi */
+.tk-zl { display: grid; gap: 0; }
+.tk-zl-h { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.tk-zr { display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 6px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); font-size: 13px; text-align: left; }
+.tk-zr:hover { background: var(--hover); }
+.tk-zr.on { color: var(--accent); font-weight: 600; }
+.tk-zr i { width: 12px; height: 12px; flex: 0 0 auto; border: 1.5px dashed currentColor; border-radius: 3px; }
+.tk-zr i.c { border-radius: 50%; }
+.tk-zr small { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* bölge kartı: yön ve hız ayarı */
+.tk-step { display: flex; align-items: center; gap: 4px; }
+.tk-step b { min-width: 64px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.tk-step .tk-ic { width: 36px; height: 36px; }
+.tk-step .tb { margin-left: auto; }
+.tk-side .brand-corner { display: none; }
+.taktik .brand-corner { display: none; }
+/* yatay telefon: dar sütun, ekle düğmeleri iki sıra */
+@media (max-height: 460px) and (orientation: landscape) {
+  .taktik { --tkpw: 236px; }
+  .taktik #tkSvg { height: auto; }
+  .tk-add { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tk-add .tk-btn { height: 40px; font-size: 10.5px; gap: 1px; }
+  .tk-add .tk-btn svg { width: 17px; height: 17px; }
+  .tk-side { gap: 4px; padding-top: 4px; }
+  .tk-side .tk-wind .tk-ic { width: 32px; height: 32px; }
+  .tk-foot .tk-btn.sm { height: 38px; min-width: 46px; font-size: 10px; }
+  .tk-foot .tk-ic { width: 32px; height: 32px; }
+}
+/* dikey ekran (telefon, iPad dikey): panel altta, harita üstte */
+@media (orientation: portrait) {
+  .taktik { --tkpw: 0px; --tkph: clamp(300px, 40%, 440px); }
+  .tk-side { top: auto; left: 0; width: auto; height: var(--tkph); border-left: 0; border-top: 1px solid var(--border); padding-left: calc(8px + var(--sal)); }
+}
+#tkSvg.zdraw { cursor: crosshair; }
+.tk-zi { width: 14px; height: 14px; flex: 0 0 auto; border: 1.6px dashed #2f6f5e; border-radius: 3px; }
+.tk-zi.c { border-radius: 50%; }
+@media (max-height: 460px) and (orientation: landscape) {
+  .tk-step b { min-width: 46px; font-size: 14px; }
+  .tk-step .tk-ic { width: 32px; height: 32px; }
+  .tk-step .tk-muted { font-size: 11px; }
+}
+.tk-step .tk-muted { white-space: nowrap; padding-right: 4px; }

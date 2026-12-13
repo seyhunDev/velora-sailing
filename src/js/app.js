@@ -380,6 +380,7 @@
 
   // ---------- Her karede çizim ----------
   function drawBoat(parent, b, s, w) {
+    if (state.scn.zones) w = E.windHere(state.scn, s.x, s.y, state.t).from;   // bölgesel rüzgar (Taktik oluştur): yelken teknenin yerindeki rüzgarla
     const sail = E.sailState(s.h, w);
     const g = el('g', { transform: `translate(${s.x.toFixed(1)},${s.y.toFixed(1)}) rotate(${s.h.toFixed(1)})` }, parent);
     const seed = E.seedOf(b.id);
@@ -498,6 +499,8 @@
   function drawOverlays(w) {
     const g = $('overlayLayer'); g.innerHTML = '';
     const scn = state.scn; state.rungNotes = [];
+    // rüzgar bölgeleri (Taktik oluştur, 2026-12-13): içinde rüzgar başka yönden (ve hızda) eser
+    for (const z of scn.zones || []) E.drawZone(el, el('g', { 'pointer-events': 'none' }, g), z, { ui: state.ls || 1, label: `${Math.round(E.norm360(z.d))}°${z.kn ? ` · ${z.kn} kn` : ''}` });
     // sağanak alanları (Taktik oluştur): rüzgarla rüzgaraltına kayar, içindeki tekne hızlanır
     for (const gu of scn.gusts || []) {
       if ((gu.from != null && state.t < gu.from) || (gu.to != null && state.t > gu.to)) continue;
@@ -846,7 +849,7 @@
   // Fizik: senaryo motoruyla aynı hız modeli (speedFor × sağanak × pis rüzgar, ivme sabiti scenarioTau)
   function deneStep(dt) {
     const d = dene, scn = state.scn, b = d.b, base = scn.baseSpeed || 55, TAU = E.scenarioTau(scn);
-    const w = E.windAt(scn.wind, state.t), rate = DENE.rate * (0.5 + 0.5 * Math.min(1, Math.abs(b.v) / base));
+    const wz = E.windHere(scn, b.x, b.y, state.t), w = wz.from, rate = DENE.rate * (0.5 + 0.5 * Math.min(1, Math.abs(b.v) / base));
     const rud = (d.keys.r ? 1 : 0) - (d.keys.l ? 1 : 0) || d.rud;
     if (rud) { b.h = E.norm360(b.h + rud * rate * dt); d.helm = null; d.hold = false; }
     else if (d.helm) { const st = Math.min(d.helm.left, DENE.tack * dt); b.h = E.norm360(b.h + d.helm.dir * st); d.helm.left -= st; if (d.helm.left <= 0.01) d.helm = null; }
@@ -856,7 +859,7 @@
     // öbür tekneler şu an nerede (pis rüzgar ve temas için)
     const others = [...state.boats, ...state.extras].filter(o => o !== d.me).map(o => ({ ...E.sampleTrack(o.track, state.t), ref: o }));
     const sh = state.show.shadows ? E.shadowK({ x: b.x, y: b.y, ref: d.me }, others.map(o => ({ x: o.x, y: o.y, v: o.v, ref: o.ref })), w, base) : { k: 0 };
-    let vt = d.eased ? base * 0.06 : E.speedFor(abs, base) * E.gustK(scn, b.x, b.y, state.t) * (1 - E.SHADOW.loss * sh.k);
+    let vt = d.eased ? base * 0.06 : E.speedFor(abs, base) * E.gustK(scn, b.x, b.y, state.t) * wz.k * (1 - E.SHADOW.loss * sh.k);
     b.v += (vt - b.v) * Math.min(1, dt / (vt < b.v ? Math.min(TAU, 1.1) : TAU));
     const f = E.fwd(b.h); b.x += f.x * b.v * dt; b.y += f.y * b.v * dt;
     b.x = Math.max(-400, Math.min(COURSE.w + 400, b.x)); b.y = Math.max(-400, Math.min(COURSE.h + 400, b.y));
@@ -963,7 +966,7 @@
         if (!dene) return;
         dene.eased = !dene.eased;
         // DOLDUR: burun rüzgardaysa yelken dolmaz; tekne kendiliğinden orsa rotasına kafa açar (Orsa)
-        if (!dene.eased && Math.abs(E.norm180(dene.b.h - E.windAt(state.scn.wind, state.t))) < 40) { dene.hold = true; dene.helm = null; }
+        if (!dene.eased && Math.abs(E.norm180(dene.b.h - E.windHere(state.scn, dene.b.x, dene.b.y, state.t).from)) < 40) { dene.hold = true; dene.helm = null; }
         deneHudSync();
       };
     }
@@ -975,7 +978,7 @@
   }
   function deneTurn() {
     const d = dene; if (!d || d.done) return;
-    const w = E.windAt(state.scn.wind, state.t), rel = E.norm180(d.b.h - w), stb = rel < 0;
+    const w = E.windHere(state.scn, d.b.x, d.b.y, state.t).from, rel = E.norm180(d.b.h - w), stb = rel < 0;
     if (Math.abs(rel) >= 100) { const target = w + (stb ? 150 : -150), dir = stb ? -1 : 1; d.helm = { dir, left: E.norm360((target - d.b.h) * dir) }; }
     else { const target = E.tackHeading(w, stb ? 'port' : 'starboard'), dir = stb ? 1 : -1; d.helm = { dir, left: E.norm360((target - d.b.h) * dir) }; }
     d.hold = false;
@@ -992,7 +995,7 @@
     cn.textContent = d.count > 0 ? String(Math.ceil(d.count)) : d.paused ? 'Durdu' : '';
     cn.classList.toggle('on', d.count > 0 || d.paused);
     $('dhPause').querySelector('use').setAttribute('href', d.paused ? '#i-play' : '#i-pause');
-    const w = E.windAt(scn.wind, state.t), abs = Math.abs(E.norm180(d.b.h - w));
+    const w = E.windHere(scn, d.b.x, d.b.y, state.t).from, abs = Math.abs(E.norm180(d.b.h - w));
     const tb = $('dpTack'); tb.classList.toggle('jibe', abs >= 100); tb.querySelector('b').textContent = abs >= 100 ? 'KAVANÇA' : 'TRAMOLA';
     $('dpOrsa').classList.toggle('on', d.hold);
     const sl = $('dpSail'); sl.classList.toggle('on', d.eased); sl.querySelector('b').textContent = d.eased ? 'DOLDUR' : 'BOŞALT';

@@ -216,12 +216,13 @@ html:not([data-koyu]) .bottombar .tb, html:not([data-koyu]) #btnNarr { backgroun
 html:not([data-koyu]) #btnNarr.on, html:not([data-koyu]) #btnNarr[aria-pressed="true"] { color: var(--accent) !important; }
 
 /* ---------- TAKTİK OLUŞTUR ---------- */
-html:not([data-koyu]) :is(.tk-wind, .tk-dock, .tk-hint, .tk-zoom) { background: rgba(244,243,239,.9) !important; border: 0 !important; border-radius: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-html:not([data-koyu]) .tk-dock { border-top: 1px solid var(--border) !important; }
-html:not([data-koyu]) :is(.tk-sel, .tk-toast) { background: var(--bg) !important; border: 1px solid var(--border) !important; border-radius: 10px !important; }
-html:not([data-koyu]) :is(.tk-wind, .tk-zoom, .tk-dock, .tk-sel) button { background: transparent !important; border-color: transparent !important; }
-html:not([data-koyu]) :is(.tk-wind, .tk-zoom, .tk-dock, .tk-sel) button:hover { background: var(--hover) !important; }
-html:not([data-koyu]) :is(.tk-dock, .tk-sel) button.on, html:not([data-koyu]) :is(.tk-dock, .tk-sel) button[aria-pressed="true"] { color: var(--accent) !important; }
+html:not([data-koyu]) :is(.tk-wind, .tk-hint, .tk-side) { background: transparent !important; border-radius: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none !important; }
+html:not([data-koyu]) .tk-side { background: var(--bg) !important; }
+html:not([data-koyu]) .tk-sel { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+html:not([data-koyu]) .tk-toast { background: var(--bg) !important; border: 1px solid var(--border) !important; border-radius: 10px !important; }
+html:not([data-koyu]) .tk-side :is(.tk-ic, .tk-btn, .tk-shift, .tk-sel-h button) { background: transparent !important; border-color: transparent !important; }
+html:not([data-koyu]) .tk-side :is(.tk-ic, .tk-btn):hover:not(:disabled) { background: var(--hover) !important; }
+html:not([data-koyu]) .tk-side :is(.tk-btn.on, .tk-btn[aria-pressed="true"]) { color: var(--accent) !important; }
 html:not([data-koyu]) .tk-name { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; }
 html:not([data-koyu]) .tk-name:focus { border-bottom-color: var(--accent) !important; }
 html:not([data-koyu]):has(> body.acik) { background: var(--bg); }

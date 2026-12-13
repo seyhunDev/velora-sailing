@@ -36,7 +36,10 @@
   let savedSig = (() => { const sv = T.get(doc.id); return sv ? sig(sv) : null; })();   // son kaydedilen hâl
   const dirty = () => !!doc.boats.length && sig(doc) !== savedSig;
   if (qs.get('id') || qs.get('t')) history.replaceState(null, '', location.pathname + (doc && !fresh ? '?id=' + doc.id : ''));
-  let sel = null;          // { kind: 'boat'|'mark'|'pin'|'cb', i }
+  let sel = null;          // { kind: 'boat'|'mark'|'pin'|'cb'|'zone', i }
+  // + Bölge: sonraki sürükleme haritada bölge çizer (şekil son seçilen: daire / dikdörtgen)
+  const ZSH_KEY = 'ps.taktik.zsh';
+  let zoneMode = false, zShape = (() => { try { return localStorage.getItem(ZSH_KEY) === 'r' ? 'r' : 'c'; } catch (e) { return 'c'; } })();
   // rota çizerken seyir: '' serbest (dokunduğun yer), orsa / apaz / genis / pupa (rüzgara göre açıya oturur)
   const SAIL_KEY = 'ps.taktik.sail';
   let sail = (() => { try { const v = localStorage.getItem(SAIL_KEY); return v === '' || T.SAILS[v] ? v : 'orsa'; } catch (e) { return 'orsa'; } })();
@@ -132,6 +135,7 @@
   function fitAll(noRender) {
     const b = { x0: 0, y0: 0, x1: W, y1: H }, add = p => { b.x0 = Math.min(b.x0, p.x - 50); b.x1 = Math.max(b.x1, p.x + 50); b.y0 = Math.min(b.y0, p.y - 60); b.y1 = Math.max(b.y1, p.y + 50); };
     doc.boats.forEach(bt => { add(bt); bt.route.forEach(add); }); doc.marks.forEach(add); (doc.gusts || []).forEach(add);
+    (doc.zones || []).forEach(z => { const rx = z.sh === 'r' ? z.w / 2 : z.r, ry = z.sh === 'r' ? z.h / 2 : z.r; add({ x: z.x - rx, y: z.y - ry }); add({ x: z.x + rx, y: z.y + ry }); });
     if (doc.line) { add(doc.line.pin); add(doc.line.boat); }
     if (prev && prev.tracks) for (const tr of Object.values(prev.tracks)) if (Array.isArray(tr)) for (let i = 0; i < tr.length; i += 10) add(tr[i]);
     if (b.x0 >= -60 && b.y0 >= -80 && b.x1 <= W + 60 && b.y1 <= H + 60) { view = { ...FIT }; if (!noRender) applyView(); else svg.setAttribute('viewBox', `0 0 ${W} ${H}`); return; }   // hepsi parkurda
@@ -167,8 +171,26 @@
     $('tkShift').innerHTML = sh ? `<b>${sh.d > 0 ? '↻' : '↺'} ${Math.abs(sh.d)}°</b><small>${sh.t}. sn</small>` : '<b>Dönüş</b><small>yok</small>';
     $('tkShift').classList.toggle('on', !!sh);
   }
+  // ---------- Bölgesel rüzgar (kullanıcı 2026-12-13) ----------
+  // Bölge: daire ya da dikdörtgen; içinde kendi yönünde koyu oklar, üstünde yön (ve varsa hız). Seçiliyken köşe/kenar tutamağı boyutlar.
+  const ZC = '#2f6f5e';
+  const zoneLbl = z => `${Math.round(E.norm360(z.d))}°${z.kn ? ` · ${z.kn} kn` : ''}`;
+  function drawZones(g) {
+    (doc.zones || []).forEach((z, i) => {
+      const on = sel && sel.kind === 'zone' && sel.i === i;
+      const gg = el('g', { 'data-k': 'zone', 'data-i': i, class: on ? 'tk-drag' : '' }, g);
+      E.drawZone(el, gg, z, { on, ui, label: zoneLbl(z) });
+      if (on) {   // boyut tutamağı: dairede sağ kenar, dikdörtgende sağ alt köşe
+        const hx = z.sh === 'r' ? z.x + z.w / 2 : z.x + z.r, hy = z.sh === 'r' ? z.y + z.h / 2 : z.y;
+        const hg = el('g', { 'data-k': 'zh', 'data-i': i, class: 'tk-drag' }, g);
+        el('circle', { cx: hx, cy: hy, r: 22 * ui, fill: 'transparent' }, hg);
+        el('circle', { cx: hx, cy: hy, r: 8 * Math.min(ui, 1.6), fill: '#fff', stroke: ZC, 'stroke-width': 2.5, 'data-keep': 1 }, hg);
+      }
+    });
+  }
   function drawCourse() {
     const g = $('tkCourse'); g.innerHTML = '';
+    drawZones(g);
     (doc.gusts || []).forEach((gu, i) => {
       const on = sel && sel.kind === 'gust' && sel.i === i;
       const gg = el('g', { 'data-k': 'gust', 'data-i': i, class: 'tk-drag' + (on ? ' on' : '') }, g);
@@ -278,7 +300,7 @@
       el('circle', { cx: b.x, cy: b.y, r: 32 * ui, fill: 'transparent' }, bg);
       if (on) el('circle', { cx: b.x, cy: b.y, r: 34, fill: 'rgba(255,255,255,.08)', stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, bg);
       const tg = el('g', { transform: `translate(${b.x},${b.y}) rotate(${h.toFixed(1)})` }, bg);
-      const pose = E.sailPose(h, doc.wind, { v: sb.v0, base: 50, t: 0, seed: E.seedOf(b.id) });
+      const pose = E.sailPose(h, T.windPt(doc, b), { v: sb.v0, base: 50, t: 0, seed: E.seedOf(b.id) });
       BoatDraw.draw(tg, BoatDraw.pref(), { color: b.color, pose, t: 0, seed: E.seedOf(b.id), heading: h, speed: sb.v0 / 50 });
       const lbl = b.name || b.id, lw = Math.max(22, lbl.length * 7.4 + 12);
       el('rect', { x: b.x - lw / 2, y: b.y + 30, width: lw, height: 19, rx: 9.5, fill: 'rgba(2,21,38,.78)', stroke: b.color, 'stroke-width': 1.5 }, bg);
@@ -296,6 +318,12 @@
     $('tkAddBoat').title = doc.boats.length >= T.MAX_BOATS ? `En çok ${T.MAX_BOATS} tekne` : '';
     $('tkAddMark').title = doc.marks.length >= T.MAX_MARKS ? `En çok ${T.MAX_MARKS} şamandıra` : '';
     $('tkAddGust').title = (doc.gusts || []).length >= T.MAX_GUSTS ? `En çok ${T.MAX_GUSTS} sağanak` : '';
+    const zn = (doc.zones || []).length;
+    $('tkAddZone').disabled = zn >= T.MAX_ZONES && !zoneMode;
+    $('tkAddZone').title = zn >= T.MAX_ZONES ? `En çok ${T.MAX_ZONES} bölge` : 'Farklı rüzgarın olduğu bölge çiz';
+    $('tkAddZone').classList.toggle('on', zoneMode); $('tkAddZone').setAttribute('aria-pressed', zoneMode);
+    svg.classList.toggle('zdraw', zoneMode);
+    drawZoneList();
     $('tkUndo').disabled = !undo.length;
     drawRef();
     $('tkPlay').disabled = $('tkPrev').disabled = !doc.boats.some(b => b.route.length);
@@ -306,11 +334,38 @@
   // ---------- Seçili nesne kartı ----------
   function drawSel() {
     const c = $('tkSel');
-    if (!sel || (sel.kind !== 'boat' && sel.kind !== 'mark' && sel.kind !== 'gust' && sel.kind !== 'pin' && sel.kind !== 'pt')) { c.classList.add('hidden'); c.innerHTML = ''; return; }
+    if (zoneMode) {
+      c.classList.remove('hidden');
+      c.innerHTML = `<div class="tk-sel-h"><span class="tk-zi ${(zoneMode ? zShape : (doc.zones[sel.i] || {}).sh) || 'c'}"></span><b class="tk-sel-t">Yeni bölge</b>
+          <button class="tk-ic sm" data-a="zcancel" title="Vazgeç" aria-label="Vazgeç"><svg><use href="#i-close"/></svg></button></div>
+        <div class="tk-seg" role="group" aria-label="Şekil">${[['c', 'Daire'], ['r', 'Dikdörtgen']].map(([k, l]) => `<button data-zsh="${k}" class="${zShape === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <p class="tk-sel-p">Haritada sürükleyerek çiz.</p>`;
+      return;
+    }
+    if (!sel || !['boat', 'mark', 'gust', 'pin', 'pt', 'zone'].includes(sel.kind)) { c.classList.add('hidden'); c.innerHTML = ''; return; }
     c.classList.remove('hidden');
+    if (sel.kind === 'zone') {
+      const z = (doc.zones || [])[sel.i]; if (!z) { sel = null; return drawSel(); }
+      const df = Math.round(E.norm180(z.d - doc.wind));
+      c.innerHTML = `<div class="tk-sel-h"><span class="tk-zi ${(zoneMode ? zShape : (doc.zones[sel.i] || {}).sh) || 'c'}"></span><b class="tk-sel-t">Bölge ${sel.i + 1}</b>
+          <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
+        <div class="tk-seg" role="group" aria-label="Şekil">${[['c', 'Daire'], ['r', 'Dikdörtgen']].map(([k, l]) => `<button data-zsh="${k}" class="${z.sh === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="tk-lbl">Rüzgar yönü</div>
+        <div class="tk-step"><button class="tk-ic" data-zd="-5" title="5° sola" aria-label="5° sola"><svg><use href="#i-rot-l"/></svg></button>
+          <b>${Math.round(E.norm360(z.d))}°</b>
+          <button class="tk-ic" data-zd="5" title="5° sağa" aria-label="5° sağa"><svg><use href="#i-rot-r"/></svg></button>
+          <small class="tk-muted">${df ? `${Math.abs(df)}° ${df > 0 ? 'sağa' : 'sola'}` : 'genelle aynı'}</small></div>
+        <div class="tk-lbl">Rüzgar hızı</div>
+        <div class="tk-step"><button class="tk-ic" data-zkn="-1" title="Azalt" aria-label="Azalt"><svg><use href="#i-minus"/></svg></button>
+          <b>${z.kn || doc.kn} kn</b>
+          <button class="tk-ic" data-zkn="1" title="Artır" aria-label="Artır"><svg><use href="#i-plus"/></svg></button>
+          ${z.kn ? '<button class="tb" data-zkn="g">Genel</button>' : '<small class="tk-muted">genel</small>'}</div>
+        <div class="tk-sel-a"><button class="tb danger" data-a="del"><svg><use href="#i-trash"/></svg>Sil</button></div>`;
+      return;
+    }
     if (sel.kind === 'pt') {
       const b = doc.boats[sel.i], p = b && b.route[sel.j]; if (!p) { sel = b ? { kind: 'boat', i: sel.i } : null; return drawSel(); }
-      const a = sel.j ? b.route[sel.j - 1] : b, twa = Math.abs(E.norm180((T.SAILS[p.m] ? T.sailHeading(doc.wind, p.m, p.s) : T.bearing(a, p)) - doc.wind));
+      const a = sel.j ? b.route[sel.j - 1] : b, wa = T.windPt(doc, a), twa = Math.abs(E.norm180((T.SAILS[p.m] ? T.sailHeading(wa, p.m, p.s) : T.bearing(a, p)) - wa));
       const st = p.st, real = st ? T.stopKind(st.k, twa) : null, downwind = twa > 120;
       const how = !st ? 'Tekne burada durmadan geçer. Durması için süre seç.'
         : real === 'ruzgar' ? `Orsalayıp başını rüzgara çevirir: yelken boşalır, tekne durur.${downwind ? ' Pupadan rüzgara dönmek uzun sürer.' : ''}`
@@ -371,40 +426,10 @@
         <div class="tk-sel-a"><button class="tb danger" data-a="del"><svg><use href="#i-trash"/></svg>Şamandırayı sil</button></div>`;
       $('tkZone').onchange = e => { m.zone = e.target.checked; changed(); };
     }
-    c.insertAdjacentHTML('afterbegin', '<div class="tk-grip" title="Sürükleyip taşı" aria-hidden="true"><i></i></div>');
     placeSel();
   }
-  // kart sürüklenip taşınabilir (tutamak ya da başlığın boş yeri); yeri bu cihazda hatırlanır
-  const SELPOS_KEY = 'ps.taktik.selpos';
-  let selPos = (() => { try { const v = JSON.parse(localStorage.getItem(SELPOS_KEY) || 'null'); return v && isFinite(v.x) && isFinite(v.y) ? v : null; } catch (e) { return null; } })();
-  function placeSel() {
-    const c = $('tkSel'); if (!selPos || c.classList.contains('hidden')) return;
-    const st = $('tkStage').getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight;
-    const x = Math.max(4, Math.min(st.width - w - 4, selPos.x)), y = Math.max(4, Math.min(st.height - h - 4, selPos.y));
-    Object.assign(c.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' });
-  }
-  (() => {
-    const c = $('tkSel'); let d = null;
-    c.addEventListener('pointerdown', e => {
-      const grip = e.target.closest('.tk-grip') || (e.target.closest('.tk-sel-h') && !e.target.closest('input, button'));
-      if (!grip || e.button > 0) return;
-      const r = c.getBoundingClientRect(), st = $('tkStage').getBoundingClientRect();
-      d = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, st };
-      c.classList.add('moving');
-      try { c.setPointerCapture(e.pointerId); } catch (er) { /* yok */ }
-      e.preventDefault();
-    });
-    c.addEventListener('pointermove', e => {
-      if (!d || e.pointerId !== d.id) return;
-      selPos = { x: e.clientX - d.st.left - d.dx, y: e.clientY - d.st.top - d.dy }; placeSel();
-    });
-    const end = e => {
-      if (!d || e.pointerId !== d.id) return;
-      d = null; c.classList.remove('moving');
-      try { localStorage.setItem(SELPOS_KEY, JSON.stringify(selPos)); } catch (er) { /* yok */ }
-    };
-    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
-  })();
+  // (2026-12-13) kart artık sağdaki / alttaki tek panelin içinde: yüzen kart ve sürükleme kalktı
+  function placeSel() { /* panel içinde: yer hesaplamak gerekmez */ }
   $('tkSel').addEventListener('click', e => {
     // yalnız kartın içindeki öğeler (sayfa kökünde data-role gibi öznitelikler var: html[data-role="sahip"])
     const box = e.currentTarget, near = q => { const n = e.target.closest(q); return n && box.contains(n) ? n : null; };
@@ -414,6 +439,25 @@
     if (pb && doc.line) { if (pb.dataset.pinb) doc.line.pinBoat = true; else delete doc.line.pinBoat; changed(); return; }
     const gr = near('[data-gr]');
     if (gr && sel && sel.kind === 'gust') { doc.gusts[sel.i].r = +gr.dataset.gr; changed(); return; }
+    const zs = near('[data-zsh]');
+    if (zs) {
+      zShape = zs.dataset.zsh; try { localStorage.setItem(ZSH_KEY, zShape); } catch (er) { /* yok */ }
+      const z = sel && sel.kind === 'zone' && doc.zones[sel.i];
+      if (z && z.sh !== zShape) {   // şekil değişir, kapladığı alan aşağı yukarı aynı kalır
+        if (zShape === 'r') { z.w = z.h = Math.round(z.r * 1.8); delete z.r; } else { z.r = Math.round(Math.max(z.w, z.h) / 2); delete z.w; delete z.h; }
+        z.sh = zShape; changed();
+      } else drawSel();
+      return;
+    }
+    const zd = near('[data-zd]');
+    if (zd && sel && sel.kind === 'zone') { const z = doc.zones[sel.i]; z.d = E.norm360(z.d + +zd.dataset.zd); changed(); return; }
+    const zk = near('[data-zkn]');
+    if (zk && sel && sel.kind === 'zone') {
+      const z = doc.zones[sel.i];
+      if (zk.dataset.zkn === 'g') delete z.kn;
+      else { const v = Math.max(3, Math.min(25, (z.kn || doc.kn) + +zk.dataset.zkn)); if (v === doc.kn) delete z.kn; else z.kn = v; }
+      changed(); return;
+    }
     const ig = near('[data-ign]');
     if (ig && sel && sel.kind === 'boat') { if (ig.dataset.ign) doc.boats[sel.i].ignore = true; else delete doc.boats[sel.i].ignore; changed(); return; }
     const rb = near('[data-role]');
@@ -427,7 +471,9 @@
       else if (p.st) p.st.k = sk.dataset.stopk;
       changed(); return;
     }
-    const a = near('[data-a]'); if (!a || !sel) return;
+    const a = near('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'zcancel') { zoneMode = false; render(); return; }
+    if (!sel) return;
     const act = a.dataset.a;
     if (act === 'close') { sel = null; render(); return; }
     if (sel.kind === 'pt') {
@@ -441,9 +487,32 @@
       else if (act === 'clear') b.route = [];
       else if (act === 'del') { doc.boats.splice(sel.i, 1); sel = null; }
     } else if (act === 'del' && sel.kind === 'gust') { doc.gusts.splice(sel.i, 1); sel = null; }
+    else if (act === 'del' && sel.kind === 'zone') { doc.zones.splice(sel.i, 1); sel = null; }
     else if (act === 'del') { doc.marks.splice(sel.i, 1); sel = null; }
     changed();
   });
+
+  // bölge listesi: dokun → seç ve düzenle (tekne seçiliyken gizli, panel sade kalsın)
+  function drawZoneList() {
+    const box = $('tkZones'), zs = doc.zones || [];
+    const show = zs.length && !zoneMode && !(sel && (sel.kind === 'boat' || sel.kind === 'pt'));
+    box.classList.toggle('hidden', !show);
+    if (!show) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="tk-zl-h">Rüzgar bölgeleri</div>' + zs.map((z, i) => `<button class="tk-zr${sel && sel.kind === 'zone' && sel.i === i ? ' on' : ''}" data-zi="${i}"><i class="${z.sh}"></i>Bölge ${i + 1}<small>${zoneLbl(z)}</small></button>`).join('');
+  }
+  $('tkZones').addEventListener('click', e => {
+    const r = e.target.closest('[data-zi]'); if (!r || !e.currentTarget.contains(r)) return;
+    const i = +r.dataset.zi, z = doc.zones[i]; if (!z) return;
+    sel = { kind: 'zone', i }; zoneMode = false;
+    // görünmüyorsa bölgeyi ekrana getir
+    if (z.x < view.x || z.x > view.x + view.w || z.y < view.y || z.y > view.y + view.h) { view = { ...view, x: z.x - view.w / 2, y: z.y - view.h / 2 }; applyView(); }
+    else render();
+  });
+  $('tkAddZone').onclick = () => {
+    if (zoneMode) { zoneMode = false; render(); return; }
+    if ((doc.zones || []).length >= T.MAX_ZONES) return;
+    zoneMode = true; sel = null; render();
+  };
 
   // hakem özeti: kaç karşılaşma, kaç temas; dokununca liste
   function drawRef() {
@@ -466,7 +535,8 @@
   function drawHint() {
     const h = $('tkHint');
     let t = '';
-    if (!doc.boats.length) t = '<b>1.</b> Alttan <b>Tekne</b> ekle. <b>2.</b> Tekneye dokun. <b>3.</b> Suya dokunarak rotasını çiz.';
+    if (zoneMode) t = '';
+    else if (!doc.boats.length) t = '<b>1.</b> <b>Tekne</b> ekle. <b>2.</b> Tekneye dokun. <b>3.</b> Suya dokunarak rotasını çiz.';
     else if (!doc.boats.some(b => b.route.length)) t = sel && sel.kind === 'boat' ? 'Suya dokun: teknenin gideceği noktayı koy.' : 'Bir tekneye dokun, sonra suya dokunarak rotasını çiz.';
     h.innerHTML = t; h.classList.toggle('hidden', !t);
   }
@@ -522,7 +592,7 @@
   $('tkUndo').onclick = () => {
     if (!undo.length) return;
     const d = JSON.parse(undo.pop()); last = JSON.stringify(d);
-    doc = d; if (sel && (((sel.kind === 'boat' || sel.kind === 'pt') && !doc.boats[sel.i]) || (sel.kind === 'mark' && !doc.marks[sel.i]) || (sel.kind === 'gust' && !(doc.gusts || [])[sel.i]))) sel = null;
+    doc = d; if (sel && (((sel.kind === 'boat' || sel.kind === 'pt') && !doc.boats[sel.i]) || (sel.kind === 'mark' && !doc.marks[sel.i]) || (sel.kind === 'gust' && !(doc.gusts || [])[sel.i]) || (sel.kind === 'zone' && !(doc.zones || [])[sel.i]))) sel = null;
     changed({ noUndo: true });
   };
   // Yeni: hazır başlangıç sahnesi seç (şimdiki taslak zaten kayıtlı, bir şey kaybolmaz)
@@ -535,7 +605,7 @@
     };
   });
 
-  const rotWind = d => { doc.wind = E.norm360(doc.wind + d); doc.boats.forEach(b => T.resnap(b, doc.wind)); changed(); };
+  const rotWind = d => { doc.wind = E.norm360(doc.wind + d); (doc.zones || []).forEach(z => { z.d = E.norm360(z.d + d); }); doc.boats.forEach(b => T.resnap(b, doc)); changed(); };
   $('tkWindL').onclick = () => rotWind(-10);
   $('tkShift').onclick = () => {
     const sh = doc.shift || { t: 5, d: 0 }, dur = (prev && prev.scn.duration) || 10;
@@ -566,11 +636,13 @@
       e.preventDefault(); return;
     }
     if (touches.size > 2) return;
-    const g = e.target.closest('[data-k]'), p = toSvg(e);
-    drag = { g, k: g ? g.dataset.k : 'water', i: g ? +g.dataset.i : -1, j: g ? +g.dataset.j : -1, x0: e.clientX, y0: e.clientY, p0: p, moved: false, id: e.pointerId };
+    const g = zoneMode ? null : e.target.closest('[data-k]'), p = toSvg(e);
+    drag = { g, k: zoneMode ? 'zdraw' : g ? g.dataset.k : 'water', i: g ? +g.dataset.i : -1, j: g ? +g.dataset.j : -1, x0: e.clientX, y0: e.clientY, p0: p, moved: false, id: e.pointerId };
     if (drag.k === 'boat') drag.o = { x: doc.boats[drag.i].x, y: doc.boats[drag.i].y };
     else if (drag.k === 'mark') drag.o = { ...doc.marks[drag.i] };
     else if (drag.k === 'gust') drag.o = { ...doc.gusts[drag.i] };
+    else if (drag.k === 'zone') { if (sel && sel.kind === 'zone' && sel.i === drag.i) drag.o = { ...doc.zones[drag.i] }; }   // yalnız seçili bölge taşınır, yoksa sürükleme haritayı kaydırır
+    else if (drag.k === 'zh') drag.o = { ...doc.zones[drag.i] };
     else if (drag.k === 'pt') drag.o = { ...doc.boats[drag.i].route[drag.j] };
     else if (drag.k === 'pin') drag.o = { ...doc.line.pin };
     else if (drag.k === 'cb') drag.o = { ...doc.line.boat };
@@ -583,13 +655,31 @@
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
     drag.moved = true;
-    if (drag.k === 'water') { view = viewAt(drag.p0, e, view.w); applyView(); return; }   // boş suda sürükle: kaydır
+    if (drag.k === 'zdraw') {           // + Bölge: sürükleyerek çiz (daire: merkez + yarıçap, dikdörtgen: iki köşe)
+      const p = toSvg(e), a = drag.p0;
+      const z = zShape === 'r'
+        ? { sh: 'r', x: Math.round((a.x + p.x) / 2), y: Math.round((a.y + p.y) / 2), w: Math.max(60, Math.round(Math.abs(p.x - a.x))), h: Math.max(60, Math.round(Math.abs(p.y - a.y))) }
+        : { sh: 'c', x: Math.round(a.x), y: Math.round(a.y), r: Math.max(40, Math.round(Math.hypot(p.x - a.x, p.y - a.y))) };
+      z.d = E.norm360(doc.wind + 15);
+      doc.zones = doc.zones || [];
+      if (drag.zi == null) { drag.zi = doc.zones.length; doc.zones.push(z); } else doc.zones[drag.zi] = z;
+      sel = { kind: 'zone', i: drag.zi };
+      prev = null; render(); return;
+    }
+    if (drag.k === 'water' || (drag.k === 'zone' && !drag.o)) { view = viewAt(drag.p0, e, view.w); applyView(); return; }   // boş suda sürükle: kaydır
     if (!drag.o) return;
+    if (drag.k === 'zh') {                 // bölge boyu: tutamak
+      const p = toSvg(e), z = doc.zones[drag.i];
+      if (z.sh === 'r') { z.w = Math.max(60, Math.round(2 * Math.abs(p.x - z.x))); z.h = Math.max(60, Math.round(2 * Math.abs(p.y - z.y))); }
+      else z.r = Math.max(40, Math.round(Math.hypot(p.x - z.x, p.y - z.y)));
+      prev = null; render(); return;
+    }
     const p = toSvg(e), x = clampX(drag.o.x + p.x - drag.p0.x), y = clampY(drag.o.y + p.y - drag.p0.y);
-    if (drag.k === 'boat') { const b = doc.boats[drag.i]; b.x = x; b.y = y; T.resnap(b, doc.wind); if (!sel || sel.i !== drag.i || sel.kind !== 'boat') sel = { kind: 'boat', i: drag.i }; }
+    if (drag.k === 'boat') { const b = doc.boats[drag.i]; b.x = x; b.y = y; T.resnap(b, doc); if (!sel || sel.i !== drag.i || sel.kind !== 'boat') sel = { kind: 'boat', i: drag.i }; }
     else if (drag.k === 'mark') { doc.marks[drag.i].x = x; doc.marks[drag.i].y = y; }
     else if (drag.k === 'gust') { doc.gusts[drag.i].x = x; doc.gusts[drag.i].y = y; }
-    else if (drag.k === 'pt') { const b = doc.boats[drag.i], q = b.route[drag.j]; q.x = x; q.y = y; delete q.m; delete q.s; T.resnap(b, doc.wind); }
+    else if (drag.k === 'zone') { doc.zones[drag.i].x = Math.round(x); doc.zones[drag.i].y = Math.round(y); }
+    else if (drag.k === 'pt') { const b = doc.boats[drag.i], q = b.route[drag.j]; q.x = x; q.y = y; delete q.m; delete q.s; T.resnap(b, doc); }
     else if (drag.k === 'pin') doc.line.pin = { x, y };
     else if (drag.k === 'cb') doc.line.boat = { x, y };
     prev = null; render();
@@ -599,10 +689,21 @@
     if (pinch) { if (touches.size < 2) pinch = null; return; }
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
+    if (d.k === 'zdraw') {
+      // dokunup bırakınca hazır boyda bölge; sürüklendiyse çizilen bölge. Sonra çizim kipi kapanır (Geri al bölgeyi kaldırır)
+      if (!d.moved || d.zi == null) {
+        doc.zones = doc.zones || [];
+        const z = zShape === 'r' ? { sh: 'r', x: Math.round(d.p0.x), y: Math.round(d.p0.y), w: 260, h: 180 } : { sh: 'c', x: Math.round(d.p0.x), y: Math.round(d.p0.y), r: 120 };
+        z.d = E.norm360(doc.wind + 15);
+        doc.zones.push(z); sel = { kind: 'zone', i: doc.zones.length - 1 };
+      }
+      zoneMode = false; changed(); return;
+    }
     if (d.moved) { if (d.o) changed(); return; }
     // dokunma
     // nokta kartı açıkken suya / sağanağa dokunmak tekne kartına döner (yanlışlıkla nokta eklenmesin)
-    if (sel && sel.kind === 'pt' && (d.k === 'water' || d.k === 'gust')) { sel = { kind: 'boat', i: sel.i }; render(); return; }
+    if (sel && sel.kind === 'pt' && (d.k === 'water' || d.k === 'gust' || d.k === 'zone')) { sel = { kind: 'boat', i: sel.i }; render(); return; }
+    if (d.k === 'zone' || d.k === 'zh') { if (sel && sel.kind === 'boat') return addPoint(d.p0); sel = { kind: 'zone', i: d.i }; render(); return; }   // tekne seçiliyken bölgeye dokunmak rota noktası koyar
     if (d.k === 'boat') sel = sel && sel.kind === 'boat' && sel.i === d.i ? null : { kind: 'boat', i: d.i };
     else if (d.k === 'mark') sel = { kind: 'mark', i: d.i };
     else if (d.k === 'gust') { if (sel && sel.kind === 'boat') return addPoint(d.p0); sel = { kind: 'gust', i: d.i }; }
@@ -618,7 +719,7 @@
     if (b.route.length >= T.MAX_PTS) { toast(`Bir teknede en çok ${T.MAX_PTS} nokta olur.`); return; }
     const from = b.route.length ? b.route[b.route.length - 1] : b;
     let q = { x: p.x, y: p.y };
-    if (sail) q = T.snap(from, p, doc.wind, sail);
+    if (sail) q = T.snap(from, p, T.windPt(doc, from), sail);
     q.x = Math.round(clampX(q.x)); q.y = Math.round(clampY(q.y));
     b.route.push(q);
     changed();
@@ -852,11 +953,13 @@
   $('tkDlgClose').onclick = closeDlg;
   $('tkDlg').addEventListener('click', e => { if (e.target === $('tkDlg')) closeDlg(); });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && zoneMode) { zoneMode = false; render(); return; }
     if (e.key === 'Escape') { if (pv.open) pvClose(); else if (!$('tkDlg').classList.contains('hidden')) closeDlg(); else if (sel) { sel = null; render(); } }
     if ((e.key === 'Delete' || e.key === 'Backspace') && sel && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
       if (sel.kind === 'boat') { const b = doc.boats[sel.i]; if (b.route.length) b.route.pop(); else { doc.boats.splice(sel.i, 1); sel = null; } }
       else if (sel.kind === 'pt') { doc.boats[sel.i].route.splice(sel.j, 1); sel = { kind: 'boat', i: sel.i }; }
       else if (sel.kind === 'mark') { doc.marks.splice(sel.i, 1); sel = null; }
+      else if (sel.kind === 'zone') { doc.zones.splice(sel.i, 1); sel = null; }
       changed(); e.preventDefault();
     }
   });

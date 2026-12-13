@@ -28,6 +28,32 @@
     return ks[ks.length - 1].from;
   }
 
+  /* Bölgesel rüzgar (Taktik oluştur, kullanıcı 2026-12-13): scn.zones = [{sh:'c'|'r', x, y, r | w,h, d, k}]
+     x,y merkez; d bölgedeki rüzgarın geldiği yön (mutlak, derece); k hız çarpanı (bölgenin knotu / genel knot).
+     Bölge dışında genel rüzgar (scn.wind). Kenarda ZONE_EDGE px boyunca yumuşak geçiş (içe ve dışa yarı yarıya). */
+  const ZONE_EDGE = 60;
+  function zoneDepth(z, x, y) {             // kenara uzaklık: içeride +, dışarıda −
+    if (z.sh === 'r') {
+      const dx = Math.abs(x - z.x) - z.w / 2, dy = Math.abs(y - z.y) - z.h / 2;
+      if (dx <= 0 && dy <= 0) return -Math.max(dx, dy);
+      return -Math.hypot(Math.max(dx, 0), Math.max(dy, 0));
+    }
+    return z.r - Math.hypot(x - z.x, y - z.y);
+  }
+  function zoneWeight(z, x, y) {
+    const q = Math.max(0, Math.min(1, (zoneDepth(z, x, y) + ZONE_EDGE / 2) / ZONE_EDGE));
+    return q * q * (3 - 2 * q);
+  }
+  // (x, y) noktasında t anındaki rüzgar: { from, k }. Bölge yoksa genel rüzgar, k = 1
+  function windHere(scn, x, y, t) {
+    let from = windAt(scn.wind, t), k = 1;
+    if (scn.zones) for (const z of scn.zones) {
+      const s = zoneWeight(z, x, y); if (!s) continue;
+      from = lerpAngle(from, z.d, s); k = lerp(k, z.k || 1, s);
+    }
+    return { from, k };
+  }
+
   const CLOSE_HAULED = 45;   // orsa açısı
   const RUN = 150;           // pupa VMG açısı (tam pupa 180)
 
@@ -278,7 +304,7 @@
       // Dönüş rüzgara göre açıyla yapılır (aynı yandan, rüzgar dönse de); seg.dur = dönüş + yavaşlama (0,8 sn) + seg.hold (durma süresi).
       let stopA0 = 0, stopA1 = 0, stopT = 0;
       if (seg.mode === 'stop') {
-        const w0 = windAt(scn.wind, t);
+        const w0 = windHere(scn, x, y, t).from;
         stopA0 = norm180(h - w0);
         const side = Math.abs(stopA0) > 165 && seg.side ? seg.side : (stopA0 < 0 ? -1 : 1);
         if (Math.sign(stopA0) !== side) stopA0 += 360 * side;      // pupada öbür yandan: açı sürekli kalsın (rüzgardan geçmez)
@@ -288,8 +314,8 @@
       const tEnd = t + (go ? (seg.dur || 120) : seg.mode === 'stop' ? stopT + 0.8 + (seg.hold || 0) : seg.dur);
       let best = Infinity;
       while (t < tEnd - 1e-9) {
-        const w = windAt(scn.wind, t);
-        for (const o of obstacles) if (o.hull) orientObstacle(o, w);   // hakem botu rüzgarla döner
+        const wz = windHere(scn, x, y, t), w = wz.from;              // bölgesel rüzgar: teknenin bulunduğu yerdeki rüzgar
+        for (const o of obstacles) if (o.hull) orientObstacle(o, windAt(scn.wind, t));   // hakem botu rüzgarla döner
         let target;
         if (go) {
           const dx = seg.x - x, dy = seg.y - y, d = Math.hypot(dx, dy);
@@ -315,7 +341,7 @@
         // dönüş bitince hedefi takip et (rüzgar değişirse rota değişir)
         if (k >= 1) h = target;
         const twa = Math.abs(norm180(h - w));
-        let vt = speedFor(twa, base) * (seg.speed == null ? 1 : seg.speed) * gustK(scn, x, y, t);
+        let vt = speedFor(twa, base) * (seg.speed == null ? 1 : seg.speed) * gustK(scn, x, y, t) * wz.k;
         if (seg.mode === 'hold') vt = base * (seg.speed == null ? 0.1 : seg.speed);
         if (seg.mode === 'back') vt = -base * (seg.speed == null ? 0.2 : seg.speed);   // K22.3: geri giden tekne
         // durma: yelken boşalınca tekne süzülerek yavaşlar (rüzgara dönünce daha çabuk: baş rüzgarda fren yapar)
@@ -379,6 +405,28 @@
         fill: 'none', stroke: 'rgba(191,219,254,.45)', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, g);
     }
     if (label !== false) el('text', { x: c.x, y: c.y - c.r - 6, 'text-anchor': 'middle', fill: '#bfdbfe', 'font-size': 12, 'font-weight': 700, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.5)', 'stroke-width': 3 }, g).textContent = label || 'Sağanak';
+    return g;
+  }
+
+  // bölgesel rüzgar çizimi (Taktik oluştur düzenleyici + oynatıcı ortak): kâğıt zeminle örtülü alan (genel oklar içinde görünmez),
+  // kesikli yeşil kenar, bölgenin rüzgar yönünde koyu kısa oklar, üstte yön (ve hız). o: { on, ui, label }
+  function drawZone(el, g, z, o) {
+    o = o || {}; const C = '#2f6f5e', u = Math.min(o.ui || 1, 1.6);
+    const shape = attrs => z.sh === 'r'
+      ? el('rect', { x: z.x - z.w / 2, y: z.y - z.h / 2, width: z.w, height: z.h, rx: 10, ...attrs }, g)
+      : el('circle', { cx: z.x, cy: z.y, r: z.r, ...attrs }, g);
+    shape({ fill: 'rgba(244,243,239,.86)', 'data-keep': 1 });
+    shape({ fill: 'rgba(47,111,94,.07)', stroke: C, 'stroke-width': (o.on ? 2.4 : 1.5) * u, 'stroke-dasharray': '8 6', 'data-keep': 1 });
+    const d = fwd(z.d + 180), px = fwd(z.d + 90), len = 24, hd = 6, rx = z.sh === 'r' ? z.w / 2 : z.r, ry = z.sh === 'r' ? z.h / 2 : z.r;
+    const arrow = (ax, ay) => { const tx = ax + d.x * len / 2, ty = ay + d.y * len / 2;
+      return `M${(ax - d.x * len / 2).toFixed(1)} ${(ay - d.y * len / 2).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}` +
+        `M${(tx - d.x * hd + px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd + px.y * hd * .8).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(tx - d.x * hd - px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd - px.y * hd * .8).toFixed(1)}`; };
+    let dd = '';
+    for (let ax = z.x - rx + 35; ax < z.x + rx - 20; ax += 70) for (let ay = z.y - ry + 35; ay < z.y + ry - 20; ay += 70) if (zoneDepth(z, ax, ay) > 18) dd += arrow(ax, ay);
+    if (!dd) dd = arrow(z.x, z.y);
+    el('path', { d: dd, fill: 'none', stroke: C, 'stroke-opacity': .55, 'stroke-width': 1.8 * u, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-keep': 1, 'pointer-events': 'none' }, g);
+    if (o.label !== false) el('text', { x: z.x, y: z.y - ry + 16 * Math.min(u, 1.4), 'text-anchor': 'middle', 'font-size': 12 * Math.min(u, 1.4), 'font-weight': 600, fill: C, 'data-keep': 1, 'pointer-events': 'none' }, g)
+      .textContent = o.label || `${Math.round(norm360(z.d))}°`;
     return g;
   }
 
@@ -583,8 +631,8 @@
     sailPose, sailShape, seedOf, drawCommitteeBoat, committeeBoatTransform, pinBoatTransform, pinBoatCenter, drawStartLaylines,
     SHADOW, shadowStrength, shadowOf, shadowK, shadowPolygon,
     DEG, norm180, norm360, lerp, lerpAngle, fwd,
-    windAt, tackHeading, runHeading, buildTrack, sampleTrack, sailState, speedFor, obstaclesOf, orientObstacle, obstacleNear, obstacleGap, hullObstacleGap, avoidDir, steerAround,
+    windAt, windHere, zoneWeight, ZONE_EDGE, tackHeading, runHeading, buildTrack, sampleTrack, sailState, speedFor, obstaclesOf, orientObstacle, obstacleNear, obstacleGap, hullObstacleGap, avoidDir, steerAround,
     CLOSE_HAULED, RUN, BOAT_CLASSES, upwindKn, accelTau, scenarioTau, RACE_TAU,
-    GUST, gustAt, gustK, drawGust, BOAT_LEN_PX, BOAT_MODELS, boatModel, hullOf, boatOutline, CB_HULL
+    GUST, gustAt, gustK, drawGust, drawZone, BOAT_LEN_PX, BOAT_MODELS, boatModel, hullOf, boatOutline, CB_HULL
   };
 })(typeof window !== 'undefined' ? window : globalThis);

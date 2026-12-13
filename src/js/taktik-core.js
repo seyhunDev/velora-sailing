@@ -16,12 +16,27 @@
   // üst sınır HARD (12 tekne harfi/rengi var). Kayıtlı taktik sayısı: kullanıcı başına 10 (ileride paketlere bağlanabilir);
   // bu sayı Firestore kuralında da zorlanır (sailUsers/{uid}.tac listesi en çok 10). Paylaşılan taslaklar HARD'a göre temizlenir
   // (sahibin 12 tekneli taktiği sporcuda da eksiksiz oynar), ekleme düğmeleri role göre LIMITS.
-  const HARD = { boats: 12, marks: 8, pts: 30, notes: 30, gusts: 8 };
-  const LIMITS = { boats: 6, marks: 4, pts: 12, notes: 10, gusts: 3, tactics: 10 };
+  const HARD = { boats: 12, marks: 8, pts: 30, notes: 30, gusts: 8, zones: 8 };
+  const LIMITS = { boats: 6, marks: 4, pts: 12, notes: 10, gusts: 3, zones: 4, tactics: 10 };
   const isOwner = () => !!(global.SailAccess && global.SailAccess.role && global.SailAccess.role() === 'sahip');
   const lim = k => (isOwner() ? (k === 'tactics' ? Infinity : HARD[k]) : LIMITS[k]);
-  const MAX_BOATS = HARD.boats, MAX_MARKS = HARD.marks, MAX_PTS = HARD.pts, MAX_NOTES = HARD.notes, MAX_GUSTS = HARD.gusts;
+  const MAX_BOATS = HARD.boats, MAX_MARKS = HARD.marks, MAX_PTS = HARD.pts, MAX_NOTES = HARD.notes, MAX_GUSTS = HARD.gusts, MAX_ZONES = HARD.zones;
   const r1 = v => Math.round(v);
+  // ---------- Bölgesel rüzgar (kullanıcı 2026-12-13) ----------
+  // doc.zones: [{ sh: 'c' (daire: r) | 'r' (dikdörtgen: w, h), x, y (merkez), d (bölgedeki rüzgarın geldiği yön, mutlak °), kn? (yoksa genel hız) }]
+  // Motorda scn.zones (k = hız çarpanı); tekne bölgeye girince yumuşak geçişle o rüzgarı kullanır (E.windHere).
+  const zoneK = (kn, base) => kn ? Math.max(0.4, Math.min(1.8, E.upwindKn('optimist', kn) / E.upwindKn('optimist', base || 8))) : 1;
+  const zonesOf = d => (d.zones || []).map(z => ({ sh: z.sh, x: z.x, y: z.y, r: z.r, w: z.w, h: z.h, d: z.d, kn: z.kn, k: zoneK(z.kn, d.kn) }));
+  // taslak üzerinde bir noktadaki rüzgar yönü (t = 0): rota çizerken seyir açısı buna oturur
+  const windPt = (d, p) => !(d.zones && d.zones.length) ? d.wind : E.norm360(E.windHere({ wind: d.wind, zones: zonesOf(d) }, p.x, p.y, 0).from);
+  function cleanZone(z) {
+    const o = { sh: z.sh === 'r' ? 'r' : 'c', x: r1(+z.x || 0), y: r1(+z.y || 0) };
+    if (o.sh === 'r') { o.w = Math.max(60, Math.min(1600, r1(+z.w || 240))); o.h = Math.max(60, Math.min(1600, r1(+z.h || 180))); }
+    else o.r = Math.max(40, Math.min(800, r1(+z.r || 120)));
+    o.d = r1(E.norm360(+z.d || 0));
+    if (+z.kn) o.kn = Math.max(3, Math.min(25, r1(+z.kn)));
+    return o;
+  }
   // seyir seçenekleri: rüzgara göre açı (TWA). Rota noktası bu açıyla bir önceki noktaya oturur.
   const SAILS = { orsa: { a: 45, label: 'Orsa' }, apaz: { a: 90, label: 'Apaz' }, genis: { a: 135, label: 'Geniş apaz' }, pupa: { a: 180, label: 'Pupa' } };
   const ROLES = ['hak', 'yol', 'dogru', 'hata'];
@@ -29,6 +44,7 @@
   const sailHeading = (w, m, s) => E.norm360(w + (s < 0 ? -1 : 1) * SAILS[m].a);
   // dokunulan noktayı seyre oturt: iki kontradan dokunulan yöne yakın olanı seç, mesafe aynı kalır
   function snap(from, to, w, m) {
+    if (typeof w === 'function') w = w(from);
     const d = Math.hypot(to.x - from.x, to.y - from.y), b = E.norm360(Math.atan2(to.x - from.x, -(to.y - from.y)) / E.DEG);
     let s = E.norm180(b - w) < 0 ? -1 : 1;
     if (m === 'pupa') s = 1;
@@ -36,11 +52,13 @@
     return { x: from.x + f.x * d, y: from.y + f.y * d, m, s };
   }
   // rüzgar değişince seyirli noktaları yeniden oturt (mesafe ve kontra korunur, sonraki serbest noktalar yerinde kalır)
+  // w: genel rüzgar ya da taslak (doc): taslak verilirse her bacak başladığı yerin (bölgesel) rüzgarına oturur
   function resnap(b, w) {
     let prev = { x: b.x, y: b.y };
+    const wf = typeof w === 'object' && w ? (p => windPt(w, p)) : () => w;
     b.route = b.route.map(p => {
       if (!SAILS[p.m]) { prev = p; return p; }
-      const d = Math.hypot(p.x - prev.x, p.y - prev.y), f = E.fwd(sailHeading(w, p.m, p.s));
+      const d = Math.hypot(p.x - prev.x, p.y - prev.y), f = E.fwd(sailHeading(wf(prev), p.m, p.s));
       const q = { x: Math.round(prev.x + f.x * d), y: Math.round(prev.y + f.y * d), m: p.m, s: p.s, ...(p.st ? { st: p.st } : {}) };
       prev = q; return q;
     });
@@ -48,7 +66,7 @@
 
   const uid = () => Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
   function blank() {
-    return { id: uid(), title: '', text: '', wind: 0, kn: 8, marks: [{ x: 500, y: 150, zone: true }], line: null, boats: [], notes: [], gusts: [], shift: null, ref: true, quiz: false, updated: 0 };
+    return { id: uid(), title: '', text: '', wind: 0, kn: 8, marks: [{ x: 500, y: 150, zone: true }], line: null, boats: [], notes: [], gusts: [], zones: [], shift: null, ref: true, quiz: false, updated: 0 };
   }
 
   // ---------- Hazır başlangıç sahneleri ----------
@@ -143,6 +161,7 @@
       pub: d.pub ? true : undefined, showName: d.showName ? true : undefined,   // herkese açık / adım görünsün (yalnız sahibinin kaydında)
       shift: d.shift && +d.shift.d ? { t: Math.max(0, Math.min(60, Math.round(+d.shift.t || 0))), d: Math.max(-40, Math.min(40, Math.round(+d.shift.d))) } : null,
       gusts: (d.gusts || []).slice(0, MAX_GUSTS).map(g => ({ ...pt(g), r: Math.max(50, Math.min(180, r1(+g.r || 90))) })),
+      zones: (d.zones || []).slice(0, MAX_ZONES).filter(z => z && isFinite(+z.x) && isFinite(+z.y)).map(cleanZone),
       wind: r1(E.norm360(+d.wind || 0)), kn: Math.max(4, Math.min(20, r1(+d.kn || 8))),
       marks: (d.marks || []).slice(0, MAX_MARKS).map(m => ({ ...pt(m), zone: m.zone !== false })),
       line: d.line && d.line.pin && d.line.boat ? { pin: pt(d.line.pin), boat: pt(d.line.boat), ...(d.line.pinBoat ? { pinBoat: true } : {}) } : null,
@@ -187,10 +206,13 @@
     return { x: A.x + f.x * s, y: A.y + f.y * s };
   }
   // rotanın gerçekten yelkenle gidilecek noktaları: orsada gidilemeyen bacaklara tramola noktası eklenir
-  function legs(b, w) {
-    const pts = [], tacks = [];
-    let cur = { x: b.x, y: b.y }, h = null;
+  // w: genel rüzgar (sayı) ya da noktadaki rüzgarı veren işlev (bölgesel rüzgar): her bacak başladığı yerin rüzgarıyla
+  function legs(b, w0) {
+    const pts = [], tacks = [], wf = typeof w0 === 'function' ? w0 : () => w0;
+    let cur = { x: b.x, y: b.y }, h = null, w = wf(cur);
+    const w1 = w;
     for (const p of b.route) {
+      w = wf(cur);
       if (Math.hypot(p.x - cur.x, p.y - cur.y) < 8) continue;
       // Orsa seçilerek çizilen bacak: tekne o kontrada ORSADA gider (rüzgar dönerse rotası da döner: çeken / açan rüzgar)
       if (p.m === 'orsa') {
@@ -210,7 +232,7 @@
       } else h = brg;
       pts.push(p); cur = p;
     }
-    return { pts, tacks, h0: !pts.length ? null : pts[0].ch ? E.tackHeading(w, pts[0].ch) : bearing(b, pts[0]) };
+    return { pts, tacks, w0: w1, h0: !pts.length ? null : pts[0].ch ? E.tackHeading(w1, pts[0].ch) : bearing(b, pts[0]) };
   }
   function startHeading(b, w, lg) {
     if (lg.h0 == null) return E.tackHeading(w, 'starboard');
@@ -220,10 +242,11 @@
 
   // rota noktaları → segmentler; durma noktasında 'stop' segmenti. Durduktan sonra tekne sıfırdan hızlanır:
   // orsa bacağının süresine ivme kaybı (≈ TAU) eklenir, goto daha yavaş döner (yavaş teknenin dümeni az tutar).
-  function stopSegs(pts, b, w) {
-    const out = [];
+  function stopSegs(pts, b, w0) {
+    const out = [], wf = typeof w0 === 'function' ? w0 : () => w0;
     let prev = { x: b.x, y: b.y }, after = false;
     pts.forEach((p, k) => {
+      const w = wf(prev);
       const legH = p.ch ? E.tackHeading(w, p.ch) : bearing(prev, p);
       if (p.ch) out.push({ mode: 'closehauled', tack: p.ch, dur: Math.round((p.dist / BASE + (after ? E.RACE_TAU + 0.6 : 0)) * 100) / 100, turn: after ? 1.6 : p.turn });
       else out.push(after ? { mode: 'goto', x: p.x, y: p.y, rate: 55 } : { mode: 'goto', x: p.x, y: p.y });
@@ -267,16 +290,16 @@
       id: opts.id || 'u-' + d.id, category: CAT, topic: opts.topic || 'Kendi taktiklerim',
       title: `${opts.code || 'B1'} · ${d.title || 'Adsız taktik'}`,
       summary: d.text || 'Kendi kurduğun taktik.',
-      duration: 10, baseSpeed: BASE, wind, windKn: d.kn, gusts: d.gusts.map(g => ({ x: g.x, y: g.y, r: g.r })), narration: false, user: true, doc: d,
+      duration: 10, baseSpeed: BASE, wind, windKn: d.kn, gusts: d.gusts.map(g => ({ x: g.x, y: g.y, r: g.r })), zones: d.zones.length ? zonesOf(d) : undefined, narration: false, user: true, doc: d,
       marks: d.marks.map((m, i) => ({ x: m.x, y: m.y, zone: m.zone, label: d.marks.length > 1 ? `Şamandıra ${i + 1}` : 'Şamandıra' })),
       boats: [], steps: [{ t: 0, title: d.title || 'Kendi taktiğin', text: d.text || 'Oynat ve teknelerin rotasını izle.' }]
     };
     if (d.line) scn.line = { pin: d.line.pin, boat: d.line.boat, pinBoat: !!d.line.pinBoat };
     const tackPts = [];
     scn.boats = d.boats.map((b, i) => {
-      const lg = legs(b, w), h = startHeading(b, w, lg);
+      const wf = p => windPt(d, p), lg = legs(b, wf), h = startHeading(b, lg.w0, lg);
       tackPts.push(...lg.tacks.map(p => ({ ...p, color: b.color })));
-      const segs = lg.pts.length ? stopSegs(lg.pts, b, w) : [{ mode: 'hold', h, dur: 1, speed: 0 }];
+      const segs = lg.pts.length ? stopSegs(lg.pts, b, wf) : [{ mode: 'hold', h, dur: 1, speed: 0 }];
       return { id: b.id || LETTERS[i], name: b.name || `Tekne ${b.id || LETTERS[i]}`, color: b.color, role: b.role || undefined, start: { x: b.x, y: b.y, h }, v0: lg.pts.length ? BASE * 0.9 : 0, segs, ignore: !!b.ignore };
     });
     // süre: en son varan tekne + 2 sn; erken varanlar son rotasıyla yavaşça devam eder
@@ -351,6 +374,23 @@
         scn.gustIn[b.id] = ins;
         const t0 = ins[0], v0 = E.sampleTrack(tr, Math.max(0, t0 - 0.4)).v, v1 = E.sampleTrack(tr, Math.min(scn.duration, t0 + 2.2)).v;
         steps.push({ t: t0, title: `Sağanak: ${b.name}`, text: `${b.name} sağanağa girdi. Rüzgar sertleşti: iskotayı çek, yelkeni doldur, sırtını dışarı ver (hiking). Tekne hızlanıyor: ${fmt(v0)} → ${fmt(v1)} knot.` });
+      });
+    }
+    // bölgesel rüzgar: her teknenin bir bölgeye ilk girdiği an kısa bir adım (rüzgar ne yana döndü, çekti mi açtı mı)
+    if (scn.zones) {
+      scn.boats.forEach((b, i) => {
+        const tr = tracks[i]; let inZ = -1;
+        for (let t = 0; t <= scn.duration + 1e-6; t += 0.2) {
+          const p = E.sampleTrack(tr, t);
+          let zi = -1; scn.zones.forEach((z, k) => { if (E.zoneWeight(z, p.x, p.y) > 0.5) zi = k; });
+          if (zi >= 0 && zi !== inZ && t > 0.1) {
+            const z = scn.zones[zi], g = E.windAt(scn.wind, t), dd = Math.round(E.norm180(z.d - g)), tk = E.norm180(p.h - g) < 0 ? -1 : 1;
+            const turn = Math.abs(dd) < 3 ? 'Rüzgar aynı yönden esiyor.' : `Rüzgar ${Math.abs(dd)}° ${dd > 0 ? 'sağa' : 'sola'} döndü: ${Math.sign(dd) === -tk ? 'çeken rüzgar, daha yükseğe gider.' : 'açan rüzgar, rotası düşer.'}`;
+            const sp = z.k > 1.03 ? ' Rüzgar daha sert, hızlanır.' : z.k < 0.97 ? ' Rüzgar daha hafif, yavaşlar.' : '';
+            steps.push({ t: Math.round(t * 10) / 10, title: `${b.name}: farklı rüzgar`, text: `${b.name} farklı rüzgarın estiği yere girdi. ${turn}${sp}` });
+          }
+          inZ = zi;
+        }
       });
     }
     steps.sort((a, b) => a.t - b.t);
@@ -444,9 +484,9 @@
     const lastTack = boats.map(() => -10), prevTack = boats.map(() => null);
     const open = {};                       // çift → { rule, give, contact }
     for (let t = 0; t <= scn.duration + 1e-6; t += 0.1) {
-      const w = E.windAt(scn.wind, t);
+      const wAt = (x, y) => E.windHere(scn, x, y, t).from;   // bölgesel rüzgar: her teknenin kendi yerindeki rüzgar
       const st = tracks.map((tr, i) => {
-        const p = E.sampleTrack(tr, t), tk = R.tackOf(p.h, w);
+        const p = E.sampleTrack(tr, t), tk = R.tackOf(p.h, wAt(p.x, p.y));
         if (prevTack[i] && tk !== prevTack[i] && t > 0.2) lastTack[i] = t;
         prevTack[i] = tk;
         return { x: p.x, y: p.y, h: p.h, v: p.v || 0, tack: tk, phase: 'race', lastTack: lastTack[i] };
@@ -458,7 +498,7 @@
         if (!open[key]) {
           const c = R.closest(a, a.h, Math.max(a.v, 20), b, 3);
           if (c.d > 62 && (c.dmin > 40 || c.dmin > c.d - 4)) continue;    // yakından geçmeyecek / uzaklaşıyor (çok yakın paralel giden sayılır)
-          const ra = R.classify(a, b, w, t), rb = R.classify(b, a, w, t);
+          const w = wAt((a.x + b.x) / 2, (a.y + b.y) / 2), ra = R.classify(a, b, w, t), rb = R.classify(b, a, w, t);
           const give = ra && !rb ? i : rb && !ra ? j : null, rule = give === i ? ra : give === j ? rb : null;
           open[key] = { rule, give, contact: false };
           if (give != null && RULE_TXT[rule]) {
@@ -593,9 +633,9 @@
     },
   };
 
-  const api = { cloud, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
+  const api = { cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
   // ekleme düğmeleri bu değerlere bakar: role göre (sahip için HARD)
-  for (const [k, f] of Object.entries({ MAX_BOATS: 'boats', MAX_MARKS: 'marks', MAX_PTS: 'pts', MAX_NOTES: 'notes', MAX_GUSTS: 'gusts', MAX_TACTICS: 'tactics' }))
+  for (const [k, f] of Object.entries({ MAX_BOATS: 'boats', MAX_MARKS: 'marks', MAX_PTS: 'pts', MAX_NOTES: 'notes', MAX_GUSTS: 'gusts', MAX_ZONES: 'zones', MAX_TACTICS: 'tactics' }))
     Object.defineProperty(api, k, { get: () => lim(f), enumerable: true });
   global.SailTaktik = api;
   api.pub = pub; api.PUBCAT = PUBCAT;
