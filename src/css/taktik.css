@@ -238,48 +238,80 @@ body.taktik { background: var(--bg); }
 @media (max-width: 640px), (max-height: 460px) { .tk-zoom { right: calc(6px + var(--sar)); padding: 3px; gap: 2px; } }
 .tk-pub { margin-top: 14px; padding-top: 2px; border-top: 1px solid var(--border); } /* Herkese açık (2026-11-28) */
 
-/* ---------- Araç penceresi (kullanıcı 2026-12-15: "alt kısım iPad'de çok büyük; sağ altta, hep aynı yerde aynı şekilde açılan pencere") ----------
-   Harita bütün sahneyi kaplar; pencere sağ altta sabit genişlikte durur, yüksekliği içeriğe göre büyür (tavanı var, ortası kayar).
-   Sırayla: ekle (Tekne · Şamandıra · Sağanak · Start · ⌄) · rüzgar (↺ yön ↻ · Zamanla · Bölge) · seçili nesne / ipucu / bölgeler / hakem · geri al, yeni, yakınlaştırma. */
-.taktik { --tkw: 360px; --tkm: 12px; }
-.taktik #tkSvg { inset: 0; width: 100%; height: 100%; }
-.tk-side { position: absolute; z-index: 4; right: calc(var(--tkm) + var(--sar)); bottom: calc(var(--tkm) + var(--sab)); width: var(--tkw);
-  max-height: min(calc(100% - 2 * var(--tkm) - var(--sab)), 640px); display: flex; flex-direction: column;
-  padding: 6px 8px 4px; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); color: var(--text); box-shadow: 0 10px 30px rgba(0,0,0,.12); }
-.tk-add { display: flex; align-items: center; gap: 0; flex: 0 0 auto; }
-.tk-add .tk-btn { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 2px; font-size: 11px; gap: 2px; }
+/* ---------- Alt araç çubuğu (kullanıcı 2026-12-15: "alanı yatayda kullanalım, altta ince bir kısım; işlemler orada") ----------
+   Harita çubuğun üstündeki bütün alanı kaplar. Çubuk tek sıra: ekle (Tekne · Şamandıra · Sağanak · Start) · rüzgar (↺ yön ↻ · Zamanla · Bölge) · geri al, yeni, yakınlaştırma.
+   Seçili nesnenin ayarları (ve ipucu, bölgeler, hakem) çubuğun hemen üstünde ince bir şerit olarak açılır; harita kıpırdamaz. */
+.taktik { --tkbar: 56px; }
+.taktik #tkSvg { inset: 0 0 calc(var(--tkbar) + var(--sab)) 0; width: auto; height: auto; }
+.tk-side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: calc(var(--tkbar) + var(--sab)); display: flex; align-items: center; gap: 6px;
+  padding: 0 calc(10px + var(--sar)) var(--sab) calc(10px + var(--sal)); background: var(--bg); border-top: 1px solid var(--border); color: var(--text); }
+.tk-add { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+.tk-add .tk-btn { flex: 0 0 auto; min-width: 0; height: 44px; padding: 0 10px; flex-direction: row; gap: 6px; font-size: 13px; }
 .tk-add .tk-btn svg { width: 20px; height: 20px; }
-.tk-add .tk-btn span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.tk-fold { flex: 0 0 auto; margin-left: 2px; }
-.tk-fold svg { transition: transform .18s; }
-.tk-side.folded .tk-fold svg { transform: rotate(180deg); }
-.tk-side .tk-wind { position: static; flex: 0 0 auto; display: flex; align-items: center; gap: 2px; box-shadow: none; background: transparent; padding: 4px 0;
-  border-top: 1px solid var(--border); border-radius: 0; }
-.tk-side .tk-wind .tk-ic { width: 34px; height: 34px; }
-.tk-side .tk-wind-arrow { width: 26px; height: 26px; }
+.tk-fold { display: none !important; }
+.tk-side .tk-wind { position: static; flex: 0 0 auto; display: flex; align-items: center; gap: 2px; box-shadow: none; background: transparent; padding: 0 0 0 8px;
+  border-left: 1px solid var(--border); border-radius: 0; height: 32px; }
+.tk-side .tk-wind .tk-ic { width: 36px; height: 36px; }
+.tk-side .tk-wind-arrow { width: 24px; height: 24px; }
 .tk-side .tk-wind-mid { padding: 0 2px; gap: 4px; }
-.tk-side .tk-wind-mid span { min-width: 38px; }
-.tk-chip { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 99px; background: transparent;
-  color: var(--text2); font-size: 12.5px; white-space: nowrap; }
+.tk-side .tk-wind-mid span { min-width: 34px; }
+.tk-side .tk-wind-mid small { display: none; }
+.tk-side .tk-wind > .tk-sp { display: none; }
+.tk-chip { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px; margin-left: 4px; border: 1px solid var(--border); border-radius: 99px; background: transparent;
+  color: var(--text2); font-size: 13px; white-space: nowrap; }
 .tk-chip svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .tk-chip:hover:not(:disabled) { background: var(--hover); color: var(--text); }
 .tk-chip:disabled { opacity: .4; cursor: default; }
 .tk-chip.on, .tk-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-.tk-chip + .tk-chip { margin-left: 4px; }
-.tk-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 8px 2px 8px;
-  border-top: 1px solid var(--border); }
+/* seçili nesne şeridi: çubuğun üstünde, tam genişlik, satır satır sarar */
+.tk-body { position: absolute; left: 0; right: 0; bottom: 100%; max-height: min(45vh, 300px); overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 8px calc(14px + var(--sar)) 8px calc(14px + var(--sal));
+  background: var(--bg); border-top: 1px solid var(--border); }
 .tk-body:not(:has(> :not(.hidden))) { display: none; }
-.tk-side.folded .tk-body { display: none; }
 .tk-side .tk-hint { position: static; transform: none; max-width: none; text-align: left; box-shadow: none; background: transparent; padding: 0; font-size: 13px; color: var(--text2); }
-.tk-side .tk-sel { position: static; width: auto; max-height: none; overflow: visible; box-shadow: none; background: transparent; padding: 0; border-radius: 0; }
+.tk-side .tk-sel { position: static; width: auto; max-height: none; overflow: visible; box-shadow: none; background: transparent; padding: 0; border-radius: 0;
+  flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.tk-side .tk-sel-h { flex: 0 0 auto; order: -2; }
+.tk-side .tk-sel-h .tk-sel-t { flex: 0 0 auto; white-space: nowrap; }
+.tk-side .tk-sel-h [data-a="close"] { order: 9; }
+.tk-side .tk-name { width: 150px; flex: 0 0 auto; }
+.tk-side .tk-lbl { margin: 0 -8px 0 0; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12px; }
+.tk-side .tk-seg { flex-wrap: nowrap; }
+.tk-side .tk-sel-p { flex: 1 1 260px; max-width: 520px; font-size: 12.5px; color: var(--muted); }
+.tk-side .tk-sel-a { flex-wrap: nowrap; }
+.tk-side .tk-colors { flex-wrap: nowrap; }
 .tk-side .tk-grip { display: none; }
-.tk-side .tk-ref { position: static; align-self: flex-start; box-shadow: none; flex: 0 0 auto; }
-.tk-foot { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; border-top: 1px solid var(--border); padding-top: 4px; }
-.tk-foot .tk-ic { width: 36px; height: 36px; }
+.tk-side .tk-ref { position: static; box-shadow: none; flex: 0 0 auto; margin-left: 8px; height: 32px; }
+@media (max-width: 900px) { .tk-side .tk-ref { font-size: 0; gap: 0; padding: 0 6px; } .tk-side .tk-ref b { font-size: 12px; } }
+.tk-side .tk-zl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.tk-side .tk-zl-h { margin: 0 4px 0 0; }
+.tk-side .tk-zr { width: auto; height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 99px; }
+.tk-side .tk-zr small { margin-left: 6px; }
+.tk-foot { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-left: auto; }
+.tk-foot .tk-ic { width: 38px; height: 38px; }
 .tk-foot .tk-ic svg { width: 19px; height: 19px; }
 .tk-foot .tk-ic:disabled { opacity: .35; cursor: default; }
+.tk-foot #tkNew { margin-right: 8px; }
 .tk-sp { flex: 1 1 auto; }
-.taktik .tk-toast { bottom: calc(16px + var(--sab)); left: calc(50% - var(--tkw) / 2); }
+.tk-foot .tk-sp { display: none; }
+.taktik .tk-toast { bottom: calc(var(--tkbar) + 16px + var(--sab)); }
+/* dar ekran (iPad dikey, telefon): ekle düğmelerinde yalnız simge */
+@media (max-width: 1000px) {
+  .tk-add .tk-btn { padding: 0 9px; }
+  .tk-add .tk-btn span { display: none; }
+}
+@media (max-width: 700px) { .tk-chip span { display: none; } .tk-chip { padding: 0 8px; } }
+/* yatay telefon: çubuk daha ince */
+@media (max-height: 460px) and (orientation: landscape) {
+  .taktik { --tkbar: 46px; }
+  .tk-add .tk-btn { height: 38px; padding: 0 8px; }
+  .tk-add .tk-btn span { display: none; }
+  .tk-side .tk-wind .tk-ic, .tk-foot .tk-ic { width: 34px; height: 34px; }
+  .tk-chip { height: 30px; padding: 0 8px; }
+  .tk-chip span { display: none; }
+  .tk-body { max-height: 52vh; padding-top: 5px; padding-bottom: 5px; gap: 6px 12px; }
+  .tk-side .tk-sel-p { display: none; }
+}
 /* bölge listesi */
 .tk-zl { display: grid; gap: 0; }
 .tk-zl-h { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
@@ -296,29 +328,6 @@ body.taktik { background: var(--bg); }
 .tk-step .tb { margin-left: auto; }
 .tk-side .brand-corner { display: none; }
 .taktik .brand-corner { display: none; }
-/* yatay telefon: daha dar pencere, ekle düğmeleri yalnız simge */
-@media (max-height: 460px) and (orientation: landscape) {
-  .taktik { --tkw: 250px; --tkm: 6px; }
-  .tk-side { padding: 3px 6px 2px; border-radius: 12px; max-height: calc(100% - 2 * var(--tkm) - var(--sab)); }
-  .tk-add .tk-btn { height: 34px; }
-  .tk-add .tk-btn span { display: none; }
-  .tk-add .tk-btn svg { width: 19px; height: 19px; }
-  .tk-side .tk-wind { padding: 2px 0; }
-  .tk-side .tk-wind .tk-ic, .tk-foot .tk-ic { width: 30px; height: 30px; }
-  .tk-side .tk-wind-mid small { display: none; }
-  .tk-side .tk-wind-mid span { min-width: 30px; }
-  .tk-chip { height: 28px; padding: 0 6px; }
-  .tk-chip + .tk-chip { margin-left: 2px; }
-  .tk-chip span { display: none; }
-  .tk-body { gap: 6px; padding: 5px 1px; }
-  .tk-foot { padding-top: 2px; }
-}
-/* dar dikey ekran (dikey telefon): pencere ekran genişliğinde, altta */
-@media (max-width: 480px) and (orientation: portrait) {
-  .taktik { --tkw: calc(100vw - 16px - var(--sal) - var(--sar)); --tkm: 8px; }
-  .tk-side { max-height: 55%; }
-  .taktik .tk-toast { left: 50%; }
-}
 #tkSvg.zdraw { cursor: crosshair; }
 .tk-zi { width: 14px; height: 14px; flex: 0 0 auto; border: 1.6px dashed #2f6f5e; border-radius: 3px; }
 .tk-zi.c { border-radius: 50%; }
@@ -360,3 +369,4 @@ body.taktik { background: var(--bg); }
   .tk-menu button { height: 38px; font-size: 13.5px; }
 }
 @media (max-width: 480px) { .tk-top .tk-prev .lbl { display: none !important; } .tk-top .tk-prev { width: 36px; padding: 0; } }
+.tk-side .tk-sel[data-kind="boat"] .tk-sel-p { display: none; }   /* şerit ince kalsın: teknede yardım yazısı yok */

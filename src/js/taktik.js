@@ -358,7 +358,7 @@
       return;
     }
     if (!sel || !['boat', 'mark', 'gust', 'pin', 'pt', 'zone'].includes(sel.kind)) { c.classList.add('hidden'); c.innerHTML = ''; return; }
-    c.classList.remove('hidden');
+    c.classList.remove('hidden'); c.dataset.kind = sel.kind;
     if (sel.kind === 'zone') {
       const z = (doc.zones || [])[sel.i]; if (!z) { sel = null; return drawSel(); }
       const df = Math.round(E.norm180(z.d - doc.wind));
@@ -510,7 +510,7 @@
   // bölge listesi: dokun → seç ve düzenle (tekne seçiliyken gizli, panel sade kalsın)
   function drawZoneList() {
     const box = $('tkZones'), zs = doc.zones || [];
-    const show = zs.length && !zoneMode && !(sel && (sel.kind === 'boat' || sel.kind === 'pt'));
+    const show = zs.length > 1 && !zoneMode && !!sel && sel.kind === 'zone';   // bölgeler arasında geçiş: yalnız bir bölge seçiliyken
     box.classList.toggle('hidden', !show);
     if (!show) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="tk-zl-h">Rüzgar bölgeleri</div>' + zs.map((z, i) => `<button class="tk-zr${sel && sel.kind === 'zone' && sel.i === i ? ' on' : ''}" data-zi="${i}"><i class="${z.sh}"></i>Bölge ${i + 1}<small>${zoneLbl(z)}</small></button>`).join('');

@@ -217,8 +217,7 @@ html:not([data-koyu]) #btnNarr.on, html:not([data-koyu]) #btnNarr[aria-pressed="
 
 /* ---------- TAKTİK OLUŞTUR ---------- */
 html:not([data-koyu]) :is(.tk-wind, .tk-hint, .tk-side) { background: transparent !important; border-radius: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none !important; }
-html:not([data-koyu]) .tk-side { background: #fbfaf7 !important; border: 1px solid var(--border) !important; border-radius: 16px !important; box-shadow: 0 8px 28px rgba(38,38,42,.10) !important; }
-@media (max-height: 460px) and (orientation: landscape) { html:not([data-koyu]) .tk-side { border-radius: 12px !important; } }
+html:not([data-koyu]) .tk-side { background: var(--bg) !important; border: 0 !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; box-shadow: none !important; }
 html:not([data-koyu]) .tk-side .tk-chip { background: transparent !important; }
 html:not([data-koyu]) .tk-side .tk-chip:hover:not(:disabled) { background: var(--hover) !important; }
 html:not([data-koyu]) .tk-sel { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }

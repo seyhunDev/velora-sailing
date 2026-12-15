@@ -98,9 +98,9 @@
       title: 'Rüzgar açınca tramola', text: 'Rüzgar sola dönünce sancak kontradaki tekneler için rüzgar açar, şamandıradan uzaklaşırlar. A tramola atar, çeken rüzgarla şamandıraya yaklaşır. B devam eder, uzaklaşır.',
       shifts: [{ t: 4, d: -15 }], marks: [{ x: 500, y: 90, zone: false }],
       boats: [B(0, 300, 560, [['orsa', -1, 160], ['orsa', 1, 360]], 'dogru'), B(1, 860, 500, [['orsa', -1, 380]], 'hata')] }) },
-    { id: 'saganak', label: 'Sağanak', desc: 'Sağanağa giren tekne hızlanır.', make: () => ({
-      title: 'Sağanağa git', text: 'A sağdaki sağanağa gider ve hızlanır. B sola gider, sağanağı kaçırır.',
-      gusts: [{ x: 730, y: 320, r: 110 }], marks: [{ x: 500, y: 100, zone: false }],
+    { id: 'saganak', label: 'Sert rüzgar', desc: 'Sert rüzgar bölgesine giren tekne hızlanır.', make: () => ({
+      title: 'Sert rüzgara git', text: 'Sağda rüzgar daha sert esiyor. A oraya gider ve hızlanır. B sola gider, sert rüzgarı kaçırır.',
+      zones: [{ sh: 'c', x: 730, y: 320, r: 130, d: 0, kn: 14 }], marks: [{ x: 500, y: 100, zone: false }],
       boats: [B(0, 560, 560, [['orsa', 1, 360]], 'dogru'), B(1, 440, 560, [['orsa', -1, 360]], 'hata')] }) }
   ];
   function fromTemplate(id) { const t = TEMPLATES.find(x => x.id === id) || TEMPLATES[0]; return Object.assign(blank(), t.make()); }
