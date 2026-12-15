@@ -352,6 +352,9 @@
   // ---------- Seçili nesne kartı ----------
   function drawSel() {
     const c = $('tkSel');
+    // tekne adı yazılırken kart yeniden kurulmasın: yoksa her harfte odak (ve iPad'de klavye) kaybolur (kullanıcı 2026-12-15)
+    if (!zoneMode && sel && sel.kind === 'boat' && document.activeElement && document.activeElement.id === 'tkBoatName' && c.dataset.bi === String(sel.i)) return;
+    c.dataset.bi = sel && sel.kind === 'boat' ? String(sel.i) : '';
     if (zoneMode) {
       c.classList.remove('hidden');
       c.innerHTML = `<div class="tk-sel-h"><span class="tk-zi ${(zoneMode ? zShape : (doc.zones[sel.i] || {}).sh) || 'c'}"></span><b class="tk-sel-t">Yeni bölge</b>

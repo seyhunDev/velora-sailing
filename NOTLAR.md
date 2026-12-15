@@ -447,6 +447,7 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+- **2026-12-15 · Tekne adı yazarken klavye kapanıyordu:** her harf `changed()` → `render()` → `drawSel` kartı `innerHTML` ile yeniden kuruyordu, odak gidiyordu. `drawSel` ad alanı odaktayken (aynı tekne) kartı yeniden kurmaz. Playwright'ta önce "D" (odak kayıp), sonra "Deniz" (odak duruyor).
 - **2026-12-15 · Düzenleyicide alt yarı boştu (v1.282 hatası):** `#tkSvg` yüksekliği `auto` verilince SVG viewBox oranına (1000:680) dönüyordu; dikey iPad'de çizim alanı ekranın ortasında kesiliyordu. Yükseklik açık yazıldı (`100% - --tkbar`), rüzgar okları viewBox yerine SVG'nin ekrandaki kutusuna göre çiziliyor (`drawWind` → `vis`).
 - **2026-12-15 · Oynatıcı kamerası kartın yanındaki boş alana:** iPad dikeyde bilgi kartı sağ üstte geniş durduğu için kamera tekneleri kartın altına değil ekranın ortasına koyuyordu (taktik yukarıda, kartın arkasında; aşağısı boş). `app.js camArea` artık kartın solu / altı / üstünden en geniş boş alanı seçer. Masaüstü ve iPad yatayda değişiklik yok.
 - **2026-12-15 · Taktik üst çubuğu + izleme bağlantısı:** üst çubuk Oynat · Kaydet · ⋯; Paylaş'a girişsiz İzleme bağlantısı. Denendi: masaüstü, iPad dikey, yatay telefon; izleme bağlantısı hesapsız tarayıcıda oynadı (giriş ekranı çıkmadı). Not: çok tekneli uzun taktikte bağlantı uzun olur (kod bağlantının içinde).
