@@ -242,7 +242,7 @@ body.taktik { background: var(--bg); }
    Harita çubuğun üstündeki bütün alanı kaplar. Çubuk tek sıra: ekle (Tekne · Şamandıra · Sağanak · Start) · rüzgar (↺ yön ↻ · Zamanla · Bölge) · geri al, yeni, yakınlaştırma.
    Seçili nesnenin ayarları (ve ipucu, bölgeler, hakem) çubuğun hemen üstünde ince bir şerit olarak açılır; harita kıpırdamaz. */
 .taktik { --tkbar: 56px; }
-.taktik #tkSvg { inset: 0 0 calc(var(--tkbar) + var(--sab)) 0; width: auto; height: auto; }
+.taktik #tkSvg { inset: 0 auto auto 0; width: 100%; height: calc(100% - var(--tkbar) - var(--sab)); }   /* yükseklik açık yazılır: "auto" SVG'de viewBox oranına döner, dikeyde alt yarı boş kalıyordu */
 .tk-side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: calc(var(--tkbar) + var(--sab)); display: flex; align-items: center; gap: 6px;
   padding: 0 calc(10px + var(--sar)) var(--sab) calc(10px + var(--sal)); background: var(--bg); border-top: 1px solid var(--border); color: var(--text); }
 .tk-add { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }

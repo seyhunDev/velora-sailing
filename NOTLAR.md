@@ -447,6 +447,7 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+- **2026-12-15 · Düzenleyicide alt yarı boştu (v1.282 hatası):** `#tkSvg` yüksekliği `auto` verilince SVG viewBox oranına (1000:680) dönüyordu; dikey iPad'de çizim alanı ekranın ortasında kesiliyordu. Yükseklik açık yazıldı (`100% - --tkbar`), rüzgar okları viewBox yerine SVG'nin ekrandaki kutusuna göre çiziliyor (`drawWind` → `vis`).
 - **2026-12-15 · Oynatıcı kamerası kartın yanındaki boş alana:** iPad dikeyde bilgi kartı sağ üstte geniş durduğu için kamera tekneleri kartın altına değil ekranın ortasına koyuyordu (taktik yukarıda, kartın arkasında; aşağısı boş). `app.js camArea` artık kartın solu / altı / üstünden en geniş boş alanı seçer. Masaüstü ve iPad yatayda değişiklik yok.
 - **2026-12-15 · Taktik üst çubuğu + izleme bağlantısı:** üst çubuk Oynat · Kaydet · ⋯; Paylaş'a girişsiz İzleme bağlantısı. Denendi: masaüstü, iPad dikey, yatay telefon; izleme bağlantısı hesapsız tarayıcıda oynadı (giriş ekranı çıkmadı). Not: çok tekneli uzun taktikte bağlantı uzun olur (kod bağlantının içinde).
 - **2026-12-15 · Taktik oluştur araç penceresi + zamanla rüzgar değişimleri:** alt/sağ panel kalktı, sağ altta küçültülebilir pencere; birden çok zamanlı rüzgar dönüşü (yukarıda Güncel durum ilk madde). Denendi: masaüstü 1400×800, iPad dikey/yatay, yatay telefon; node'da derleme (anahtar kareler, adımlar, eski `shift`). Sonraki sohbete: pencere haritanın sağ altını kapatıyor; Sığdır bunu hesaba katmıyor (gerekirse ⌄ ile küçültülür). Gerçek iPad'de denenmedi.

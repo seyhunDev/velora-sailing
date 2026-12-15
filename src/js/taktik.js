@@ -153,15 +153,18 @@
     const g = $('tkWind'); g.innerHTML = '';
     const w = doc.wind, d = E.fwd(w + 180), px = E.fwd(w + 90);
     // kısa, soluk rüzgar okları (kullanıcı 2026-11-28; sağanaklar ileride koyu gösterilecek); görünen alanı kaplar
-    const sp = 110, step = 150, len = 26, hd = 6, cx0 = view.x + view.w / 2, cy0 = view.y + view.h / 2;
-    const R = Math.hypot(view.w, view.h) / 2 + 150, mg = 60;
+    // görünen alan: SVG'nin ekrandaki kutusu (dikey ekranda viewBox'tan uzun; oklar her yeri doldursun)
+    let vis = { x: view.x, y: view.y, w: view.w, h: view.h };
+    try { const r = svg.getBoundingClientRect(); if (r.width && r.height) { const a = toSvg({ clientX: r.left, clientY: r.top }), b = toSvg({ clientX: r.right, clientY: r.bottom }); vis = { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }; } } catch (e) { /* yok */ }
+    const sp = 110, step = 150, len = 26, hd = 6, cx0 = vis.x + vis.w / 2, cy0 = vis.y + vis.h / 2;
+    const R = Math.hypot(vis.w, vis.h) / 2 + 150, mg = 60;
     let dd = '';
     for (let i = 0; i * sp < 2 * R; i++) for (let j = 0; j * step < 2 * R; j++) {
       const lat = -R + i * sp + (j % 2) * 55, along = -R + j * step;
       // ızgara dünyaya bağlı kalsın (kaydırınca oklar kaymasın): merkez, aralığın katına yuvarlanır
       const ox = Math.round((cx0 - 500) / (sp * 2)) * sp * 2, oy = Math.round((cy0 - 340) / (step * 2)) * step * 2;
       const cx = 500 + ox + px.x * lat + d.x * along, cy = 340 + oy + px.y * lat + d.y * along;
-      if (cx < view.x - mg || cx > view.x + view.w + mg || cy < view.y - mg || cy > view.y + view.h + mg) continue;
+      if (cx < vis.x - mg || cx > vis.x + vis.w + mg || cy < vis.y - mg || cy > vis.y + vis.h + mg) continue;
       const tx = cx + d.x * len / 2, ty = cy + d.y * len / 2;
       dd += `M${(cx - d.x * len / 2).toFixed(1)} ${(cy - d.y * len / 2).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}` +
         `M${(tx - d.x * hd + px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd + px.y * hd * .8).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(tx - d.x * hd - px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd - px.y * hd * .8).toFixed(1)}`;
