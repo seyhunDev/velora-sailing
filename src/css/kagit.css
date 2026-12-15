@@ -217,7 +217,10 @@ html:not([data-koyu]) #btnNarr.on, html:not([data-koyu]) #btnNarr[aria-pressed="
 
 /* ---------- TAKTİK OLUŞTUR ---------- */
 html:not([data-koyu]) :is(.tk-wind, .tk-hint, .tk-side) { background: transparent !important; border-radius: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none !important; }
-html:not([data-koyu]) .tk-side { background: var(--bg) !important; }
+html:not([data-koyu]) .tk-side { background: #fbfaf7 !important; border: 1px solid var(--border) !important; border-radius: 16px !important; box-shadow: 0 8px 28px rgba(38,38,42,.10) !important; }
+@media (max-height: 460px) and (orientation: landscape) { html:not([data-koyu]) .tk-side { border-radius: 12px !important; } }
+html:not([data-koyu]) .tk-side .tk-chip { background: transparent !important; }
+html:not([data-koyu]) .tk-side .tk-chip:hover:not(:disabled) { background: var(--hover) !important; }
 html:not([data-koyu]) .tk-sel { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 html:not([data-koyu]) .tk-toast { background: var(--bg) !important; border: 1px solid var(--border) !important; border-radius: 10px !important; }
 html:not([data-koyu]) .tk-side :is(.tk-ic, .tk-btn, .tk-shift, .tk-sel-h button) { background: transparent !important; border-color: transparent !important; }
@@ -251,6 +254,7 @@ html:not([data-koyu]) .view-settings .row-sw { background: transparent !importan
 html:not([data-koyu]) .view-settings .row-sw + .row-sw { box-shadow: none !important; }
 html:not([data-koyu]) .view-settings .pop-title { color: var(--muted); border-bottom: 1px solid var(--border); }
 html:not([data-koyu]) .set-body button:not(.switch):not([role="radio"]) { background-color: transparent; }
+html:not([data-koyu]) .set-body button.tb.primary { background-color: var(--accent); color: var(--accent-ink); }
 /* senaryo seçici küçük resimleri: kâğıt, çerçeve ince */
 html:not([data-koyu]) .card .thumb { background: var(--bg) !important; border: 1px solid var(--border) !important; border-radius: 8px !important; }
 html:not([data-koyu]) .card.active .thumb { border-color: var(--accent) !important; }

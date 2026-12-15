@@ -46,6 +46,8 @@
     <symbol id="i-zoomin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5 20 20M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-zoomout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5 20 20M7.5 10.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-new" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10.5v6M9 13.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </svg>
 
@@ -74,32 +76,35 @@
       <g id="tkHandles"></g>
     </svg>
 
-    <!-- Tek panel (kullanıcı 2026-12-13: "bütün işlemler tek yerden"): geniş ekranda sağda, dar dikey ekranda altta.
-         Ekle düğmeleri, rüzgar, bölgeler, seçili nesnenin ayarları, geri al / yeni, yakınlaştırma hepsi burada. -->
+    <!-- Araç penceresi (kullanıcı 2026-12-15): haritanın sağ altında hep aynı yerde, aynı biçimde duran küçük pencere.
+         Üstte ekle düğmeleri, sonra rüzgar (döndür · zamanla değişim · bölge), ortada seçili nesnenin ayarları (kayar), altta geri al / yeni / yakınlaştırma.
+         Başlıktaki ⌄ ortayı kapatır (harita tamamen görünür); yeni bir şey seçilince kendiliğinden açılır. -->
     <aside class="tk-side" id="tkSide" aria-label="Araçlar">
       <div class="tk-add" aria-label="Ekle">
         <button class="tk-btn" id="tkAddBoat"><svg><use href="#i-boat"/></svg><span>Tekne</span></button>
         <button class="tk-btn" id="tkAddMark"><svg><use href="#i-mark"/></svg><span>Şamandıra</span></button>
         <button class="tk-btn" id="tkAddGust"><svg><use href="#i-gust"/></svg><span>Sağanak</span></button>
-        <button class="tk-btn" id="tkAddZone" aria-pressed="false"><svg><use href="#i-zone"/></svg><span>+ Bölge</span></button>
-        <button class="tk-btn" id="tkLine" aria-pressed="false"><svg><use href="#i-line"/></svg><span>Start hattı</span></button>
+        <button class="tk-btn" id="tkLine" aria-pressed="false"><svg><use href="#i-line"/></svg><span>Start</span></button>
+        <button class="tk-ic sm tk-fold" id="tkFold" title="Pencereyi küçült" aria-label="Pencereyi küçült" aria-expanded="true"><svg><use href="#i-chev"/></svg></button>
       </div>
       <div class="tk-wind" aria-label="Rüzgar">
         <button class="tk-ic" id="tkWindL" title="Rüzgarı sola döndür" aria-label="Rüzgarı sola döndür"><svg><use href="#i-rot-l"/></svg></button>
         <div class="tk-wind-mid"><svg viewBox="-20 -20 40 40" class="tk-wind-arrow"><g id="tkWindArrow"><path d="M0,-15 L0,12 M-6,5 L0,13 L6,5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
           <span><b id="tkWindDeg">0°</b><small>Rüzgar</small></span></div>
         <button class="tk-ic" id="tkWindR" title="Rüzgarı sağa döndür" aria-label="Rüzgarı sağa döndür"><svg><use href="#i-rot-r"/></svg></button>
-        <button class="tk-shift" id="tkShift" title="Oynatırken rüzgar dönüşü"></button>
+        <span class="tk-sp"></span>
+        <button class="tk-chip" id="tkShift" title="Zamanla rüzgar değişimi: şu saniyede şu yana dönsün"><svg><use href="#i-clock"/></svg><span id="tkShiftL">Zamanla</span></button>
+        <button class="tk-chip" id="tkAddZone" aria-pressed="false" title="Farklı rüzgarın olduğu bölge çiz"><svg><use href="#i-zone"/></svg><span>Bölge</span></button>
       </div>
-      <div class="tk-body">
+      <div class="tk-body" id="tkBody">
         <div class="tk-hint" id="tkHint"></div>
         <div class="tk-sel hidden" id="tkSel"></div>
         <div class="tk-zl hidden" id="tkZones" aria-label="Bölgeler"></div>
         <button class="tk-ref hidden" id="tkRef" title="Kural hakemi"></button>
       </div>
       <div class="tk-foot">
-        <button class="tk-btn sm" id="tkUndo" title="Geri al"><svg><use href="#i-undo"/></svg><span>Geri al</span></button>
-        <button class="tk-btn sm" id="tkNew" title="Yeni taktik"><svg><use href="#i-new"/></svg><span>Yeni</span></button>
+        <button class="tk-ic" id="tkUndo" title="Geri al" aria-label="Geri al"><svg><use href="#i-undo"/></svg></button>
+        <button class="tk-ic" id="tkNew" title="Yeni taktik" aria-label="Yeni taktik"><svg><use href="#i-new"/></svg></button>
         <span class="tk-sp"></span>
         <button class="tk-ic" id="tkZOut" title="Uzaklaştır" aria-label="Uzaklaştır"><svg><use href="#i-zoomout"/></svg></button>
         <button class="tk-ic" id="tkZIn" title="Yakınlaştır" aria-label="Yakınlaştır"><svg><use href="#i-zoomin"/></svg></button>

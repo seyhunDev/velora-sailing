@@ -33,6 +33,7 @@
     const same = dr && dr.id && (qs.get('id') ? dr.id === qs.get('id') : !qs.get('t') && !qs.get('kod'));
     if (same && Array.isArray(dr.boats)) { doc = { ...T.blank(), ...dr }; fresh = !T.get(doc.id); }
   }
+  doc.shifts = T.shiftsOf(doc); delete doc.shift;   // eski tek dönüş → liste
   let savedSig = (() => { const sv = T.get(doc.id); return sv ? sig(sv) : null; })();   // son kaydedilen hâl
   const dirty = () => !!doc.boats.length && sig(doc) !== savedSig;
   if (qs.get('id') || qs.get('t')) history.replaceState(null, '', location.pathname + (doc && !fresh ? '?id=' + doc.id : ''));
@@ -167,9 +168,9 @@
     el('path', { d: dd, fill: 'none', stroke: 'rgba(255,255,255,.09)', 'stroke-width': 1.6 * ui, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
     $('tkWindArrow').setAttribute('transform', `rotate(${w})`);
     $('tkWindDeg').textContent = `${Math.round(E.norm360(w))}°`;
-    const sh = doc.shift;
-    $('tkShift').innerHTML = sh ? `<b>${sh.d > 0 ? '↻' : '↺'} ${Math.abs(sh.d)}°</b><small>${sh.t}. sn</small>` : '<b>Dönüş</b><small>yok</small>';
-    $('tkShift').classList.toggle('on', !!sh);
+    const sh = doc.shifts || [];
+    $('tkShiftL').textContent = sh.length === 1 ? `${sh[0].t}. sn ${sh[0].d > 0 ? '↻' : '↺'}${Math.abs(sh[0].d)}°` : sh.length ? `${sh.length} değişim` : 'Zamanla';
+    $('tkShift').classList.toggle('on', !!sh.length);
   }
   // ---------- Bölgesel rüzgar (kullanıcı 2026-12-13) ----------
   // Bölge: daire ya da dikdörtgen; içinde kendi yönünde koyu oklar, üstünde yön (ve varsa hız). Seçiliyken köşe/kenar tutamağı boyutlar.
@@ -307,8 +308,21 @@
       el('text', { x: b.x, y: b.y + 43.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff' }, bg).textContent = lbl;
     });
   }
+  // pencereyi küçült (orta kısım kapanır); yeni bir şey seçilince kendiliğinden açılır
+  let folded = false, lastSk = '';
+  try { folded = localStorage.getItem('ps.taktik.fold') === '1'; } catch (e) { /* yok */ }
+  function setFold(f) {
+    folded = f; $('tkSide').classList.toggle('folded', f);
+    $('tkFold').setAttribute('aria-expanded', !f); $('tkFold').title = f ? 'Pencereyi aç' : 'Pencereyi küçült';
+    try { localStorage.setItem('ps.taktik.fold', f ? '1' : '0'); } catch (e) { /* yok */ }
+  }
+  $('tkFold').onclick = () => setFold(!folded);
+  setFold(folded);
   function render() {
     measure();
+    const sk = zoneMode ? 'zm' : sel ? `${sel.kind}:${sel.i}:${sel.j}` : '';
+    if (sk && sk !== lastSk && folded) setFold(false);
+    lastSk = sk;
     if (!prev) prev = T.preview(doc);
     drawWind(); drawCourse(); drawRoutes(); drawBoats(); drawSel(); drawHint();
     $('tkLine').setAttribute('aria-pressed', !!doc.line); $('tkLine').classList.toggle('on', !!doc.line);
@@ -607,16 +621,39 @@
 
   const rotWind = d => { doc.wind = E.norm360(doc.wind + d); (doc.zones || []).forEach(z => { z.d = E.norm360(z.d + d); }); doc.boats.forEach(b => T.resnap(b, doc)); changed(); };
   $('tkWindL').onclick = () => rotWind(-10);
+  // Zamanla rüzgar değişimi (kullanıcı 2026-12-15: "şu sürede rüzgar şu tarafa dönsün", birden çok kez):
+  // her satır "X. saniyede N° sağa/sola döner" (bir öncekine göre); dönüş 3 sn sürer. Yere bağlı rüzgar için haritada Bölge çizilir.
   $('tkShift').onclick = () => {
-    const sh = doc.shift || { t: 5, d: 0 }, dur = (prev && prev.scn.duration) || 10;
-    let d = sh.d;
-    const opts = [[-20, '20° sola'], [-10, '10° sola'], [0, 'Dönmesin'], [10, '10° sağa'], [20, '20° sağa']];
-    openDlg('Rüzgar dönüşü', `<p class="tk-p">Rüzgar oynatırken dönsün mü? Sağa dönüş sancak kontra için çeken, iskele kontra için açan rüzgardır. Sola dönüş tersi.</p>
-      <div class="tk-seg tk-seg-big" id="tkShD">${opts.map(([v, l]) => `<button data-d="${v}" class="${v === d ? 'on' : ''}">${l}</button>`).join('')}</div>
-      <label class="tk-sw tk-sw2"><span>Kaçıncı saniyede?</span><span class="tk-sec"><input type="number" id="tkShT" min="0" max="60" step="1" value="${sh.t}"><span>sn</span></span><small class="tk-muted">Taktik ${dur} sn</small></label>
-      <div class="tk-dlg-a"><button class="tb primary" id="tkShOk">Tamam</button></div>`, b => {
-      b.querySelector('#tkShD').onclick = e => { const x = e.target.closest('[data-d]'); if (!x) return; d = +x.dataset.d; b.querySelectorAll('#tkShD button').forEach(y => y.classList.toggle('on', y === x)); };
-      b.querySelector('#tkShOk').onclick = () => { doc.shift = d ? { t: Math.max(0, +b.querySelector('#tkShT').value || 0), d } : null; closeDlg(); changed(); };
+    let list = (doc.shifts || []).map(x => ({ ...x }));
+    const dur = (prev && prev.scn.duration) || 10, max = T.lim('shifts');
+    const dirTxt = d => d === 0 ? 'dönmez' : `${Math.abs(d)}° ${d > 0 ? 'sağa' : 'sola'}`;
+    openDlg('Rüzgar değişimleri', '<div id="tkShBox"></div>', b => {
+      const box = b.querySelector('#tkShBox');
+      const draw = () => {
+        let acc = doc.wind;
+        box.innerHTML = `<p class="tk-p">Oynatırken rüzgar hangi saniyede, hangi yana dönsün? Her dönüş bir öncekinden sonra gelir ve 3 saniyede tamamlanır. Sağa dönüş sancak kontra için çeken, iskele kontra için açan rüzgardır.</p>
+          <div class="tk-shl">${list.length ? list.map((x, i) => { acc += x.d; return `<div class="tk-shr" data-i="${i}">
+              <span class="tk-sec"><input type="number" data-f="t" min="0" max="120" step="1" value="${x.t}" aria-label="Saniye"><span>. sn</span></span>
+              <span class="tk-step"><button class="tk-ic" data-a="l" title="Sola" aria-label="Sola"><svg><use href="#i-rot-l"/></svg></button><b>${dirTxt(x.d)}</b><button class="tk-ic" data-a="r" title="Sağa" aria-label="Sağa"><svg><use href="#i-rot-r"/></svg></button></span>
+              <small class="tk-muted">→ ${Math.round(E.norm360(acc))}°</small>
+              <button class="tk-ic sm" data-a="x" title="Sil" aria-label="Sil"><svg><use href="#i-trash"/></svg></button></div>`; }).join('')
+            : '<p class="tk-p small tk-shnone">Rüzgar şimdilik hiç dönmüyor.</p>'}</div>
+          <button class="tb" id="tkShAdd" ${list.length >= max ? 'disabled' : ''}><svg><use href="#i-plus"/></svg>Değişim ekle</button>
+          <p class="tk-p small">Taktik şu an ${dur} sn sürüyor; bundan sonraki değişimler görünmez. Tekneler bir yere gelince farklı rüzgarla karşılaşsın istersen pencerede <b>Bölge</b>'ye dokunup haritada bölge çiz.</p>
+          <div class="tk-dlg-a"><button class="tb primary" id="tkShOk">Tamam</button></div>`;
+      };
+      const fix = () => { list.sort((a, c) => a.t - c.t); for (let i = 1; i < list.length; i++) if (list[i].t < list[i - 1].t + 3) list[i].t = list[i - 1].t + 3; };
+      box.addEventListener('change', e => { const r = e.target.closest('[data-i]'); if (!r || e.target.dataset.f !== 't') return; list[+r.dataset.i].t = Math.max(0, Math.min(120, Math.round(+e.target.value || 0))); fix(); draw(); });
+      box.addEventListener('click', e => {
+        if (e.target.closest('#tkShOk')) { doc.shifts = list.filter(x => x.d); closeDlg(); changed(); return; }
+        if (e.target.closest('#tkShAdd')) { if (list.length >= max) return; const lt = list.length ? list[list.length - 1].t + 5 : Math.min(5, Math.max(2, Math.round(dur / 3))); list.push({ t: lt, d: 10 }); draw(); return; }
+        const a = e.target.closest('[data-a]'), r = e.target.closest('[data-i]'); if (!a || !r) return;
+        const x = list[+r.dataset.i];
+        if (a.dataset.a === 'x') list.splice(+r.dataset.i, 1);
+        else x.d = Math.max(-40, Math.min(40, x.d + (a.dataset.a === 'r' ? 5 : -5)));
+        draw();
+      });
+      draw();
     });
   };
   $('tkWindR').onclick = () => rotWind(10);
