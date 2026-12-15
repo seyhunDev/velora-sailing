@@ -67,7 +67,8 @@
     const d = dirty();
     $('tkSave').classList.toggle('dirty', d);
     $('tkSave').title = d ? 'Kaydet (kaydedilmemiş değişiklik var)' : savedSig ? 'Kaydedildi' : "Kaydet (Taktiklerim'e)";
-    $('tkSaved').textContent = msg || (!doc.boats.length ? '' : d ? (savedSig ? 'Kaydedilmemiş değişiklik' : 'Kaydedilmedi') : 'Kaydedildi');
+    $('tkSaveL').textContent = !d && savedSig ? 'Kaydedildi' : 'Kaydet';
+    $('tkSaved').textContent = msg || (!doc.boats.length || !d ? '' : savedSig ? 'Kaydedilmemiş değişiklik' : 'Kaydedilmedi');
   }
   // Kaydet: cihaza hemen yazılır (eşzamanlı), buluta gönderme user-data.js'de arka planda sürer
   function persist() {
@@ -340,7 +341,7 @@
     drawZoneList();
     $('tkUndo').disabled = !undo.length;
     drawRef();
-    $('tkPlay').disabled = $('tkPrev').disabled = !doc.boats.some(b => b.route.length);
+    $('tkPrev').disabled = !doc.boats.some(b => b.route.length);
     $('tkSave').disabled = !doc.boats.length;
     if (document.activeElement !== $('tkTitle')) $('tkTitle').value = doc.title;
   }
@@ -823,15 +824,23 @@
     if (!doc.boats.length) { toast('Önce bir tekne ekle.'); return; }
     if (persist()) toast('Kaydedildi. Taktiklerim’de.');
   };
-  $('tkPlay').onclick = () => { persist(); preview(doc, 'kaydet'); };     // kaydet ve izle: kayıt cihaza anında, bulut arka planda
+  // ⋯ menüsü: Notlar, Taktiklerim, Paylaş (seçince kapanır; dışarı dokununca ya da Esc ile kapanır)
+  const menu = $('tkMenu'), menuBtn = $('tkMoreBtn');
+  const menuOpen = o => {
+    if (o) { const r = menuBtn.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.right = `${Math.max(8, innerWidth - r.right)}px`; }
+    menu.classList.toggle('hidden', !o); menuBtn.setAttribute('aria-expanded', o); };
+  menuBtn.onclick = e => { e.stopPropagation(); menuOpen(menu.classList.contains('hidden')); };
+  menu.addEventListener('click', () => menuOpen(false));
+  document.addEventListener('pointerdown', e => { if (!menu.classList.contains('hidden') && !e.target.closest('.tk-more')) menuOpen(false); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') menuOpen(false); });
   // Ana sayfa: kaydedilmemiş değişiklik varsa önce sor
   document.querySelector('.tk-top .back-btn').addEventListener('click', e => {
     if (!dirty()) return;
     e.preventDefault(); const href = e.currentTarget.href;
     guard(() => { location.href = href; });
   });
-  async function shareLink() {
-    const url = T.shareUrl(doc), title = doc.title || 'Taktik';
+  async function shareLink(watch) {
+    const url = watch === true ? T.watchUrl(doc) : T.shareUrl(doc), title = doc.title || 'Taktik';
     if (navigator.share) { try { await navigator.share({ title: `${title} · Velora Sailing`, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(url); toast('Bağlantı kopyalandı. Sporcuna gönder.'); closeDlg(); }
     catch (e) { openDlg('Paylaş', `<p class="tk-p">Bu bağlantıyı kopyala ve gönder:</p><textarea class="tk-ta" readonly rows="4">${esc(url)}</textarea>`, b => { const ta = b.querySelector('textarea'); ta.focus(); ta.select(); }); }
@@ -851,15 +860,17 @@
   $('tkShare').onclick = () => {
     if (!doc.boats.length) { toast('Önce bir tekne ekle.'); return; }
     openDlg('Paylaş', `<div class="tk-share">
+        <button class="tk-share-b" id="tkShWatch"><b>İzleme bağlantısı</b><small>Açan kişi yalnız bu taktiği izler, değiştiremez. Üye olması ya da giriş yapması gerekmez.</small></button>
         <button class="tk-share-b" id="tkShCode"><b>Kodla paylaş</b><small>6 harfli kod oluştur. Sporcuların kodu yazarak açar. Antrenör hesabıyla (Velora girişi).</small></button>
-        <button class="tk-share-b" id="tkShLink"><b>Bağlantı gönder</b><small>Taktik bağlantının içinde. Hesap gerekmez.</small></button>
+        <button class="tk-share-b" id="tkShLink"><b>Düzenleme bağlantısı</b><small>Açan kişi taktiğin bir kopyasını kendi Taktik oluştur'unda açar ve değiştirebilir. Velora girişi ister.</small></button>
       </div>
       <div class="tk-pub${T.pub && T.pub.ready() ? '' : ' hidden'}">
         <label class="tk-sw tk-sw2"><input type="checkbox" id="tkPubOn" ${doc.pub ? 'checked' : ''}><span><b>Herkese açık</b>: Velora Sailing'e giren herkes ana sayfada <b>Herkesin taktikleri</b>'nde görür ve oynatır. Kapatınca listeden kalkar.</span></label>
         <label class="tk-sw tk-sw2"><input type="checkbox" id="tkPubName" ${doc.showName ? 'checked' : ''} ${doc.pub ? '' : 'disabled'}><span><b>Adım görünsün</b>: kartta "Hazırlayan: ${esc(((window.SailAccess && SailAccess.account()) || {}).name || 'adın')}" yazar. Kapalıysa "Hazırlayan: gizli".</span></label>
         <p class="tk-p small" id="tkPubMsg"></p>
       </div><p class="tk-p small" id="tkShErr"></p>`, b => {
-      b.querySelector('#tkShLink').onclick = shareLink;
+      b.querySelector('#tkShLink').onclick = () => shareLink(false);
+      b.querySelector('#tkShWatch').onclick = () => { try { if (window.SailTrack) SailTrack.log('taktik_watch_link', {}); } catch (e) { /* yok */ } shareLink(true); };
       // Herkese açık (kullanıcı 2026-11-28): karar taktiği oluşturanın; değişince taktik kaydedilir, açık kopya güncellenir / kalkar
       const on = b.querySelector('#tkPubOn'), nm = b.querySelector('#tkPubName'), msg = b.querySelector('#tkPubMsg');
       if (on) {

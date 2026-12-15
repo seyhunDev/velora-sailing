@@ -204,6 +204,11 @@
     const base = location.href.replace(/[^/]*([?#].*)?$/, '');
     return `${base}?t=${encode(doc)}`;
   }
+  // yalnız izleme bağlantısı: index.html?izle=taktik&t=… (giriş istemez, düzenleyici açılmaz)
+  function watchUrl(doc) {
+    const base = location.href.replace(/[^/]*([?#].*)?$/, '');
+    return `${base}?izle=taktik&t=${encode(doc)}`;
+  }
 
   // ---------- Rota → segment ----------
   const bearing = (a, b) => E.norm360(Math.atan2(b.x - a.x, -(b.y - a.y)) / E.DEG);
@@ -646,7 +651,7 @@
     },
   };
 
-  const api = { shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
+  const api = { watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
   // ekleme düğmeleri bu değerlere bakar: role göre (sahip için HARD)
   for (const [k, f] of Object.entries({ MAX_BOATS: 'boats', MAX_MARKS: 'marks', MAX_PTS: 'pts', MAX_NOTES: 'notes', MAX_GUSTS: 'gusts', MAX_ZONES: 'zones', MAX_TACTICS: 'tactics' }))
     Object.defineProperty(api, k, { get: () => lim(f), enumerable: true });

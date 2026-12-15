@@ -1244,6 +1244,10 @@
   // Taktik oluştur ön izlemesi (?izle=onizle): taktik.html bu sayfayı gizli çerçevede önceden yükler, taktiği mesajla verir
   const PREV = TEK_ID === 'onizle';
   let TEK = TEK_ID && !PREV ? (SCENARIOS.find(x => x.id === TEK_ID && !x.user) || null) : null;
+  // Taktik izleme bağlantısı (?izle=taktik&t=…, kullanıcı 2026-12-15): taktik bağlantının içinde; üye olmayan da girişsiz yalnız onu izler
+  if (TEK_ID === 'taktik' && window.SailTaktik) {
+    try { const d = SailTaktik.decode(new URLSearchParams(location.search).get('t') || ''); if (d && d.boats.length) TEK = SailTaktik.compile(d, { id: 'izle-taktik', code: 'Taktik', topic: 'Paylaşılan taktik' }); } catch (e) { TEK = null; }
+  }
   const lockedScn = x => !(TEK && x === TEK) && x.lock && window.SailAccess && !SailAccess.can('scn.ileri');
   const norm = t => t.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   function scenarioCard(x) {

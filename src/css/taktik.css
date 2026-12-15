@@ -335,3 +335,28 @@ body.taktik { background: var(--bg); }
 .tk-shr .tk-muted { margin-left: auto; font-variant-numeric: tabular-nums; }
 .tk-shnone { margin: 4px 4px 0; }
 @media (max-height: 460px) { .tk-shr { gap: 4px; padding: 3px 0; } .tk-shr .tk-step b { min-width: 70px; font-size: 13px; } }
+/* ---------- Üst çubuk sade (kullanıcı 2026-12-15): ← ad · Oynat · Kaydet · ⋯ ----------
+   Kaydet: değişiklik varsa yeşil dolu ana düğme, yoksa soluk "Kaydedildi". Oynat kaydetmeden izler. */
+.tk-top .tool-group { gap: 6px; }
+.tk-top .tk-prev, .tk-top .tk-save { width: auto; gap: 6px; padding: 0 14px 0 10px; border-radius: 99px; }
+.tk-top .tk-prev { border: 1px solid var(--border); color: var(--text); }
+.tk-top .tk-save { opacity: 1; color: var(--muted); }
+.tk-top .tk-save:not(.dirty) { opacity: 1; }
+.tk-top .tk-save.dirty { background: var(--accent); color: var(--accent-ink); }
+.tk-top .tk-save.dirty:hover { background: #275f50; color: var(--accent-ink); }
+.tk-top .tk-save.dirty::after { content: none; }
+.tk-top .tk-save:disabled { opacity: .4; }
+.tk-top .tk-save .lbl, .tk-top .tk-prev .lbl { display: inline !important; white-space: nowrap; }
+.tk-top .tk-saved { display: none; }   /* durum Kaydet düğmesinden okunur */
+.tk-more { position: relative; }
+.tk-menu { position: fixed; z-index: 70; min-width: 220px; padding: 4px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.12); display: grid; }
+.tk-menu button { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text);
+  font-size: 14px; text-align: left; white-space: nowrap; }
+.tk-menu button:hover { background: var(--hover); }
+.tk-menu svg { width: 19px; height: 19px; color: var(--text2); }
+@media (max-width: 640px), (max-height: 460px) {
+  .tk-top .tk-prev, .tk-top .tk-save { padding: 0 11px 0 8px; }
+  .tk-menu button { height: 38px; font-size: 13.5px; }
+}
+@media (max-width: 480px) { .tk-top .tk-prev .lbl { display: none !important; } .tk-top .tk-prev { width: 36px; padding: 0; } }

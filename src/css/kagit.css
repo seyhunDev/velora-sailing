@@ -285,3 +285,8 @@ html:not([data-koyu]) .view-settings .row-sw, html:not([data-koyu]) .sec-card { 
 @media (max-width: 899px) {
   html:not([data-koyu]) .pg-index .info-card { border-left: 0 !important; border-bottom: 1px solid var(--border) !important; }
 }
+/* Taktik oluştur üst çubuğu (2026-12-15): Oynat ince çerçeveli, Kaydet değişiklik varken yeşil dolu */
+html:not([data-koyu]) .tk-top .tk-prev { border: 1px solid var(--border) !important; }
+html:not([data-koyu]) .tk-top .tk-save { color: var(--muted); }
+html:not([data-koyu]) .tk-top .tk-save.dirty { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--accent-ink); }
+html:not([data-koyu]) .tk-top .tk-save.dirty:hover { background: #275f50 !important; }
