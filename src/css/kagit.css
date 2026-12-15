@@ -103,6 +103,48 @@ html:not([data-koyu]) .home .home-top { border-bottom: 1px solid var(--border) !
 .ck-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .nx-make b { font-weight: 400 !important; text-transform: none !important; }
 .ck-chev { stroke: var(--muted) !important; stroke-width: 1.6 !important; }
+/* Uygulamada neler var? → kare kutular (kullanıcı 2026-12-15: "kare, daha büyük butonlar; ilk giren tıklanacağını anlasın").
+   Telefon dikey ve geniş ekranın sağ sütunu 2 sütun, iPad/yatay 3 sütun. Taktik oluştur 2 sütun genişliğinde.
+   Kâğıt kuralı korunur: ince çizgi, gölge yok, tek vurgu yeşili. */
+.nx-acts { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.nx-yap-h { grid-column: 1 / -1; border-bottom: 0; padding-bottom: 0; }
+.nx-side { display: contents !important; }
+.nx-acts .nx-make, .nx-acts .ck-act { position: relative; display: flex !important; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 12px;
+  aspect-ratio: 1 / 1; min-height: 0 !important; padding: 18px !important; border: 1px solid var(--border) !important; border-radius: 14px !important;
+  background: rgba(255,255,255,.35) !important; transition: border-color .15s, background .15s; }
+.nx-acts .nx-make:hover, .nx-acts .ck-act:hover { border-color: var(--accent) !important; background: var(--hover) !important; }
+.nx-acts .nx-make:active, .nx-acts .ck-act:active { background: var(--accent-soft) !important; }
+.nx-acts .nx-make { grid-column: span 2; aspect-ratio: auto; }
+.nx-acts .ck-ic, .nx-acts .nx-make::before { width: 40px !important; height: 40px !important; flex: none; }
+.nx-acts .ck-ic svg { width: 40px !important; height: 40px !important; }
+.nx-acts .ck-tx, .nx-acts .nx-make-tx { flex: 0 1 auto; gap: 4px !important; }
+.nx-acts .ck-act b, .nx-acts .nx-make b { font-size: 18px !important; line-height: 1.25 !important; flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+.nx-acts .nx-make { min-height: 130px !important; }
+.nx-acts .ck-act b .beta { margin-left: 0 !important; }
+.nx-acts .ck-act small, .nx-acts .nx-make small { font-size: 13.5px !important; }
+/* simge üstte, ad + cümle altta; ok sağ üstte yeşil ("dokun, git") */
+.nx-acts .ck-tx, .nx-acts .nx-make-tx { margin-top: auto; }
+.nx-acts .ck-chev { position: absolute; right: 16px; top: 18px; width: 22px; height: 22px; fill: none; stroke: var(--accent) !important; }
+.nx-acts .nx-make::after { position: absolute; right: 16px; top: 18px; width: 22px; height: 22px; margin: 0; background: var(--accent); }
+.nx-acts .nx-make .nx-make-go { display: none !important; }
+/* iPad'de Nasıl kullanılır? son sırada iki kutu genişliğinde (7 kutu 3 sütuna boşluksuz oturur) */
+.nx-acts .ck-act[data-q="rehber"] { grid-column: span 2; aspect-ratio: auto; }
+@media (max-width: 640px), (min-width: 1000px) {
+  .nx-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .nx-acts .ck-act[data-q="rehber"] { grid-column: auto; aspect-ratio: 1 / 1; }
+  .nx-acts .nx-make, .nx-acts .ck-act { padding: 14px !important; gap: 10px; }
+  .nx-acts .ck-chev, .nx-acts .nx-make::after { right: 12px; top: 14px; }
+  .nx-acts .ck-ic, .nx-acts .nx-make::before, .nx-acts .ck-ic svg { width: 34px !important; height: 34px !important; }
+  .nx-acts .ck-act b, .nx-acts .nx-make b { font-size: 16.5px !important; }
+  .nx-acts .ck-act small, .nx-acts .nx-make small { font-size: 13px !important; }
+}
+/* alçak yatay ekran (telefon yan): kare yerine biraz yatık, sayfa çok uzamasın */
+@media (max-height: 500px) and (min-width: 641px) {
+  .nx-acts .ck-act { aspect-ratio: 16 / 10; }
+  .nx-acts .ck-ic, .nx-acts .nx-make::before, .nx-acts .ck-ic svg { width: 30px !important; height: 30px !important; }
+}
+/* geniş ekranda sağ sütun yapışkan değil: kutular uzun, alttakiler ekranın dışında kalıyordu */
+@media (min-width: 1000px) { .nx-acts { position: static !important; } .nx:not(.hidden) { grid-template-columns: minmax(0, 1fr) 380px !important; } }
 /* satırlar: yatay kaydırma yerine düz liste (en çok 6, gerisi "Tümü") */
 .nx-row { margin-top: 0 !important; }
 .nx-rh { margin: 0 !important; padding: 26px 0 10px; border-bottom: 1px solid var(--border); }
