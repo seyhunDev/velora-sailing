@@ -127,10 +127,16 @@
     const card = $('infoCard');
     if (state.infoOpen && card) {
       const sr = svg.getBoundingClientRect(), cr = card.getBoundingClientRect();
-      if (cr.width > W * 0.7) a.h = Math.max(120, cr.top - sr.top - 6);           // alttan açılan kart
-      else if (cr.left > sr.left + W * 0.4) a.w = Math.max(160, cr.left - sr.left - 6);   // sağdaki kart
+      // kartın yanındaki en geniş boş alan: solunda, altında ya da üstünde (iPad dikeyde kart sağ üstte geniş durur → altındaki alan;
+      // kullanıcı 2026-12-15: "taktik yukarıda, kartın altında kalıyor, aşağısı boş")
+      if (cr.width && cr.height) {
+        const left = Math.max(0, cr.left - sr.left - 6), below = Math.max(0, sr.bottom - cr.bottom - 6), above = Math.max(0, cr.top - sr.top - 6);
+        const opts = [[left * H, () => { a.w = Math.max(160, left); }], [W * below, () => { a.y = H - below; a.h = Math.max(120, below); }], [W * above, () => { a.h = Math.max(120, above); }]];
+        const best = opts.reduce((m, o) => (o[0] > m[0] ? o : m));
+        if (best[0] > 0) best[1]();
+      }
     }
-    if (H > W) { a.y = 80; a.h = Math.max(100, a.h - 80); }                       // dikey ekran: pusula/sayaç için üstte pay
+    if (H > W && a.y < 80) { const cut = 80 - a.y; a.y = 80; a.h = Math.max(100, a.h - cut); }                       // dikey ekran: pusula/sayaç için üstte pay
     if (follow()) {                                                                // soldaki dikey yakınlaştırma düğmeleri (telefonda köşede yatay: alan kesilmez)
       const zr = $('zoomCtl').getBoundingClientRect(), sr = svg.getBoundingClientRect();
       if (zr.width && zr.height > zr.width) { const cut = zr.right - sr.left + 6; a.x += cut; a.w = Math.max(120, a.w - cut); }
