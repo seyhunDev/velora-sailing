@@ -1592,7 +1592,15 @@
     const n = window.SailTaktik ? SCENARIOS.filter(x => x.category === SailTaktik.CAT).length : 0;
     const max = window.SailTaktik ? SailTaktik.MAX_TACTICS : Infinity;   // sahip dışında en çok 10 (kullanıcı 2026-11-27)
     if ($('mineSub')) $('mineSub').textContent = 'Tekneleri yerleştir, rotalarını çiz ve oynat.';
+    if ($('mineN')) $('mineN').textContent = n ? String(n) : '';
   }
+  // Taktiklerim düğmesi (kullanıcı 2026-12-16: "oluşturduğum taktikleri görebileceğim sayfa"): ana sayfanın liste görünümünde
+  // yalnız kendi taktikleri; hiç yoksa liste boş kalmasın diye Taktik oluştur sayfasında Taktiklerim penceresi açılır
+  if ($('btnMine')) $('btnMine').onclick = () => {
+    const n = window.SailTaktik ? SCENARIOS.filter(x => x.category === SailTaktik.CAT).length : 0;
+    if (!n) { location.href = 'taktik.html?liste=1'; return; }
+    homeAll = SailTaktik.CAT; homeQuery = ''; $('homeSearch').value = ''; buildHome(); const pg = $('homePage'); if (pg) pg.scrollTop = 0; scrollTo(0, 0);
+  };
   function setHome(on) {
     if (on === homeOn) return;
     if (on) { if (dene) deneExit(); deneOffer(false); }
