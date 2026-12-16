@@ -269,6 +269,9 @@
     // sayfanın kendi ayarları (ör. ana sayfada görünüm anahtarları, #pageSettings) menünün altına
     extra = extra || document.getElementById('pageSettings');      // ilk açılışta bulunur; sonra menüye taşınmış olarak saklanır
     if (extra) { menu.appendChild(extra); extra.hidden = false; }
+    // sürüm numarası menünün en altında (eskiden sayfanın sağ alt köşesindeydi, öğelerin üstüne biniyordu)
+    const dv = document.body.dataset;
+    menu.appendChild(el(`<div class="acc-ver" title="${esc(dv.version ? dv.version + ' · ' + dv.built : '')}">${dv.ver ? 'Sürüm ' + esc(dv.ver) : 'Geliştirme sürümü'}</div>`));
     menu.querySelectorAll('[data-a]').forEach(x => x.onclick = () => {
       const a = x.dataset.a; menu.classList.add('hidden');
       if (a === 'signup') openGate('home');

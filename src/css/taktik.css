@@ -544,7 +544,6 @@ body.taktik { background: var(--bg); }
   .tk-wc .tk-wc-sh { height: 34px; width: auto; padding: 0 8px; }
 }
 /* sürüm etiketi düğmelerin üstüne binmesin: haritanın sol altında */
-body.taktik .ver-badge { right: auto; left: calc(8px + var(--sal)); bottom: calc(var(--tkbar) + 4px); }
 /* Yeni taktik penceresi: küçük resimli hazır sahne kartları */
 .tk-tpl { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .tk-tpl-b { padding: 8px 8px 10px; gap: 4px; cursor: pointer; }
