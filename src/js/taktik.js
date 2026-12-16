@@ -341,6 +341,10 @@
     try { localStorage.setItem('ps.taktik.fold', f ? '1' : '0'); } catch (e) { /* yok */ }
   }
   $('tkFold').onclick = () => setFold(!folded);
+  // alt çubuğun yüksekliği (dar ekranda iki sıra olur) → harita onun üstünde biter
+  const barH = () => { document.body.style.setProperty('--tkbar', $('tkSide').offsetHeight + 'px'); };
+  if (window.ResizeObserver) new ResizeObserver(() => { barH(); render(); }).observe($('tkSide')); else barH();
+  barH();
   setFold(folded);
   function render() {
     measure();
@@ -585,7 +589,10 @@
     b.classList.toggle('hidden', !show);
     if (!show) return;
     b.classList.toggle('bad', hit > 0); b.classList.toggle('good', !hit && meet > 0);
-    b.innerHTML = hit ? `<b>!</b> ${hit} temas` : meet ? `<b>✓</b> Temas yok · ${meet} kural` : 'Hakem: karşılaşma yok';
+    b.innerHTML = hit ? `<b>!</b><span class="tk-rl">${hit} temas</span><span class="tk-rs">${hit} temas</span>`
+      : meet ? `<b>✓</b><span class="tk-rl">Temas yok · ${meet} kural</span><span class="tk-rs">${meet} kural</span>`
+      : '<b>–</b><span class="tk-rl">Karşılaşma yok</span><span class="tk-rs">Yok</span>';
+    b.title = 'Kural hakemi: ' + (hit ? hit + ' temas' : meet ? 'temas yok, ' + meet + ' kural karşılaşması' : 'karşılaşma yok');
   }
   $('tkRef').onclick = () => {
     const ev = (prev && prev.scn.refEvents) || [];
