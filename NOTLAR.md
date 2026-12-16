@@ -449,6 +449,7 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+- **2026-12-16 · Ayar şeridi: solda bilgi, sağda düğmeler, ✕ hep sağ üstte (kullanıcı):** `taktik.js layoutSel()` kart yazıldıktan sonra öğeleri iki sütuna taşır (`.tk-sel-info` başlık + açıklama, `.tk-sel-ctl` seçimler/düğmeler sağa yaslı, `.tk-lbl` + seçim `.tk-grp` olarak bir arada); kapat/vazgeç düğmesi `.tk-sel-x` olarak her nesnede şeridin sağ üst köşesinde. 600 px altında tek sütun. Ayrıca şerit alttaki düğmeleri kesiyordu (eski `.tk-sel { top: 12px }` göreli konumda kaydırıyordu) düzeldi; bir şey seçiliyken genel ipucu gizli. Yeni ayar kartı yazan: başlık `.tk-sel-h`, açıklama `.tk-sel-p`, kapat `data-a="close"`; gerisi kendiliğinden sağa gider.
 - **2026-12-15 · Parmakla rota + bacak bükme + rotayı geri al:** Playwright'ta: S çizgisi → 3 orsa noktası; bacak ortası çekildi → 4 nokta; araya şamandıra eklenip tekne yeniden seçildi, Rotayı geri al → 3 nokta (şamandıra duruyor), bir daha → 0. Gerçek iPad'de denenmedi (Apple Pencil/parmak ayrımı yok, ikisi de çizer).
 - **2026-12-15 · Ana sayfa kare kutular:** "Uygulamada neler var?" listesi kare kutulara çevrildi (iPad 3, telefon 2 sütun), örnekler onaylandı, yayında. Yarım kalan yok.
 - **2026-12-15 · Tekne adı yazarken klavye kapanıyordu:** her harf `changed()` → `render()` → `drawSel` kartı `innerHTML` ile yeniden kuruyordu, odak gidiyordu. `drawSel` ad alanı odaktayken (aynı tekne) kartı yeniden kurmaz. Playwright'ta önce "D" (odak kayıp), sonra "Deniz" (odak duruyor).

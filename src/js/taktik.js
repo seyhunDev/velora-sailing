@@ -370,7 +370,23 @@
   }
 
   // ---------- Seçili nesne kartı ----------
-  function drawSel() {
+  // Ayar şeridi düzeni (kullanıcı 2026-12-16: "solda bilgi, sağda düğmeler; kapatma hepsinde aynı yerde, sağ üstte"):
+  // kart yazıldıktan sonra öğeler iki sütuna taşınır: başlık + açıklama solda, seçimler ve düğmeler sağa yaslı; ✕ hep sağ üst köşede.
+  function layoutSel() {
+    const c = $('tkSel'); if (c.classList.contains('hidden') || c.querySelector(':scope > .tk-sel-info')) return;
+    const info = document.createElement('div'), ctl = document.createElement('div');
+    info.className = 'tk-sel-info'; ctl.className = 'tk-sel-ctl';
+    const x = c.querySelector('[data-a="close"], [data-a="zcancel"]');
+    for (const n of [...c.children]) {
+      if (n.classList.contains('tk-lbl')) { const g = document.createElement('div'); g.className = 'tk-grp'; const nx = n.nextElementSibling; g.appendChild(n); if (nx) g.appendChild(nx); ctl.appendChild(g); }
+      else if (n.classList.contains('tk-sel-h') || n.classList.contains('tk-sel-p')) info.appendChild(n);
+      else if (n.parentNode === c) ctl.appendChild(n);
+    }
+    c.append(info, ctl);
+    if (x) { x.className = 'tk-sel-x'; x.title = 'Kapat'; x.setAttribute('aria-label', 'Kapat'); c.appendChild(x); }
+  }
+  function drawSel() { selCard(); layoutSel(); }
+  function selCard() {
     const c = $('tkSel');
     // tekne adı yazılırken kart yeniden kurulmasın: yoksa her harfte odak (ve iPad'de klavye) kaybolur (kullanıcı 2026-12-15)
     if (!zoneMode && sel && sel.kind === 'boat' && document.activeElement && document.activeElement.id === 'tkBoatName' && c.dataset.bi === String(sel.i)) return;

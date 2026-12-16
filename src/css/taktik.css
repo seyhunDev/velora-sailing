@@ -370,3 +370,28 @@ body.taktik { background: var(--bg); }
 }
 @media (max-width: 480px) { .tk-top .tk-prev .lbl { display: none !important; } .tk-top .tk-prev { width: 36px; padding: 0; } }
 .tk-side .tk-sel[data-kind="boat"] .tk-sel-p { display: none; }   /* şerit ince kalsın: teknede yardım yazısı yok */
+/* ---------- Ayar şeridi: solda bilgi, sağda düğmeler, ✕ hep sağ üstte (kullanıcı 2026-12-16) ---------- */
+.tk-side .tk-sel { position: relative; top: auto; left: auto; bottom: auto; display: grid; grid-template-columns: minmax(180px, 1fr) auto; align-items: start; gap: 6px 24px; padding-right: 48px; }
+.tk-sel-info { display: grid; gap: 4px; min-width: 0; align-content: start; }
+.tk-side .tk-sel-info .tk-sel-p { max-width: 420px; margin: 0; }
+.tk-side .tk-sel-info .tk-sel-h { order: 0; }
+.tk-sel-ctl { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 14px; min-width: 0; }
+.tk-grp { display: inline-flex; align-items: center; gap: 8px; }
+.tk-side .tk-grp .tk-lbl { margin: 0; }
+.tk-sel-x { position: absolute; top: -2px; right: 0; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 50%; background: var(--bg); color: var(--text2); }
+.tk-sel-x:hover { background: var(--hover); color: var(--text); }
+.tk-sel-x svg { width: 16px; height: 16px; }
+/* dar ekranda bilgi üstte, düğmeler altında sağa yaslı */
+@media (max-width: 600px) {
+  .tk-side .tk-sel { grid-template-columns: minmax(0, 1fr); }
+  .tk-sel-ctl { justify-content: flex-end; }
+  .tk-sel-x { width: 32px; height: 32px; top: -2px; }
+}
+/* şerit satırları alt alta (flex sarma yüksekliği yanlış hesaplayıp alttaki düğmeleri kesiyordu) */
+.tk-side .tk-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 8px; }
+.tk-side .tk-body:not(:has(> :not(.hidden))) { display: none; }
+.tk-sel:not(.hidden) ~ .tk-zl:not(.hidden) { margin-top: -2px; }
+.tk-side .tk-hint:has(+ .tk-sel:not(.hidden)) { display: none; }   /* bir şey seçiliyken genel ipucu gizli */
+@media (max-height: 460px) { .tk-side .tk-sel { grid-template-columns: minmax(120px, auto) 1fr; gap: 4px 12px; } .tk-sel-x { width: 30px; height: 30px; } }
+.tk-side .tk-sel { align-items: center; } .tk-sel-info { align-self: start; padding-top: 4px; }
