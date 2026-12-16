@@ -213,8 +213,6 @@ html:not([data-koyu]) .home .home-top { border-bottom: 1px solid var(--border) !
   .nx-art { max-height: 190px; }
   .nx-title { font-size: 24px !important; }
 }
-html:not([data-koyu]) body.home-on .ver-badge { bottom: calc(66px + var(--sab)); }
-.ver-badge { background: transparent !important; color: var(--muted) !important; }
 /* liste görünümü (Tüm dersler / arama) */
 .nx-back { background: none !important; color: var(--text) !important; }
 

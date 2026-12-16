@@ -698,7 +698,6 @@ body.driving .race-hud { align-content: flex-start; row-gap: 6px; }
 /* çevredekiler kumandaya binmesin: yakınlaştırma sağ kenarda dikey, bildirimler kumandanın üstünde ortada */
 body.driving .zoom-ctl { flex-direction: column; left: auto; right: calc(10px + var(--sar)); top: 50%; bottom: auto; transform: translateY(-75%); }
 body.driving .zoom-ctl .zc-sep, body.driving #zoomVal { display: none; }
-body.driving .ver-badge { right: auto; left: 50%; transform: translateX(-50%); }
 body.driving .toast { top: auto; right: auto; left: 50%; transform: translateX(-50%); bottom: calc(var(--bh) + 52px + var(--sab)); max-width: min(520px, calc(100% - 24px)); }
 @media (min-height: 501px) and (min-width: 701px) {
   body.driving.lay-rail:not(.task-race) .bottombar { padding-right: calc(var(--rail-w) + 24px + var(--sar)); }

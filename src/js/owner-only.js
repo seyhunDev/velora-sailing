@@ -5,7 +5,7 @@
   const H = document.documentElement;
   H.classList.add('owner-wait');
   const st = document.createElement('style');
-  st.textContent = 'html.owner-wait body>*:not(.gate):not(.vboot):not(.ver-badge){visibility:hidden}';
+  st.textContent = 'html.owner-wait body>*:not(.gate):not(.vboot){visibility:hidden}';
   document.head.appendChild(st);
   function check() {
     const A = window.SailAccess;
