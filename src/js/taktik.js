@@ -665,15 +665,30 @@
     doc = d; if (sel && (((sel.kind === 'boat' || sel.kind === 'pt') && !doc.boats[sel.i]) || (sel.kind === 'mark' && !doc.marks[sel.i]) || (sel.kind === 'gust' && !(doc.gusts || [])[sel.i]) || (sel.kind === 'zone' && !(doc.zones || [])[sel.i]))) sel = null;
     changed({ noUndo: true });
   };
-  // Yeni: hazır başlangıç sahnesi seç (şimdiki taslak zaten kayıtlı, bir şey kaybolmaz)
-  $('tkNew').onclick = () => openDlg('Yeni taktik', `<p class="tk-p">Nasıl başlayalım? Sonra her şeyi değiştirebilirsin.</p>
-      <div class="tk-tpl">${T.TEMPLATES.map(t => `<button class="tk-tpl-b" data-tpl="${t.id}"><b>${esc(t.label)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>`, b => {
-    b.onclick = e => {
-      const tb = e.target.closest('[data-tpl]'); if (!tb) return;
-      const tpl = tb.dataset.tpl;
-      guard(() => { setDoc(T.fromTemplate(tpl)); history.replaceState(null, '', location.pathname); closeDlg(); changed({ now: true }); });
-    };
-  });
+  // Yeni taktik: önce nasıl başlanacağını sor (kullanıcı 2026-12-16: "yeni taktik oluşturacaksam önce onu sorması gerekiyor her zaman").
+  // Sayfa yeni taktik için açılınca (id/t/kod/liste yoksa) bu pencere kendiliğinden çıkar; taslak varsa ilk kart "Kaldığın yerden devam".
+  const tplThumb = d => {
+    const z = (d.zones || []).map(q => q.sh === 'r' ? `<rect x="${q.x - q.w / 2}" y="${q.y - q.h / 2}" width="${q.w}" height="${q.h}" rx="18" class="z"/>` : `<circle cx="${q.x}" cy="${q.y}" r="${q.r}" class="z"/>`).join('');
+    const m = (d.marks || []).map(q => `${q.zone ? `<circle cx="${q.x}" cy="${q.y}" r="150" class="mz"/>` : ''}<circle cx="${q.x}" cy="${q.y}" r="16" class="m"/>`).join('');
+    const l = d.line ? `<line x1="${d.line.pin.x}" y1="${d.line.pin.y}" x2="${d.line.boat.x}" y2="${d.line.boat.y}" class="l"/><circle cx="${d.line.pin.x}" cy="${d.line.pin.y}" r="12" class="m"/><rect x="${d.line.boat.x - 6}" y="${d.line.boat.y - 18}" width="34" height="36" rx="6" class="m"/>` : '';
+    const bt = (d.boats || []).map(b => `<polyline points="${[b, ...b.route].map(p => `${Math.round(p.x)},${Math.round(p.y)}`).join(' ')}" stroke="${b.color}" class="r"/><circle cx="${b.x}" cy="${b.y}" r="20" fill="${b.color}"/>`).join('');
+    const sh = (d.shifts || []).length ? '<g class="w"><path d="M930 40 v60 M915 82 l15 18 15-18"/><path d="M880 70 a50 50 0 0 1 30 -32" /></g>' : '<g class="w"><path d="M930 40 v60 M915 82 l15 18 15-18"/></g>';
+    return `<svg viewBox="0 0 1000 680" aria-hidden="true">${z}${m}${l}${bt}${sh}</svg>`;
+  };
+  function newDlg(startup) {
+    const draft = startup && doc.boats.length ? doc : null;
+    openDlg('Yeni taktik', `<p class="tk-p">Nasıl başlayalım? Hazır bir sahne seç ya da boş başla. Sonra her şeyi değiştirebilirsin.</p>
+      <div class="tk-tpl">${draft ? `<button class="tk-tpl-b tk-tpl-cont" data-tpl="_devam">${tplThumb(draft)}<b>Kaldığın yerden devam</b><small>${esc(draft.title || 'Adsız taktik')} · ${draft.boats.length} tekne</small></button>` : ''}
+        ${T.TEMPLATES.map(t => `<button class="tk-tpl-b" data-tpl="${t.id}">${tplThumb(T.fromTemplate(t.id))}<b>${esc(t.label)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>`, b => {
+      b.onclick = e => {
+        const tb = e.target.closest('[data-tpl]'); if (!tb) return;
+        const tpl = tb.dataset.tpl;
+        if (tpl === '_devam') { closeDlg(); return; }
+        guard(() => { setDoc(T.fromTemplate(tpl)); history.replaceState(null, '', location.pathname); closeDlg(); changed({ now: true }); });
+      };
+    });
+  }
+  $('tkNew').onclick = () => newDlg(false);
 
   const rotWind = d => { doc.wind = E.norm360(doc.wind + d); (doc.zones || []).forEach(z => { z.d = E.norm360(z.d + d); }); doc.boats.forEach(b => T.resnap(b, doc)); changed(); };
   $('tkWindL').onclick = () => rotWind(-10);
@@ -1066,6 +1081,7 @@
   };
   // ana sayfadaki Taktiklerim düğmesi (henüz taktik yoksa) ?liste=1 ile gelir: liste penceresi açık başlar
   if (qs.get('liste')) { history.replaceState(null, '', location.pathname); setTimeout(() => $('tkMine').onclick(), 0); }
+  else if (!qs.get('id') && !qs.get('t') && !qs.get('kod') && !qs.get('izle')) setTimeout(() => newDlg(true), 0);   // yeni taktik: önce başlangıcı sor
 
   // ---------- Kodla açma (bulut) ----------
   const CODE_ERR = { 'bad-code': 'Kod 6 harf ya da rakam olmalı.', 'not-found': 'Bu kodla bir taktik yok.', 'is-race': 'Bu bir yarış kodu. Ana sayfada Yarışlar’dan aç.', limit: 'Taktik sınırına ulaştın. Yenisini açmak için Taktiklerim’den birini sil.' };

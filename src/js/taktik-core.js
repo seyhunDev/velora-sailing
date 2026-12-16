@@ -80,28 +80,38 @@
     });
   }
   const B = (i, x, y, legs, role) => ({ id: LETTERS[i], name: LETTERS[i], color: COLORS[i], x, y, role: role || '', route: R(x, y, legs) });
+  // Hazır sahneler (kullanıcı 2026-12-16: "yeni taktikte önce sorsun; hazırları daha düzgün hazırla"). Hepsi 1000×680 içinde, notlu;
+  // node /tmp denetimi: tekne alan dışına çıkmaz, birbirine 30 px'den çok yaklaşmaz.
+  const stopAt = (route, j, d, k) => { route[j] = { ...route[j], st: { d, k: k || 'ruzgar' } }; return route; };
   const TEMPLATES = [
-    { id: 'bos', label: 'Boş sahne', desc: 'Yalnız bir şamandıra.', make: () => ({}) },
-    { id: 'kesisme', label: 'Sancak / iskele', desc: 'İki tekne orsada karşılaşır. Kim yol verir?', make: () => ({
+    { id: 'bos', label: 'Boş sahne', desc: 'Yalnız orsa şamandırası. Her şeyi sen kur.', make: () => ({}) },
+    { id: 'start', label: 'Start', desc: 'Start hattının altında beş tekne. Hepsi sancak kontra orsada hattı geçer.', make: () => {
+      const boats = [0, 1, 2, 3, 4].map(i => B(i, 400 + i * 90, 520 - (i % 2) * 18, [['orsa', -1, 300]]));
+      return { title: 'Start', text: 'Beş tekne start hattının altında. Hepsi sancak kontra orsada hattı geçer. Hattın hangi ucu daha iyi?',
+        marks: [{ x: 500, y: 90, zone: false }], line: { pin: { x: 250, y: 430 }, boat: { x: 800, y: 430 } }, boats,
+        notes: [{ t: 0.5, text: 'Start! Tekneler sancak kontra orsada hattı geçiyor.' }, { t: 4, text: 'Rüzgar tam üstten esiyor: hattın iki ucu da eşit. Boş yer bulan öne çıkar.' }] };
+    } },
+    { id: 'kesisme', label: 'Sancak / iskele', desc: 'İki tekne orsada karşılaşır. Kim yol verir? (soru)', make: () => ({
       title: 'Sancak / iskele karşılaşması', quiz: true, text: 'A sancak kontrada, B iskele kontrada. İkisi orsada karşılaşıyor. Sence kim yol vermeli?',
       marks: [{ x: 500, y: 110, zone: true }],
       boats: [B(0, 720, 520, [['orsa', -1, 330]]), B(1, 250, 560, [['orsa', 1, 420]])] }) },
-    { id: 'samandira', label: 'Şamandıra dönüşü', desc: 'İki tekne sancak layline üstünde şamandırayı döner.', make: () => ({
-      title: 'Şamandıra dönüşü', text: 'A ve B sancak layline üstünde. Şamandırayı iskele tarafında bırakıp geniş girer, dar çıkarlar.',
+    { id: 'samandira', label: 'Şamandıra dönüşü', desc: 'İki tekne sancak layline üstünden orsa şamandırasını döner.', make: () => ({
+      title: 'Orsa şamandırası dönüşü', text: 'A ve B sancak layline üstünde. Şamandırayı iskele tarafında bırakır, geniş girip dar çıkarlar, sonra apaza açılırlar.',
       marks: [{ x: 500, y: 200, zone: true }],
-      boats: [B(0, 720, 372, [[548, 200], [505, 148], [450, 190], [420, 330]]), B(1, 860, 512, [[548, 200], [505, 148], [450, 190], [420, 330]])] }) },
-    { id: 'start', label: 'Start', desc: 'Start hattı ve hatta bekleyen beş tekne.', make: () => ({
-      title: 'Start', text: 'Tekneler hattın altından orsada start eder. Hattın hangi ucu daha iyi?',
-      marks: [{ x: 500, y: 110, zone: false }], line: { pin: { x: 260, y: 430 }, boat: { x: 740, y: 430 } },
-      boats: [0, 1, 2, 3, 4].map(i => B(i, 330 + i * 85, 480, [['orsa', -1, 240]])) }) },
-    { id: 'kapatma', label: 'Açan ve çeken rüzgar', desc: 'Rüzgar sola döner. A tramola atar, B devam eder.', make: () => ({
+      boats: [B(0, 720, 372, [[548, 200], [505, 148], [450, 190], [400, 360]]), B(1, 860, 512, [[548, 200], [505, 148], [450, 190], [400, 360]])],
+      notes: [{ t: 1, text: 'Şamandıraya geniş gir, dar çık: çıkışta şamandıraya yakın olursun.' }] }) },
+    { id: 'kapatma', label: 'Açan ve çeken rüzgar', desc: 'Rüzgar 4. saniyede sola döner. A tramola atar, B devam eder.', make: () => ({
       title: 'Rüzgar açınca tramola', text: 'Rüzgar sola dönünce sancak kontradaki tekneler için rüzgar açar, şamandıradan uzaklaşırlar. A tramola atar, çeken rüzgarla şamandıraya yaklaşır. B devam eder, uzaklaşır.',
       shifts: [{ t: 4, d: -15 }], marks: [{ x: 500, y: 90, zone: false }],
       boats: [B(0, 300, 560, [['orsa', -1, 160], ['orsa', 1, 360]], 'dogru'), B(1, 860, 500, [['orsa', -1, 380]], 'hata')] }) },
-    { id: 'saganak', label: 'Sert rüzgar', desc: 'Sert rüzgar bölgesine giren tekne hızlanır.', make: () => ({
+    { id: 'saganak', label: 'Sert rüzgar bölgesi', desc: 'Sağda rüzgar daha sert. Oraya giden tekne hızlanır.', make: () => ({
       title: 'Sert rüzgara git', text: 'Sağda rüzgar daha sert esiyor. A oraya gider ve hızlanır. B sola gider, sert rüzgarı kaçırır.',
       zones: [{ sh: 'c', x: 730, y: 320, r: 130, d: 0, kn: 14 }], marks: [{ x: 500, y: 100, zone: false }],
-      boats: [B(0, 560, 560, [['orsa', 1, 360]], 'dogru'), B(1, 440, 560, [['orsa', -1, 360]], 'hata')] }) }
+      boats: [B(0, 560, 560, [['orsa', 1, 360]], 'dogru'), B(1, 440, 560, [['orsa', -1, 360]], 'hata')] }) },
+    { id: 'bolge', label: 'Rüzgar yönü değişen yer', desc: 'Sol tarafta rüzgar 20° sola dönük. Oraya giren tekne çeken rüzgarı yakalar.', make: () => ({
+      title: 'Soldaki rüzgarı yakala', text: 'Parkurun solunda rüzgar 20° sola dönük. İskele kontrada oraya giren A, çeken rüzgarla şamandıraya daha çok yaklaşır. B sağda kalır.',
+      zones: [{ sh: 'r', x: 230, y: 330, w: 300, h: 420, d: 340 }], marks: [{ x: 500, y: 90, zone: false }],
+      boats: [B(0, 470, 600, [['orsa', -1, 260], ['orsa', 1, 300]], 'dogru'), B(1, 580, 600, [['orsa', 1, 260], ['orsa', -1, 220]], 'hata')] }) }
   ];
   function fromTemplate(id) { const t = TEMPLATES.find(x => x.id === id) || TEMPLATES[0]; return Object.assign(blank(), t.make()); }
 
