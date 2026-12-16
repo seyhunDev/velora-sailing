@@ -161,6 +161,9 @@
     if (!noRender) applyView(); else svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
   }
 
+  // Sahne ayarları (ps.show.v1, app-shell.js SailShow): senaryolar ve taktik oynatmayla ortak (kullanıcı 2026-12-16)
+  const showOpt = () => window.SailShow ? SailShow.get() : { wind: true, startLay: false };
+  if (window.SailShow) SailShow.watch(() => render());
   // ---------- Çizim ----------
   function drawWind() {
     const g = $('tkWind'); g.innerHTML = '';
@@ -182,7 +185,7 @@
       dd += `M${(cx - d.x * len / 2).toFixed(1)} ${(cy - d.y * len / 2).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}` +
         `M${(tx - d.x * hd + px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd + px.y * hd * .8).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(tx - d.x * hd - px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd - px.y * hd * .8).toFixed(1)}`;
     }
-    el('path', { d: dd, fill: 'none', stroke: 'rgba(255,255,255,.09)', 'stroke-width': 1.6 * ui, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    if (showOpt().wind) el('path', { d: dd, fill: 'none', stroke: 'rgba(255,255,255,.09)', 'stroke-width': 1.6 * ui, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
     $('tkWindArrow').setAttribute('transform', `rotate(${w})`);
     $('tkWindDeg').textContent = `${Math.round(E.norm360(w))}°`;
     const sh = doc.shifts || [];
@@ -221,6 +224,8 @@
     });
     if (doc.line) {
       const { pin, boat } = doc.line;
+      // pin ve hakem botu layline'ı (sahne ayarı, senaryolarla ortak): kurarken de görünsün
+      if (showOpt().startLay) E.drawStartLaylines(el, el('g', { 'pointer-events': 'none' }, g), doc.line, doc.wind, { scale: ui });
       el('line', { x1: pin.x, y1: pin.y, x2: boat.x, y2: boat.y, stroke: '#ffd166', 'stroke-width': 2, 'stroke-dasharray': '10 8', opacity: .9 }, g);
       const pn = el('g', { 'data-k': 'pin', class: 'tk-drag' + (sel && sel.kind === 'pin' ? ' on' : '') }, g);
       if (doc.line.pinBoat) {
@@ -1015,6 +1020,23 @@
             : (window.SailTaskData && SailTaskData.isDenied(e)) ? 'Kod oluşturulamadı: Firestore kuralı izin vermedi (Yarışlar sayfasındaki kural kartı).' : 'Kod oluşturulamadı. İnternetini kontrol et.';
         }
       };
+    });
+  };
+  // ⋯ → Ayarlar: bu bölümü ilgilendiren sahne ayarları. Senaryolarla ortak; Oynat (ön izleme çerçevesi) de aynısını okur.
+  $('tkSet').onclick = () => {
+    const o = showOpt();
+    const sw = (k, ad, alt) => `<label class="switch row-sw tk-sw"><span class="sw-lbl">${ad}${alt ? `<small>${alt}</small>` : ''}</span><input type="checkbox" data-k="${k}"${o[k] ? ' checked' : ''}><span class="track"><span class="knob"></span></span></label>`;
+    openDlg('Ayarlar', `<div class="tk-set">
+      <div class="pop-title">Kurarken ve oynatırken</div>
+      ${sw('wind', 'Rüzgar çizgileri')}
+      ${sw('startLay', "Pin ve hakem botu layline'ı", 'Start hattı ekliyse')}
+      <div class="pop-title">Oynatırken</div>
+      ${sw('labels', 'Tekne etiketleri')}
+      ${sw('shadows', 'Pis rüzgar (gölge)')}
+      ${sw('trails', 'Tekne izleri')}
+      <p class="tk-p small">Bu ayarlar senaryolarla ortaktır: birinde değiştirince ötekinde de değişir. Tekne sınıfı (Optimist / ILCA) genel ayardır: ana sayfa → Ayarlar.</p>
+    </div>`, b => {
+      b.onchange = e => { const k = e.target.dataset.k; if (!k) return; SailShow.set(k, e.target.checked); render(); try { if (window.SailTrack) SailTrack.log('taktik_ayar', { k, v: e.target.checked }); } catch (er) { /* yok */ } };
     });
   };
   $('tkNote').onclick = () => {

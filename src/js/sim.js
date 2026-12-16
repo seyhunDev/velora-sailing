@@ -1988,7 +1988,9 @@
   // komut düğmesine basınca kısa parlama: komutun alındığı görülsün
   const flash = id => { const x = $(id); x.classList.remove('fired'); void x.offsetWidth; x.classList.add('fired'); };
   $('btnTack').addEventListener('click', () => flash('btnTack'));
-  $('chkStartLay').addEventListener('change', e => { st.show.startLay = e.target.checked; render(); });
+  // hat layline'ı senaryolar ve Taktik oluştur ile ortak ayar (app-shell.js SailShow, kullanıcı 2026-12-16)
+  if (window.SailShow) { st.show.startLay = SailShow.get().startLay; $('chkStartLay').checked = st.show.startLay; }
+  $('chkStartLay').addEventListener('change', e => { st.show.startLay = e.target.checked; if (window.SailShow) SailShow.set('startLay', e.target.checked); render(); });
   $('chkMineOnly').addEventListener('change', e => { st.mineOnly = e.target.checked; updatePanel(true); });
   $('catRail').addEventListener('click', e => { const x = e.target.closest('button[data-cat]'); if (x) openCat(x.dataset.cat); });
   $('btnSheetEase').addEventListener('click', () => sheetBy(1));

@@ -139,7 +139,7 @@
   <!-- AYARLAR (genel): görünüm anahtarları + sürüm -->
   <div id="settingsDlg" class="set-dlg hidden" role="dialog" aria-modal="true" aria-label="Ayarlar">
     <div class="set-panel acik">
-      <div class="set-head"><h2>Ayarlar</h2><button id="btnSettingsClose" class="btn-round" title="Kapat (Esc)" aria-label="Kapat"><svg><use href="#i-close"/></svg></button></div>
+      <div class="set-head"><h2 id="setTitle">Ayarlar</h2><button id="btnSettingsClose" class="btn-round" title="Kapat (Esc)" aria-label="Kapat"><svg><use href="#i-close"/></svg></button></div>
       <div class="set-body" id="settingsBody"><div id="scnActs" class="scn-acts" hidden></div></div>
     </div>
   </div>
@@ -223,26 +223,39 @@
 
     <!-- SENARYO GÖRÜNÜMÜ: Ayarlar penceresine taşınır (js/app.js → #settingsBody) -->
     <div id="viewSettings" class="page-settings view-settings" hidden>
-      <div class="pop-title">Tekne sınıfı</div>
-      <div class="cls-seg" id="clsSeg" role="radiogroup" aria-label="Tekne sınıfı">
-        <button type="button" role="radio" data-c="optimist">Optimist</button>
-        <button type="button" role="radio" data-c="ilca">ILCA</button>
+      <!-- Ayarlar ikiye ayrıldı (kullanıcı 2026-12-16): ana sayfada yalnız GENEL ayarlar, senaryoda yalnız o sahneyi ilgilendirenler.
+           Sahne ayarları (ps.show.v1, app-shell.js SailShow) senaryolarda, taktik oynatmada ve Taktik oluştur'da ortaktır. -->
+      <div id="setScn" class="set-sec">
+        <div class="pop-title">Görünüm</div>
+        <label class="switch row-sw" title="Sahneyi teknelere yakın sığdırır, gerekirse olayı izler (telefonda varsayılan açık)"><span class="sw-lbl">Yakın görünüm</span><input type="checkbox" id="chkZoom"><span class="track"><span class="knob"></span></span></label>
+        <div class="pop-title">Sahnede göster</div>
+        <label class="switch row-sw"><span class="sw-lbl">Rüzgar çizgileri</span><input type="checkbox" id="chkWind" checked><span class="track"><span class="knob"></span></span></label>
+        <label class="switch row-sw" title="Pin'den ve hakem botundan rüzgaraltına, iki kontranın orsa rotası: çizginin üstündeki tekne o ucu tutar"><span class="sw-lbl">Pin ve hakem botu layline'ı<small>Start hattı olan sahnelerde</small></span><input type="checkbox" id="chkStartLay"><span class="track"><span class="knob"></span></span></label>
+        <label class="switch row-sw"><span class="sw-lbl">Merdiven basamağı<small>Orsa bacağı derslerinde</small></span><input type="checkbox" id="chkRungs" checked><span class="track"><span class="knob"></span></span></label>
+        <label class="switch row-sw"><span class="sw-lbl">Tekne etiketleri</span><input type="checkbox" id="chkLabels" checked><span class="track"><span class="knob"></span></span></label>
+        <label class="switch row-sw"><span class="sw-lbl">Pis rüzgar (gölge)</span><input type="checkbox" id="chkShadows" checked><span class="track"><span class="knob"></span></span></label>
+        <label class="switch row-sw"><span class="sw-lbl">Tekne izleri</span><input type="checkbox" id="chkTrails"><span class="track"><span class="knob"></span></span></label>
+        <div class="narr-note set-where">Bütün senaryolarda ve taktik oynatırken geçerli. Taktik oluştur'un ayarlarıyla aynıdır, kapatıp açınca da kalır.</div>
+        <div id="narrSettings" hidden>
+          <div class="pop-title">Sesli anlatım</div>
+          <div class="narr-row"><select id="selVoice" class="tb" aria-label="Anlatıcı sesi"></select><button id="btnVoiceTry" class="tb" type="button">Dinle</button></div>
+          <div class="narr-note" id="narrNote"></div>
+        </div>
       </div>
-      <div class="narr-note">Bütün senaryolarda tekneler bu sınıfla çizilir.</div>
-      <div class="pop-title">Görünüm</div>
-      <label class="switch row-sw" title="Sahneyi teknelere yakın sığdırır, gerekirse olayı izler (telefonda varsayılan açık)"><span class="sw-lbl">Yakın görünüm</span><input type="checkbox" id="chkZoom"><span class="track"><span class="knob"></span></span></label>
-      <div id="narrSettings" hidden>
-        <div class="pop-title">Sesli anlatım</div>
-        <div class="narr-row"><select id="selVoice" class="tb" aria-label="Anlatıcı sesi"></select><button id="btnVoiceTry" class="tb" type="button">Dinle</button></div>
-        <div class="narr-note" id="narrNote"></div>
+      <div id="setGen" class="set-sec">
+        <div class="pop-title">Tekne sınıfı</div>
+        <div class="cls-seg" id="clsSeg" role="radiogroup" aria-label="Tekne sınıfı">
+          <button type="button" role="radio" data-c="optimist">Optimist</button>
+          <button type="button" role="radio" data-c="ilca">ILCA</button>
+        </div>
+        <div class="narr-note set-where">Tekneler her yerde bu sınıfla çizilir: senaryolar, Taktik oluştur ve ana sayfadaki resimler.</div>
+        <div class="pop-title">Diğer ayarlar nerede?</div>
+        <ul class="set-map">
+          <li><b>Senaryo içinde ⚙ Ayarlar</b><span>Yakın görünüm, rüzgar çizgileri, pin ve hakem botu layline'ı, etiketler, pis rüzgar, izler, anlatıcı sesi</span></li>
+          <li><b>Taktik oluştur → ⋯ → Ayarlar</b><span>Aynı sahne ayarları: düzenlerken ve Oynat'ta görünür</span></li>
+          <li><b>Antrenman yarışı → yandaki menü</b><span>Teknem, rüzgar, sağanak, deniz, filo, parkur ve Göster (yarışa özel)</span></li>
+        </ul>
       </div>
-      <div class="pop-title">Sahnede göster</div>
-      <label class="switch row-sw"><span class="sw-lbl">Rüzgar çizgileri</span><input type="checkbox" id="chkWind" checked><span class="track"><span class="knob"></span></span></label>
-      <label class="switch row-sw" title="Pin'den ve hakem botundan rüzgaraltına, iki kontranın orsa rotası: çizginin üstündeki tekne o ucu tutar"><span class="sw-lbl">Pin ve hakem botu layline'ı</span><input type="checkbox" id="chkStartLay"><span class="track"><span class="knob"></span></span></label>
-      <label class="switch row-sw"><span class="sw-lbl">Merdiven basamağı</span><input type="checkbox" id="chkRungs" checked><span class="track"><span class="knob"></span></span></label>
-      <label class="switch row-sw"><span class="sw-lbl">Tekne etiketleri</span><input type="checkbox" id="chkLabels" checked><span class="track"><span class="knob"></span></span></label>
-      <label class="switch row-sw"><span class="sw-lbl">Pis rüzgar (gölge)</span><input type="checkbox" id="chkShadows" checked><span class="track"><span class="knob"></span></span></label>
-      <label class="switch row-sw"><span class="sw-lbl">Tekne izleri</span><input type="checkbox" id="chkTrails"><span class="track"><span class="knob"></span></span></label>
       <div class="pop-title">Yardım</div>
       <button type="button" class="gl-open" id="btnRehber"><span>Nasıl kullanılır?</span><small>Hangi bölüm nerede, nasıl açılır</small><svg><use href="#i-next"/></svg></button>
       <button type="button" class="gl-open" id="btnGloss"><span>Sözlük</span><small>Yelken terimleri, kısa ve çizimli</small><svg><use href="#i-next"/></svg></button>

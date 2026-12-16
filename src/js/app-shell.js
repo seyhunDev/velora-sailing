@@ -195,6 +195,16 @@
   })();
   window.SailPaper = SailPaper;
 
+  // Sahne ayarları (kullanıcı 2026-12-16): senaryo oynatıcı, taktik oynatma ve Taktik oluştur aynı ayarları paylaşır,
+  // cihazda kalır. Başka sekmede/çerçevede değişince 'storage' olayıyla haber verilir (taktik.html ↔ ön izleme çerçevesi).
+  window.SailShow = (() => {
+    const KEY = 'ps.show.v1', DEF = { wind: true, rungs: true, labels: true, trails: false, shadows: true, startLay: false };
+    const get = () => { let o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* yok */ } return Object.assign({}, DEF, o && typeof o === 'object' ? o : {}); };
+    const set = (k, v) => { if (!(k in DEF)) return; const o = get(); o[k] = !!v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* yok */ } };
+    const watch = fn => addEventListener('storage', e => { if (e.key === KEY) fn(get()); });
+    return { get, set, watch, DEF };
+  })();
+
   // AÇILIŞ EKRANI (kullanıcı 2026-11-27 animasyonlu loading; 2026-12-03 "Velora English'teki yeni yükleme ekranının aynısı"):
   // Velora English (sesliasistan ChunkStudy.EnLoad + WordView.prepareEn) ile aynı dil ve mantık, her sayfada tek ortak bileşen.
   // (2026-12-07 kâğıt: ince yeşil halka çizilir, içine V çizilir, altında Velora Sailing; dalga yeşile dolar.)

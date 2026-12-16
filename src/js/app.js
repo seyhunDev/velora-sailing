@@ -54,7 +54,7 @@
 
   const state = {
     scn: null, boats: [], extras: [], t: 0, playing: false, speed: 1, lastTs: 0,
-    show: { wind: true, rungs: true, labels: true, trails: false, shadows: true, startLay: false },
+    show: window.SailShow ? SailShow.get() : { wind: true, rungs: true, labels: true, trails: false, shadows: true, startLay: false },   // cihazda kalır (app-shell.js SailShow)
     vb: { x: 0, y: 0, w: COURSE.w, h: COURSE.h },      // ekranı dolduran görünüm alanı
     follow: true, stepIdx: 0, infoOpen: true, zoom: null, rungNotes: [], ls: 1
   };
@@ -1186,12 +1186,16 @@
   window.fitBottomLater = () => requestAnimationFrame(fitBottom);
   $('scrub').oninput = e => { deneOffer(false); quizHide(); state.t = +e.target.value; quizRewind(); narrStop(); setFollow(true); render(); };
   $('btnAdd').onclick = addBoat; $('btnRemove').onclick = removeBoat;
-  $('chkWind').onchange = e => { state.show.wind = e.target.checked; render(); };
-  $('chkStartLay').onchange = e => { state.show.startLay = e.target.checked; render(); };
-  $('chkRungs').onchange = e => { state.show.rungs = e.target.checked; render(); };
-  $('chkLabels').onchange = e => { state.show.labels = e.target.checked; buildLegend(); render(); };
-  $('chkShadows').onchange = e => { state.show.shadows = e.target.checked; render(); };
-  $('chkTrails').onchange = e => { state.show.trails = e.target.checked; render(); };
+  // Sahne ayarları: senaryo, taktik oynatma ve Taktik oluştur ortak; değişiklik cihaza yazılır (SailShow)
+  const SHOW_CHK = { wind: 'chkWind', startLay: 'chkStartLay', rungs: 'chkRungs', labels: 'chkLabels', shadows: 'chkShadows', trails: 'chkTrails' };
+  const syncShow = () => { for (const k in SHOW_CHK) $(SHOW_CHK[k]).checked = !!state.show[k]; };
+  for (const k in SHOW_CHK) $(SHOW_CHK[k]).onchange = e => {
+    state.show[k] = e.target.checked; if (window.SailShow) SailShow.set(k, e.target.checked);
+    if (k === 'labels') buildLegend();
+    render();
+  };
+  syncShow();
+  if (window.SailShow) SailShow.watch(o => { state.show = o; syncShow(); if (state.scn) { buildLegend(); render(); } });   // Taktik oluştur'da değişince ön izleme de değişsin
   $('chkZoom').onchange = e => { state.zoom = e.target.checked; camCur = null; updateView(true); render({ snap: true }); };
   // tam ekran: js/fullscreen.js (üst çubuk düğmesi, ilk giriş sorusu)
   $('btnInfo').onclick = () => setInfoOpen(!state.infoOpen);
@@ -1757,7 +1761,13 @@
     box.appendChild(grid);
   }
   function openSettings(open) {
-    if (open) buildScnActs();
+    if (open) {
+      buildScnActs();
+      // ana sayfa = genel ayarlar; senaryo = yalnız o sahnenin ayarları (kullanıcı 2026-12-16)
+      const gen = !!homeOn;
+      $('setGen').hidden = !gen; $('setScn').hidden = gen;
+      $('setTitle').textContent = gen ? 'Genel ayarlar' : 'Senaryo ayarları';
+    }
     $('settingsDlg').classList.toggle('hidden', !open);
     if (open && window.SailAccess && SailAccess.closeMenu) SailAccess.closeMenu();
   }
