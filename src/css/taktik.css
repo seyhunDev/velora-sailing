@@ -474,3 +474,32 @@ body.taktik { background: var(--bg); }
 }
 @media (max-width: 600px) { .tk-side .tk-colors { flex-wrap: wrap; justify-content: flex-start; } }
 .tk-b:focus:not(:focus-visible) { outline: none; }
+/* ---------- Oynat ve Kaydet alt çubukta (kullanıcı 2026-12-16: "alt taraf kontrol merkezimiz") ----------
+   Alt: Ekle · Rüzgar · Düzen · Taktik (Oynat, Kaydet). Üst: taktiğin adı · hakem durumu · Paylaş · ⋯ (Notlar, Taktiklerim, Yeni taktik). */
+.tk-g-run .tk-save { color: var(--muted); }
+.tk-g-run .tk-save.dirty { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.tk-g-run .tk-save { min-width: 76px; }
+.tk-top .tk-ref { position: static; top: auto; right: auto; height: 36px; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 99px; background: transparent; box-shadow: none; font-size: 13px; white-space: nowrap; }
+.tk-top .tk-ref.hidden { display: none; }
+.tk-top .tk-ref.bad { border-color: #c2473f; }
+.tk-top .tk-shr-btn { width: auto; gap: 6px; padding: 0 12px 0 10px; border: 1px solid var(--border); border-radius: 99px; }
+.tk-top .tk-shr-btn .lbl { display: inline !important; white-space: nowrap; }
+@media (max-width: 900px) {
+  .tk-g-add { order: 0; } .tk-g-run { order: 1; margin-left: auto; } .tk-g-wind { order: 3; margin-right: auto; } .tk-g-end { order: 4; }
+}
+@media (max-width: 600px) { .tk-g-run .tk-save { min-width: 64px; } }
+@media (max-width: 480px) {
+  .tk-top .tk-shr-btn .lbl { display: none !important; }
+  .tk-top .tk-shr-btn { width: 36px; padding: 0; justify-content: center; }
+  .tk-top .tk-ref { padding: 0 9px; font-size: 12px; height: 34px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .tk-g-run { order: 0; margin-left: 0; }
+  .tk-g-run .tk-save { min-width: 0; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .tk-g-add, .tk-g-wind, .tk-g-end, .tk-g-run { order: 0; }
+  .tk-g-wind { margin-right: 0; } .tk-g-end { margin-left: auto; } .tk-g-run { margin-left: 0; }
+}
+@media (max-width: 480px) { .tk-top .tk-ref .tk-rs { display: none; } .tk-top .tk-ref { width: 36px; padding: 0; justify-content: center; } }

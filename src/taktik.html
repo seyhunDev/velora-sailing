@@ -57,16 +57,17 @@
     <input id="tkTitle" class="tk-title" maxlength="60" placeholder="Taktiğine ad ver" autocomplete="off" spellcheck="false" aria-label="Taktiğin adı">
     <span id="tkSaved" class="tk-saved" aria-live="polite"></span>
     <div class="spacer"></div>
-    <!-- Üst çubuk sade (kullanıcı 2026-12-15): Oynat (kaydetmeden izle) · Kaydet · ⋯ (Notlar, Taktiklerim, Paylaş) -->
+    <!-- Üst çubuk = taktiğin kendisi (kullanıcı 2026-12-16: "Oynat, Kaydet aşağı; alt taraf kontrol merkezimiz, üstte taktikle ilgili şeyler"):
+         ad · hakem durumu · Paylaş · ⋯ (Açıklama ve notlar, Taktiklerim, Yeni taktik) -->
     <div class="tool-group">
-      <button class="tool tk-prev" id="tkPrev" title="Oynat (kaydetmeden izle)"><svg><use href="#i-play"/></svg><span class="lbl">Oynat</span></button>
-      <button class="tool tk-save" id="tkSave" title="Kaydet (Taktiklerim'e)"><svg><use href="#i-save"/></svg><span class="lbl" id="tkSaveL">Kaydet</span></button>
+      <button class="tk-ref hidden" id="tkRef" title="Kural hakemi"></button>
+      <button class="tool tk-shr-btn" id="tkShare" title="Paylaş"><svg><use href="#i-share"/></svg><span class="lbl">Paylaş</span></button>
       <div class="tk-more">
         <button class="tool" id="tkMoreBtn" title="Diğer" aria-label="Diğer" aria-haspopup="menu" aria-expanded="false"><svg><use href="#i-more"/></svg></button>
         <div class="tk-menu hidden" id="tkMenu" role="menu">
           <button role="menuitem" id="tkNote"><svg><use href="#i-note"/></svg><span>Açıklama ve notlar</span></button>
           <button role="menuitem" id="tkMine"><svg><use href="#i-list"/></svg><span>Taktiklerim</span></button>
-          <button role="menuitem" id="tkShare"><svg><use href="#i-share"/></svg><span>Paylaş</span></button>
+          <button role="menuitem" id="tkNew"><svg><use href="#i-new"/></svg><span>Yeni taktik</span></button>
         </div>
       </div>
     </div>
@@ -86,7 +87,7 @@
          Üstte ekle düğmeleri, sonra rüzgar (döndür · zamanla değişim · bölge), ortada seçili nesnenin ayarları (kayar), altta geri al / yeni / yakınlaştırma.
          Başlıktaki ⌄ ortayı kapatır (harita tamamen görünür); yeni bir şey seçilince kendiliğinden açılır. -->
     <aside class="tk-side" id="tkSide" aria-label="Araçlar">
-      <!-- Alt çubuk (kullanıcı 2026-12-16: "düğmeler düğme gibi olsun, kısa açıklamanın altında gruplansın"): Ekle · Rüzgar · Hakem · Düzen -->
+      <!-- Alt çubuk = kontrol merkezi (kullanıcı 2026-12-16): Ekle · Rüzgar · Düzen · Taktik (Oynat, Kaydet); her grup kısa başlığın altında gerçek düğmeler -->
       <div class="tk-g tk-g-add" role="group" aria-label="Ekle"><span class="tk-cap">Ekle</span><div class="tk-gb">
         <button class="tk-b" id="tkAddBoat"><svg><use href="#i-boat"/></svg><span>Tekne</span></button>
         <button class="tk-b" id="tkAddMark"><svg><use href="#i-mark"/></svg><span>Şamandıra</span></button>
@@ -100,15 +101,15 @@
         <button class="tk-b" id="tkShift" title="Zamanla rüzgar değişimi: şu saniyede şu yana dönsün"><svg><use href="#i-clock"/></svg><span id="tkShiftL">Zamanla</span></button>
         <button class="tk-b" id="tkAddZone" aria-pressed="false" title="Farklı rüzgarın olduğu bölge çiz"><svg><use href="#i-zone"/></svg><span>Bölge</span></button>
       </div></div>
-      <div class="tk-g tk-g-ref" role="group" aria-label="Hakem"><span class="tk-cap">Hakem</span><div class="tk-gb">
-        <button class="tk-ref hidden" id="tkRef" title="Kural hakemi"></button>
-      </div></div>
       <div class="tk-g tk-g-end" role="group" aria-label="Düzen"><span class="tk-cap">Düzen</span><div class="tk-gb">
         <button class="tk-b" id="tkUndo" title="Geri al"><svg><use href="#i-undo"/></svg><span>Geri al</span></button>
-        <button class="tk-b" id="tkNew" title="Yeni taktik"><svg><use href="#i-new"/></svg><span>Yeni</span></button>
         <button class="tk-b tk-zb" id="tkZOut" title="Uzaklaştır"><svg><use href="#i-zoomout"/></svg><span>Uzaklaş</span></button>
         <button class="tk-b tk-zb" id="tkZIn" title="Yakınlaştır"><svg><use href="#i-zoomin"/></svg><span>Yakınlaş</span></button>
         <button class="tk-b" id="tkZFit" title="Hepsini sığdır"><svg><use href="#i-fit"/></svg><span>Sığdır</span></button>
+      </div></div>
+      <div class="tk-g tk-g-run" role="group" aria-label="Taktik"><span class="tk-cap">Taktik</span><div class="tk-gb">
+        <button class="tk-b tk-prev" id="tkPrev" title="Oynat (kaydetmeden izle)"><svg><use href="#i-play"/></svg><span>Oynat</span></button>
+        <button class="tk-b tk-save" id="tkSave" title="Kaydet (Taktiklerim'e)"><svg><use href="#i-save"/></svg><span id="tkSaveL">Kaydet</span></button>
       </div></div>
       <button class="hidden" id="tkFold" aria-hidden="true" tabindex="-1"></button>
       <div class="tk-body" id="tkBody">

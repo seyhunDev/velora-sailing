@@ -360,3 +360,7 @@ html:not([data-koyu]) .tk-side .tk-b { background: #fbfaf7 !important; border: 1
 html:not([data-koyu]) .tk-side .tk-b:hover:not(:disabled) { background: var(--hover) !important; }
 html:not([data-koyu]) .tk-side :is(.tk-b.on, .tk-b[aria-pressed="true"]) { background: var(--accent-soft) !important; border-color: var(--accent) !important; color: var(--accent) !important; }
 html:not([data-koyu]) .tk-side .tk-g-ref .tk-ref { background: #fbfaf7 !important; }
+html:not([data-koyu]) .tk-side .tk-b.tk-save.dirty { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--accent-ink) !important; }
+html:not([data-koyu]) .tk-side .tk-b.tk-save.dirty:hover { background: #275f50 !important; }
+html:not([data-koyu]) .tk-top :is(.tk-ref, .tk-shr-btn) { background: transparent !important; border: 1px solid var(--border) !important; }
+html:not([data-koyu]) .tk-top .tk-ref.bad { border-color: #c2473f !important; }
