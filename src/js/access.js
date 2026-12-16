@@ -246,6 +246,8 @@
     chip.classList.toggle('has-ini', !!nm);
     chip.title = (nm || ROLE_NAMES[r]) + ' · hesap ve ayarlar';
   }
+  // sayfa "Ayarlar"ı hesap menüsünden açtırmak isterse (ana sayfa: ayrı ⚙ düğmesi yok, kullanıcı 2026-12-16) SailAccess.settings = () => fn | null
+  const settingsFn = () => { try { return window.SailAccess && SailAccess.settings ? SailAccess.settings() : null; } catch (e) { return null; } };
   function toggleMenu(force) {
     const open = force != null ? force : menu.classList.contains('hidden');
     if (!open) { menu.classList.add('hidden'); chip.classList.remove('on'); return; }
@@ -261,6 +263,7 @@
         <div class="acc-id"><div class="acc-who">${esc(who)}</div>
         <div class="acc-sub"><span class="acc-role" data-role="${r}">${ROLE_NAMES[r]}</span>${acc && acc.email ? `<span class="acc-mail">${esc(acc.email)}</span>` : ''}</div></div></div>
       ${r === 'misafir' ? '<button class="acc-item" data-a="signup">Velora\'ya kaydol / gir <small>tüm bölümler açılır</small></button>' : ''}
+      ${settingsFn() ? '<button class="acc-item" data-a="settings">Ayarlar <small>tekne sınıfı, yardım, çıkış</small></button>' : ''}
       ${can('visits') ? '<a class="acc-item" href="ziyaret.html" data-a="visits">Ziyaret kayıtları</a>' : ''}
       ${r === 'sahip' && window.SailReport ? '<button class="acc-item" data-a="report">Bildirim gönder</button>' : ''}
       ${window.VeloraData ? `<button class="acc-item" data-a="data">Veri kullanımı <small>bugün ${VeloraData.fmt(VeloraData.stats().today)}</small></button>` : ''}
@@ -279,6 +282,7 @@
       else if (a === 'data') window.VeloraData.open();
       else if (a === 'logout') logout();
       else if (a === 'report') window.SailReport.open();
+      else if (a === 'settings') { const f = settingsFn(); if (f) f(); }
     });
     menu.classList.remove('hidden'); chip.classList.add('on');
   }
@@ -334,7 +338,7 @@
     return false;
   }
 
-  window.SailAccess = { FEATURES, role, can, guard, account: () => acc, open: openGate, isOwner: () => role() === 'sahip', OWNER_UID, veloraLogin, veloraFail, ROLE_NAMES, closeMenu: () => menu && toggleMenu(false) };
+  window.SailAccess = { FEATURES, role, can, guard, account: () => acc, open: openGate, isOwner: () => role() === 'sahip', OWNER_UID, veloraLogin, veloraFail, ROLE_NAMES, closeMenu: () => menu && toggleMenu(false), logout, settings: null };
 
   // ---------- açılış ----------
   if (T.newSession) T.log('visit', T.context());

@@ -1804,11 +1804,28 @@
       const gen = !!homeOn;
       $('setGen').hidden = !gen; $('setScn').hidden = gen;
       $('setTitle').textContent = gen ? 'Genel ayarlar' : 'Senaryo ayarları';
+      exitRow(); $('setExit').hidden = $('setExit').hidden || !gen;
     }
     $('settingsDlg').classList.toggle('hidden', !open);
     if (open && window.SailAccess && SailAccess.closeMenu) SailAccess.closeMenu();
   }
   $('btnSettings').onclick = e => { e.stopPropagation(); openSettings(true); };
+  // ana sayfada ayrı ⚙ düğmesi ve geri düğmesi yok (kullanıcı 2026-12-16): Genel ayarlar hesap menüsünden açılır, çıkış Ayarlar'ın içinde
+  if (window.SailAccess) SailAccess.settings = () => homeOn ? () => openSettings(true) : null;
+  function exitRow() {
+    const r = $('setExit'); if (!r) return;
+    const emb = document.documentElement.classList.contains('is-embedded');
+    const signed = window.SailAccess && SailAccess.role() !== 'misafir';
+    r.hidden = !emb && !signed;
+    $('btnExit').querySelector('span').textContent = emb ? "Çıkış" : 'Çıkış yap';
+    $('btnExit').querySelector('small').textContent = emb ? "Velora'ya dön" : 'Hesabından çık';
+  }
+  $('btnExit').onclick = () => {
+    openSettings(false);
+    if (document.documentElement.classList.contains('is-embedded')) {
+      try { window.parent.postMessage({ type: 'velora-sailing', event: 'close' }, '*'); } catch (err) { /* yok */ }
+    } else if (window.SailAccess && SailAccess.logout) SailAccess.logout();
+  };
   $('btnSettingsClose').onclick = () => openSettings(false);
   $('settingsDlg').addEventListener('click', e => { if (e.target === $('settingsDlg')) openSettings(false); });
 

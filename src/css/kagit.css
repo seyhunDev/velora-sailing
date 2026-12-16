@@ -394,3 +394,7 @@ body.scn-user #btnInfo { display: none !important; }
 .scn-cap.out { opacity: 0; }
 .scn-cap.hidden { display: none; }
 @media (max-height: 500px) { .scn-cap { top: 6px; font-size: 13px; padding: 5px 10px; max-width: calc(100% - 120px); } }
+
+/* Ana sayfada geri (Velora'ya dön) ve ayrı ⚙ düğmesi yok (kullanıcı 2026-12-16): Ayarlar hesap menüsünde, Çıkış Ayarlar'ın içinde.
+   Senaryo açılınca (body.home-on kalkar) ⚙ yine görünür: senaryo ayarları. */
+body.home-on #btnSettings, body.home-on .velora-back { display: none !important; }
