@@ -331,3 +331,8 @@ html:not([data-koyu]) .tk-top .tk-prev { border: 1px solid var(--border) !import
 html:not([data-koyu]) .tk-top .tk-save { color: var(--muted); }
 html:not([data-koyu]) .tk-top .tk-save.dirty { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--accent-ink); }
 html:not([data-koyu]) .tk-top .tk-save.dirty:hover { background: #275f50 !important; }
+/* Taktik alt çubuğu: gerçek düğmeler (çerçeveli, açık zemin); eski şeffaf kuralları ezer */
+html:not([data-koyu]) .tk-side .tk-b { background: #fbfaf7 !important; border: 1px solid var(--border) !important; color: var(--text) !important; box-shadow: 0 1px 0 rgba(38,38,42,.04) !important; }
+html:not([data-koyu]) .tk-side .tk-b:hover:not(:disabled) { background: var(--hover) !important; }
+html:not([data-koyu]) .tk-side :is(.tk-b.on, .tk-b[aria-pressed="true"]) { background: var(--accent-soft) !important; border-color: var(--accent) !important; color: var(--accent) !important; }
+html:not([data-koyu]) .tk-side .tk-g-ref .tk-ref { background: #fbfaf7 !important; }

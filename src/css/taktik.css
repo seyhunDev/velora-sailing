@@ -242,7 +242,7 @@ body.taktik { background: var(--bg); }
    Harita çubuğun üstündeki bütün alanı kaplar. Çubuk tek sıra: ekle (Tekne · Şamandıra · Sağanak · Start) · rüzgar (↺ yön ↻ · Zamanla · Bölge) · geri al, yeni, yakınlaştırma.
    Seçili nesnenin ayarları (ve ipucu, bölgeler, hakem) çubuğun hemen üstünde ince bir şerit olarak açılır; harita kıpırdamaz. */
 .taktik { --tkbar: 56px; }
-.taktik #tkSvg { inset: 0 0 calc(var(--tkbar) + var(--sab)) 0; width: auto; height: auto; }
+.taktik #tkSvg { inset: 0 auto auto 0; width: 100%; height: calc(100% - var(--tkbar) - var(--sab)); }   /* yükseklik açık yazılır: "auto" SVG'de viewBox oranına döner, dikeyde alt yarı boş kalıyordu */
 .tk-side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: calc(var(--tkbar) + var(--sab)); display: flex; align-items: center; gap: 6px;
   padding: 0 calc(10px + var(--sar)) var(--sab) calc(10px + var(--sal)); background: var(--bg); border-top: 1px solid var(--border); color: var(--text); }
 .tk-add { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
@@ -370,3 +370,107 @@ body.taktik { background: var(--bg); }
 }
 @media (max-width: 480px) { .tk-top .tk-prev .lbl { display: none !important; } .tk-top .tk-prev { width: 36px; padding: 0; } }
 .tk-side .tk-sel[data-kind="boat"] .tk-sel-p { display: none; }   /* şerit ince kalsın: teknede yardım yazısı yok */
+/* ---------- Ayar şeridi: solda bilgi, sağda düğmeler, ✕ hep sağ üstte (kullanıcı 2026-12-16) ---------- */
+.tk-side .tk-sel { position: relative; top: auto; left: auto; bottom: auto; display: grid; grid-template-columns: minmax(180px, 1fr) auto; align-items: start; gap: 6px 24px; padding-right: 48px; }
+.tk-sel-info { display: grid; gap: 4px; min-width: 0; align-content: start; }
+.tk-side .tk-sel-info .tk-sel-p { max-width: 420px; margin: 0; }
+.tk-side .tk-sel-info .tk-sel-h { order: 0; }
+.tk-sel-ctl { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 14px; min-width: 0; }
+.tk-grp { display: inline-flex; align-items: center; gap: 8px; }
+.tk-side .tk-grp .tk-lbl { margin: 0; }
+.tk-sel-x { position: absolute; top: -2px; right: 0; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 50%; background: var(--bg); color: var(--text2); }
+.tk-sel-x:hover { background: var(--hover); color: var(--text); }
+.tk-sel-x svg { width: 16px; height: 16px; }
+/* dar ekranda bilgi üstte, düğmeler altında sağa yaslı */
+@media (max-width: 600px) {
+  .tk-side .tk-sel { grid-template-columns: minmax(0, 1fr); }
+  .tk-sel-ctl { justify-content: flex-end; }
+  .tk-sel-x { width: 32px; height: 32px; top: -2px; }
+}
+/* şerit satırları alt alta (flex sarma yüksekliği yanlış hesaplayıp alttaki düğmeleri kesiyordu) */
+.tk-side .tk-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 8px; }
+.tk-side .tk-body:not(:has(> :not(.hidden))) { display: none; }
+.tk-sel:not(.hidden) ~ .tk-zl:not(.hidden) { margin-top: -2px; }
+.tk-side .tk-hint:has(+ .tk-sel:not(.hidden)) { display: none; }   /* bir şey seçiliyken genel ipucu gizli */
+@media (max-height: 460px) { .tk-side .tk-sel { grid-template-columns: minmax(120px, auto) 1fr; gap: 4px 12px; } .tk-sel-x { width: 30px; height: 30px; } }
+.tk-side .tk-sel { align-items: center; } .tk-sel-info { align-self: start; padding-top: 4px; }
+/* ---------- Gruplu alt çubuk (kullanıcı 2026-12-16: "düğmeler düğme gibi olsun, kısa bir açıklamanın altında gruplansın", telefon dikey dahil) ----------
+   Her grubun üstünde küçük başlık (Ekle · Rüzgar · Hakem · Düzen), altında çerçeveli, simgeli ve yazılı gerçek düğmeler.
+   Çubuğun yüksekliği içeriğe göre değişir; JS (barH) gerçek yüksekliği --tkbar'a yazar, harita onun üstünde biter. */
+.taktik { --tkbar: 84px; }
+.taktik #tkSvg { height: calc(100% - var(--tkbar)); }
+.tk-side { height: auto; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px; padding: 6px calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal)); }
+.tk-g { display: flex; flex-direction: column; gap: 3px; flex: 0 0 auto; min-width: 0; }
+.tk-cap { font-size: 11px; line-height: 14px; color: var(--muted); padding-left: 2px; white-space: nowrap; }
+.tk-gb { display: flex; align-items: center; gap: 6px; }
+.tk-g-end { margin-left: auto; }
+.tk-g-ref:has(.tk-ref.hidden) { display: none; }
+.tk-b { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex: 0 0 auto;
+  min-width: 62px; height: 54px; padding: 0 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--raised, #fbfaf7);
+  color: var(--text); font: inherit; font-size: 12px; line-height: 1.1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tk-b svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.tk-b:hover:not(:disabled) { background: var(--hover); }
+.tk-b:active:not(:disabled) { transform: translateY(1px); }
+.tk-b:disabled { opacity: .35; cursor: default; }
+.tk-b.on, .tk-b[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.tk-b-sq { min-width: 40px; width: 40px; padding: 0; }
+.tk-b-sq svg { width: 22px; height: 22px; }
+.tk-wv { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 52px; height: 54px; color: var(--accent); }
+.tk-wv .tk-wind-arrow { width: 24px; height: 24px; }
+.tk-wv b { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.tk-side .tk-g-ref .tk-ref { margin: 0; height: 54px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 12.5px; gap: 6px; display: inline-flex; align-items: center; }
+.tk-side .tk-g-ref .tk-ref.bad { border-color: #c2473f; }
+/* iPad dikey / dar masaüstü: yakınlaştırma düğmeleri gizli (iki parmak ve tekerlek çalışır), düğmeler biraz dar */
+@media (max-width: 900px) {
+  .tk-zb { display: none; }
+  .tk-b { min-width: 54px; padding: 0 6px; }
+  .tk-side .tk-g-ref .tk-ref { font-size: 12px; padding: 0 10px; }
+  .tk-side .tk-g-ref .tk-ref b { font-size: 12px; }
+  /* iki sıra: 1. Ekle ··· Düzen, 2. Rüzgar ··· Hakem */
+  .tk-side::before { content: ''; flex: 0 0 100%; height: 0; order: 2; }
+  .tk-g-add { order: 0; } .tk-g-end { order: 1; } .tk-g-wind { order: 3; margin-right: auto; } .tk-g-ref { order: 4; }
+  .tk-side .tk-g-ref .tk-ref { flex-direction: column; justify-content: center; gap: 3px; min-width: 54px; padding: 0 8px; font-size: 11.5px; }
+  .tk-ref .tk-rl { display: none; }
+}
+.tk-ref .tk-rs { display: none; }
+@media (max-width: 900px) { .tk-ref .tk-rs { display: inline; } }
+/* telefon dikey: 1. sıra Ekle + Düzen, 2. sıra Rüzgar + Hakem */
+@media (max-width: 600px) {
+  .tk-side { gap: 6px 10px; padding-left: calc(8px + var(--sal)); padding-right: calc(8px + var(--sar)); }
+  .tk-gb { gap: 4px; }
+  .tk-b { min-width: 0; height: 50px; padding: 0 7px; font-size: 11px; border-radius: 10px; }
+  .tk-b svg { width: 19px; height: 19px; }
+  .tk-b-sq { width: 38px; }
+  .tk-wv { height: 50px; min-width: 46px; }
+  .tk-side .tk-g-ref .tk-ref { height: 50px; font-size: 11px; }
+}
+/* yatay telefon: başlıklar yerine ince ayraç, düğmeler alçak (harita büyük kalsın) */
+@media (max-height: 460px) and (orientation: landscape) {
+  .tk-side { gap: 0 10px; padding-top: 5px; padding-bottom: calc(5px + var(--sab)); align-items: center; }
+  .tk-cap { display: none; }
+  .tk-g + .tk-g { border-left: 1px solid var(--border); padding-left: 10px; }
+  .tk-g-end { border-left: 0 !important; }
+  .tk-b { height: 42px; min-width: 0; padding: 0 7px; gap: 2px; font-size: 10.5px; border-radius: 10px; }
+  .tk-b svg { width: 17px; height: 17px; }
+  .tk-b-sq { width: 34px; }
+  .tk-wv { height: 42px; min-width: 42px; gap: 0; }
+  .tk-wv .tk-wind-arrow { width: 20px; height: 20px; }
+  .tk-wv b { font-size: 12px; }
+  .tk-side .tk-g-ref .tk-ref { height: 42px; font-size: 11.5px; }
+}
+.taktik .tk-toast { bottom: calc(var(--tkbar) + 12px); }
+/* üst çubuk telefonda: ad okunur kalsın, Kaydet yalnız simge */
+@media (max-width: 480px) {
+  .tk-top .tk-save .lbl { display: none !important; }
+  .tk-top .tk-save { width: 36px; padding: 0; justify-content: center; }
+  .tk-top .tool-group { gap: 4px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .tk-side::before { content: none; }   /* yatay telefonda tek sıra */
+  .tk-g-wind { margin-right: 0; }
+  .tk-g-add, .tk-g-wind, .tk-g-ref, .tk-g-end { order: 0; }
+  .tk-side .tk-g-ref .tk-ref { height: 42px; min-width: 46px; padding: 0 6px; font-size: 10.5px; gap: 2px; }
+}
+@media (max-width: 600px) { .tk-side .tk-colors { flex-wrap: wrap; justify-content: flex-start; } }
+.tk-b:focus:not(:focus-visible) { outline: none; }
