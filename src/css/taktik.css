@@ -560,3 +560,7 @@ body.taktik .ver-badge { right: auto; left: calc(8px + var(--sal)); bottom: calc
 @media (max-width: 480px) { .tk-tpl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .tk-tpl-b small { font-size: 11.5px; } }
 /* Velora içinde sağdaki "Velora'ya dön" oku taktik sayfasında yok (kullanıcı 2026-12-16: iki geri oku kafa karıştırıyor); soldaki geri ana sayfaya, oradan Velora'ya dönülür */
 body.taktik #btnVelora { display: none !important; }
+/* Üst çubuk (kullanıcı 2026-12-16): solda bilgi (taktiğin adı), en sağda ✕ Kapat; değişiklik varsa "kaydedilsin mi?" sorulur */
+.tk-top .tk-close { order: 99; margin-left: 4px; }
+.tk-top .tk-title { margin-left: 6px; }
+@media (max-width: 480px) { body.taktik #btnAccount { display: none; } }   /* telefonda taktiğin adına yer kalsın; hesap ana sayfada */

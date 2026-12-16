@@ -96,7 +96,7 @@
   // kaydedilmemiş değişiklik varken başka yere geçmeden önce sor: Kaydet / Kaydetme / Vazgeç
   function guard(next) {
     if (!dirty()) { next(); return; }
-    openDlg('Kaydedilmemiş değişiklik', `<p class="tk-p">Bu taktikte kaydetmediğin değişiklikler var.</p>
+    openDlg('Kaydedilsin mi?', `<p class="tk-p">Bu taktikte kaydetmediğin değişiklikler var. Kaydedelim mi?</p>
       <div class="tk-dlg-a tk-dlg-a2"><button class="tb" data-g="no">Kaydetme</button><button class="tb primary" data-g="yes">Kaydet</button></div>`, b => {
       b.onclick = e => {
         const g = e.target.closest('[data-g]'); if (!g) return;
