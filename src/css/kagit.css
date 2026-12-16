@@ -145,6 +145,30 @@ html:not([data-koyu]) .home .home-top { border-bottom: 1px solid var(--border) !
 }
 /* geniş ekranda sağ sütun yapışkan değil: kutular uzun, alttakiler ekranın dışında kalıyordu */
 @media (min-width: 1000px) { .nx-acts { position: static !important; } .nx:not(.hidden) { grid-template-columns: minmax(0, 1fr) 380px !important; } }
+/* buton hissi (kullanıcı 2026-12-16): açık dolgu + altta kalın kenar (basılabilir taş gibi), basınca içeri iner. Gölge yok. */
+.nx-acts .nx-make, .nx-acts .ck-act { background: #fbfaf7 !important; border-bottom-width: 4px !important; border-bottom-color: #d6d2c6 !important;
+  transition: transform .08s, border-color .15s, background .15s; -webkit-tap-highlight-color: transparent; }
+.nx-acts .ck-act:hover { border-color: var(--accent) !important; border-bottom-color: #1f5546 !important; background: #fff !important; }
+.nx-acts .ck-act:active { transform: translateY(3px) !important; border-bottom-width: 1px !important; margin-bottom: 3px; background: var(--accent-soft) !important; }
+.nx-acts .ck-act .ck-ic { width: 52px !important; height: 52px !important; border-radius: 14px !important; background: var(--accent-soft) !important; display: grid; place-items: center; }
+.nx-acts .ck-act .ck-ic svg { width: 30px !important; height: 30px !important; }
+/* Taktik oluştur: kutunun kendisi değil, içindeki iki düğme gider (Yeni taktik · Taktiklerim) */
+.nx-acts .nx-make { cursor: default; }
+.nx-acts .nx-make:hover, .nx-acts .nx-make:active { background: #fbfaf7 !important; border-color: var(--border) !important; border-bottom-color: #d6d2c6 !important; transform: none !important; margin-bottom: 0; }
+.nx-acts .nx-make::after { display: none !important; }
+.nx-acts .nx-make::before { display: none !important; }
+.nx-acts .nx-make .ck-ic { width: 52px !important; height: 52px !important; border-radius: 14px !important; background: var(--accent-soft) !important; display: grid; place-items: center; flex: none; }
+.nx-acts .nx-make .ck-ic svg { width: 30px !important; height: 30px !important; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.nx-make-btns { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; }
+.nx-mk-b { flex: 1 1 150px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: 12px;
+  font: inherit; font-size: 16px; text-decoration: none; cursor: pointer; color: var(--accent); background: #fff;
+  border: 1px solid var(--accent); border-bottom-width: 3px; transition: transform .08s, background .15s; }
+.nx-mk-b.on { background: var(--accent); color: var(--accent-ink); border-color: #1f5546; }
+.nx-mk-b:hover { background: var(--accent-soft); } .nx-mk-b.on:hover { background: #275f50; }
+.nx-mk-b:active { transform: translateY(2px); border-bottom-width: 1px; margin-bottom: 2px; }
+.nx-mk-b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.nx-mk-n:not(:empty) { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: inline-grid; place-items: center; font-size: 13px; background: var(--accent-soft); }
+.nx-mk-b.on .nx-mk-n { background: rgba(255,255,255,.2); }
 /* satırlar: yatay kaydırma yerine düz liste (en çok 6, gerisi "Tümü") */
 .nx-row { margin-top: 0 !important; }
 .nx-rh { margin: 0 !important; padding: 26px 0 10px; border-bottom: 1px solid var(--border); }

@@ -1064,6 +1064,8 @@
       };
     });
   };
+  // ana sayfadaki Taktiklerim düğmesi (henüz taktik yoksa) ?liste=1 ile gelir: liste penceresi açık başlar
+  if (qs.get('liste')) { history.replaceState(null, '', location.pathname); setTimeout(() => $('tkMine').onclick(), 0); }
 
   // ---------- Kodla açma (bulut) ----------
   const CODE_ERR = { 'bad-code': 'Kod 6 harf ya da rakam olmalı.', 'not-found': 'Bu kodla bir taktik yok.', 'is-race': 'Bu bir yarış kodu. Ana sayfada Yarışlar’dan aç.', limit: 'Taktik sınırına ulaştın. Yenisini açmak için Taktiklerim’den birini sil.' };
