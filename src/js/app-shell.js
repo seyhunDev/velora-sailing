@@ -209,10 +209,11 @@
     const finish = () => { if (finished) return; finished = true; doneFns.splice(0).forEach(f => { try { f(); } catch (e) { /* yok */ } }); };
     const api = { need: p => p, sound: u => Promise.resolve(u), progress: () => 1, hide: () => {}, done: f => { if (finished) f(); else doneFns.push(f); } };
     window.VeloraBoot = api;
-    if (H.classList.contains('no-boot')) { addEventListener('DOMContentLoaded', finish); return; }
+    const tellParent = () => { try { window.parent.postMessage({ type: 'velora-sailing', event: 'boot' }, '*'); } catch (e) { /* yok */ } };
+    if (H.classList.contains('no-boot')) { addEventListener('DOMContentLoaded', finish); if (embedded) addEventListener('DOMContentLoaded', tellParent); return; }
     let first = true;
     try { first = !sessionStorage.getItem('velora.boot'); sessionStorage.setItem('velora.boot', '1'); } catch (e) { /* gizli sekme */ }
-    const t0 = performance.now(), MIN = first ? 1300 : 0, MAX = 8000;
+    const t0 = performance.now(), MIN = first ? (embedded ? 700 : 1300) : 0, MAX = 8000;
     // ilerleme: beklenen işlerin kaçı bitti (Velora English prepareEn ile aynı: n / hepsi)
     let all = 0, n = 0, forced = false;
     const need = p => {
@@ -247,7 +248,7 @@ html{background:#f4f3ef}
 .vb-wave i{display:block;width:2px;height:18%;border-radius:1px;background:#e3e0d8;transition:background-color .2s}
 .vb-pct{margin:0;min-height:1.2em;font:300 .8rem/1.2 Inter,system-ui,sans-serif;color:#8a877e;font-variant-numeric:tabular-nums}
 .vb-up{opacity:0;animation:vbup .5s forwards}
-.vboot.warm .vb-ring,.vboot.warm .vb-disc,.vboot.warm .vb-up{animation-duration:.01s;animation-delay:0s}
+.vboot.warm .vb-ring,.vboot.warm .vb-disc,.vboot.warm .vb-up,.vboot.devam .vb-ring,.vboot.devam .vb-disc,.vboot.devam .vb-up{animation-duration:.01s;animation-delay:0s!important}
 @keyframes vbdraw{to{stroke-dashoffset:0}}
 @keyframes vbpop{to{opacity:1;transform:scale(1)}}
 @keyframes vbup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -255,7 +256,11 @@ html{background:#f4f3ef}
 @media (prefers-reduced-motion:reduce){.vb-ring,.vb-disc,.vb-up{animation-duration:.01s;animation-delay:0s!important}}`;
     const N = 28, SHAPE = Array.from({ length: N }, (_, i) => 0.35 + 0.65 * Math.abs(Math.sin(i * 1.9) * Math.cos(i * 0.7)));
     const d = document.createElement('div');
-    d.className = 'vboot' + (first ? '' : ' warm');
+    // Velora uygulamasının içinde (/sailing çerçevesi) aynı açılış ekranını Velora zaten çizdi (logo, yazı, boş dalga):
+    // burada çizim baştan oynamaz, ekran olduğu gibi devam eder; ilk boyamadan sonra Velora'ya "boot" denir, çerçeve o an görünür
+    // (kullanıcı 2026-12-16: "önce uzun bir beyaz ekran… o geçişi iyi yapalım").
+    const devam = embedded && first;
+    d.className = 'vboot' + (devam ? ' devam' : first ? '' : ' warm');
     d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Velora Sailing hazırlanıyor');
     d.innerHTML = `<div class="vb-mark">
       <svg class="vb-logo" viewBox="18 20 64 64" aria-hidden="true">
@@ -302,6 +307,7 @@ html{background:#f4f3ef}
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
+    if (embedded) requestAnimationFrame(() => setTimeout(tellParent, 0));
     Object.assign(api, { need, sound, progress, hide: () => { forced = true; } });
     // geri tuşuyla önbellekten dönülünce (bfcache) açılış ekranı kalmasın
     addEventListener('pageshow', e => { if (e.persisted) { d.remove(); finish(); } });

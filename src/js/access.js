@@ -198,7 +198,9 @@
   }
   // Velora hesabıyla giriş (js/velora-auth.js çağırır): rol Velora'dan gelir, hesap bu cihazda da saklanır
   let veloraMsg = '';
+  let signDone = () => {};   // Velora anahtarıyla giriş bitti: açılış ekranı bunu bekler
   function veloraLogin(u, how) {
+    signDone();
     applyConsent();
     const prev = acc || {};
     const role = isOwnerAcc({ via: 'velora', uid: u.uid, email: u.email }) ? 'sahip' : 'kayitli';
@@ -209,6 +211,7 @@
     if (!same) toast(`Velora hesabınla girdin${u.name ? ': ' + u.name.split(' ')[0] : ''}.`);
   }
   function veloraFail(msg) {
+    signDone();
     veloraWait = false;
     T.log('velora', { ok: false, how: 'anahtar' });
     if (acc) { toast(msg); return; }
@@ -340,6 +343,9 @@
   if (window.__veloraToken) {
     // Velora'dan anahtarla gelindi: giriş ekranı gösterilmeden velora-auth.js oturumu açar; 12 sn'de olmazsa ekran açılır
     veloraWait = true;
+    // ilk girişte açılış ekranı oturum açılana kadar kalır (en çok 7 sn); boş ana sayfa / kilitli kartlar görünmez
+    // (kullanıcı 2026-12-16: Velora'dan gelince önce uzun beyaz ekran). Bu cihazda zaten girilmişse beklenmez.
+    if (!signedIn() && window.VeloraBoot) VeloraBoot.need(new Promise(ok => { signDone = ok; setTimeout(ok, 7000); }));
     setTimeout(() => { if (veloraWait && !signedIn()) openGate('home'); veloraWait = false; }, 12000);
   } else if (!signedIn() && !document.documentElement.classList.contains('tek')) openGate('home');   // paylaşılan senaryo: girişsiz izlenir
   askConsent();
