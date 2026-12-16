@@ -411,12 +411,17 @@
   // bölgesel rüzgar çizimi (Taktik oluştur düzenleyici + oynatıcı ortak): kâğıt zeminle örtülü alan (genel oklar içinde görünmez),
   // kesikli yeşil kenar, bölgenin rüzgar yönünde koyu kısa oklar, üstte yön (ve hız). o: { on, ui, label }
   let zoneClipN = 0;
+  // Dalga tepesi (canlı sahne su çizgileri): rüzgara dik, iki tümsekli ince eğri; px: rüzgara dik, d: rüzgaraltı birim yön
+  function waveCrest(cx, cy, px, d) {
+    const f = v => v.toFixed(1), P = (k, a) => `${f(cx + px.x * k + d.x * a)} ${f(cy + px.y * k + d.y * a)}`;
+    return `M${P(-18, 0)}Q${P(-13.5, -3.5)} ${P(-9, 0)}T${P(0, 0)}T${P(9, 0)}T${P(18, 0)}`;
+  }
   function drawZone(el, g, z, o) {
     o = o || {}; const C = '#2f6f5e', u = Math.min(o.ui || 1, 1.6);
     const shape = attrs => z.sh === 'r'
       ? el('rect', { x: z.x - z.w / 2, y: z.y - z.h / 2, width: z.w, height: z.h, rx: 10, ...attrs }, g)
       : el('circle', { cx: z.x, cy: z.y, r: z.r, ...attrs }, g);
-    shape({ fill: 'rgba(244,243,239,.86)', 'data-keep': 1 });
+    shape({ fill: o.bg || 'rgba(244,243,239,.86)', 'data-keep': 1 });   // o.bg: mavi denizde (taktik) daha saydam
     shape({ fill: 'rgba(47,111,94,.07)', stroke: C, 'stroke-width': (o.on ? 2.4 : 1.5) * u, 'stroke-dasharray': '8 6', 'data-keep': 1 });
     const d = fwd(z.d + 180), px = fwd(z.d + 90), len = 24, hd = 6, rx = z.sh === 'r' ? z.w / 2 : z.r, ry = z.sh === 'r' ? z.h / 2 : z.r;
     const arrow = (ax, ay) => { const tx = ax + d.x * len / 2, ty = ay + d.y * len / 2;
@@ -651,6 +656,6 @@
     DEG, norm180, norm360, lerp, lerpAngle, fwd,
     windAt, windHere, zoneWeight, ZONE_EDGE, tackHeading, runHeading, buildTrack, sampleTrack, sailState, speedFor, obstaclesOf, orientObstacle, obstacleNear, obstacleGap, hullObstacleGap, avoidDir, steerAround,
     CLOSE_HAULED, RUN, BOAT_CLASSES, upwindKn, accelTau, scenarioTau, RACE_TAU,
-    GUST, gustAt, gustK, drawGust, drawZone, BOAT_LEN_PX, BOAT_MODELS, boatModel, hullOf, boatOutline, CB_HULL
+    GUST, gustAt, gustK, drawGust, drawZone, waveCrest, BOAT_LEN_PX, BOAT_MODELS, boatModel, hullOf, boatOutline, CB_HULL
   };
 })(typeof window !== 'undefined' ? window : globalThis);

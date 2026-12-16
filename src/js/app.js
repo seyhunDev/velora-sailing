@@ -205,8 +205,10 @@
   // ---------- Senaryo yükleme ----------
   function loadScenario(scn) {
     if (dene) deneExit(); deneOffer(false);
+    const wasUser = document.body.classList.contains('scn-user');
     state.scn = scn; state.t = 0; state.playing = false; state.stepIdx = 0; uz = 1;
     document.body.classList.toggle('scn-user', !!scn.user);
+    if (wasUser && !scn.user && !state.infoOpen) setInfoOpen(true);   // taktikten derse geçince bilgi kartı geri
     state.watchNew = true;                                          // izleme sayacı yeniden (watchTick)
     quizReset(); quizHide();
     state.boats = paperColors(scn.boats.map(b => ({ ...b })));
@@ -242,6 +244,8 @@
     buildLegend(); buildTimeline(); buildSideOptions(); drawCourse(); updatePlayButton();
     if (window.SailRigView) { SailRigView.show(scn.rig); document.body.classList.toggle('has-rig', !!scn.rig); }
     narrStop(); updateNarrButton();
+    // kendi taktiğin: bilgi kartı yok, adımlar sahnede kısa yazı (kullanıcı 2026-12-16 "bilgi ekranı gereksiz")
+    capHide(); if (scn.user && state.infoOpen) setInfoOpen(false);
     showStep(0, false); render();
     if (window.SailTrack) SailTrack.log('scenario', { id: scn.id, title: scn.title, category: scn.category });
   }
@@ -302,8 +306,19 @@
     $('stepTitle').textContent = s.title; glText($('stepText'), s.text);
     $('btnPrev').disabled = i === 0; $('btnNext').disabled = i === steps.length - 1;
     if (flash && changed) { const c = $('infoCard'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+    if (state.scn.user && flash && changed && i > 0) capShow(s);
   }
+  // Taktik notu sahnede: üstte ortada ince yazı, okuma süresi kadar (en az 4, en çok 9 sn) kalır, sonra söner
+  let capTimer = 0;
+  function capShow(s) {
+    const c = $('scnCap'); if (!c) return;
+    $('scnCapT').textContent = s.title && s.title !== 'Not' ? s.title : ''; $('scnCapX').textContent = s.text || '';
+    c.classList.remove('hidden', 'out'); clearTimeout(capTimer);
+    capTimer = setTimeout(() => { c.classList.add('out'); capTimer = setTimeout(() => c.classList.add('hidden'), 500); }, Math.max(4000, Math.min(9000, (s.text || '').length * 60)));
+  }
+  function capHide() { clearTimeout(capTimer); const c = $('scnCap'); if (c) c.classList.add('hidden'); }
   function setInfoOpen(open) {
+    if (open && state.scn && state.scn.user) open = false;            // taktikte bilgi kartı yok (kullanıcı 2026-12-16)
     state.infoOpen = open; $('infoCard').classList.toggle('hidden', !open); $('btnInfo').classList.toggle('on', open);
     // kart açılıp kapanınca (ve telefonda daraltılınca) görünür alan değişir
     requestAnimationFrame(() => {
@@ -496,9 +511,11 @@
       const lat = -R + i * WLAT + (j % 2) * WLAT / 2 + ((i * 37 + (j % 2) * 11) % 5 - 2) * 6, along = -R + j * WROW + sh;
       const cx = 500 + ox + px.x * lat + d.x * along, cy = 340 + oy + px.y * lat + d.y * along;
       if (cx < vb.x - mg || cx > vb.x + vb.w + mg || cy < vb.y - mg || cy > vb.y + vb.h + mg) continue;
-      dd += `M${f(cx - px.x * 12)} ${f(cy - px.y * 12)}Q${f(cx - px.x * 6 - d.x * 3)} ${f(cy - px.y * 6 - d.y * 3)} ${f(cx)} ${f(cy)}T${f(cx + px.x * 12)} ${f(cy + px.y * 12)}`;
+      dd += E.waveCrest(cx, cy, px, d);
     }
-    if (dd) el('path', { d: dd, fill: 'none', stroke: '#26262a', 'stroke-opacity': 0.07, 'stroke-width': 1.1 * (state.ls || 1), 'stroke-linecap': 'round', 'data-keep': 1, 'pointer-events': 'none' }, g);
+    // kendi taktiğin mavi denizde (beyaz dalga tepeleri), hazır dersler kâğıtta (soluk koyu çizgi)
+    const blue = !!state.scn.user;
+    if (dd) el('path', { d: dd, fill: 'none', stroke: blue ? '#ffffff' : '#26262a', 'stroke-opacity': blue ? 0.75 : 0.07, 'stroke-width': (blue ? 1.5 : 1.1) * (state.ls || 1), 'stroke-linecap': 'round', 'data-keep': 1, 'pointer-events': 'none' }, g);
   }
   function drawWind(w) {
     const g = $('windLayer'); g.innerHTML = '';
@@ -526,7 +543,7 @@
     const g = $('overlayLayer'); g.innerHTML = '';
     const scn = state.scn; state.rungNotes = [];
     // rüzgar bölgeleri (Taktik oluştur, 2026-12-13): içinde rüzgar başka yönden (ve hızda) eser
-    for (const z of scn.zones || []) E.drawZone(el, el('g', { 'pointer-events': 'none' }, g), z, { ui: state.ls || 1, flow: true, off: LIVE_RM.matches ? 0 : state.t * 12, label: `${Math.round(E.norm360(z.d))}°${z.kn ? ` · ${z.kn} kn` : ''}` });
+    for (const z of scn.zones || []) E.drawZone(el, el('g', { 'pointer-events': 'none' }, g), z, { ui: state.ls || 1, flow: true, off: LIVE_RM.matches ? 0 : state.t * 12, ...(scn.user ? { bg: 'rgba(255,255,255,.4)' } : {}), label: `${Math.round(E.norm360(z.d))}°${z.kn ? ` · ${z.kn} kn` : ''}` });
     // sağanak alanları (Taktik oluştur): rüzgarla rüzgaraltına kayar, içindeki tekne hızlanır
     for (const gu of scn.gusts || []) {
       if ((gu.from != null && state.t < gu.from) || (gu.to != null && state.t > gu.to)) continue;
@@ -1218,7 +1235,7 @@
   if (window.SailShow) SailShow.watch(o => { state.show = o; syncShow(); if (state.scn) { buildLegend(); render(); } });   // Taktik oluştur'da değişince ön izleme de değişsin
   $('chkZoom').onchange = e => { state.zoom = e.target.checked; camCur = null; updateView(true); render({ snap: true }); };
   // tam ekran: js/fullscreen.js (üst çubuk düğmesi, ilk giriş sorusu)
-  $('btnInfo').onclick = () => setInfoOpen(!state.infoOpen);
+  $('btnInfo').onclick = () => { if (!(state.scn && state.scn.user)) setInfoOpen(!state.infoOpen); };
   $('btnDene').onclick = () => { if (dene) return; state.playing = false; narrStop(); updatePlayButton(); deneOffer(true); };
   $('btnInfoClose').onclick = () => setInfoOpen(false);
   // Kart normalde animasyonu izler. Önceki/Sonraki ile gezince izleme durur ve "Bu ana git" belirir;
@@ -1245,7 +1262,7 @@
     else if (e.shiftKey && e.code === 'ArrowLeft') goScn(-1);
     else if (e.code === 'ArrowRight') browse(state.stepIdx + 1);
     else if (e.code === 'ArrowLeft') browse(state.stepIdx - 1);
-    else if (e.key === 'i' || e.key === 'ı') setInfoOpen(!state.infoOpen);
+    else if ((e.key === 'i' || e.key === 'ı') && !(state.scn && state.scn.user)) setInfoOpen(!state.infoOpen);
   });
   document.addEventListener('click', e => {
     if (phoneMq.matches && !e.target.closest('#addMenu') && !e.target.closest('#btnAddMenu')) $('addMenu').classList.add('hidden');

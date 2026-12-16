@@ -382,3 +382,17 @@ html:not([data-koyu]) .tk-wc .tk-b.on { background: var(--accent-soft) !importan
 .tk-set .pop-title { font-size: 12.5px; color: var(--muted); padding: 12px 2px 6px; border-bottom: 1px solid var(--border); }
 .tk-set .row-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 2px; border-bottom: 1px solid var(--border); }
 .tk-set .row-sw .sw-lbl { font-size: 15px; display: inline; }
+
+/* Taktik denizi (kullanıcı 2026-12-16): Taktik oluştur ve taktik oynatırken deniz yumuşak, göz yormayan mavi; dalga tepeleri beyaz ince çizgi
+   (taktik.js / app.js drawSea). Hazır dersler kâğıtta kalır. Taktikte bilgi kartı yok: adımlar sahnenin üstünde kısa yazı (#scnCap). */
+html:not([data-koyu]) body.scn-user .stage,
+html:not([data-koyu]) body.taktik .stage { background: linear-gradient(180deg, #d8ebf3 0%, #c9e2ee 100%); }
+body.scn-user #btnInfo { display: none !important; }
+.scn-cap { position: absolute; z-index: 6; top: 12px; left: 50%; transform: translateX(-50%); max-width: min(560px, calc(100% - 140px));
+  background: rgba(244, 243, 239, .94); border: 1px solid var(--line, #e3e0d8); border-radius: 12px; padding: 8px 14px;
+  font-size: 15px; line-height: 1.4; color: #26262a; font-weight: 400; pointer-events: none; transition: opacity .45s ease; text-align: center; }
+.scn-cap b { font-weight: 500; margin-right: 6px; }
+.scn-cap b:empty { display: none; }
+.scn-cap.out { opacity: 0; }
+.scn-cap.hidden { display: none; }
+@media (max-height: 500px) { .scn-cap { top: 6px; font-size: 13px; padding: 5px 10px; max-width: calc(100% - 120px); } }

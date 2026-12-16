@@ -233,7 +233,7 @@
     $('tkShiftL').textContent = sh.length === 1 ? `${sh[0].t}. sn ${sh[0].d > 0 ? '↻' : '↺'}${Math.abs(sh[0].d)}°` : sh.length ? `${sh.length} değişim` : 'Zamanla';
     $('tkShift').classList.toggle('on', !!sh.length);
   }
-  // Su (kullanıcı 2026-12-16 "canlı sahne"): çok soluk, rüzgaraltına yavaş kayan ince dalga çizgileri (kâğıt yazı rengi, %7).
+  // Su (kullanıcı 2026-12-16 "canlı sahne"): yumuşak mavi deniz (taktik.css / kagit.css) üstünde rüzgaraltına yavaş kayan beyaz dalga tepeleri.
   // Izgara rüzgar yönüne göre; 2·WROW kayınca kendisiyle çakışır (kesintisiz döngü). Tek path, yalnız sarmalayıcının transform'u değişir.
   const WLAT = 120, WROW = 90;
   function drawSea(vis, w) {
@@ -247,11 +247,11 @@
       const lat = -R + i * WLAT + (j % 2) * WLAT / 2 + ((i * 37 + (j % 2) * 11) % 5 - 2) * 6, along = -R + j * WROW;
       const cx = 500 + ox + px.x * lat + d.x * along, cy = 340 + oy + px.y * lat + d.y * along;
       if (cx < vis.x - mg || cx > vis.x + vis.w + mg || cy < vis.y - mg || cy > vis.y + vis.h + mg) continue;
-      const a = { x: cx - px.x * 12, y: cy - px.y * 12 }, c1 = { x: cx - px.x * 6 - d.x * 3, y: cy - px.y * 6 - d.y * 3 };
-      dd += `M${f(a.x)} ${f(a.y)}Q${f(c1.x)} ${f(c1.y)} ${f(cx)} ${f(cy)}T${f(cx + px.x * 12)} ${f(cy + px.y * 12)}`;
+      dd += E.waveCrest(cx, cy, px, d);
     }
     const fg = el('g', {}, g); live.water = { g: fg, d, per: 2 * WROW, sp: LIVE.water };
-    el('path', { d: dd, fill: 'none', stroke: '#26262a', 'stroke-opacity': 0.07, 'stroke-width': 1.1 * ui, 'stroke-linecap': 'round', 'data-keep': 1 }, fg);
+    // mavi deniz (kullanıcı 2026-12-16): dalga tepeleri beyaz, göz yormayan
+    el('path', { d: dd, fill: 'none', stroke: '#ffffff', 'stroke-opacity': 0.75, 'stroke-width': 1.5 * ui, 'stroke-linecap': 'round', 'data-keep': 1 }, fg);
     liveMove(live.water);
   }
   // ---------- Bölgesel rüzgar (kullanıcı 2026-12-13) ----------
@@ -262,7 +262,7 @@
     (doc.zones || []).forEach((z, i) => {
       const on = sel && sel.kind === 'zone' && sel.i === i;
       const gg = el('g', { 'data-k': 'zone', 'data-i': i, class: on ? 'tk-drag' : '' }, g);
-      const zg = E.drawZone(el, gg, z, { on, ui, label: zoneLbl(z), flow: true });
+      const zg = E.drawZone(el, gg, z, { on, ui, label: zoneLbl(z), flow: true, bg: 'rgba(255,255,255,.4)' });
       if (zg.zflow) { const o = { g: zg.zflow.g, d: zg.zflow.d, per: zg.zflow.per, sp: LIVE.zone }; live.zones.push(o); liveMove(o); }
       if (on) {   // boyut tutamağı: dairede sağ kenar, dikdörtgende sağ alt köşe
         const hx = z.sh === 'r' ? z.x + z.w / 2 : z.x + z.r, hy = z.sh === 'r' ? z.y + z.h / 2 : z.y;
