@@ -104,6 +104,8 @@ async function start() {
     return (await au.signInAnonymously(auth)).user.uid;
   };
   window.VeloraAuth.ready = () => auth.authStateReady();
+  // Velora sunucusuna istek (ör. Taktik oluştur → Yapay zekaya anlat): oturumun kimlik belirteci; anonim ya da girişsizse null
+  window.VeloraAuth.idToken = async () => (auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.getIdToken() : null);
   // Yalnız sahip (kural): son `max` belgeyi okuyup olaylara açar; her olaya belgenin adı ve Velora uid'i eklenir
   window.VeloraAuth.listEvents = async (max = 400) => {
     const snap = await fs.getDocs(fs.query(fs.collection(db, 'sailingEvents'), fs.orderBy('at', 'desc'), fs.limit(max)));

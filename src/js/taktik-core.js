@@ -671,7 +671,54 @@
     },
   };
 
-  const api = { CLASSES, CLASS_NAMES, clsOf, prefCls, watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
+  // ---------- Yapay zekaya anlat (kullanıcı 2026-12-16) ----------
+  // Velora sunucusu (sesliasistan /api/sailing-taktik, Gemini) anlatımdan plan döner. Rota adımı ya bacak { m, s, len }
+  // (seyir + kontra + mesafe; burada o yerin rüzgarına göre noktaya çevrilir) ya da nokta { x, y (, m, s) }; stop → noktada durma.
+  // base verilirse (mevcut taktiği değiştirme) id, sınıf ve yayın bilgisi korunur.
+  const AI_URL = 'https://sesliasistan.netlify.app/api/sailing-taktik';
+  function fromPlan(p, base) {
+    const d = Object.assign(base ? { ...base } : blank(), {
+      title: p.title || (base && base.title) || '', text: p.text || '', wind: +p.wind || 0, kn: +p.kn || 8, quiz: !!p.quiz,
+      marks: p.marks || [], line: p.line || null, notes: p.notes || [], zones: p.zones || [], shifts: p.shifts || [], gusts: []
+    });
+    d.zones = d.zones.map(cleanZone);
+    d.boats = (p.boats || []).slice(0, HARD.boats).map((b, i) => {
+      let cur = { x: +b.x, y: +b.y };
+      const route = (b.route || []).map(s => {
+        let q;
+        if (SAILS[s.m] && +s.len > 0) {
+          const f = E.fwd(sailHeading(windPt(d, cur), s.m, s.s < 0 ? -1 : 1));
+          q = { x: Math.round(cur.x + f.x * s.len), y: Math.round(cur.y + f.y * s.len), m: s.m, s: s.s < 0 ? -1 : 1 };
+        } else if (isFinite(+s.x) && isFinite(+s.y)) q = SAILS[s.m] ? { x: +s.x, y: +s.y, m: s.m, s: s.s < 0 ? -1 : 1 } : { x: +s.x, y: +s.y };
+        else return null;
+        if (+s.stop > 0) q.st = { d: +s.stop, k: 'auto' };
+        return (cur = q);
+      }).filter(Boolean);
+      return { id: LETTERS[i], name: String(b.name || LETTERS[i]).slice(0, 20), color: COLORS[i], x: b.x, y: b.y, role: b.role || '', ...(b.ignore ? { ignore: true } : {}), route };
+    });
+    const c = clean(d);
+    if (base) { c.id = base.id; if (base.pub) c.pub = true; if (base.showName) c.showName = true; c.src = base.src; c.by = base.by; }
+    return c;
+  }
+  // text: kullanıcının anlatımı; current: değiştirilecek taktik (yoksa yeni). Döner: { doc, say } ya da hata fırlatır (mesajı Türkçe).
+  async function aiBuild(text, current) {
+    const VA = global.VeloraAuth;
+    let tok = null;
+    try { if (VA && VA.ready) await VA.ready(); tok = VA && VA.idToken ? await VA.idToken() : null; } catch (e) { tok = null; }
+    if (!tok) throw new Error('Yapay zeka için Velora hesabınla giriş yapmış olmalısın.');
+    let res;
+    try {
+      res = await fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok },
+        body: JSON.stringify({ text, current: current ? clean(current) : null, maxBoats: lim('boats') }) });
+    } catch (e) { throw new Error('Bağlantı kurulamadı. İnternetini kontrol et.'); }
+    let j = {}; try { j = await res.json(); } catch (e) { /* boş */ }
+    if (!res.ok) throw new Error(j.error || 'Yapay zeka cevap veremedi, tekrar dene.');
+    const p = j.plan || {};
+    if (!p.boats || !p.boats.length) return { doc: null, say: p.say || 'Anlatımdan bir sahne çıkaramadım. Biraz daha ayrıntı yazar mısın?' };
+    return { doc: fromPlan(p, current), say: p.say || '' };
+  }
+
+  const api = { CLASSES, CLASS_NAMES, clsOf, prefCls, watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, fromPlan, aiBuild, AI_URL, isOwner, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
   // ekleme düğmeleri bu değerlere bakar: role göre (sahip için HARD)
   for (const [k, f] of Object.entries({ MAX_BOATS: 'boats', MAX_MARKS: 'marks', MAX_PTS: 'pts', MAX_NOTES: 'notes', MAX_GUSTS: 'gusts', MAX_ZONES: 'zones', MAX_TACTICS: 'tactics' }))
     Object.defineProperty(api, k, { get: () => lim(f), enumerable: true });

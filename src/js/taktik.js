@@ -770,16 +770,66 @@
     const draft = startup && doc.boats.length ? doc : null;
     openDlg('Yeni taktik', `<p class="tk-p">Nasıl başlayalım? Hazır bir sahne seç ya da boş başla. Sonra her şeyi değiştirebilirsin.</p>
       <div class="tk-tpl">${draft ? `<button class="tk-tpl-b tk-tpl-cont" data-tpl="_devam">${tplThumb(draft)}<b>Kaldığın yerden devam</b><small>${esc(draft.title || 'Adsız taktik')} · ${draft.boats.length} tekne</small></button>` : ''}
+        ${aiOn() ? `<button class="tk-tpl-b tk-tpl-ai" data-tpl="_yz"><span class="tk-ai-art"><svg><use href="#i-spark"/></svg></span><b>Yapay zekaya anlat</b><small>Durumu yaz, sahneyi o kursun. Sonra istediğin gibi değiştir.</small></button>` : ''}
         ${T.TEMPLATES.map(t => `<button class="tk-tpl-b" data-tpl="${t.id}">${tplThumb(T.fromTemplate(t.id))}<b>${esc(t.label)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>`, b => {
       b.onclick = e => {
         const tb = e.target.closest('[data-tpl]'); if (!tb) return;
         const tpl = tb.dataset.tpl;
         if (tpl === '_devam') { closeDlg(); return; }
+        if (tpl === '_yz') { aiDlg(false); return; }
         guard(() => { setDoc(T.fromTemplate(tpl)); history.replaceState(null, '', location.pathname); closeDlg(); changed({ now: true }); });
       };
     });
   }
   $('tkNew').onclick = () => newDlg(false);
+
+  // ---------- Yapay zekaya anlat (kullanıcı 2026-12-16: "bir şey anlatacağım, onunla ilgili taktik oluşturacak") ----------
+  // Velora'nın yapay zekası (sesliasistan /api/sailing-taktik) anlatımdan sahne kurar; mevcut taktik varsa onu değiştirebilir.
+  // Deneme: yalnız site sahibi görür (maliyet + çocuk hesapları); herkese açmak için aiOn() → giriş yapmış herkes.
+  function aiOn() { return T.isOwner(); }
+  const AI_EX = [
+    'Start hattında pin avantajlı. Üç tekne pine gider, biri hakem botundan çıkar ve geride kalır.',
+    'İki tekne orsada karşılaşıyor: A sancak kontra, B iskele kontra. B, A\'nın kıçından bordalayarak geçer.',
+    'Rüzgar 10. saniyede 15° sağa döner. Sağdaki tekne tramola atıp kazanır, soldaki devam edip kaybeder.',
+    'Orsa şamandırasına üç tekne yaklaşıyor. İçerideki tekne Kural 18 ile yer ister, dışarıdakiler yer verir.'
+  ];
+  let aiText = '';
+  function aiDlg(edit) {
+    const has = doc.boats.length > 0;
+    openDlg('Yapay zekaya anlat', `<p class="tk-p">Ne olmasını istediğini kendi cümlelerinle yaz: tekneler, rüzgar, start ya da şamandıra, kim doğru kim yanlış yapıyor. Yapay zeka sahneyi kurar, sen sonra istediğin gibi değiştirirsin.</p>
+      <textarea class="tk-ta tk-ai-ta" id="tkAiTa" rows="5" maxlength="1500" placeholder="Örnek: Start'a 30 saniye kala dört tekne hattın altında bekliyor…">${esc(aiText)}</textarea>
+      <div class="tk-ai-ex">${AI_EX.map((t, i) => `<button class="tk-ai-chip" data-ex="${i}">${esc(t.split('.')[0])}</button>`).join('')}</div>
+      ${has ? `<div class="tk-ai-mode" role="radiogroup"><label><input type="radio" name="tkAiM" value="edit"${edit ? ' checked' : ''}> Bu taktiği değiştir</label><label><input type="radio" name="tkAiM" value="new"${edit ? '' : ' checked'}> Yeni taktik kur</label></div>` : ''}
+      <p class="tk-ai-st hidden" id="tkAiSt" aria-live="polite"></p>
+      <div class="tk-dlg-a"><button class="tb primary" id="tkAiGo"><svg><use href="#i-spark"/></svg> Kur</button></div>`, b => {
+      const ta = b.querySelector('#tkAiTa'), go = b.querySelector('#tkAiGo'), st = b.querySelector('#tkAiSt');
+      setTimeout(() => ta.focus(), 50);
+      ta.oninput = () => { aiText = ta.value; };
+      b.querySelectorAll('[data-ex]').forEach(c => { c.onclick = () => { ta.value = aiText = AI_EX[+c.dataset.ex]; ta.focus(); }; });
+      const say = (m, err) => { st.textContent = m; st.classList.remove('hidden'); st.classList.toggle('err', !!err); };
+      go.onclick = async () => {
+        const text = ta.value.trim();
+        if (text.length < 4) { say('Önce ne kurmak istediğini yaz.', true); ta.focus(); return; }
+        const m = b.querySelector('input[name=tkAiM]:checked'), editIt = has && (!m || m.value === 'edit');
+        go.disabled = true; ta.disabled = true; b.classList.add('busy'); say('Sahne kuruluyor… (10-30 sn)');
+        if (window.SailTrack) SailTrack.log('taktik_ai', { edit: editIt, n: text.length });
+        let r;
+        try { r = await T.aiBuild(text, editIt ? doc : null); }
+        catch (e) { go.disabled = false; ta.disabled = false; b.classList.remove('busy'); say(e.message || 'Olmadı, tekrar dene.', true); return; }
+        go.disabled = false; ta.disabled = false; b.classList.remove('busy');
+        if (!r.doc) { say(r.say, true); return; }
+        const apply = () => {
+          if (editIt) { r.doc.updated = doc.updated; doc = r.doc; sel = null; changed({ now: true }); fitAll(true); }
+          else { setDoc(r.doc); history.replaceState(null, '', location.pathname); changed({ now: true }); }
+          aiText = '';
+          closeDlg();
+          toast((r.say || 'Sahne hazır.') + (editIt ? ' Beğenmezsen Geri al.' : ''), 6000);
+        };
+        if (editIt) apply(); else guard(apply);
+      };
+    });
+  }
+  $('tkAi').onclick = () => aiDlg(true);
 
   const rotWind = d => { doc.wind = E.norm360(doc.wind + d); (doc.zones || []).forEach(z => { z.d = E.norm360(z.d + d); }); doc.boats.forEach(b => T.resnap(b, doc)); changed(); };
   $('tkWindL').onclick = () => rotWind(-10);
@@ -1034,7 +1084,7 @@
   // ⋯ menüsü: Notlar, Taktiklerim, Paylaş (seçince kapanır; dışarı dokununca ya da Esc ile kapanır)
   const menu = $('tkMenu'), menuBtn = $('tkMoreBtn');
   const menuOpen = o => {
-    if (o) { const r = menuBtn.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.right = `${Math.max(8, innerWidth - r.right)}px`; }
+    if (o) { $('tkAi').classList.toggle('hidden', !aiOn()); const r = menuBtn.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.right = `${Math.max(8, innerWidth - r.right)}px`; }
     menu.classList.toggle('hidden', !o); menuBtn.setAttribute('aria-expanded', o); };
   menuBtn.onclick = e => { e.stopPropagation(); menuOpen(menu.classList.contains('hidden')); };
   menu.addEventListener('click', () => menuOpen(false));
@@ -1239,9 +1289,9 @@
     }
   });
   let toastTimer = 0;
-  function toast(msg) {
+  function toast(msg, ms) {
     const t = $('tkToast'); t.textContent = msg; t.classList.remove('hidden');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), ms || 2600);
   }
 
   window.addEventListener('resize', () => { render(); placeSel(); });

@@ -574,3 +574,20 @@ body.taktik #btnVelora { display: none !important; }
   #tkSvg .tk-ring { animation: none; display: none; }
   #tkSvg .tk-pulse { animation: none; }
 }
+
+/* Yapay zekaya anlat (2026-12-16) */
+.tk-tpl-ai .tk-ai-art { display: grid; place-items: center; width: 100%; aspect-ratio: 1000 / 680; border-radius: 9px; background: #e4efe9; margin-bottom: 4px; color: #2f6f5e; }
+.tk-tpl-ai .tk-ai-art svg { width: 44px; height: 44px; }
+.tk-tpl-ai { border-color: #2f6f5e; }
+.tk-ai-ta { min-height: 110px; }
+.tk-ai-ex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tk-ai-chip { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.tk-ai-chip:hover { border-color: var(--accent); color: var(--text); }
+.tk-ai-mode { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; }
+.tk-ai-mode label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.tk-ai-st { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.tk-ai-st.err { color: #c2473f; }
+.busy .tk-ai-st:not(.err)::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 2px solid #2f6f5e; border-right-color: transparent; border-radius: 50%; animation: tkAiSpin .8s linear infinite; }
+@keyframes tkAiSpin { to { transform: rotate(360deg); } }
+#tkAiGo svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; }
+@media (max-height: 460px) { .tk-ai-ta { min-height: 64px; height: 76px; } .tk-ai-chip { padding: 4px 9px; font-size: 12.5px; } }
