@@ -385,6 +385,8 @@
   }
 
   // ---------- Her karede çizim ----------
+  // tekne sınıfı: kendi taktiğinde taktiğin sınıfı (doc.cls → scn.boatClass), hazır derslerde Ayarlar › Tekne sınıfı (kullanıcı 2026-12-16)
+  const clsNow = () => (state.scn && state.scn.user && state.scn.boatClass) || BoatDraw.pref();
   function drawBoat(parent, b, s, w) {
     if (state.scn.zones) w = E.windHere(state.scn, s.x, s.y, state.t).from;   // bölgesel rüzgar (Taktik oluştur): yelken teknenin yerindeki rüzgarla
     const sail = E.sailState(s.h, w);
@@ -394,7 +396,7 @@
     const gin = state.scn.gustIn && state.scn.gustIn[b.id], gt = gin ? gin.filter(x => x <= state.t + 1e-6).pop() : null;
     const sheetIn = gt != null && state.t - gt < 2.5 && !sail.luffing && !s.back ? Math.min(1, (state.t - gt) / 0.6) : 0;
     const pose = E.sailPose(s.h, w, { v: s.v, base: state.scn.baseSpeed || 55, t: state.t, seed, back: !!s.back, ...(sheetIn ? { sheet: Math.max(1, sail.boom - Math.min(7, sail.boom * 0.5) * sheetIn) } : {}) });
-    const drawn = BoatDraw.draw(g, BoatDraw.pref(), { color: b.color, pose, t: state.t, seed, heading: s.h, speed: (s.v || 0) / (state.scn.baseSpeed || 55) });   // sınıfa göre gövde ve donanım
+    const drawn = BoatDraw.draw(g, clsNow(), { color: b.color, pose, t: state.t, seed, heading: s.h, speed: (s.v || 0) / (state.scn.baseSpeed || 55) });   // sınıfa göre gövde ve donanım
     if (sheetIn && drawn && drawn.tip) {
       // iskota: bumba ucundan kokpite sarı kesikli çizgi, akan çizgi = çekiliyor
       const tp = drawn.tip, cy = 12;
@@ -481,8 +483,26 @@
     el('title', {}, g).textContent = `${b.id} · ${b.name} · ${sail.tack === 'starboard' ? 'sancak' : 'iskele'} kontra` + (r ? ` · ${r.label}` : '');
   }
 
+  // Su (kullanıcı 2026-12-16, Taktik oluştur ile aynı): çok soluk ince dalga çizgileri rüzgaraltına yavaşça kayar (4 px/sn).
+  // Izgara rüzgar yönüne göre, 2·WROW kayınca kendisiyle çakışır. Yalnız kâğıt tasarımda; "hareketi azalt" açıkken durağan.
+  const LIVE_RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
+  function drawSea(g, w) {
+    const vb = state.vb, d = E.fwd(w + 180), px = E.fwd(w + 90), WLAT = 120, WROW = 90, f = v => v.toFixed(1);
+    const R = Math.hypot(vb.w, vb.h) / 2 + 2 * WROW + 60, cx0 = vb.x + vb.w / 2, cy0 = vb.y + vb.h / 2;
+    const ox = Math.round((cx0 - 500) / (WLAT * 2)) * WLAT * 2, oy = Math.round((cy0 - 340) / (WROW * 2)) * WROW * 2;
+    const sh = LIVE_RM.matches ? 0 : (state.t * 4) % (2 * WROW), mg = 40;
+    let dd = '';
+    for (let j = 0; j * WROW < 2 * R; j++) for (let i = 0; i * WLAT < 2 * R; i++) {
+      const lat = -R + i * WLAT + (j % 2) * WLAT / 2 + ((i * 37 + (j % 2) * 11) % 5 - 2) * 6, along = -R + j * WROW + sh;
+      const cx = 500 + ox + px.x * lat + d.x * along, cy = 340 + oy + px.y * lat + d.y * along;
+      if (cx < vb.x - mg || cx > vb.x + vb.w + mg || cy < vb.y - mg || cy > vb.y + vb.h + mg) continue;
+      dd += `M${f(cx - px.x * 12)} ${f(cy - px.y * 12)}Q${f(cx - px.x * 6 - d.x * 3)} ${f(cy - px.y * 6 - d.y * 3)} ${f(cx)} ${f(cy)}T${f(cx + px.x * 12)} ${f(cy + px.y * 12)}`;
+    }
+    if (dd) el('path', { d: dd, fill: 'none', stroke: '#26262a', 'stroke-opacity': 0.07, 'stroke-width': 1.1 * (state.ls || 1), 'stroke-linecap': 'round', 'data-keep': 1, 'pointer-events': 'none' }, g);
+  }
   function drawWind(w) {
     const g = $('windLayer'); g.innerHTML = '';
+    if (PAPER) drawSea(g, w);
     if (!state.show.wind) return;
     const vb = state.vb;
     const d = E.fwd(w + 180), px = E.fwd(w + 90);
@@ -506,7 +526,7 @@
     const g = $('overlayLayer'); g.innerHTML = '';
     const scn = state.scn; state.rungNotes = [];
     // rüzgar bölgeleri (Taktik oluştur, 2026-12-13): içinde rüzgar başka yönden (ve hızda) eser
-    for (const z of scn.zones || []) E.drawZone(el, el('g', { 'pointer-events': 'none' }, g), z, { ui: state.ls || 1, label: `${Math.round(E.norm360(z.d))}°${z.kn ? ` · ${z.kn} kn` : ''}` });
+    for (const z of scn.zones || []) E.drawZone(el, el('g', { 'pointer-events': 'none' }, g), z, { ui: state.ls || 1, flow: true, off: LIVE_RM.matches ? 0 : state.t * 12, label: `${Math.round(E.norm360(z.d))}°${z.kn ? ` · ${z.kn} kn` : ''}` });
     // sağanak alanları (Taktik oluştur): rüzgarla rüzgaraltına kayar, içindeki tekne hızlanır
     for (const gu of scn.gusts || []) {
       if ((gu.from != null && state.t < gu.from) || (gu.to != null && state.t > gu.to)) continue;
@@ -832,7 +852,7 @@
     dene = { me, orig: me.track, id, b: { x: s0.x, y: s0.y, h: s0.h, v: s0.v || 0, lastTack: -10 }, tack: E.sailState(s0.h, w0).tack,
       rud: 0, keys: { l: 0, r: 0 }, helm: null, hold: false, eased: false, acc: 0, count: DENE.count, paused: false,
       hits: [], cool: new Map(), note: '', noteT: 0, ocs: false, startGap: null, done: false, infoWas: state.infoOpen,
-      hull: E.hullOf(BoatDraw.pref()), obs: E.obstaclesOf(scn) };
+      hull: E.hullOf(clsNow()), obs: E.obstaclesOf(scn) };
     // senaryoda tekne başta bekliyorsa (start öncesi) yelken boş başlar: doldurma anını çocuk seçer
     if ((s0.v || 0) < 0.25 * (scn.baseSpeed || 55)) { dene.eased = true; dene.note = 'Yelken boş · gitmek için DOLDUR'; dene.noteT = 0; }
     me.track = [{ t: 0, x: s0.x, y: s0.y, h: s0.h, v: dene.b.v, note: dene.note }];
@@ -919,7 +939,7 @@
     for (const q of d.orig) if (!p || Math.round(q.t / DENE.dt) % 4 === 0) p += (p ? ' L' : 'M') + q.x.toFixed(1) + ',' + q.y.toFixed(1);
     el('path', { d: p, fill: 'none', stroke: d.me.color, 'stroke-width': 2, 'stroke-dasharray': '5 6', opacity: 0.45 }, g);
     const s = E.sampleTrack(d.orig, state.t), gb = el('g', { opacity: 0.32, transform: `translate(${s.x.toFixed(1)},${s.y.toFixed(1)}) rotate(${s.h.toFixed(1)})` }, g);
-    BoatDraw.draw(gb, BoatDraw.pref(), { color: d.me.color, pose: E.sailPose(s.h, w, { v: s.v, base: state.scn.baseSpeed || 55, t: state.t, seed: 1 }), t: state.t, seed: 1, heading: s.h, speed: 0.5 });
+    BoatDraw.draw(gb, clsNow(), { color: d.me.color, pose: E.sailPose(s.h, w, { v: s.v, base: state.scn.baseSpeed || 55, t: state.t, seed: 1 }), t: state.t, seed: 1, heading: s.h, speed: 0.5 });
     const b = d.b;
     el('circle', { cx: b.x.toFixed(1), cy: b.y.toFixed(1), r: 34, fill: 'none', stroke: '#d4ff3a', 'stroke-width': 2.5, opacity: 0.85, class: 'dene-ring' }, g);
   }
@@ -1704,7 +1724,7 @@
   }
   const rehberHash = () => { if (location.hash === '#rehber' && !TEK_ID) openRehber(true); };
   addEventListener('hashchange', rehberHash); setTimeout(rehberHash, 0);
-  // Tekne sınıfı: bütün senaryolarda, ana sayfa küçük resimlerinde ve taktik kurucuda geçerli (BoatDraw.pref)
+  // Tekne sınıfı: hazır derslerde ve ana sayfa küçük resimlerinde geçerli (BoatDraw.pref). Taktiklerde taktiğin kendi sınıfı (doc.cls).
   function syncCls() {
     for (const b of $('clsSeg').children) b.setAttribute('aria-checked', String(b.dataset.c === BoatDraw.pref()));
   }

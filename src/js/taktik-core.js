@@ -25,8 +25,15 @@
   // ---------- Bölgesel rüzgar (kullanıcı 2026-12-13) ----------
   // doc.zones: [{ sh: 'c' (daire: r) | 'r' (dikdörtgen: w, h), x, y (merkez), d (bölgedeki rüzgarın geldiği yön, mutlak °), kn? (yoksa genel hız) }]
   // Motorda scn.zones (k = hız çarpanı); tekne bölgeye girince yumuşak geçişle o rüzgarı kullanır (E.windHere).
-  const zoneK = (kn, base) => kn ? Math.max(0.4, Math.min(1.8, E.upwindKn('optimist', kn) / E.upwindKn('optimist', base || 8))) : 1;
-  const zonesOf = d => (d.zones || []).map(z => ({ sh: z.sh, x: z.x, y: z.y, r: z.r, w: z.w, h: z.h, d: z.d, kn: z.kn, k: zoneK(z.kn, d.kn) }));
+  // ---------- Tekne sınıfı (kullanıcı 2026-12-16): taktiğin parçası, doc.cls ----------
+  // Çizim, knot yazısı, bölge hız oranı ve temas gövdesi bu sınıfla. 1 boy = 50 px ve kural mesafeleri her sınıfta aynı.
+  const CLASSES = ['optimist', 'ilca4', 'ilca6', 'ilca7'];
+  const CLASS_NAMES = { optimist: 'Optimist', ilca4: 'ILCA 4', ilca6: 'ILCA 6', ilca7: 'ILCA 7' };
+  const clsOf = d => (d && CLASSES.includes(d.cls) ? d.cls : 'optimist');
+  // yeni taktiğin başlangıç sınıfı: Ayarlar › Tekne sınıfı (cihaz tercihi); ILCA → ILCA 6
+  const prefCls = () => { try { return global.BoatDraw && global.BoatDraw.pref() === 'ilca' ? 'ilca6' : 'optimist'; } catch (e) { return 'optimist'; } };
+  const zoneK = (kn, base, cls) => { cls = cls || 'optimist'; return kn ? Math.max(0.4, Math.min(1.8, E.upwindKn(cls, kn) / E.upwindKn(cls, base || 8))) : 1; };
+  const zonesOf = d => (d.zones || []).map(z => ({ sh: z.sh, x: z.x, y: z.y, r: z.r, w: z.w, h: z.h, d: z.d, kn: z.kn, k: zoneK(z.kn, d.kn, clsOf(d)) }));
   // taslak üzerinde bir noktadaki rüzgar yönü (t = 0): rota çizerken seyir açısı buna oturur
   const windPt = (d, p) => !(d.zones && d.zones.length) ? d.wind : E.norm360(E.windHere({ wind: d.wind, zones: zonesOf(d) }, p.x, p.y, 0).from);
   function cleanZone(z) {
@@ -66,7 +73,7 @@
 
   const uid = () => Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
   function blank() {
-    return { id: uid(), title: '', text: '', wind: 0, kn: 8, marks: [{ x: 500, y: 150, zone: true }], line: null, boats: [], notes: [], gusts: [], zones: [], shifts: [], ref: true, quiz: false, updated: 0 };
+    return { id: uid(), title: '', text: '', cls: prefCls(), wind: 0, kn: 8, marks: [{ x: 500, y: 150, zone: true }], line: null, boats: [], notes: [], gusts: [], zones: [], shifts: [], ref: true, quiz: false, updated: 0 };
   }
 
   // ---------- Hazır başlangıç sahneleri ----------
@@ -178,7 +185,7 @@
       id: String(d.id || uid()).slice(0, 16), title: String(d.title || '').slice(0, 60), text: String(d.text || '').slice(0, 600),
       notes: (d.notes || []).filter(n => n && String(n.text || '').trim()).slice(0, MAX_NOTES)
         .map(n => ({ t: Math.max(0, Math.min(120, Math.round((+n.t || 0) * 2) / 2)), text: String(n.text).trim().slice(0, 200) })).sort((a, b) => a.t - b.t),
-      ref: d.ref !== false, quiz: !!d.quiz,
+      ref: d.ref !== false, quiz: !!d.quiz, cls: clsOf(d),
       src: /^[A-Z0-9]{6}$/.test(d.src || '') ? d.src : undefined, by: d.by ? String(d.by).slice(0, 40) : undefined,
       pub: d.pub ? true : undefined, showName: d.showName ? true : undefined,   // herkese açık / adım görünsün (yalnız sahibinin kaydında)
       shifts: shiftsOf(d),
@@ -317,7 +324,7 @@
     const scn = {
       id: opts.id || 'u-' + d.id, category: CAT, topic: opts.topic || 'Kendi taktiklerim',
       title: `${opts.code || 'B1'} · ${d.title || 'Adsız taktik'}`,
-      summary: d.text || 'Kendi kurduğun taktik.',
+      summary: d.text || 'Kendi kurduğun taktik.', boatClass: d.cls,
       duration: 10, baseSpeed: BASE, wind, windKn: d.kn, gusts: d.gusts.map(g => ({ x: g.x, y: g.y, r: g.r })), zones: d.zones.length ? zonesOf(d) : undefined, narration: false, user: true, doc: d,
       marks: d.marks.map((m, i) => ({ x: m.x, y: m.y, zone: m.zone, label: d.marks.length > 1 ? `Şamandıra ${i + 1}` : 'Şamandıra' })),
       boats: [], steps: [{ t: 0, title: d.title || 'Kendi taktiğin', text: d.text || 'Oynat ve teknelerin rotasını izle.' }]
@@ -389,7 +396,7 @@
     // sağanağa giriş: her teknenin girdiği anlar (oynatıcıda "iskotayı çek" oku ve notu); ilk girişte adım + hız farkı
     scn.gustIn = {};
     if (d.gusts.length) {
-      const knOf = v => (v || 0) / BASE * E.upwindKn('optimist', d.kn);
+      const knOf = v => (v || 0) / BASE * E.upwindKn(d.cls, d.kn);
       const fmt = v => knOf(v).toFixed(1).replace('.', ',');
       scn.boats.forEach((b, i) => {
         const tr = tracks[i], ins = []; let was = false;
@@ -434,8 +441,11 @@
   // ---------- Kural hakemi ----------
   // İki tekne yaklaşınca (≈2 boy ve yaklaşıyorlar) kim yol vermeli: rules.js classify (simülatörle aynı kurallar: 10/11/12/13).
   // Gövdeler değerse "Temas". Her karşılaşma bir kez yazılır; tekneler uzaklaşınca (≈3,5 boy) yeni karşılaşma sayılır.
-  const HULL = E.hullOf ? E.hullOf('optimist') : { half: 14, r: 11 };
-  function hullGap(a, b) {
+  // temas gövdesi taktiğin sınıfından (ILCA dar: r 7,2; Optimist geniş: r 11)
+  const HULLS = {};
+  const hullFor = scn => { const c = (scn && scn.boatClass) || 'optimist'; return HULLS[c] || (HULLS[c] = E.hullOf ? E.hullOf(c) : { half: 14, r: 11 }); };
+  function hullGap(a, b, HULL) {
+    HULL = HULL || hullFor(null);
     // kapsüller: baş-kıç doğrusu üzerinde 5'er nokta (yeterince doğru, hızlı)
     const pts = p => { const f = E.fwd(p.h); return [-1, -0.5, 0, 0.5, 1].map(k => ({ x: p.x + f.x * HULL.half * k, y: p.y + f.y * HULL.half * k })); };
     let m = Infinity;
@@ -454,11 +464,11 @@
   //   K11 / K12 (rüzgarüstü, arkadaki): hak sahibinden YANA açılır
   // Temas kalmayana kadar en çok 6 kez; çözülemeyen ya da "kurala uymaz" tekneli temas olduğu gibi kalır.
   function minGap(scn, tracks, i, j) {
-    let g = Infinity, at = 0;
+    let g = Infinity, at = 0; const H = hullFor(scn);
     for (let t = 0; t <= scn.duration + 1e-6; t += 0.1) {
       const a = E.sampleTrack(tracks[i], t), b = E.sampleTrack(tracks[j], t);
       if (Math.hypot(a.x - b.x, a.y - b.y) > 120) continue;
-      const v = hullGap(a, b); if (v < g) { g = v; at = t; }
+      const v = hullGap(a, b, H); if (v < g) { g = v; at = t; }
     }
     return { g, t: at };
   }
@@ -506,7 +516,7 @@
   }
 
   function referee(scn, tracks) {
-    const R = global.SailRules, out = [], boats = scn.boats, n = boats.length;
+    const R = global.SailRules, out = [], boats = scn.boats, n = boats.length, HULL = hullFor(scn);
     if (!R || n < 2) return out;
     const name = i => boats[i].name || `Tekne ${boats[i].id}`;
     const lastTack = boats.map(() => -10), prevTack = boats.map(() => null);
@@ -535,7 +545,7 @@
           }
         }
         const o = open[key];
-        if (!o.contact && d < 2 * (HULL.half + HULL.r) && hullGap(a, b) <= 0) {
+        if (!o.contact && d < 2 * (HULL.half + HULL.r) && hullGap(a, b, HULL) <= 0) {
           o.contact = true;
           const y = o.give != null ? name(o.give) : null;
           out.push({ t: Math.round(t * 10) / 10, title: 'Temas!', text: y ? `${y} yol vermedi ve iki tekne birbirine değdi. ${y} rotasını değiştirmeli: bordalamalı ya da daha erken tramola atmalı.` : 'Tekneler birbirine değdi.', contact: true, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, ci: i, cj: j, cGive: o.give, cRule: o.rule });
@@ -661,7 +671,7 @@
     },
   };
 
-  const api = { watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
+  const api = { CLASSES, CLASS_NAMES, clsOf, prefCls, watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
   // ekleme düğmeleri bu değerlere bakar: role göre (sahip için HARD)
   for (const [k, f] of Object.entries({ MAX_BOATS: 'boats', MAX_MARKS: 'marks', MAX_PTS: 'pts', MAX_NOTES: 'notes', MAX_GUSTS: 'gusts', MAX_ZONES: 'zones', MAX_TACTICS: 'tactics' }))
     Object.defineProperty(api, k, { get: () => lim(f), enumerable: true });

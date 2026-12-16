@@ -84,18 +84,31 @@
     const c = hexRgb(o.color), lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
     const ink = lum > 0.62 ? '#8a877e' : global.SailPaper.color(o.color || '#26262a', 'line');
     const fill = lum > 0.62 ? '#f4f3ef' : mix(ink, o.solid ? 1 : 0.2);
+    // dümen suyu kâğıt diliyle (kullanıcı 2026-12-16): kıçtan iki yana açılan 2 ince soluk çizgi + baş dalgası, uzunluk hıza bağlı.
+    // Dolgu, gölge, köpük yok; tek path. Küçük resimlerde (rich: false) çizilmez.
+    const spd = Math.max(0, Math.min(1.3, o.speed || 0));
+    let wake = null;
+    if (o.rich !== false && spd > 0.06) {
+      const yS0 = Y(m.loa), yB0 = Y(0), ws = G.X(m.loa * 0.94) + 0.6, len = 10 + 30 * spd, op = 0.16 + 0.22 * Math.min(1, spd);
+      let d = '';
+      for (const sd of [-1, 1]) d += `M${f1(sd * ws)},${f1(yS0 + 1)} Q${f1(sd * (ws + len * 0.1))},${f1(yS0 + len * 0.5)} ${f1(sd * (ws + len * 0.32))},${f1(yS0 + len)}`;
+      const bw = G.X(m.loa * 0.05) + 1.2, bl = 5 + 8 * spd;
+      d += ` M${f1(-bw - bl * 0.45)},${f1(yB0 + bl)} Q${f1(-bw * 0.7)},${f1(yB0 - 2.5)} 0,${f1(yB0 - 3)} Q${f1(bw * 0.7)},${f1(yB0 - 2.5)} ${f1(bw + bl * 0.45)},${f1(yB0 + bl)}`;
+      wake = el('path', { d, fill: 'none', stroke: ink, 'stroke-opacity': op.toFixed(2), 'stroke-width': 0.8, 'stroke-linecap': 'round', class: 'bd-wake' }, g);
+    }
     el('path', { d: G.hull, fill, stroke: ink, 'stroke-width': o.strokeW || 1.4, 'stroke-linejoin': 'round' }, g);
     const yS = Y(m.loa), my = Y(m.mast), L = m.boom * K, t = o.t || 0, seed = o.seed || 0;
     el('line', { x1: 0, y1: f1(yS), x2: 0, y2: f1(Y(m.loa - m.rudder.tiller)), stroke: ink, 'stroke-width': 1, 'stroke-linecap': 'round', opacity: 0.7 }, g);
-    let sh = null;
+    let sh = null, sail = null, boom = null;
     if (o.pose) {
       const pose = Object.assign({}, o.pose, { belly: o.pose.belly * L / 27 });
       sh = E.sailShape(pose, t, seed, L, my);
-      el('path', { d: sh.d, fill: '#ffffff', 'fill-opacity': 0.9, stroke: ink, 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, g);
-      el('line', { x1: 0, y1: f1(my), x2: f1(sh.tip.x), y2: f1(sh.tip.y), stroke: ink, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, g);
+      sail = el('path', { d: sh.d, fill: '#ffffff', 'fill-opacity': 0.9, stroke: ink, 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, g);
+      boom = el('line', { x1: 0, y1: f1(my), x2: f1(sh.tip.x), y2: f1(sh.tip.y), stroke: ink, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, g);
     }
     el('circle', { cx: 0, cy: f1(my), r: 1.8, fill: ink }, g);
-    return { tip: sh && sh.tip, mast: { x: 0, y: my } };
+    // sail / boom / L / my: canlı sahne (taktik.js) yelkeni yeniden kurmadan tek path olarak günceller
+    return { tip: sh && sh.tip, mast: { x: 0, y: my }, sail, boom, L, my, wake };
   }
 
   function draw(g, cls, o) {

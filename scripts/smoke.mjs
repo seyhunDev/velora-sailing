@@ -166,15 +166,18 @@ for (const [pg, n] of [['sim.html', 400], ['index.html', 250]]) {
   const log = [];
   for (let i = 0; i < n; i++) {
     if (rnd() < 0.2) { const k = keys[Math.floor(rnd() * keys.length)]; log.push('tuş ' + k); await p.keyboard.press(k); continue; }
+    // bir düğme başka sayfaya geçirdiyse (ör. Taktik oluştur) sayfa bağlamı yok olur: aynı sayfaya dön, sürdür
     const cands = await p.$$eval('button:not([disabled]), [data-v], [data-cat], li[data-id]', els => els
       .filter(e => { const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false; const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.pointerEvents === 'none') return false;
         const x = r.left + r.width / 2, y = r.top + r.height / 2, top = document.elementFromPoint(x, y); return top && (top === e || e.contains(top)) && !e.closest('a[href]') && !e.closest('#liveCode') && e.id !== 'btnReport' && e.id !== 'btnTask' && e.id !== 'btnFull' && !/^(gateOut|btnLogout|accOut|gateSignup|gateVelora|gvForgot|gvNew)/.test(e.id); })
-      .map(e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: e.id || e.dataset.v || e.dataset.cat || e.dataset.id || e.textContent.trim().slice(0, 14) }; }));
+      .map(e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: e.id || e.dataset.v || e.dataset.cat || e.dataset.id || e.textContent.trim().slice(0, 14) }; })).catch(() => null);
+    if (!cands) { log.push('sayfa değişti → ' + pg); await p.goto(BASE + '/' + pg, { waitUntil: 'domcontentloaded' }).catch(() => {}); await p.waitForTimeout(800); await p.evaluate(() => { window.open = () => null; window.print = () => {}; HTMLAnchorElement.prototype.click = function () {}; }); continue; }
     if (!cands.length) { await p.keyboard.press('Escape'); continue; }
     const c = cands[Math.floor(rnd() * cands.length)]; log.push(c.id);
     await p.mouse.click(c.x, c.y); if (i % 25 === 0) await p.waitForTimeout(120);
     if (p.errors.length) break;
   }
+  if (!p.url().includes('/' + pg)) { log.push('son tıklama sayfayı değiştirdi → ' + pg); await p.goto(BASE + '/' + pg, { waitUntil: 'domcontentloaded' }).catch(() => {}); await p.waitForTimeout(1000); }
   // döngü canlı mı: oynatırken bir saniyede sahne değişmeli
   const alive = await p.evaluate(() => new Promise(res => { const a = document.querySelector('svg').innerHTML; let n = 0; requestAnimationFrame(function f() { if (++n < 30) requestAnimationFrame(f); else res(n); }); setTimeout(() => res(-1), 3000); }));
   ok(!p.errors.length && alive > 0, `rastgele ${n} tıklama/tuş (${pg}): ${p.errors.length ? 'HATA ' + p.errors[0] + ' · son işlemler: ' + log.slice(-8).join(', ') : 'hata yok, sayfa canlı'}`);

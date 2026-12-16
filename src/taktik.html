@@ -78,7 +78,8 @@
   <main class="stage tk-stage" id="tkStage">
     <svg id="tkSvg" viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid meet" aria-label="Sahne">
       <rect id="tkWater" x="-4000" y="-5000" width="10000" height="10000" fill="transparent"/>
-      <g id="tkWind"></g>
+      <g id="tkSea" pointer-events="none"></g>
+      <g id="tkWind" pointer-events="none"></g>
       <g id="tkCourse"></g>
       <g id="tkRoutes"></g>
       <g id="tkBoats"></g>
@@ -114,6 +115,7 @@
         <button class="tk-b" id="tkZFit" title="Hepsini sığdır"><svg><use href="#i-fit"/></svg><span>Sığdır</span></button>
       </div></div>
       <div class="tk-g tk-g-run" role="group" aria-label="Taktik"><span class="tk-cap">Taktik</span><div class="tk-gb">
+        <button class="tk-b tk-cls" id="tkCls" title="Tekne sınıfı (bu taktiğin)"><svg><use href="#i-boat"/></svg><span id="tkClsL">Optimist</span></button>
         <button class="tk-b tk-prev" id="tkPrev" title="Oynat (kaydetmeden izle)"><svg><use href="#i-play"/></svg><span>Oynat</span></button>
         <button class="tk-b tk-save" id="tkSave" title="Kaydet (Taktiklerim'e)"><svg><use href="#i-save"/></svg><span id="tkSaveL">Kaydet</span></button>
       </div></div>

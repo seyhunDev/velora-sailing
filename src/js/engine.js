@@ -410,6 +410,7 @@
 
   // bölgesel rüzgar çizimi (Taktik oluştur düzenleyici + oynatıcı ortak): kâğıt zeminle örtülü alan (genel oklar içinde görünmez),
   // kesikli yeşil kenar, bölgenin rüzgar yönünde koyu kısa oklar, üstte yön (ve hız). o: { on, ui, label }
+  let zoneClipN = 0;
   function drawZone(el, g, z, o) {
     o = o || {}; const C = '#2f6f5e', u = Math.min(o.ui || 1, 1.6);
     const shape = attrs => z.sh === 'r'
@@ -422,9 +423,26 @@
       return `M${(ax - d.x * len / 2).toFixed(1)} ${(ay - d.y * len / 2).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}` +
         `M${(tx - d.x * hd + px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd + px.y * hd * .8).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(tx - d.x * hd - px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd - px.y * hd * .8).toFixed(1)}`; };
     let dd = '';
-    for (let ax = z.x - rx + 35; ax < z.x + rx - 20; ax += 70) for (let ay = z.y - ry + 35; ay < z.y + ry - 20; ay += 70) if (zoneDepth(z, ax, ay) > 18) dd += arrow(ax, ay);
-    if (!dd) dd = arrow(z.x, z.y);
-    el('path', { d: dd, fill: 'none', stroke: C, 'stroke-opacity': .55, 'stroke-width': 1.8 * u, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-keep': 1, 'pointer-events': 'none' }, g);
+    const ast = { fill: 'none', stroke: C, 'stroke-opacity': .55, 'stroke-width': 1.8 * u, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-keep': 1, 'pointer-events': 'none' };
+    if (o.flow) {
+      // canlı sahne (2026-12-16): oklar bölgenin kendi rüzgar yönünde akar. Izgara o yöne göre (2·70 kayınca kendisiyle çakışır),
+      // bölge şekliyle kırpılır; o.off (px) başlangıç kayması, sarmalayıcı g.zflow.g'nin transform'u sonra güncellenebilir.
+      const id = 'zclip' + (++zoneClipN), cp = el('clipPath', { id }, g);
+      if (z.sh === 'r') el('rect', { x: z.x - z.w / 2, y: z.y - z.h / 2, width: z.w, height: z.h, rx: 10 }, cp); else el('circle', { cx: z.x, cy: z.y, r: z.r }, cp);
+      const R = Math.hypot(rx, ry) + 140;
+      for (let j = 0; j * 70 <= 2 * R; j++) for (let i = 0; i * 70 <= 2 * R; i++) {
+        const lat = -R + i * 70 + (j % 2) * 35, al = -R + j * 70, ax = z.x + px.x * lat + d.x * al, ay = z.y + px.y * lat + d.y * al;
+        if (Math.abs(ax - z.x) < rx + 140 && Math.abs(ay - z.y) < ry + 140) dd += arrow(ax, ay);
+      }
+      const s = (o.off || 0) % 140, cg = el('g', { 'clip-path': `url(#${id})`, 'pointer-events': 'none' }, g);
+      const fg = el('g', s ? { transform: `translate(${(d.x * s).toFixed(1)},${(d.y * s).toFixed(1)})` } : {}, cg);
+      el('path', Object.assign({ d: dd }, ast), fg);
+      g.zflow = { g: fg, d, per: 140 };
+    } else {
+      for (let ax = z.x - rx + 35; ax < z.x + rx - 20; ax += 70) for (let ay = z.y - ry + 35; ay < z.y + ry - 20; ay += 70) if (zoneDepth(z, ax, ay) > 18) dd += arrow(ax, ay);
+      if (!dd) dd = arrow(z.x, z.y);
+      el('path', Object.assign({ d: dd }, ast), g);
+    }
     if (o.label !== false) el('text', { x: z.x, y: z.y - ry + 16 * Math.min(u, 1.4), 'text-anchor': 'middle', 'font-size': 12 * Math.min(u, 1.4), 'font-weight': 600, fill: C, 'data-keep': 1, 'pointer-events': 'none' }, g)
       .textContent = o.label || `${Math.round(norm360(z.d))}°`;
     return g;

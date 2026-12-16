@@ -564,3 +564,14 @@ body.taktik #btnVelora { display: none !important; }
 .tk-top .tk-close { order: 99; margin-left: 4px; }
 .tk-top .tk-title { margin-left: 6px; }
 @media (max-width: 480px) { body.taktik #btnAccount { display: none; } }   /* telefonda taktiğin adına yer kalsın; hesap ana sayfada */
+
+/* Canlı sahne (kullanıcı 2026-12-16): şamandırada yavaş yayılan ince halka, seçili nesnede nabız gibi atan çerçeve.
+   Yalnız transform / opacity; "hareketi azalt" açıkken durur. Su, rüzgar okları ve tekneler taktik.js'teki hafif döngüde. */
+#tkSvg .tk-ring { transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; animation: tkRing 4.2s ease-out infinite; }
+#tkSvg .tk-pulse { transform-box: fill-box; transform-origin: center; animation: tkPulse 1.8s ease-in-out infinite; }
+@keyframes tkRing { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.4); opacity: 0; } }
+@keyframes tkPulse { 0%, 100% { transform: scale(1); opacity: .45; } 50% { transform: scale(1.06); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #tkSvg .tk-ring { animation: none; display: none; }
+  #tkSvg .tk-pulse { animation: none; }
+}

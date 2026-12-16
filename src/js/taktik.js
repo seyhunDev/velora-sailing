@@ -34,6 +34,7 @@
     if (same && Array.isArray(dr.boats)) { doc = { ...T.blank(), ...dr }; fresh = !T.get(doc.id); }
   }
   doc.shifts = T.shiftsOf(doc); delete doc.shift;   // eski tek dönüş → liste
+  doc.cls = T.clsOf(doc);                            // tekne sınıfı taktiğin parçası; eski taktikler Optimist
   let savedSig = (() => { const sv = T.get(doc.id); return sv ? sig(sv) : null; })();   // son kaydedilen hâl
   const dirty = () => !!doc.boats.length && sig(doc) !== savedSig;
   if (qs.get('id') || qs.get('t')) history.replaceState(null, '', location.pathname + (doc && !fresh ? '?id=' + doc.id : ''));
@@ -164,6 +165,42 @@
   // Sahne ayarları (ps.show.v1, app-shell.js SailShow): senaryolar ve taktik oynatmayla ortak (kullanıcı 2026-12-16)
   const showOpt = () => window.SailShow ? SailShow.get() : { wind: true, startLay: false };
   if (window.SailShow) SailShow.watch(() => render());
+  // ---------- Canlı sahne (kullanıcı 2026-12-16): kâğıt renkleri kalır, hareket eklenir ----------
+  // Hafif döngü: sahne yeniden kurulmaz; yalnız su / rüzgar oklarının sarmalayıcı transform'u ve her teknede salınım (transform),
+  // yelken (tek path) ve bumba ucu güncellenir. render() katmanları kurarken başvuruları live'a yazar.
+  // 30 kare/sn; sekme gizliyken ve "hareketi azalt" açıkken durur. Sürükleme / iki parmakta tekneler bekler (yalnız su kayar).
+  const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
+  const LIVE = { wind: 14, water: 4, zone: 12, fps: 30 };      // px/sn
+  const live = { boats: [], wind: null, water: null, zones: [], raf: 0, last: 0, t: 0 };
+  // kayan katman: rüzgaraltına (d) doğru, per'de bir başa döner (ızgara kendisiyle çakışır)
+  function liveMove(o) {
+    if (!o || !o.g) return;
+    const s = RM.matches ? 0 : (live.t * o.sp) % o.per;
+    o.g.setAttribute('transform', s ? `translate(${(o.d.x * s).toFixed(1)},${(o.d.y * s).toFixed(1)})` : '');
+  }
+  function liveFrame(ts) {
+    live.raf = 0;
+    if (RM.matches || document.hidden) return;
+    live.raf = requestAnimationFrame(liveFrame);
+    if (ts - live.last < 1000 / LIVE.fps - 2) return;
+    live.last = ts; const t = live.t = ts / 1000;
+    liveMove(live.water); liveMove(live.wind); live.zones.forEach(liveMove);
+    if (drag || pinch) return;
+    for (const b of live.boats) {
+      if (!b.sw.isConnected) continue;
+      b.sw.setAttribute('transform', `rotate(${Math.sin(t * 0.75 + b.seed * 13).toFixed(2)})`);          // gövde ±1°
+      // yelken karnı ve firar yakası (bumba ucu) hafifçe oynar
+      const p = { ...b.pose, belly: b.pose.belly * b.L / 27 * (1 + 0.12 * Math.sin(t * 1.3 + b.seed * 11)), beta: b.pose.beta + 1.6 * Math.sin(t * 0.9 + b.seed * 7) };
+      const sh = E.sailShape(p, t, b.seed, b.L, b.my);
+      b.sail.setAttribute('d', sh.d);
+      if (b.boom) { b.boom.setAttribute('x2', sh.tip.x.toFixed(1)); b.boom.setAttribute('y2', sh.tip.y.toFixed(1)); }
+    }
+  }
+  function liveStart() { if (!live.raf && !RM.matches && !document.hidden) live.raf = requestAnimationFrame(liveFrame); }
+  function liveStop() { if (live.raf) cancelAnimationFrame(live.raf); live.raf = 0; }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) liveStop(); else liveStart(); });
+  const rmChange = () => { liveStop(); live.t = 0; if (!RM.matches) liveStart(); render(); };
+  if (RM.addEventListener) RM.addEventListener('change', rmChange); else if (RM.addListener) RM.addListener(rmChange);
   // ---------- Çizim ----------
   function drawWind() {
     const g = $('tkWind'); g.innerHTML = '';
@@ -173,7 +210,9 @@
     let vis = { x: view.x, y: view.y, w: view.w, h: view.h };
     try { const r = svg.getBoundingClientRect(); if (r.width && r.height) { const a = toSvg({ clientX: r.left, clientY: r.top }), b = toSvg({ clientX: r.right, clientY: r.bottom }); vis = { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }; } } catch (e) { /* yok */ }
     const sp = 110, step = 150, len = 26, hd = 6, cx0 = vis.x + vis.w / 2, cy0 = vis.y + vis.h / 2;
-    const R = Math.hypot(vis.w, vis.h) / 2 + 150, mg = 60;
+    // canlı sahne: ok ızgarası rüzgar yönünde 2·step (300) kayınca kendisiyle çakışır → kenarlar bir periyot geniş çizilir
+    const R = Math.hypot(vis.w, vis.h) / 2 + 150 + 2 * step, mg = 60 + 2 * step;
+    drawSea(vis, w);
     let dd = '';
     for (let i = 0; i * sp < 2 * R; i++) for (let j = 0; j * step < 2 * R; j++) {
       const lat = -R + i * sp + (j % 2) * 55, along = -R + j * step;
@@ -185,12 +224,35 @@
       dd += `M${(cx - d.x * len / 2).toFixed(1)} ${(cy - d.y * len / 2).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}` +
         `M${(tx - d.x * hd + px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd + px.y * hd * .8).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(tx - d.x * hd - px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd - px.y * hd * .8).toFixed(1)}`;
     }
-    if (showOpt().wind) el('path', { d: dd, fill: 'none', stroke: 'rgba(255,255,255,.09)', 'stroke-width': 1.6 * ui, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    const fg = el('g', {}, g); live.wind = { g: fg, d, per: 2 * step, sp: LIVE.wind };
+    if (showOpt().wind) el('path', { d: dd, fill: 'none', stroke: 'rgba(255,255,255,.09)', 'stroke-width': 1.6 * ui, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, fg);
+    liveMove(live.wind);
     $('tkWindArrow').setAttribute('transform', `rotate(${w})`);
     $('tkWindDeg').textContent = `${Math.round(E.norm360(w))}°`;
     const sh = doc.shifts || [];
     $('tkShiftL').textContent = sh.length === 1 ? `${sh[0].t}. sn ${sh[0].d > 0 ? '↻' : '↺'}${Math.abs(sh[0].d)}°` : sh.length ? `${sh.length} değişim` : 'Zamanla';
     $('tkShift').classList.toggle('on', !!sh.length);
+  }
+  // Su (kullanıcı 2026-12-16 "canlı sahne"): çok soluk, rüzgaraltına yavaş kayan ince dalga çizgileri (kâğıt yazı rengi, %7).
+  // Izgara rüzgar yönüne göre; 2·WROW kayınca kendisiyle çakışır (kesintisiz döngü). Tek path, yalnız sarmalayıcının transform'u değişir.
+  const WLAT = 120, WROW = 90;
+  function drawSea(vis, w) {
+    const g = $('tkSea'); g.innerHTML = '';
+    const d = E.fwd(w + 180), px = E.fwd(w + 90), cx0 = vis.x + vis.w / 2, cy0 = vis.y + vis.h / 2, mg = 40 + 2 * WROW;
+    const R = Math.hypot(vis.w, vis.h) / 2 + mg;
+    const ox = Math.round((cx0 - 500) / (WLAT * 2)) * WLAT * 2, oy = Math.round((cy0 - 340) / (WROW * 2)) * WROW * 2;
+    const f = v => v.toFixed(1);
+    let dd = '';
+    for (let j = 0; j * WROW < 2 * R; j++) for (let i = 0; i * WLAT < 2 * R; i++) {
+      const lat = -R + i * WLAT + (j % 2) * WLAT / 2 + ((i * 37 + (j % 2) * 11) % 5 - 2) * 6, along = -R + j * WROW;
+      const cx = 500 + ox + px.x * lat + d.x * along, cy = 340 + oy + px.y * lat + d.y * along;
+      if (cx < vis.x - mg || cx > vis.x + vis.w + mg || cy < vis.y - mg || cy > vis.y + vis.h + mg) continue;
+      const a = { x: cx - px.x * 12, y: cy - px.y * 12 }, c1 = { x: cx - px.x * 6 - d.x * 3, y: cy - px.y * 6 - d.y * 3 };
+      dd += `M${f(a.x)} ${f(a.y)}Q${f(c1.x)} ${f(c1.y)} ${f(cx)} ${f(cy)}T${f(cx + px.x * 12)} ${f(cy + px.y * 12)}`;
+    }
+    const fg = el('g', {}, g); live.water = { g: fg, d, per: 2 * WROW, sp: LIVE.water };
+    el('path', { d: dd, fill: 'none', stroke: '#26262a', 'stroke-opacity': 0.07, 'stroke-width': 1.1 * ui, 'stroke-linecap': 'round', 'data-keep': 1 }, fg);
+    liveMove(live.water);
   }
   // ---------- Bölgesel rüzgar (kullanıcı 2026-12-13) ----------
   // Bölge: daire ya da dikdörtgen; içinde kendi yönünde koyu oklar, üstünde yön (ve varsa hız). Seçiliyken köşe/kenar tutamağı boyutlar.
@@ -200,7 +262,8 @@
     (doc.zones || []).forEach((z, i) => {
       const on = sel && sel.kind === 'zone' && sel.i === i;
       const gg = el('g', { 'data-k': 'zone', 'data-i': i, class: on ? 'tk-drag' : '' }, g);
-      E.drawZone(el, gg, z, { on, ui, label: zoneLbl(z) });
+      const zg = E.drawZone(el, gg, z, { on, ui, label: zoneLbl(z), flow: true });
+      if (zg.zflow) { const o = { g: zg.zflow.g, d: zg.zflow.d, per: zg.zflow.per, sp: LIVE.zone }; live.zones.push(o); liveMove(o); }
       if (on) {   // boyut tutamağı: dairede sağ kenar, dikdörtgende sağ alt köşe
         const hx = z.sh === 'r' ? z.x + z.w / 2 : z.x + z.r, hy = z.sh === 'r' ? z.y + z.h / 2 : z.y;
         const hg = el('g', { 'data-k': 'zh', 'data-i': i, class: 'tk-drag' }, g);
@@ -210,7 +273,7 @@
     });
   }
   function drawCourse() {
-    const g = $('tkCourse'); g.innerHTML = '';
+    const g = $('tkCourse'); g.innerHTML = ''; live.zones = [];
     drawZones(g);
     (doc.gusts || []).forEach((gu, i) => {
       const on = sel && sel.kind === 'gust' && sel.i === i;
@@ -248,7 +311,9 @@
       const mg = el('g', { 'data-k': 'mark', 'data-i': i, class: 'tk-drag' + (sel && sel.kind === 'mark' && sel.i === i ? ' on' : '') }, g);
       if (m.zone) el('circle', { cx: m.x, cy: m.y, r: 150, fill: 'rgba(255,209,102,0.05)', stroke: '#ffd166', 'stroke-width': 1.5, 'stroke-dasharray': '6 6', 'pointer-events': 'none' }, mg);
       el('circle', { cx: m.x, cy: m.y, r: 24 * ui, fill: 'transparent' }, mg);
-      if (sel && sel.kind === 'mark' && sel.i === i) el('circle', { cx: m.x, cy: m.y, r: 16, fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '4 3' }, mg);
+      // canlı sahne: şamandıradan yavaş yayılan ince halka (CSS, hareketi azalt açıkken yok)
+      el('circle', { cx: m.x, cy: m.y, r: 12, fill: 'none', stroke: '#26262a', 'stroke-opacity': 0.35, 'stroke-width': 1, class: 'tk-ring', 'data-keep': 1, 'pointer-events': 'none', style: `animation-delay:${-(i * 1.3).toFixed(1)}s` }, mg);
+      if (sel && sel.kind === 'mark' && sel.i === i) el('circle', { cx: m.x, cy: m.y, r: 16, fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '4 3', class: 'tk-pulse' }, mg);
       el('circle', { cx: m.x, cy: m.y, r: 8, fill: '#ff8c42', stroke: '#fff', 'stroke-width': 1.5 }, mg);
       el('line', { x1: m.x, y1: m.y - 8, x2: m.x, y2: m.y - 26, stroke: '#fff', 'stroke-width': 1.5 }, mg);
       el('path', { d: `M${m.x},${m.y - 26} l 12,4 l -12,4 z`, fill: '#ff8c42' }, mg);
@@ -322,16 +387,18 @@
     }
   }
   function drawBoats() {
-    const g = $('tkBoats'); g.innerHTML = '';
+    const g = $('tkBoats'); g.innerHTML = ''; live.boats = [];
     doc.boats.forEach((b, i) => {
       const on = selBoat(i);
       const sb = prev.scn.boats[i], h = sb.start.h;
       const bg = el('g', { 'data-k': 'boat', 'data-i': i, class: 'tk-drag' + (on ? ' on' : '') }, g);
       el('circle', { cx: b.x, cy: b.y, r: 32 * ui, fill: 'transparent' }, bg);
-      if (on) el('circle', { cx: b.x, cy: b.y, r: 34, fill: 'rgba(255,255,255,.08)', stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, bg);
-      const tg = el('g', { transform: `translate(${b.x},${b.y}) rotate(${h.toFixed(1)})` }, bg);
-      const pose = E.sailPose(h, T.windPt(doc, b), { v: sb.v0, base: 50, t: 0, seed: E.seedOf(b.id) });
-      BoatDraw.draw(tg, BoatDraw.pref(), { color: b.color, pose, t: 0, seed: E.seedOf(b.id), heading: h, speed: sb.v0 / 50 });
+      if (on) el('circle', { cx: b.x, cy: b.y, r: 34, fill: 'rgba(255,255,255,.08)', stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '5 4', class: 'tk-pulse' }, bg);
+      const tg = el('g', { transform: `translate(${b.x},${b.y}) rotate(${h.toFixed(1)})` }, bg), sw = el('g', {}, tg);
+      const seed = E.seedOf(b.id), pose = E.sailPose(h, T.windPt(doc, b), { v: sb.v0, base: 50, t: 0, seed });
+      // taktiğin tekne sınıfı (doc.cls); Ayarlar'daki cihaz tercihi yalnız hazır dersler için
+      const r = BoatDraw.draw(sw, doc.cls, { color: b.color, pose, t: 0, seed, heading: h, speed: sb.v0 / 50 });
+      if (r && r.sail) live.boats.push({ sw, sail: r.sail, boom: r.boom, pose, L: r.L, my: r.my, seed });
       const lbl = b.name || b.id, lw = Math.max(22, lbl.length * 7.4 + 12);
       el('rect', { x: b.x - lw / 2, y: b.y + 30, width: lw, height: 19, rx: 9.5, fill: 'rgba(2,21,38,.78)', stroke: b.color, 'stroke-width': 1.5 }, bg);
       el('text', { x: b.x, y: b.y + 43.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff' }, bg).textContent = lbl;
@@ -358,6 +425,8 @@
     lastSk = sk;
     if (!prev) prev = T.preview(doc);
     drawWind(); drawCourse(); drawRoutes(); drawBoats(); drawSel(); drawHint();
+    $('tkClsL').textContent = T.CLASS_NAMES[doc.cls] || 'Optimist';
+    $('tkCls').classList.toggle('on', !!sel && sel.kind === 'cls'); $('tkCls').setAttribute('aria-pressed', !!sel && sel.kind === 'cls');
     $('tkLine').setAttribute('aria-pressed', !!doc.line); $('tkLine').classList.toggle('on', !!doc.line);
     $('tkAddBoat').disabled = doc.boats.length >= T.MAX_BOATS;
     $('tkAddMark').disabled = doc.marks.length >= T.MAX_MARKS;
@@ -408,8 +477,18 @@
         <p class="tk-sel-p">Haritada sürükleyerek çiz.</p>`;
       return;
     }
-    if (!sel || !['boat', 'mark', 'gust', 'pin', 'pt', 'zone'].includes(sel.kind)) { c.classList.add('hidden'); c.innerHTML = ''; return; }
+    if (!sel || !['boat', 'mark', 'gust', 'pin', 'pt', 'zone', 'cls'].includes(sel.kind)) { c.classList.add('hidden'); c.innerHTML = ''; return; }
     c.classList.remove('hidden'); c.dataset.kind = sel.kind;
+    if (sel.kind === 'cls') {   // tekne sınıfı (kullanıcı 2026-12-16): taktiğin parçası, bütün teknelere
+      const ilca = doc.cls !== 'optimist';
+      c.innerHTML = `<div class="tk-sel-h"><b class="tk-sel-t">Tekne sınıfı</b>
+          <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
+        <div class="tk-seg" role="group" aria-label="Tekne sınıfı"><button data-cls="optimist" class="${ilca ? '' : 'on'}">Optimist</button><button data-cls="ilca" class="${ilca ? 'on' : ''}">ILCA</button></div>
+        ${ilca ? `<div class="tk-lbl">ILCA donanımı</div>
+        <div class="tk-seg" role="group" aria-label="ILCA donanımı">${['ilca4', 'ilca6', 'ilca7'].map(k => `<button data-cls="${k}" class="${doc.cls === k ? 'on' : ''}">${T.CLASS_NAMES[k]}</button>`).join('')}</div>` : ''}
+        <p class="tk-sel-p">Bu taktikteki bütün tekneler <b>${T.CLASS_NAMES[doc.cls]}</b>. Hız yazısı (knot) bu sınıfa göre. Mesafeler aynı kalır: 1 tekne boyu, şamandıra çevresi 3 boy.</p>`;
+      return;
+    }
     if (sel.kind === 'zone') {
       const z = (doc.zones || [])[sel.i]; if (!z) { sel = null; return drawSel(); }
       const df = Math.round(E.norm180(z.d - doc.wind));
@@ -499,6 +578,12 @@
   $('tkSel').addEventListener('click', e => {
     // yalnız kartın içindeki öğeler (sayfa kökünde data-role gibi öznitelikler var: html[data-role="sahip"])
     const box = e.currentTarget, near = q => { const n = e.target.closest(q); return n && box.contains(n) ? n : null; };
+    const cb = near('[data-cls]');
+    if (cb) {
+      const v = cb.dataset.cls === 'ilca' ? (doc.cls !== 'optimist' ? doc.cls : 'ilca6') : cb.dataset.cls;
+      if (T.CLASSES.includes(v) && v !== doc.cls) { doc.cls = v; changed(); }
+      return;
+    }
     const sb = near('[data-sail]');
     if (sb) { sail = sb.dataset.sail; try { localStorage.setItem(SAIL_KEY, sail); } catch (er) { /* yok */ } drawSel(); render(); return; }
     const pb = near('[data-pinb]');
@@ -663,7 +748,8 @@
     if (doc.line) sel = { kind: 'pin' };     // pin ucu seçeneği (şamandıra / tekne) hemen görünsün
     changed();
   };
-  function setDoc(d) { doc = d; sel = null; undo.length = 0; for (const k in rhist) delete rhist[k]; for (const k in rlast) delete rlast[k]; routeTrack(false); last = JSON.stringify(doc); const sv = T.get(d.id); savedSig = sv ? sig(sv) : null; prev = null; fitAll(true); }
+  function setDoc(d) { d.cls = T.clsOf(d); doc = d; sel = null; undo.length = 0; for (const k in rhist) delete rhist[k]; for (const k in rlast) delete rlast[k]; routeTrack(false); last = JSON.stringify(doc); const sv = T.get(d.id); savedSig = sv ? sig(sv) : null; prev = null; fitAll(true); }
+  $('tkCls').onclick = () => { zoneMode = false; sel = sel && sel.kind === 'cls' ? null : { kind: 'cls' }; render(); };
   $('tkUndo').onclick = () => {
     if (!undo.length) return;
     const d = JSON.parse(undo.pop()); last = JSON.stringify(d);
@@ -1164,4 +1250,5 @@
   render();
   saveState();
   fitAll();
+  liveStart();
 })();
