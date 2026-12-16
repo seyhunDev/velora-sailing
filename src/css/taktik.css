@@ -558,3 +558,5 @@ body.taktik .ver-badge { right: auto; left: calc(8px + var(--sal)); bottom: calc
 .tk-tpl-cont { border-color: var(--accent) !important; }
 .tk-tpl-cont b { color: var(--accent); }
 @media (max-width: 480px) { .tk-tpl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .tk-tpl-b small { font-size: 11.5px; } }
+/* Velora içinde sağdaki "Velora'ya dön" oku taktik sayfasında yok (kullanıcı 2026-12-16: iki geri oku kafa karıştırıyor); soldaki geri ana sayfaya, oradan Velora'ya dönülür */
+body.taktik #btnVelora { display: none !important; }
