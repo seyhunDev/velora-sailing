@@ -515,6 +515,7 @@
     }
     // kendi taktiğin mavi denizde (beyaz dalga tepeleri), hazır dersler kâğıtta (soluk koyu çizgi)
     const blue = !!state.scn.user;
+    if (blue) return;   // (kullanıcı 2026-12-17) kendi taktiğinde dalga yok: rüzgar okları sabit, tekne ilerleyişi net görünsün
     if (dd) el('path', { d: dd, fill: 'none', stroke: blue ? '#ffffff' : '#26262a', 'stroke-opacity': blue ? 0.75 : 0.07, 'stroke-width': (blue ? 1.5 : 1.1) * (state.ls || 1), 'stroke-linecap': 'round', 'data-keep': 1, 'pointer-events': 'none' }, g);
   }
   function drawWind(w) {
@@ -524,6 +525,25 @@
     const vb = state.vb;
     const d = E.fwd(w + 180), px = E.fwd(w + 90);
     const cx0 = vb.x + vb.w / 2, cy0 = vb.y + vb.h / 2;
+    if (state.scn.user) {
+      // Kendi taktiğin (kullanıcı 2026-12-17: "yana kayma gibi görünüyor"): oklar suya sabit (kamera takip etse de yerinde durur,
+      // akmaz), tekne ilerleyişi okların yanından geçerek görünür. Bölgelerin içinde genel ok yok (orada bölgenin kendi okları).
+      const sp = 110, step = 150, len = 30, hd = 7, mg = 60, zs = state.scn.zones || [];
+      const Rr = Math.hypot(vb.w, vb.h) / 2 + 2 * step;
+      const ox = Math.round((cx0 - 500) / (sp * 2)) * sp * 2, oy = Math.round((cy0 - 340) / (step * 2)) * step * 2;
+      let du = '';
+      for (let i = 0; i * sp < 2 * Rr; i++) for (let j = 0; j * step < 2 * Rr; j++) {
+        const lat = -Rr + i * sp + (j % 2) * 55, along = -Rr + j * step;
+        const cx = 500 + ox + px.x * lat + d.x * along, cy = 340 + oy + px.y * lat + d.y * along;
+        if (cx < vb.x - mg || cx > vb.x + vb.w + mg || cy < vb.y - mg || cy > vb.y + vb.h + mg) continue;
+        if (zs.some(z => E.zoneDepth(z, cx, cy) > -18)) continue;
+        const tx = cx + d.x * len / 2, ty = cy + d.y * len / 2;
+        du += `M${(cx - d.x * len / 2).toFixed(1)} ${(cy - d.y * len / 2).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}` +
+          `M${(tx - d.x * hd + px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd + px.y * hd * .8).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(tx - d.x * hd - px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd - px.y * hd * .8).toFixed(1)}`;
+      }
+      el('path', { d: du, fill: 'none', stroke: 'rgba(29,62,99,.3)', 'stroke-width': 1.8 * (state.ls || 1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none' }, g);
+      return;
+    }
     const R = Math.hypot(vb.w, vb.h) / 2 + 100;         // alanı kaplayacak yarıçap
     // kısa, soluk rüzgar okları (kullanıcı 2026-11-28; sağanaklar ileride koyu gösterilecek), rüzgarla akar
     const spacing = 110, n = Math.ceil(2 * R / spacing), len = 26, hd = 6, rows = 3, sw = 1.6 * (state.ls || 1);
@@ -543,7 +563,7 @@
     const g = $('overlayLayer'); g.innerHTML = '';
     const scn = state.scn; state.rungNotes = [];
     // rüzgar bölgeleri (Taktik oluştur, 2026-12-13): içinde rüzgar başka yönden (ve hızda) eser
-    for (const z of scn.zones || []) E.drawZone(el, el('g', { 'pointer-events': 'none' }, g), z, { ui: state.ls || 1, flow: true, off: LIVE_RM.matches ? 0 : state.t * 12, ...(scn.user ? { bg: 'rgba(255,255,255,.4)' } : {}), label: `${Math.round(E.norm360(z.d))}°${z.kn ? ` · ${z.kn} kn` : ''}`, ...(scn.user ? { base: { d: E.windAt(scn.wind, 0), kn: scn.kn } } : {}) });
+    for (const z of scn.zones || []) E.drawZone(el, el('g', { 'pointer-events': 'none' }, g), z, { ui: state.ls || 1, flow: true, off: LIVE_RM.matches || scn.user ? 0 : state.t * 12, ...(scn.user ? { bg: 'rgba(255,255,255,.4)' } : {}), label: `${Math.round(E.norm360(z.d))}°${z.kn ? ` · ${z.kn} kn` : ''}`, ...(scn.user ? { base: { d: E.windAt(scn.wind, 0), kn: scn.windKn } } : {}) });
     // sağanak alanları (Taktik oluştur): rüzgarla rüzgaraltına kayar, içindeki tekne hızlanır
     for (const gu of scn.gusts || []) {
       if ((gu.from != null && state.t < gu.from) || (gu.to != null && state.t > gu.to)) continue;

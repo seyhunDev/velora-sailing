@@ -43,8 +43,12 @@
   const ZSH_KEY = 'ps.taktik.zsh';
   let zoneMode = false, zShape = (() => { try { return localStorage.getItem(ZSH_KEY) === 'r' ? 'r' : 'c'; } catch (e) { return 'c'; } })();
   // rota çizerken seyir: '' serbest (dokunduğun yer), orsa / apaz / genis / pupa (rüzgara göre açıya oturur)
-  const SAIL_KEY = 'ps.taktik.sail';
-  let sail = (() => { try { const v = localStorage.getItem(SAIL_KEY); return v === '' || T.SAILS[v] ? v : 'orsa'; } catch (e) { return 'orsa'; } })();
+  // Seyir (kullanıcı 2026-12-17): varsayılan 'oto' = çizginin yönüne göre orsa / apaz / geniş apaz / pupa kendiliğinden seçilir
+  const SAIL_KEY = 'ps.taktik.sail2';
+  let sail = (() => { try { const v = localStorage.getItem(SAIL_KEY); return v === '' || v === 'oto' || T.SAILS[v] ? v : 'oto'; } catch (e) { return 'oto'; } })();
+  // çizilen bacağın rüzgara açısına göre seyir: < 68° orsa (rüzgara daha yakın gidilemez), < 112° apaz, < 158° geniş apaz, üstü pupa
+  function autoSail(f, p, w) { const twa = Math.abs(E.norm180(T.bearing(f, p) - w)); return twa < 68 ? 'orsa' : twa < 112 ? 'apaz' : twa < 158 ? 'genis' : 'pupa'; }
+  function snapSail(f, p) { const w = T.windPt(doc, f); return T.snap(f, p, w, sail === 'oto' ? autoSail(f, p, w) : sail); }
   const undo = [];         // geri al: önceki hâller (JSON)
   let last = JSON.stringify(doc);
   // Teknenin kendi rota geçmişi (kullanıcı 2026-12-15: "tekneye döndüğümde kendi rotasını adım adım geri alabilmeliyim"):
@@ -177,7 +181,7 @@
   // yelken (tek path) ve bumba ucu güncellenir. render() katmanları kurarken başvuruları live'a yazar.
   // 30 kare/sn; sekme gizliyken ve "hareketi azalt" açıkken durur. Sürükleme / iki parmakta tekneler bekler (yalnız su kayar).
   const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
-  const LIVE = { wind: 14, water: 4, zone: 12, fps: 30 };      // px/sn
+  const LIVE = { wind: 0, water: 0, zone: 0, fps: 30 };   // (kullanıcı 2026-12-17) oklar suya sabit: akınca tekneler yana kayıyor gibi görünüyordu      // px/sn
   const live = { boats: [], wind: null, water: null, zones: [], raf: 0, last: 0, t: 0 };
   // kayan katman: rüzgaraltına (d) doğru, per'de bir başa döner (ızgara kendisiyle çakışır)
   function liveMove(o) {
@@ -575,7 +579,7 @@
     } else if (sel.kind === 'boat') {
       const b = doc.boats[sel.i]; if (!b) { sel = null; return drawSel(); }
       const n = b.route.length;
-      const SAILN = [['', 'Serbest', 'Çizdiğin yoldan gider'], ...Object.entries(T.SAILS).map(([k, v]) => [k, v.label, { orsa: 'Rüzgara olabildiğince yakın', apaz: 'Rüzgar yandan', genis: 'Rüzgar arka yandan', pupa: 'Rüzgar tam arkadan' }[k] || ''])];
+      const SAILN = [['oto', 'Otomatik', 'Çizdiğin yöne göre orsa, apaz, geniş apaz ya da pupa'], ['', 'Serbest', 'Çizdiğin yoldan gider'], ...Object.entries(T.SAILS).map(([k, v]) => [k, v.label, { orsa: 'Rüzgara olabildiğince yakın', apaz: 'Rüzgar yandan', genis: 'Rüzgar arka yandan', pupa: 'Rüzgar tam arkadan' }[k] || ''])];
       const ROLES = [['', 'Otomatik', 'Kurala göre belirlenir'], ['hak', 'Hak sahibi', 'Öteki tekne yol verir'], ['yol', 'Yol verir', 'Bu tekne kaçar']];
       const IGN = [['', 'Kurala uyar', 'Gerekirse arkadan geçer ya da açılır'], ['1', 'Yol vermez', 'Rotasından çıkmaz: temas gösterilir']];
       c.innerHTML = `<div class="tk-sel-h">${colorPick(b)}
@@ -1148,7 +1152,7 @@
     for (const p of pts) {
       const f = b.route.length ? b.route[b.route.length - 1] : b;
       let q = { x: p.x, y: p.y };
-      if (sail) q = T.snap(f, p, T.windPt(doc, f), sail);
+      if (sail) q = snapSail(f, p);
       b.route.push({ x: Math.round(clampX(q.x)), y: Math.round(clampY(q.y)), ...(q.m ? { m: q.m, s: q.s } : {}) });
     }
     changed();
@@ -1158,7 +1162,7 @@
     if (b.route.length >= T.MAX_PTS) { toast(`Bir teknede en çok ${T.MAX_PTS} nokta olur.`); return; }
     const from = b.route.length ? b.route[b.route.length - 1] : b;
     let q = { x: p.x, y: p.y };
-    if (sail) q = T.snap(from, p, T.windPt(doc, from), sail);
+    if (sail) q = snapSail(from, p);
     q.x = Math.round(clampX(q.x)); q.y = Math.round(clampY(q.y));
     b.route.push(q);
     changed();
