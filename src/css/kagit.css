@@ -814,3 +814,30 @@ html body.havuz :is(input, select, textarea) { background: rgba(255,255,255,.07)
 html body.havuz :is(.btn.primary, .tb.primary, .hv-code button, .hv-open) { background: #ff6b4a !important; border-color: #ff6b4a !important; color: #fff !important; }
 html:is([data-koyu],:not([data-koyu])) body :is(.set-panel, .picker) .thumb :is(.code-badge, .now) { color: #0e1f36 !important; }
 html:is([data-koyu],:not([data-koyu])) body :is(.set-panel, .picker) .thumb .now { color: #c2473f !important; }
+
+/* ---------- İnce dokunuşlar (kullanıcı 2026-12-17: "renk yukarıdan aşağı kesintisiz; rüzgar kutusu üst çubuğa yapışık;
+   alt düğmelerde yazılar kenara dayanmış; tam yuvarlak değil, hafif oval, dikdörtgene yakın düğmeler") ---------- */
+/* ekranın en üstü/altı (çentik, ana ekran çubuğu, sayfa esnemesi) açık kalmasın */
+html:is([data-koyu],:not([data-koyu])) { background-color: #0b1424 !important; }
+/* düğmeler: yuvarlak/hap yerine 12-14 px köşeli dikdörtgen (hesap resmi yuvarlak kalır) */
+html body.taktik .tk-top :is(.tool, .tk-ref) { border-radius: 12px !important; }
+html body.taktik .tk-top .tk-title { border-radius: 12px !important; }
+html body.taktik .tk-side .tk-gb { border-radius: 16px !important; padding: 5px 6px !important; gap: 4px !important; }
+html body.taktik .tk-side .tk-b { border-radius: 11px !important; padding: 0 12px !important; min-width: 64px; }
+html body.taktik .tk-wc { border-radius: 16px !important; top: calc(76px + var(--sat)) !important; }
+html body.taktik .tk-aip { top: calc(76px + var(--sat)) !important; }
+html body.taktik .tk-wc .tk-b { border-radius: 10px !important; }
+html body.taktik .tk-menu { border-radius: 14px !important; }
+@media (max-height: 460px) and (orientation: landscape) {
+  html body.taktik .tk-wc, html body.taktik .tk-aip { top: calc(60px + var(--sat)) !important; }
+  html body.taktik .tk-side .tk-b { padding: 0 9px !important; min-width: 54px; }
+}
+@media (max-width: 600px) {
+  html body.taktik .tk-side .tk-b { padding: 0 8px !important; min-width: 0; }
+  html body.taktik .tk-wc { top: calc(72px + var(--sat)) !important; }
+}
+html:is([data-koyu],:not([data-koyu])) body .bottombar #btnPlay { border-radius: 14px !important; }
+html:not(.tek) .scn-top .scn-jump { border-radius: 12px !important; }
+html:not(.tek) .scn-top .scn-jump .scn-step { border-radius: 9px !important; }
+html:is([data-koyu],:not([data-koyu])) body .set-head .btn-round { border-radius: 12px !important; }
+html:is([data-koyu],:not([data-koyu])) body.home-on .nx-play { border-radius: 14px !important; }

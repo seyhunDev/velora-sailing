@@ -21,6 +21,23 @@
   let embedded = false;
   try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
   H.classList.toggle('is-embedded', embedded);
+  // Velora çerçevesi ekranın tamamını kaplar (kullanıcı 2026-12-17: "üst ve alt kesiliyor, açık renk kalıyor; renk yukarıdan
+  // aşağı insin"): çentik/ana ekran çubuğu paylarını Velora gönderir ({type:'velora-sailing', event:'insets', t,b,l,r}),
+  // o şeritleri kendi zeminimiz doldurur. Sayfadan sayfaya geçişte sessionStorage'dan okunur. Eski Velora göndermez: pay 0 kalır.
+  if (embedded) {
+    const setIn = v => {
+      if (!v) return;
+      for (const [k, n] of [['t', '--sat'], ['b', '--sab'], ['l', '--sal'], ['r', '--sar']]) H.style.setProperty(n, Math.max(0, Math.min(80, +v[k] || 0)) + 'px');
+    };
+    try { setIn(JSON.parse(sessionStorage.getItem('velora.insets') || 'null')); } catch (e) { /* yok */ }
+    addEventListener('message', e => {
+      const d = e.data;
+      if (e.source !== window.parent || !d || d.type !== 'velora-sailing' || d.event !== 'insets') return;
+      const v = { t: d.t, b: d.b, l: d.l, r: d.r };
+      setIn(v);
+      try { sessionStorage.setItem('velora.insets', JSON.stringify(v)); } catch (x) { /* yok */ }
+    });
+  }
   // Paylaşılan tek senaryo bağlantısı (index.html?izle=ID): yalnız o senaryo + Kapat; giriş ekranı, ana sayfa,
   // önceki/sonraki ve diğer düğmeler yok (app.js, access.js, style.css → html.tek)
   // ?izle=onizle: Taktik oluştur'un içindeki ön izleme oynatıcısı (html.tek.onizle; ziyaret kaydı tutulmaz, track.js)

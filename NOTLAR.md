@@ -484,6 +484,10 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-17 (gece, 2) – Deniz ince ayarlar
+- Velora çerçevesi tam ekran olacak (sesliasistan PR): Velora çentik/alt çubuk paylarını {type:'velora-sailing',event:'insets',t,b,l,r} ile gönderir, app-shell bunları --sat/--sab/--sal/--sar yapar (sessionStorage velora.insets). Eski Velora göndermezse pay 0.
+- theme-color #0a1322, html zemini koyu. Taktik oluştur: rüzgar kutusu üst çubuktan 12 px aşağı, alt düğmelerde yanlarda boşluk, düğmeler 11-16 px köşeli dikdörtgen (hap/daire yok; hesap resmi yuvarlak kalır).
+
 ### 2026-12-17 (gece) – Deniz görünümü bütün sayfalara
 - Kullanıcı iPad'den Sözlük penceresinde yazıların görünmediğini gösterdi (ana sayfanın açık yazı değişkenleri açık pencereye geçiyordu).
 - kagit.css'e "DENİZ her sayfada" katmanı: üst çubuklar, pencereler, ders kartı/oynatıcı, Taktik oluştur çubukları, Yarışlar zemini. Kontrast taraması (Playwright) ile beyaz-üstüne-beyaz kalan yer arandı.
