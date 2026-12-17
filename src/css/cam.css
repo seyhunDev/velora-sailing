@@ -1,0 +1,59 @@
+/* Cam görünüm (kullanıcı 2026-12-17: "Apple'ın Glass'ı, alt kısımda YouTube'un yeni modülü gibi"): Taktik oluştur.
+   Harita bütün ekranı kaplar; üstte yüzen cam düğmeler, altta yüzen cam kapsüller. kagit.css'ten SONRA yüklenir. */
+body.taktik {
+  --cam-bg: linear-gradient(180deg, rgba(255,255,255,.66) 0%, rgba(255,255,255,.42) 100%);
+  --cam-brd: rgba(255,255,255,.75);
+  --cam-sh: 0 8px 28px rgba(18,42,56,.16), 0 1px 3px rgba(18,42,56,.10), inset 0 1px 1px rgba(255,255,255,.95), inset 0 -1px 2px rgba(18,42,56,.06);
+  --cam-blur: blur(18px) saturate(1.8);
+  --cam-on: rgba(255,255,255,.92);
+}
+/* ortak cam yüzey */
+body.taktik :is(.tk-top .tool, .tk-top .tk-ref, .tk-top .tk-title, .tk-top .acc-chip, .tk-wc, .tk-side .tk-gb, .tk-menu) {
+  background: var(--cam-bg) !important; border: 1px solid var(--cam-brd) !important; box-shadow: var(--cam-sh) !important;
+  -webkit-backdrop-filter: var(--cam-blur); backdrop-filter: var(--cam-blur);
+}
+/* ---- üst: çubuk yok, yüzen cam düğmeler ---- */
+body.taktik .tk-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; background: transparent !important; border: 0 !important; box-shadow: none !important;
+  padding: calc(10px + var(--sat)) calc(12px + var(--sar)) 0 calc(12px + var(--sal)); gap: 8px; pointer-events: none; overflow: visible; }
+body.taktik .tk-top > *, body.taktik .tk-top .tool-group > * { pointer-events: auto; }
+body.taktik .tk-top .tool-group { gap: 8px; }
+body.taktik .tk-top :is(.tool, .acc-chip) { width: 44px !important; min-width: 44px !important; height: 44px !important; padding: 0 !important; border-radius: 50% !important; color: #1d1d1f !important; justify-content: center; }
+body.taktik .tk-top .tool svg { width: 20px; height: 20px; }
+body.taktik .tk-top .tk-shr-btn .lbl { display: none !important; }
+body.taktik .tk-top .tk-ref { height: 44px !important; border-radius: 22px !important; padding: 0 14px; font-weight: 500; color: #1d1d1f; }
+body.taktik .tk-top .tk-ref.bad { color: #c2473f; }
+body.taktik .tk-top .tk-title { height: 44px; border-radius: 22px; padding: 0 16px; font-weight: 500; color: #1d1d1f; flex: 0 1 300px; }
+body.taktik .tk-top .tk-title:focus { box-shadow: var(--cam-sh), 0 0 0 2px #2f6f5e !important; }
+body.taktik .tk-top .tool:active, body.taktik .tk-side .tk-b:active { transform: scale(.94); }
+body.taktik .tk-menu { border-radius: 18px !important; }
+/* harita tam ekran: sahne üst çubuğun altından değil en üstten başlar */
+body.taktik .tk-stage { position: absolute; inset: 0; }
+body.taktik .tk-wc { top: calc(64px + var(--sat)); border-radius: 22px; }
+body.taktik .tk-aip { top: calc(64px + var(--sat)); }
+body.taktik .tk-wc .tk-b { background: rgba(255,255,255,.55); border-color: transparent; }
+/* ---- alt: arka plansız; her grup yüzen bir cam kapsül (YouTube'daki gibi), seçili düğme içte açık hap ---- */
+body.taktik .tk-side { background: transparent !important; border-top: 0 !important; padding-bottom: calc(10px + var(--sab)); pointer-events: none; }
+body.taktik .tk-side > * { pointer-events: auto; }
+body.taktik .tk-side .tk-cap { display: none; }
+body.taktik .tk-side .tk-gb { padding: 5px; border-radius: 999px; gap: 2px; }
+body.taktik .tk-side .tk-b { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 999px; color: #1d1d1f; transition: background .2s, transform .12s; }
+body.taktik .tk-side .tk-b:hover:not(:disabled) { background: rgba(255,255,255,.5) !important; }
+body.taktik .tk-side :is(.tk-b.on, .tk-b[aria-pressed="true"]) { background: var(--cam-on) !important; color: #2f6f5e; box-shadow: 0 2px 8px rgba(18,42,56,.12) !important; }
+body.taktik .tk-side .tk-b:disabled { opacity: .38; }
+body.taktik .tk-g-run .tk-save.dirty { background: #2f6f5e !important; color: #fff !important; box-shadow: 0 3px 10px rgba(47,111,94,.35) !important; }
+body.taktik .tk-side .tk-g + .tk-g { border-left: 0 !important; padding-left: 0; }
+body.taktik .tk-hint { background: transparent; }
+@media (max-height: 460px) and (orientation: landscape) {
+  body.taktik .tk-top { padding-top: calc(6px + var(--sat)); }
+  body.taktik .tk-top :is(.tool, .acc-chip) { width: 38px !important; min-width: 38px !important; height: 38px !important; }
+  body.taktik .tk-top :is(.tk-ref, .tk-title) { height: 38px !important; }
+  body.taktik .tk-wc, body.taktik .tk-aip { top: calc(52px + var(--sat)); }
+  body.taktik .tk-side { padding-bottom: calc(6px + var(--sab)); }
+  body.taktik .tk-side .tk-gb { padding: 3px; }
+}
+@media (max-width: 600px) {
+  body.taktik .tk-side .tk-gb { padding: 4px; }
+  body.taktik .tk-wc { top: calc(62px + var(--sat)); }
+}
+body.taktik .tk-stage { margin: 0 !important; border-radius: 0 !important; border: 0 !important; }
+@media (max-width: 480px) { body.taktik .tk-top .tk-ref { width: 44px !important; min-width: 44px; padding: 0 !important; justify-content: center; border-radius: 50% !important; } }
