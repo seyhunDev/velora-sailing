@@ -894,8 +894,8 @@
   S.push({
     id: 'a10-pin-tack-start',
     category: 'Taktik', topic: 'Start',
-    title: 'A10 · Pin çok avantajlı: pin\'den çık, hemen tramola at',
-    summary: 'Pin ucu çok avantajlıysa pin\'den çıkan tekneler start\'tan hemen sonra tramola atar ve hakem botu tarafından çıkanların önünden geçer. Bu, pin\'den tramolalı start demektir. Hakem botu tarafından çıkan tekne aynı hızla gitse bile geride kalır.',
+    title: 'Pin çok avantajlı: pin\'den çık, hemen tramola at',
+    summary: 'Rüzgar sola dönmüş ve pin ucu çok avantajlı. Pin\'den çıkan tekne start\'tan hemen sonra tramola atar. İskele kontra onu şamandıraya daha doğru götürür. Herkesin önünde olduğu için hakem botu tarafından çıkanların önünden rahatça geçer. Hakem botu tarafından çıkan tekne aynı hızla gitse bile geride kalır.',
     duration: 16,
     baseSpeed: 40,
     wind: 330,                                    // pin çok avantajlı (hat yatay, rüzgar 30° sola dönmüş)
@@ -905,7 +905,7 @@
     boats: (() => {
       const D =
       { id: 'D', name: 'Pin\'den çık, hemen tramola', role: 'dogru', color: '#2a9d8f',
-        start: { x: 262, y: 512, h: 285 }, v0: 40,
+        start: { x: 272, y: 508, h: 285 }, v0: 40,
         segs: [
           { mode: 'closehauled', tack: 'starboard', dur: 1.0, turn: 0 },
           { mode: 'closehauled', tack: 'port', dur: 15, turn: 1.4, note: 'Hemen tramola: herkesin önünden' }
@@ -920,14 +920,14 @@
       const C = (id, x, t) => ({ id, name: 'Filo', color: '#b8c7d6', crowd: true, start: { x, y: 512, h: 285 }, v0: 40,
         segs: [{ mode: 'closehauled', tack: 'starboard', dur: t, turn: 0 }, { mode: 'closehauled', tack: 'port', dur: 16 - t, turn: 1.4 }] });
       // pin grubu: D ile birlikte hemen tramola atar; hakem botu grubu: sancakta gider, filonun arkasında tramola atar
-      return [D, Y, C('1', 312, 1.4), C('2', 362, 1.8), C('3', 515, 5.0), C('4', 570, 5.0), C('5', 625, 5.0), C('6', 680, 5.0)];
+      return [D, Y, C('1', 345, 3.1), C('2', 405, 3.8), C('3', 515, 5.0), C('4', 570, 5.0), C('5', 625, 5.0), C('6', 680, 5.0)];
     })(),
     steps: [
-      { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola döndü ve pin ucu hakem botundan beş altı boy önde kaldı. Orsa giden tekneler neredeyse start hattına paralel gidiyor. Yeşil D pin\'den, turuncu Y ise hakem botu tarafından çıkıyor.' },
-      { t: 1.2, title: 'D hemen tramola atıyor', text: 'D start\'tan bir iki saniye sonra tramola atıyor. Pin\'den çıkan tekneler zaten herkesin önünde, bu yüzden iskele kontrada da herkesin önünden geçebilirler.' },
-      { t: 4, title: 'Herkesin önünden geçiyor', text: 'İskele kontradaki tekne yol vermek zorundadır, buna Kural 10 diyoruz. Ama D o kadar önde ki sancak kontradaki teknelerin önünden rahatça geçiyor ve kimseyi kaçırmıyor.' },
+      { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola döndü ve pin ucu hakem botundan beş altı boy önde kaldı. Sancak kontrada orsa giden tekneler neredeyse start hattına paralel gidiyor. Yeşil D pin\'in hemen yanından, turuncu Y ise hakem botu tarafından çıkıyor.' },
+      { t: 1.2, title: 'D hemen tramola atıyor', text: 'D start\'tan bir saniye sonra tramola atıyor. Rüzgar sola döndüğü için sancak kontra seni şamandıradan uzaklaştırıyor, bu açan rüzgar. İskele kontra ise şamandıraya daha doğru gidiyor, bu çeken rüzgar. Pin\'in yanındaki iki tekne de D ile birlikte tramola atıyor.' },
+      { t: 4, title: 'Herkesin önünden geçiyor', text: 'İskele kontradaki tekne sancak kontradakine yol verir, bu Kural 10. Ama D o kadar önde ki sancak kontradakiler onun yoluna yetişemiyor. Kimse rotasını değiştirmek zorunda kalmıyor.' },
       { t: 7, title: 'Y geride kaldı', text: 'Y de temiz havada ve aynı hızla gitti ama merdivene bak: D\'nin çok gerisinde. Y şimdi tramola atıp D\'nin arkasından gidiyor.' },
-      { t: 12, title: 'Özet', text: 'Pin çok avantajlıysa pin\'den çık ve hemen tramola at; buna pin\'den tramolalı start diyoruz. Pin tarafındaki herkes böyle yapar ve hakem botu tarafından çıkanların önünden geçer gider.' }
+      { t: 12, title: 'Özet', text: 'Rüzgar sola döndüyse pin avantajlıdır ve iskele kontra şamandıraya daha doğru gider. Pin\'den çık ve önünden geçebildiğin an tramola at. Geçemeyeceğin bir tekne varsa önce biraz daha sancakta git.' }
     ],
     addBoat: { pin: { x: 300, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 700, y: 600 } }
   });
@@ -2776,7 +2776,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
