@@ -688,3 +688,57 @@ body.tk-ai-on.taktik #tkSvg { left: calc(404px + var(--sal, 0px)); width: calc(1
 .tk-ai-mic { order: 2; } .tk-ai-send { order: 3; }
 .tk-ai-cancel { order: -1; margin-left: -10px; } .tk-ai-rec { order: 1; } .tk-ai-stop { order: 2; }
 .tk-ai-comp.rec { padding-left: 16px; }
+/* ---------- Seçim düğmeleri (kullanıcı 2026-12-17): şeritte yalnız seçili değer, dokununca seçenekler açılır ---------- */
+.tk-pick { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 13px; border: 1px solid var(--border); border-radius: 99px;
+  background: var(--bg); color: var(--text); font-size: 13.5px; white-space: nowrap; cursor: pointer; flex: 0 0 auto; }
+.tk-pick:hover { background: var(--hover); }
+.tk-pick b { font-weight: 700; }
+.tk-pick-l { color: var(--muted); font-size: 12px; }
+.tk-pick-c { width: 12px; height: 12px; color: var(--muted); transition: transform .15s; }
+.tk-pick.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
+.tk-pick.on .tk-pick-c { transform: rotate(180deg); color: var(--accent); }
+.tk-pick-dot { padding: 0 8px 0 6px; gap: 4px; }
+.tk-pick-dot .tk-dot { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+.tk-sel-h .tk-pick-dot { height: 34px; }
+.tk-pop { position: fixed; z-index: 90; min-width: 200px; max-width: calc(100vw - 16px); padding: 6px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(250,250,252,.86)); -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow: 0 14px 40px rgba(15,23,42,.18), 0 2px 6px rgba(15,23,42,.08), inset 0 0 0 1px rgba(255,255,255,.7), 0 0 0 1px rgba(15,23,42,.06);
+  animation: tkPopIn .14s ease-out; }
+@keyframes tkPopIn { from { opacity: 0; transform: translateY(4px) scale(.98); } }
+.tk-pop-t { padding: 6px 10px 4px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.tk-pop-list { display: grid; gap: 1px; }
+.tk-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 11px; background: transparent;
+  color: var(--text); text-align: left; font-size: 14px; cursor: pointer; }
+.tk-opt:hover { background: rgba(15,23,42,.06); }
+.tk-opt > span { flex: 1; display: grid; gap: 1px; }
+.tk-opt b { font-weight: 600; }
+.tk-opt small { font-size: 12px; color: var(--muted); }
+.tk-opt-k { width: 18px; height: 18px; color: var(--accent); visibility: hidden; flex: 0 0 auto; }
+.tk-opt.on b { color: var(--accent); font-weight: 800; }
+.tk-opt.on .tk-opt-k { visibility: visible; }
+.tk-pop-cols { display: grid; grid-template-columns: repeat(6, 34px); gap: 8px; padding: 4px 8px 8px; }
+.tk-pop-cols .tk-col { width: 34px; height: 34px; }
+/* tek sıra: geniş ekranda başlık + seçimler + düğmeler aynı satırda; dar ekranda en çok iki sıra */
+.tk-side .tk-sel-a .tb { height: 36px; min-height: 36px; }
+.tk-side .tk-sel-a .tb svg { width: 16px; height: 16px; }
+@media (max-width: 1100px) { .tk-side .tk-sel-a .tb span { display: none; } .tk-side .tk-sel-a .tb { width: 38px; padding: 0; justify-content: center; } }
+@media (max-width: 600px), (max-height: 460px) {
+  .tk-pick { height: 34px; padding: 0 8px 0 10px; font-size: 13px; gap: 5px; }
+  .tk-pick-l { font-size: 11px; }
+  .tk-side .tk-sel-a .tb { width: 34px; height: 34px; min-height: 34px; }
+  .tk-sel-ctl { gap: 6px 6px; justify-content: flex-start; }
+}
+/* dikey telefon: tekne şeridi en çok iki sıra (ad kısa, başlıklar pencerede) */
+@media (max-width: 480px) {
+  .tk-side .tk-sel[data-kind="boat"] { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-right: 40px; }
+  .tk-side .tk-sel[data-kind="boat"] > .tk-sel-info, .tk-side .tk-sel[data-kind="boat"] > .tk-sel-ctl { display: contents; }
+  .tk-side .tk-sel[data-kind="boat"] .tk-name { width: 64px; }
+  .tk-side .tk-sel[data-kind="boat"] .tk-pick-l { display: none; }
+  .tk-side .tk-sel[data-kind="boat"] .tk-sel-a { gap: 6px; }
+}
+/* iPad dikey: tekne şeridi tek sıra kalsın */
+@media (max-width: 900px) and (min-width: 481px) {
+  .tk-side .tk-sel[data-kind="boat"] { grid-template-columns: auto minmax(0, 1fr); }
+  .tk-side .tk-sel[data-kind="boat"] .tk-name { width: 110px; }
+  .tk-side .tk-sel[data-kind="boat"] .tk-pick-l { display: none; }
+}

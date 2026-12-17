@@ -455,6 +455,35 @@
   }
 
   // ---------- Seçili nesne kartı ----------
+  // Seçim düğmesi (kullanıcı 2026-12-17: "renkler sürekli açık durmasın, seçili olan görünsün, dokununca açılsın; rol ve diğerleri de öyle"):
+  // şeritte yalnız seçili değer görünür; dokununca seçenekler şeridin üstünde küçük bir pencerede açılır (gövdeye eklenir, kaydırma kutusu kesmesin).
+  let openPick = null, pickSig = '';
+  const pickOpts = {};
+  const pop = document.createElement('div'); pop.className = 'tk-pop hidden'; pop.id = 'tkPop'; pop.setAttribute('role', 'menu'); document.body.appendChild(pop);
+  const CHEV = '<svg class="tk-pick-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // key: seçim adı, label: kısa başlık, val: görünen değer, opts: [[öznitelik, değer, yazı, açıklama?, seçili]]
+  function pick(key, label, val, opts, attr) {
+    pickOpts[key] = { label, html: opts.map(([a, v, l, d, on]) => `<button class="tk-opt${on ? ' on' : ''}" ${a}="${v}" role="menuitemradio" aria-checked="${!!on}"><span><b>${l}</b>${d ? `<small>${d}</small>` : ''}</span><svg class="tk-opt-k"><use href="#i-check"/></svg></button>`).join('') };
+    return `<button class="tk-pick${openPick === key ? ' on' : ''}" data-pk="${key}" aria-haspopup="menu" aria-expanded="${openPick === key}"${attr || ''}><span class="tk-pick-l">${label}</span><b>${val}</b>${CHEV}</button>`;
+  }
+  function colorPick(b) {
+    pickOpts.col = { label: 'Renk', cols: true, html: T.COLORS.map(col => `<button class="tk-col${col === b.color ? ' on' : ''}" data-col="${col}" style="background:${col}" aria-label="Renk"></button>`).join('') };
+    return `<button class="tk-pick tk-pick-dot${openPick === 'col' ? ' on' : ''}" data-pk="col" title="Rengi değiştir" aria-label="Rengi değiştir" aria-expanded="${openPick === 'col'}"><span class="tk-dot" style="background:${b.color}"></span>${CHEV}</button>`;
+  }
+  function placePop() {
+    const btn = openPick && $('tkSel').querySelector(`[data-pk="${openPick}"]`), o = openPick && pickOpts[openPick];
+    if (!btn || !o) { pop.classList.add('hidden'); pop.innerHTML = ''; return; }
+    pop.innerHTML = `<div class="tk-pop-t">${o.label}</div><div class="${o.cols ? 'tk-pop-cols' : 'tk-pop-list'}">${o.html}</div>`;
+    pop.classList.remove('hidden');
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = innerWidth, vh = innerHeight;
+    pop.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
+    if (r.top - h - 8 >= 8 || r.top > vh / 2) { pop.style.top = ''; pop.style.bottom = (vh - r.top + 8) + 'px'; }
+    else { pop.style.bottom = ''; pop.style.top = (r.bottom + 8) + 'px'; }
+  }
+  function closePick() { if (openPick) { openPick = null; drawSel(); } }
+  document.addEventListener('pointerdown', e => { if (openPick && !pop.contains(e.target) && !e.target.closest('[data-pk]')) closePick(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openPick) closePick(); });
+  addEventListener('resize', closePick);
   // Ayar şeridi düzeni (kullanıcı 2026-12-16: "solda bilgi, sağda düğmeler; kapatma hepsinde aynı yerde, sağ üstte"):
   // kart yazıldıktan sonra öğeler iki sütuna taşınır: başlık + açıklama solda, seçimler ve düğmeler sağa yaslı; ✕ hep sağ üst köşede.
   function layoutSel() {
@@ -470,17 +499,19 @@
     c.append(info, ctl);
     if (x) { x.className = 'tk-sel-x'; x.title = 'Kapat'; x.setAttribute('aria-label', 'Kapat'); c.appendChild(x); }
   }
-  function drawSel() { selCard(); layoutSel(); }
+  function drawSel() { selCard(); layoutSel(); placePop(); }
   function selCard() {
     const c = $('tkSel');
     // tekne adı yazılırken kart yeniden kurulmasın: yoksa her harfte odak (ve iPad'de klavye) kaybolur (kullanıcı 2026-12-15)
     if (!zoneMode && sel && sel.kind === 'boat' && document.activeElement && document.activeElement.id === 'tkBoatName' && c.dataset.bi === String(sel.i)) return;
     c.dataset.bi = sel && sel.kind === 'boat' ? String(sel.i) : '';
+    const sig = zoneMode ? 'z' : sel ? [sel.kind, sel.i, sel.j].join(':') : '';
+    if (sig !== pickSig) { pickSig = sig; openPick = null; }
     if (zoneMode) {
       c.classList.remove('hidden');
       c.innerHTML = `<div class="tk-sel-h"><span class="tk-zi ${(zoneMode ? zShape : (doc.zones[sel.i] || {}).sh) || 'c'}"></span><b class="tk-sel-t">Yeni bölge</b>
           <button class="tk-ic sm" data-a="zcancel" title="Vazgeç" aria-label="Vazgeç"><svg><use href="#i-close"/></svg></button></div>
-        <div class="tk-seg" role="group" aria-label="Şekil">${[['c', 'Daire'], ['r', 'Dikdörtgen']].map(([k, l]) => `<button data-zsh="${k}" class="${zShape === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        ${pick('zsh', 'Şekil', zShape === 'r' ? 'Dikdörtgen' : 'Daire', [['c', 'Daire'], ['r', 'Dikdörtgen']].map(([k, l]) => ['data-zsh', k, l, '', zShape === k]))}
         <p class="tk-sel-p">Haritada sürükleyerek çiz.</p>`;
       return;
     }
@@ -490,9 +521,7 @@
       const ilca = doc.cls !== 'optimist';
       c.innerHTML = `<div class="tk-sel-h"><b class="tk-sel-t">Tekne sınıfı</b>
           <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
-        <div class="tk-seg" role="group" aria-label="Tekne sınıfı"><button data-cls="optimist" class="${ilca ? '' : 'on'}">Optimist</button><button data-cls="ilca" class="${ilca ? 'on' : ''}">ILCA</button></div>
-        ${ilca ? `<div class="tk-lbl">ILCA donanımı</div>
-        <div class="tk-seg" role="group" aria-label="ILCA donanımı">${['ilca4', 'ilca6', 'ilca7'].map(k => `<button data-cls="${k}" class="${doc.cls === k ? 'on' : ''}">${T.CLASS_NAMES[k]}</button>`).join('')}</div>` : ''}
+        ${pick('cls', 'Sınıf', T.CLASS_NAMES[doc.cls], T.CLASSES.map(k => ['data-cls', k, T.CLASS_NAMES[k], '', doc.cls === k]))}
         <p class="tk-sel-p">Bu taktikteki bütün tekneler <b>${T.CLASS_NAMES[doc.cls]}</b>. Hız yazısı (knot) bu sınıfa göre. Mesafeler aynı kalır: 1 tekne boyu, şamandıra çevresi 3 boy.</p>`;
       return;
     }
@@ -501,7 +530,7 @@
       const df = Math.round(E.norm180(z.d - doc.wind));
       c.innerHTML = `<div class="tk-sel-h"><span class="tk-zi ${(zoneMode ? zShape : (doc.zones[sel.i] || {}).sh) || 'c'}"></span><b class="tk-sel-t">Bölge ${sel.i + 1}</b>
           <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
-        <div class="tk-seg" role="group" aria-label="Şekil">${[['c', 'Daire'], ['r', 'Dikdörtgen']].map(([k, l]) => `<button data-zsh="${k}" class="${z.sh === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        ${pick('zsh', 'Şekil', z.sh === 'r' ? 'Dikdörtgen' : 'Daire', [['c', 'Daire'], ['r', 'Dikdörtgen']].map(([k, l]) => ['data-zsh', k, l, '', z.sh === k]))}
         <div class="tk-lbl">Rüzgar yönü</div>
         <div class="tk-step"><button class="tk-ic" data-zd="-5" title="5° sola" aria-label="5° sola"><svg><use href="#i-rot-l"/></svg></button>
           <b>${Math.round(E.norm360(z.d))}°</b>
@@ -526,10 +555,8 @@
         : 'Apazda iskotayı tamamen boşaltır: yelken pırpırlar, tekne durur.';
       c.innerHTML = `<div class="tk-sel-h"><span class="tk-dot" style="background:${b.color}"></span><b class="tk-sel-t">${esc(b.name || 'Tekne ' + b.id)} · ${sel.j + 1}. nokta</b>
           <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
-        <div class="tk-lbl">Burada dur</div>
-        <div class="tk-seg" role="group" aria-label="Durma süresi">${[[0, 'Durmaz'], ...T.STOP_SECS.map(v => [v, v + ' sn'])].map(([v, l]) => `<button data-stopd="${v}" class="${(st ? st.d : 0) === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-        ${st ? `<div class="tk-lbl">Nasıl durur?</div>
-        <div class="tk-seg" role="group" aria-label="Nasıl durur">${Object.entries(T.STOP_KINDS).map(([k, l]) => `<button data-stopk="${k}" class="${st.k === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
+        ${pick('stopd', 'Burada dur', st ? st.d + ' sn' : 'Durmaz', [[0, 'Durmaz'], ...T.STOP_SECS.map(v => [v, v + ' sn'])].map(([v, l]) => ['data-stopd', v, l, '', (st ? st.d : 0) === v]))}
+        ${st ? pick('stopk', 'Nasıl', T.STOP_KINDS[st.k] || T.STOP_KINDS.auto, Object.entries(T.STOP_KINDS).map(([k, l]) => ['data-stopk', k, l, '', st.k === k])) : ''}
         <p class="tk-sel-p">${how}${st ? ' Sonra 3-4 sn’de yeniden hızlanır.' : ''}</p>
         <div class="tk-sel-a">
           <button class="tb" data-a="boat">‹ Tekne</button>
@@ -538,22 +565,19 @@
     } else if (sel.kind === 'boat') {
       const b = doc.boats[sel.i]; if (!b) { sel = null; return drawSel(); }
       const n = b.route.length;
-      c.innerHTML = `<div class="tk-sel-h"><span class="tk-dot" style="background:${b.color}"></span>
+      const SAILN = [['', 'Serbest', 'Çizdiğin yoldan gider'], ...Object.entries(T.SAILS).map(([k, v]) => [k, v.label, { orsa: 'Rüzgara olabildiğince yakın', apaz: 'Rüzgar yandan', genis: 'Rüzgar arka yandan', pupa: 'Rüzgar tam arkadan' }[k] || ''])];
+      const ROLES = [['', 'Otomatik', 'Kurala göre belirlenir'], ['hak', 'Hak sahibi', 'Öteki tekne yol verir'], ['yol', 'Yol verir', 'Bu tekne kaçar']];
+      const IGN = [['', 'Kurala uyar', 'Gerekirse arkadan geçer ya da açılır'], ['1', 'Yol vermez', 'Rotasından çıkmaz: temas gösterilir']];
+      c.innerHTML = `<div class="tk-sel-h">${colorPick(b)}
           <input class="tk-name" id="tkBoatName" maxlength="20" value="${esc(b.name || '')}" placeholder="Tekne ${esc(b.id)}" aria-label="Teknenin adı">
           <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
-        <div class="tk-colors">${T.COLORS.map(col => `<button class="tk-col${col === b.color ? ' on' : ''}" data-col="${col}" style="background:${col}" aria-label="Renk"></button>`).join('')}</div>
-        <div class="tk-lbl">Seyir</div>
-        <div class="tk-seg" role="group" aria-label="Seyir">${[['', 'Serbest'], ...Object.entries(T.SAILS).map(([k, v]) => [k, v.label])].map(([k, l]) => `<button data-sail="${k}" class="${k === sail ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <p class="tk-sel-p">${n ? `<b>${n}</b> nokta. ` : ''}<b>Suya dokun ya da parmağınla çiz:</b> ${sail ? `tekne ${T.SAILS[sail].label.toLocaleLowerCase('tr')} açısıyla gider.` : 'tekne çizdiğin yoldan gider.'}${n ? ' Noktayı sürükle; iki nokta arasındaki küçük daireyi çekerek bacağı bük.' : ''}</p>
-        <div class="tk-lbl">Rolü</div>
-        <div class="tk-seg" role="group" aria-label="Rolü">${[['', 'Otomatik'], ['hak', 'Hak sahibi'], ['yol', 'Yol verir']].map(([k, l]) => `<button data-role="${k}" class="${(b.role || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <div class="tk-lbl">Karşılaşınca</div>
-        <div class="tk-seg" role="group" aria-label="Karşılaşınca">${[['', 'Kurala uyar'], ['1', 'Yol vermez']].map(([k, l]) => `<button data-ign="${k}" class="${!!b.ignore === !!k ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <p class="tk-sel-p">${b.ignore ? 'Yol vermesi gerekse de rotasından çıkmaz: <b>temas</b> gösterilir.' : 'Yol vermesi gerekirse kurala göre kendisi kaçar (arkadan geçer ya da açılır).'}</p>
+        ${pick('sail', 'Seyir', (SAILN.find(o => o[0] === sail) || SAILN[0])[1], SAILN.map(([k, l, d]) => ['data-sail', k, l, d, k === sail]))}
+        ${pick('role', 'Rolü', (ROLES.find(o => o[0] === (b.role || '')) || ROLES[0])[1], ROLES.map(([k, l, d]) => ['data-role', k, l, d, (b.role || '') === k]))}
+        ${pick('ign', 'Karşılaşınca', IGN[b.ignore ? 1 : 0][1], IGN.map(([k, l, d]) => ['data-ign', k, l, d, !!b.ignore === !!k]))}
         <div class="tk-sel-a">
-          <button class="tb" data-a="rundo" ${(rhist[b.id] || []).length || n ? '' : 'disabled'} title="Bu teknenin rotasındaki son değişikliği geri al"><svg><use href="#i-undo"/></svg>Rotayı geri al</button>
-          <button class="tb" data-a="clear" ${n ? '' : 'disabled'}>Rotayı sil</button>
-          <button class="tb danger" data-a="del"><svg><use href="#i-trash"/></svg>Tekne</button>
+          <button class="tb" data-a="rundo" ${(rhist[b.id] || []).length || n ? '' : 'disabled'} title="Bu teknenin rotasındaki son değişikliği geri al"><svg><use href="#i-undo"/></svg><span>Rotayı geri al</span></button>
+          <button class="tb" data-a="clear" ${n ? '' : 'disabled'} title="Rotayı sil"><svg><use href="#i-route-x"/></svg><span>Rotayı sil</span></button>
+          <button class="tb danger" data-a="del" title="Tekneyi sil"><svg><use href="#i-trash"/></svg><span>Tekne</span></button>
         </div>`;
       $('tkBoatName').oninput = e => { b.name = e.target.value; changed(); };
     } else if (sel.kind === 'gust') {
@@ -561,14 +585,13 @@
       c.innerHTML = `<div class="tk-sel-h"><span class="tk-dot" style="background:#1e3a5f"></span><b class="tk-sel-t">Sağanak</b>
           <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
         <p class="tk-sel-p">Rüzgar burada daha sert. İçine giren tekne hızlanır. Sağanak rüzgarla birlikte yavaşça aşağı kayar.</p>
-        <div class="tk-lbl">Büyüklük</div>
-        <div class="tk-seg" role="group" aria-label="Büyüklük">${[[70, 'Küçük'], [100, 'Orta'], [140, 'Büyük']].map(([r, l]) => `<button data-gr="${r}" class="${Math.abs(gu.r - r) < 15 ? 'on' : ''}">${l}</button>`).join('')}</div>
+        ${(() => { const GR = [[70, 'Küçük'], [100, 'Orta'], [140, 'Büyük']], cur = GR.find(([r]) => Math.abs(gu.r - r) < 15); return pick('gr', 'Büyüklük', cur ? cur[1] : 'Özel', GR.map(([r, l]) => ['data-gr', r, l, '', cur && cur[0] === r])); })()}
         <div class="tk-sel-a"><button class="tb danger" data-a="del"><svg><use href="#i-trash"/></svg>Sağanağı sil</button></div>`;
     } else if (sel.kind === 'pin') {
       if (!doc.line) { sel = null; return drawSel(); }
       c.innerHTML = `<div class="tk-sel-h"><span class="tk-dot" style="background:#ff8c42"></span><b class="tk-sel-t">Start hattının pin ucu</b>
           <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
-        <div class="tk-seg" role="group" aria-label="Pin ucu">${[['', 'Şamandıra'], ['1', 'Tekne']].map(([k, l]) => `<button data-pinb="${k}" class="${!!doc.line.pinBoat === !!k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        ${pick('pinb', 'Pin ucu', doc.line.pinBoat ? 'Tekne' : 'Şamandıra', [['', 'Şamandıra'], ['1', 'Tekne']].map(([k, l]) => ['data-pinb', k, l, '', !!doc.line.pinBoat === !!k]))}
         <p class="tk-sel-p">Büyük yarışlarda pin ucunda şamandıra yerine bir tekne (pin teknesi) durabilir. Sürükleyerek yerini değiştir.</p>`;
     } else {
       const m = doc.marks[sel.i]; if (!m) { sel = null; return drawSel(); }
@@ -582,9 +605,12 @@
   }
   // (2026-12-13) kart artık sağdaki / alttaki tek panelin içinde: yüzen kart ve sürükleme kalktı
   function placeSel() { /* panel içinde: yer hesaplamak gerekmez */ }
-  $('tkSel').addEventListener('click', e => {
+  function selClick(e) {
     // yalnız kartın içindeki öğeler (sayfa kökünde data-role gibi öznitelikler var: html[data-role="sahip"])
     const box = e.currentTarget, near = q => { const n = e.target.closest(q); return n && box.contains(n) ? n : null; };
+    const pk = near('[data-pk]');
+    if (pk) { openPick = openPick === pk.dataset.pk ? null : pk.dataset.pk; drawSel(); return; }
+    if (box === pop) { if (!near('button')) return; openPick = null; }   // seçenek seçilince pencere kapanır
     const cb = near('[data-cls]');
     if (cb) {
       const v = cb.dataset.cls === 'ilca' ? (doc.cls !== 'optimist' ? doc.cls : 'ilca6') : cb.dataset.cls;
@@ -654,7 +680,9 @@
     else if (act === 'del' && sel.kind === 'zone') { doc.zones.splice(sel.i, 1); sel = null; }
     else if (act === 'del') { doc.marks.splice(sel.i, 1); sel = null; }
     changed();
-  });
+  }
+  $('tkSel').addEventListener('click', selClick);
+  pop.addEventListener('click', selClick);
 
   // bölge listesi: dokun → seç ve düzenle (tekne seçiliyken gizli, panel sade kalsın)
   function drawZoneList() {

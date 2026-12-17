@@ -465,6 +465,11 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+
+### 2026-12-17 · Taktik oluştur: seçim düğmeleri
+- Kullanıcı: tekne şeridinde renkler, Seyir, Rolü, Karşılaşınca sürekli açık durmasın; seçili değer görünsün, dokununca açılsın; geniş ekranda tek sıra, telefonda en çok iki.
+- taktik.js `pick()` / `colorPick()` / `placePop()`: şeritte yuvarlak seçim düğmesi (başlık + değer + ok), seçenekler gövdeye eklenen cam pencerede (#tkPop, açıklamalı, ✓). Renk = başlıktaki nokta. Dışarı dokununca / Esc kapanır, seçim değişince sıfırlanır.
+- Aynısı nokta (Burada dur, Nasıl), bölge (Şekil), pin ucu, tekne sınıfı, sağanak. Tekne yardım yazıları kalktı (açıklamalar seçeneklerde). Rota düğmeleri ≤1100px yalnız simge.
 - **2026-12-17 · Taktik oluştur kendiliğinden kaydeder, Kaydet düğmesi kalktı (kullanıcı).**
 - **2026-12-17 · Taktik oluştur cam görünüm + Claude gibi yazma alanı (kullanıcı).** Velora PR #1888 (mikrofon izni) birleşti. Sonraki: kullanıcı gerçek iPhone'da mikrofonu denesin; cam görünüm diğer sayfalara istenirse.
 - **2026-12-17 · Yapay zeka sohbeti + ses + iOS taşma (kullanıcı).** Sıradaki (kullanıcı istedi): Taktik oluştur'da Apple cam (Liquid Glass) görünümlü yuvarlak düğmeler ve altta YouTube gibi yüzen cam çubuk; önce görüntü gösterilecek.
