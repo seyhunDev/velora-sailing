@@ -2220,10 +2220,9 @@
     id: 'ia9-brake-back',
     category: 'İleri Taktik', topic: 'Start · Yer tutma',
     title: 'İA9 · Fren yap: orsala, yelkeni ters bas, geri git',
-    summary: 'Seçtiğin boşluğa hızla geldin ve hat çok yakın: nasıl durursun? Yeşil B önce orsalayıp hızını keser, yetmeyince bumbayı rüzgara doğru itip yelkeni ters basar (backing) ve tekneyi bir boy geri götürür; sonra yelken boş, burun rüzgarda bekler. Geri giden tekne herkese yol verir (Kural 22.3): arkasına bakarak, kısa ve kontrollü. Turuncu E aynı hızla gelir ama yalnızca orsalar: tekne süzülür, hattın üstüne çıkar ve geri dönmek için dolaşırken yerini kaybeder.',
+    summary: 'Seçtiğin boşluğa hızla geldin ve start hattı çok yakın. Nasıl durursun? Yeşil B önce orsalayıp hızını keser. Yetmeyince bumbayı rüzgara doğru itip yelkeni ters basar ve tekneyi biraz geri götürür, sonra yelken boş bekler. Yelkeni ters basıp geri giden tekne herkese yol verir, bu Kural 21. Turuncu E yalnız orsalar, tekne kayıp start hattını geçer, geri dönmek için dolaşırken yerini kaybeder.',
     duration: 40,
-    baseSpeed: 40,
-    clockScale: 4,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman: orsalayınca ~1 boy kayar (2026-12-17)
     wind: 0,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 32,
@@ -2232,18 +2231,18 @@
     expectEarly: ['E'],
     boats: [
       { id: 'B', name: 'Orsala, ters bas, geri git', role: 'dogru', color: '#2a9d8f',
-        start: { x: 735, y: 650, h: 315 }, v0: 34,
+        start: { x: 735, y: 665, h: 315 }, v0: 34,
         segs: [
           { mode: 'closehauled', tack: 'starboard', dur: 5.6, turn: 0, note: 'Boşluğa hızla geliyor' },
           { mode: 'hold', h: 0, dur: 2.0, speed: 0.004, turn: 0.6, note: '1) Orsala: hızını kes' },
-          { mode: 'back', h: 0, dur: 1.9, speed: 0.35, turn: 0, note: '2) Yelkeni ters bas: geri git (K22.3)' },
+          { mode: 'back', h: 0, dur: 1.9, speed: 0.35, turn: 0, note: '2) Yelkeni ters bas: geri git' },
           { mode: 'hold', h: 352, dur: 4.7, speed: 0.004, turn: 0.6, note: '3) Yelken boş, burun rüzgarda' },
           { mode: 'back', h: 352, dur: 0.8, speed: 0.15, turn: 0, note: 'Kısa ters basış: yerini koru' },
-          { mode: 'hold', h: 345, dur: 13.8, speed: 0.004, turn: 0.6, note: 'Hat yarım boy önde, altı boş' },
-          { mode: 'closehauled', tack: 'starboard', dur: 11.0, turn: 0.8 }
+          { mode: 'hold', h: 345, dur: 14.15, speed: 0.004, turn: 0.6, note: 'Hat yarım boy önde, altı boş' },
+          { mode: 'closehauled', tack: 'starboard', dur: 10.65, turn: 0.8 }
         ] },
       { id: 'E', name: 'Fren yok: hattı geçen', role: 'hata', color: '#e76f51',
-        start: { x: 575, y: 640, h: 315 }, v0: 34,
+        start: { x: 569, y: 630, h: 315 }, v0: 34,
         segs: [
           { mode: 'closehauled', tack: 'starboard', dur: 5.8, turn: 0, note: 'O da hızla geliyor' },
           { mode: 'hold', h: 0, dur: 3.4, speed: 0.004, turn: 0.6, note: 'Yalnızca orsaladı: süzülüyor' },
@@ -2264,16 +2263,16 @@
       { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 6, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: hızlı geliyorsun', text: 'Yeşil B hattın ortasındaki boşluğu seçmiş ve tam hızla geliyor, ama hat çok yakın ve bir şey yapmazsa hattın önüne çıkacak. Turuncu E de aynı durumda.' },
-      { t: 5.6, title: 'Birinci adım: orsala', text: 'B burnunu rüzgara verince yelken boşalıyor ve tekne yavaşlıyor. Ama Optimist hemen durmaz, bir süre daha kayar, bu yüzden sadece orsalamak çoğu zaman yetmez.' },
-      { t: 7.6, title: 'İkinci adım: yelkeni ters bas', text: 'B bumbayı rüzgara doğru itiyor, yelken ters taraftan dolup tekneyi geri itiyor. Geri giderken dümen de ters çalışır ve B böylece bir boy geri gidiyor.' },
-      { t: 8.5, title: 'Geri giden tekne yol verir', text: 'Yelkenini ters basıp geri giden tekne herkese yol verir, buna Kural 22 diyoruz. B geri gitmeden önce arkasına bakıyor ve arkası boş; arkanda biri varsa az git, çünkü ona çarparsan suç senin olur.' },
-      { t: 9.2, title: 'E sadece orsaladı', text: 'Turuncu E de orsaladı ama yelkeni ters basmadığı için tekne kaymaya devam ediyor ve burnu hattın önüne çıkıyor. Henüz son dakika olmadığı için ceza yok, ama geri dönmek için dolaşması gerekiyor.' },
-      { t: 9.5, title: 'Üçüncü adım: yelken boş bekle', text: 'B yelkeni boş, burnu rüzgarda bekliyor ve hat yarım boy önünde. Gerekirse yelkeni bir an ters basıp yerinde kalıyor; iskotayı çekmek seni yükseltir, ters basmak geri götürür, ikisiyle tekneyi istediğin yerde tutabilirsin.' },
-      { t: 11.2, title: 'E dolaşırken yerini kaybediyor', text: 'Hattın önündeki tekne geri dönmek için dolaşmak zorunda ve bu 20 25 saniye sürüyor, bu yüzden E yerine döndüğünde komşularından geride kalıyor.' },
-      { t: 28.8, title: '13 saniye kala doldur', text: 'B burnunu düşürüp yelkenini dolduruyor; hat yarım boy önde ve altı boş olduğu için hızlanıp hattı tam hızla geçecek.' },
-      { t: 32, title: 'START', text: 'B kendi boşluğundan hızla ve temiz havada çıkıyor, E ise komşularının gerisinden, onların pis havasında çıkıyor.' },
-      { t: 36, title: 'Özet', text: 'Fren yapmak için önce orsala, sonra yelkeni ters bas ve yelken boş bekle. Geri giderken mutlaka arkana bak, çünkü geri giden tekne yol verir; sadece orsalamak yetmez, tekne kayar ve hattın önüne çıkarsın.' }
+      { t: 0, title: 'Start\'a 32 saniye: hızlı geliyorsun', text: 'Yeşil B ortadaki boşluğu seçmiş ve tam hızla geliyor. Ama start hattı çok yakın, bir şey yapmazsa hattın önüne çıkacak. Turuncu E de aynı durumda.' },
+      { t: 5.6, title: 'Birinci adım: orsala', text: 'B burnunu rüzgara verince yelken boşalıyor ve tekne yavaşlıyor. Ama Optimist hemen durmaz, bir süre daha kayar. Bu yüzden yalnız orsalamak çoğu zaman yetmez.' },
+      { t: 7.6, title: 'İkinci adım: yelkeni ters bas', text: 'B bumbayı rüzgara doğru itiyor. Yelken öbür taraftan dolup tekneyi geri itiyor. Geri giderken dümen de ters çalışır. B böylece yarım boy kadar geri gidiyor.' },
+      { t: 8.5, title: 'Geri giden tekne yol verir', text: 'Yelkenini ters basıp geri giden tekne, öyle yapmayan herkese yol verir. Buna Kural 21 diyoruz. B geri gitmeden önce arkasına bakıyor, arkası boş. Arkanda biri varsa az git, çünkü ona çarparsan suç senin olur.' },
+      { t: 9.4, title: 'E yalnız orsaladı', text: 'Turuncu E de orsaladı ama yelkeni ters basmadı. Tekne kaymaya devam etti ve burnu start hattının önüne çıktı. Start işaretinden önce geri dönüp hattın gerisine geçmek zorunda.' },
+      { t: 10.4, title: 'Üçüncü adım: yelken boş bekle', text: 'B yelkeni boş, burnu rüzgarda bekliyor. Start hattı yarım boy önünde. Gerekirse yelkeni bir an ters basıp yerinde kalıyor. İskotayı biraz çekmek seni ileri götürür, ters basmak geri. İkisiyle tekneyi istediğin yerde tutabilirsin.' },
+      { t: 12, title: 'E dolaşırken yerini kaybediyor', text: 'Hattın önüne çıkan tekne geri dönmek için dolaşmak zorunda. E yerine döndüğünde komşularının bir boy gerisinde kalıyor ve altında boşluk yok.' },
+      { t: 29.3, title: '3 saniye kala doldur', text: 'B burnunu biraz düşürüp yelkenini dolduruyor. Start hattı yarım boy önde ve altı boş, bu yüzden tam zamanında hızlanıyor.' },
+      { t: 32, title: 'Start', text: 'B kendi boşluğundan hızla ve temiz havada çıkıyor. E ise komşularının gerisinden, onların pis rüzgarında çıkıyor.' },
+      { t: 36, title: 'Özet', text: 'Fren yapmak için önce orsala, sonra yelkeni ters bas ve yelken boş bekle. Yalnız orsalamak yetmez, tekne kayar ve hattın önüne çıkarsın. Geri giderken mutlaka arkana bak, çünkü geri giden tekne yol verir.' }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2777,7 +2776,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
