@@ -384,49 +384,49 @@
   S.push({
     id: 'a9-clear-air-tack',
     category: 'Taktik', topic: 'Start sonrası',
-    title: 'A9 · Start sonrası pis havadasın: omzuna bak, tramolayla temiz havaya çık',
-    summary: 'Start sonrası ikinci sırada, öndeki teknenin hemen rüzgaraltında-arkasında kaldıysan onun pis rüzgarındasın: hızın %20-30 düşer ve her saniye geri kalırsın. Yeşil X ilk saniyelerde bunu fark eder, omzunun üstünden bakar, sağ tarafı boşken tramola atar, sancak teknelerin kıçından geçer (Kural 10) ve sağdaki temiz havada filonun önüne geçer. Turuncu Y aynı durumda inatla devam eder ve gölgede kalır.',
-    duration: 36,
-    baseSpeed: 16,
+    title: 'Start sonrası pis havadasın: omzuna bak, tramolayla çık',
+    summary: 'Start\'tan sonra ikinci sırada, öndeki teknenin hemen arkasında ve altında kaldıysan onun pis rüzgarındasın. Hızın düşer ve her saniye geri kalırsın. Yeşil X bunu hemen fark eder, omzunun üstünden bakar ve sağ taraf boşken tramola atar. İskele kontrada sancak teknelerin arkasından geçer, bu Kural 10. Sonra temiz havada hızlanır. Turuncu Y aynı yerde inatla devam eder ve gölgede kalır.',
+    duration: 28.3,
+    baseSpeed: 28, tau: 1.0,
+    windKn: 6,
     wind: 0,
-    line: { pin: { x: 300, y: 480 }, boat: { x: 900, y: 480 } },
-    startAt: 6,
+    line: { pin: { x: 320, y: 520 }, boat: { x: 920, y: 520 } },
+    startAt: 5,
     goBefore: 4,
     committeeLabel: 'upright',
     shadowLen: 150,   // kalabalık filonun bozduğu hava ~3 boy uzanır (varsayılan koni 1,5 boy)
-    rungs: { boat: 'X', from: 14 },
+    rungs: { boat: 'X', from: 20 },
     boats: [
       { id: 'X', name: 'Tramola: temiz hava', role: 'dogru', color: '#2a9d8f',
-        start: { x: 790, y: 545, h: 340 }, v0: 0,
+        start: { x: 711, y: 644, h: 340 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 340, dur: 2, speed: 0.015, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 6.5, turn: 1.0, note: 'İkinci sırada: pis rüzgar' },
-          { mode: 'closehauled', tack: 'port', dur: 7.5, turn: 1.2, note: 'Sağ boş: tramola, kıçlardan geç' },
-          { mode: 'closehauled', tack: 'starboard', dur: 20, turn: 1.2, note: 'Temiz havada' }
+          { mode: 'hold', h: 340, dur: 1, speed: 0.015, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 5.5, turn: 1.0, note: 'İkinci sırada: pis rüzgar' },
+          { mode: 'closehauled', tack: 'port', dur: 10, turn: 1.2, note: 'Sağ boş: tramola, kıçlardan geç' },
+          { mode: 'closehauled', tack: 'starboard', dur: 11.8, turn: 1.2, note: 'Temiz havada' }
         ] },
       { id: 'Y', name: 'Pis havada devam', role: 'hata', color: '#e76f51',
-        start: { x: 574, y: 545, h: 340 }, v0: 0,
+        start: { x: 549, y: 638, h: 340 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 340, dur: 2, speed: 0.015, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 34, turn: 1.0, note: 'HATA: gölgede devam' }
+          { mode: 'hold', h: 340, dur: 1, speed: 0.015, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 27.3, turn: 1.0, note: 'HATA: gölgede devam' }
         ] }
     ],
     crowdLife: { gap: 38 },
     crowd: [
-      { slot: 0.07, back: 6, drift: 0 }, { slot: 0.16 }, { slot: 0.25 }, { slot: 0.34, back: 5 }, { slot: 0.43, drift: 0 },
-      { slot: 0.52 }, { slot: 0.61 }, { slot: 0.70, back: 4 }, { slot: 0.79, drift: 0 }, { slot: 0.88 },
-      { slot: 0.16, row: 1 }, { slot: 0.61, row: 1 }
+      { slot: 0.07, back: 24 }, { slot: 0.16, back: 24 }, { slot: 0.25, back: 34 }, { slot: 0.34, back: 24 }, { slot: 0.43, back: 24 },
+      { slot: 0.52, back: 30 }, { slot: 0.61, back: 24 }, { slot: 0.70, back: 24 }, { slot: 0.79, back: 24 }, { slot: 0.88, back: 24 }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 6 saniye', text: 'Filo yelkenlerini doldurup hızlanıyor. Yeşil X ve turuncu Y ikinci sırada, ikisi de öndeki teknenin hemen arkasında ve altında.' },
-      { t: 6, title: 'START: ikinci sıradasın', text: 'Herkes sancak kontrada orsa çıkıyor ve öndeki yelkenler arkalarına bozuk hava bırakıyor, buna pis hava diyoruz. Koyu gölgeler bunu gösteriyor ve X ile Y bu gölgenin içinde kaldıkları için yavaşlıyor.' },
-      { t: 7, title: 'X omzunun üstünden bakıyor', text: 'X hemen karar veriyor: sağında, yukarıda tekne var mı? Sağ taraf boş olduğu için tramola atabilir, iskele kontraya geçince de sancak teknelere yol verip arkalarından geçecek, buna Kural 10 diyoruz.' },
-      { t: 9, title: 'Tramola: arkalardan geç', text: 'X tramola attı ve kimseyi rahatsız etmeden sağdaki teknelerin arkasından geçiyor. Gölgeden çıkar çıkmaz hemen hızlanıyor.' },
-      { t: 14, title: 'Kim önde?', text: 'Kesikli çizgi merdiven basamağı gibi kimin önde olduğunu gösteriyor. X temiz havada ve tam hızda, Y ise hâlâ gölgede; X tramolada kaybettiğini birkaç saniyede geri aldı ve fark her saniye büyüyor.' },
-      { t: 17, title: 'X sancağa dönüyor', text: 'X filonun yukarısında, kendi temiz yolunda yeniden sancağa döndü ve artık kimse onun havasını kesmiyor.' },
-      { t: 30, title: 'Özet', text: 'Start\'tan sonra ilk iş hızına bakmak, yanındakilerden yavaşsan pis havadasın demektir. Önce omzuna bak, yer varsa tramola atıp arkalardan geç; yarım dakikada X, Y\'nin bir boy önüne geçti, gölgede kalmak ise çok kaybettirir.' }
+      { t: 0, title: 'Start\'a 5 saniye', text: 'Hafif rüzgar var. Filo yelkenlerini doldurup hızlanıyor. Yeşil X ve turuncu Y ikinci sırada. İkisi de öndeki teknenin hemen arkasında.' },
+      { t: 5, title: 'START: ikinci sıradasın', text: 'Herkes sancak kontrada orsa çıkıyor. Öndeki yelkenler arkalarına bozuk hava bırakır, buna pis hava diyoruz. Koyu gölgeler bunu gösteriyor. X ile Y bu gölgenin içinde ve yavaşlıyor.' },
+      { t: 6.5, title: 'X omzunun üstünden bakıyor', text: 'X hemen karar veriyor. Sağında, yukarıda tekne var mı? Sağ taraf boş, X tramola atıyor. İskele kontrada sancak teknelere yol verip arkalarından geçecek. Bu Kural 10.' },
+      { t: 10, title: 'Tramola: arkalardan geç', text: 'X kimseyi rahatsız etmeden sağdaki teknelerin arkasından geçiyor. Filonun sağına çıkınca temiz havaya kavuşacak.' },
+      { t: 16.5, title: 'X sancağa dönüyor', text: 'X filonun sağında, temiz havada yeniden sancağa döndü. Artık kimse onun havasını kesmiyor.' },
+      { t: 20, title: 'Kim önde?', text: 'Kesikli çizgi merdiven basamağı gibi kimin önde olduğunu gösteriyor. X tam hızda gidiyor. Y ise hâlâ gölgede. X tramolada kaybettiğini geri aldı ve fark her saniye büyüyor.' },
+      { t: 26, title: 'Özet', text: 'Start\'tan sonra ilk iş hızına bakmak. Yanındakilerden yavaşsan pis havadasın. Önce omzuna bak. Yer varsa tramola at ve arkalardan geç. Gölgede kalmak çok kaybettirir.' }
     ],
-    addBoat: { pin: { x: 380, y: 600 }, middle: { x: 640, y: 600 }, committee: { x: 860, y: 600 } },
+    addBoat: { pin: { x: 400, y: 600 }, middle: { x: 660, y: 600 }, committee: { x: 880, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.8] }
   });
 
@@ -2943,7 +2943,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
