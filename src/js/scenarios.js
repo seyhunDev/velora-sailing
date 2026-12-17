@@ -729,61 +729,60 @@
   S.push({
     id: 'ia2c-pick-gap',
     category: 'İleri Taktik', topic: 'Start · Orta',
-    title: 'İA2c · Yay yok: dar mı, geniş mi? 2 dk önceden boşluk seç',
-    summary: 'S4\'ün devamı: filo yine hattın dibinde ama sırada üç boşluk var: pin yanında DAR bir boşluk, ortada ve hakem botu tarafında iki GENİŞ boşluk. Rüzgar 5° sağda, hakem botu ucu biraz avantajlı. S start hattına 2 dakika kala bakar; süresi olduğu için avantajlı uzaktaki geniş boşluğa gider ve rüzgarüstü komşusunun hemen rüzgaraltına sokulur. D 1 dakika kala bakar, süresi yetmez, dezavantajlı uçtaki dar boşluğa sıkışır.',
+    title: 'Dar mı, geniş mi? Boşluğu erken seç',
+    summary: 'Filo start hattının dibinde ve sırada üç boşluk var. Pin yanında dar bir boşluk, ortada ve hakem botu tarafında iki geniş boşluk. Rüzgar biraz sağa dönmüş, hakem botu ucu biraz avantajlı. Yeşil S start hattına 30 saniye kala bakar. Vakti olduğu için uzaktaki avantajlı geniş boşluğa gider ve yukarıdaki komşusunun hemen altına girer. Turuncu D 15 saniye kala bakar, vakti yetmez ve kötü uçtaki dar boşluğa sıkışır.',
     duration: 36,
-    baseSpeed: 40, tau: 1.0,
-    clockScale: 4,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
     wind: 5,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 30,
     committeeLabel: 'upright',
     rungs: { boat: 'S', from: 30.5 },
-    sightline: { from: 0, to: 5, label: 'Transit: 2 dk kala start hattına bak' },
+    sightline: { from: 0, to: 5, label: 'Pin ile hakem botunu hizala: hat burada' },
     gaps: { from: 2, to: 27.5, items: [
       { a: 1, b: 2, label: 'Dar', color: '#f87171' },
       { a: 3, b: 4, label: 'Geniş · orta', color: '#fbbf24' },
       { a: 5, b: 6, label: 'Geniş · avantajlı', color: '#34d399' }
     ] },
     boats: [
-      { id: 'S', name: '2 dk önce bakan, avantajlıya', role: 'dogru', color: '#2a9d8f',
+      { id: 'S', name: 'Erken bakan, avantajlıya', role: 'dogru', color: '#2a9d8f',
         start: { x: 88, y: 452, h: 90 }, v0: 2,
         segs: [
           { mode: 'hold', h: 90, dur: 4, speed: 0.04, turn: 0 },
           { mode: 'heading', h: 160, dur: 3.4, turn: 0.8, note: 'Hattın altına iniyor' },
           { mode: 'heading', h: 90, dur: 12.0, turn: 1.0, note: 'Apaz: filonun altından avantajlı boşluğa' },
           { mode: 'heading', h: 40, dur: 1.6, turn: 1.0, speed: 1, note: '7\'nin rüzgaraltına sokul' },
-          { mode: 'hold', h: 345, dur: 6.2, speed: 0.04, turn: 1.0, note: '7\'nin rüzgaraltında, aynı hiza' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8 }
+          { mode: 'hold', h: 345, dur: 6.65, speed: 0.04, turn: 1.0, note: '7\'nin altında, aynı hizada' },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.6, turn: 0.8 }
         ] },
-      { id: 'D', name: '1 dk önce bakan, dar boşlukta', role: 'hata', color: '#e76f51',
+      { id: 'D', name: 'Geç bakan, dar boşlukta', role: 'hata', color: '#e76f51',
         start: { x: 78, y: 548, h: 90 }, v0: 2,
         segs: [
           { mode: 'hold', h: 90, dur: 15, speed: 0.04, turn: 0, note: 'Hâlâ start hattına bakmadı' },
-          { mode: 'heading', h: 110, dur: 2.5, turn: 0.8, note: '1 dk kala: vakit az, en yakın boşluk' },
+          { mode: 'heading', h: 110, dur: 2.5, turn: 0.8, note: '15 saniye kala: vakit az, en yakın boşluk' },
           { mode: 'heading', h: 80, dur: 3.5, turn: 1.0 },
           { mode: 'heading', h: 20, dur: 1.0, turn: 1.0, speed: 1, note: 'Dar boşluğa sıkıştı' },
-          { mode: 'hold', h: 345, dur: 5.6, speed: 0.04, turn: 1.0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 9, turn: 0.8, note: 'Dar boşluk: hata payı yok' }
+          { mode: 'hold', h: 345, dur: 5.7, speed: 0.04, turn: 1.0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 8.9, turn: 0.8, note: 'Dar boşluk: hata payı yok' }
         ] }
     ],
     // 7 tekne: 0.12-0.26 DAR (D buraya), 0.34-0.55 GENİŞ orta, 0.64-0.87 GENİŞ avantajlı (S 7'nin rüzgaraltına)
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 1.0, ang: 75 },   // gerçekçi
     crowd: [
-      { slot: 0.06, back: 0, drift: 0.2 }, { slot: 0.13, back: 4, drift: 0.5 }, { slot: 0.26, back: 0 }, { slot: 0.34, back: 5 },
-      { slot: 0.55, back: 0 }, { slot: 0.64, back: 4 }, { slot: 0.87, back: 0, drift: 0.3 },
+      { slot: 0.06, back: 18, drift: 0.2 }, { slot: 0.13, back: 20, drift: 0.5 }, { slot: 0.27, back: 30 }, { slot: 0.34, back: 24 },
+      { slot: 0.55, back: 20 }, { slot: 0.64, back: 24 }, { slot: 0.87, back: 26, drift: 0.3 },
       // hakem botunun dibi baştan boş: iki tekne dışarıda bekler, son 15 sn'de süzülür (biri dipte, biri ikinci sırada)
       { slot: 0.92, wait: { x: 880, y: 462, h: 5, until: 18, speed: 0.45 } },
       { slot: 0.86, row: 1, wait: { x: 905, y: 505, h: 0, until: 19, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: start hattına bak', text: 'S pin\'in dışında, pin ile hakem botunu bir hizaya getirip start hattına bakıyor. İki dakika kala bakmak sana daha çok seçenek verir, çünkü uzaktaki bir boşluğa gitmeye hâlâ vaktin vardır.' },
-      { t: 3, title: 'Üç boşluk, iki soru', text: 'Yay yok ve filo hattın dibinde; pin yanında dar bir boşluk, ortada ve hakem botu tarafında da geniş boşluklar var. Rüzgar biraz sağa döndüğü için hakem botu ucu avantajlı. Şimdi kendine sor: hangisine zamanında yetişirim ve hangisi daha avantajlı?' },
-      { t: 6, title: 'Vakit var: avantajlıya git', text: 'S\'nin bir dakikadan fazla vakti var, bu yüzden filonun altından apaz giderek hakem botu tarafındaki geniş boşluğa yöneliyor. Pis havada yavaşlayacağını bildiği için erken yola çıkıyor; dar boşluk en yakını ama kolayca kapanabilir.' },
-      { t: 15, title: 'D bir dakika kala bakıyor', text: 'D start hattına ancak şimdi bakıyor ve avantajlı boşluğa gidecek vakti kalmamış. En yakındaki dar boşluğa sıkışıyor, komşularıyla arasında neredeyse hiç yer yok.' },
-      { t: 21, title: 'Geniş boşlukta doğru yer', text: 'S boşluğun ortasına değil, yukarıdaki komşusu 7\'nin hemen altına ve onunla aynı hizaya giriyor. 7 yukarıda olduğu için S\'ye yol verir ve S\'nin altında 6\'ya kadar boş su kalır, start\'ta oraya doğru hızlanacak.' },
-      { t: 30, title: 'START: avantajlı uçta, temiz', text: 'S avantajlı tarafta, temiz havada ve tam hızda çıkıyor. D ise dar boşlukta sıkışık ve kötü uçta. Start hattına erken bak, vaktin varsa avantajlı geniş boşluğa git, yoksa yakındaki geniş boşluğu seç; dar boşluk en son çaren olsun.' }
+      { t: 0, title: 'Start\'a 30 saniye: start hattına bak', text: 'Yeşil S pin\'in dışında. Pin ile hakem botunu bir hizaya getirip start hattına bakıyor. Erken bakmak sana daha çok seçenek verir, çünkü uzaktaki bir boşluğa gitmeye hâlâ vaktin vardır.' },
+      { t: 3, title: 'Üç boşluk, iki soru', text: 'Filo start hattının dibinde. Pin yanında dar bir boşluk, ortada ve hakem botu tarafında geniş boşluklar var. Rüzgar biraz sağa döndüğü için hakem botu ucu avantajlı. Kendine iki soru sor. Hangisine zamanında yetişirim? Hangisi daha avantajlı?' },
+      { t: 6, title: 'Vakit var: avantajlıya git', text: 'S\'nin 24 saniye vakti var. Filonun altından apaz giderek hakem botu tarafındaki geniş boşluğa gidiyor. Filonun arkasında pis havada yavaşlayacağını bildiği için hemen yola çıkıyor. Dar boşluk en yakını ama kolayca kapanabilir.' },
+      { t: 15, title: 'D 15 saniye kala bakıyor', text: 'Turuncu D start hattına ancak şimdi bakıyor. Avantajlı boşluğa gidecek vakti kalmamış. En yakındaki dar boşluğa sıkışıyor, komşularıyla arasında neredeyse hiç yer yok.' },
+      { t: 21, title: 'Geniş boşlukta doğru yer', text: 'S boşluğun ortasına değil, yukarıdaki komşusu 7\'nin hemen altına ve onunla aynı hizaya giriyor. 7 yukarıda olduğu için S\'ye yol verir, bu Kural 11. S\'nin altında 6\'ya kadar boş su kalıyor. Start\'ta oraya doğru hızlanacak.' },
+      { t: 30, title: 'START: avantajlı uçta, temiz', text: 'S avantajlı tarafta, temiz havada ve tam hızda çıkıyor. D ise dar boşlukta sıkışık ve kötü uçta. Start hattına erken bak. Vaktin varsa avantajlı geniş boşluğa git, yoksa yakındaki geniş boşluğu seç. Dar boşluk en son çaren olsun.' }
     ],
     addBoat: { pin: { x: 290, y: 580 }, middle: { x: 500, y: 580 }, committee: { x: 720, y: 580 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2821,7 +2820,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
