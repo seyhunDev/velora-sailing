@@ -1635,7 +1635,8 @@
     let scn = null;
     try {
       const mine = SCENARIOS.filter(x => x.category === SailTaktik.CAT && x.boats && x.boats.length >= 2);
-      scn = mine[0] || SailTaktik.compile(SailTaktik.fromTemplate('samandira'), { id: 'ornek-samandira' });
+      // 2026-12-17: kutuda her zaman örnek sahne oynar (kullanıcı: "yanında örnek bir senaryo animasyonlu dursun")
+      scn = SailTaktik.compile(SailTaktik.fromTemplate('samandira'), { id: 'ornek-samandira' }) || mine[0];
     } catch (e) { return; }
     const th = SailThumbs.make(scn, { meet: true, trails: true }); th.classList.add('nx-make-thumb'); box.appendChild(th);
   }
@@ -1873,14 +1874,36 @@
     };
     d.classList.remove('hidden');
   }
-  // kendi taktiğinin kartına / satırına sil düğmesi (ana sayfa satırları, Taktiklerim listesi)
+  // kendi taktiğinin kartına / satırına ⋯ düğmesi (kullanıcı 2026-12-17: "sil düğmesi boşta duruyor, ayarlar düğmesinden açılsın"):
+  // dokununca küçük menü: Düzenle · Sil (onay sorar)
   function addDel(c, x) {
     if (!ownTactic(x)) return;
-    const del = document.createElement('span'); del.className = 'nx-del'; del.setAttribute('role', 'button'); del.tabIndex = 0;
-    del.title = 'Taktiği sil'; del.setAttribute('aria-label', 'Taktiği sil'); del.innerHTML = '<svg><use href="#i-trash"/></svg>';
-    const go = e => { e.stopPropagation(); e.preventDefault(); confirmDel(x); };
+    const del = document.createElement('span'); del.className = 'nx-del nx-dots'; del.setAttribute('role', 'button'); del.tabIndex = 0;
+    del.title = 'Taktik ayarları'; del.setAttribute('aria-label', 'Taktik ayarları'); del.setAttribute('aria-haspopup', 'menu');
+    del.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>';
+    const go = e => { e.stopPropagation(); e.preventDefault(); tacMenu(del, x); };
     del.addEventListener('click', go); del.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); });
     c.appendChild(del); c.classList.add('nx-own');
+  }
+  function tacMenu(btn, x) {
+    let m = document.getElementById('tacMenu');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'tacMenu'; m.className = 'tac-menu hidden'; m.setAttribute('role', 'menu');
+      m.innerHTML = '<a role="menuitem" data-a="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Düzenle</a>'
+        + '<button type="button" role="menuitem" data-a="del"><svg><use href="#i-trash"/></svg>Sil</button>';
+      document.body.appendChild(m);
+      const close = () => m.classList.add('hidden');
+      document.addEventListener('click', e => { if (!m.contains(e.target)) close(); }, true);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+      addEventListener('scroll', close, true); addEventListener('resize', close);
+    }
+    m._x = x;
+    m.querySelector('[data-a="edit"]').href = 'taktik.html?id=' + encodeURIComponent(x.doc.id);
+    m.querySelector('[data-a="del"]').onclick = e => { e.stopPropagation(); m.classList.add('hidden'); confirmDel(m._x); };
+    m.classList.remove('hidden');
+    const r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    m.style.top = (r.bottom + h + 8 > innerHeight ? r.top - h - 6 : r.bottom + 6) + 'px';
   }
   function deleteTactic(x) {
     SailTaktik.remove(x.doc.id);

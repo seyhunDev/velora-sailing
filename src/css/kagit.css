@@ -565,3 +565,157 @@ html.tek .scn-top .scn-jump { display: none !important; }
   .scn-top .home-back-lbl .hb-t { display: none; }
   header.topbar.acik.scn-top .home-back.home-back-lbl { width: 40px; padding: 0; justify-content: center; border-radius: 50%; }
 }
+
+/* ==========================================================================
+   DENİZ ana sayfa (kullanıcı 2026-12-17: "Velora uygulamasında tasarım ve renkleri değiştirdik, buraya da uyum sağlayalım;
+   modern, sade, az yazı; simge arkada büyük soluk; kutular koyudan açığa"; örnekleri onayladı). Velora sesliasistan
+   features/home/deniz.css + app/deniz-sayfa.css diliyle aynı: lacivertten koyu denize geçiş, buzlu cam, beyaz yazı,
+   tek aksiyon rengi turuncu #ff6b4a. Yalnız ana sayfa (body.home-on); diğer sayfalar kâğıt + NET katmanında.
+   Kutular: her biri kendi renginde geçiş (--g1/--g2), simge sağ altta soluk; yalnız ad. Ders satırları yana kayar.
+   Kendi taktik kartında ⋯ → Düzenle / Sil (app.js tacMenu).
+   ========================================================================== */
+body.home-on { --dz-or: #ff6b4a; --dz-or2: #ff8a6a; --dz-glass: rgba(255,255,255,.075); --dz-line: rgba(255,255,255,.1); --dz-mut: rgba(235,242,250,.66);
+  --text: #f4f6fb; --text2: rgba(244,246,251,.86); --muted: rgba(235,242,250,.62); --border: rgba(255,255,255,.1); --accent: #ff8a6a; --accent-soft: rgba(255,107,74,.16); --hover: rgba(255,255,255,.05); color-scheme: dark; }
+html:has(body.home-on), html body.home-on { background: #0b1424 linear-gradient(180deg, #1c3463 0, #0d3552 22rem, #0e1f36 44rem, #0b1424 64rem) no-repeat !important; color: #f4f6fb; }
+html:not([data-koyu]) body.home-on .home { background: #0b1424 linear-gradient(180deg, #1c3463 0, #0d3552 22rem, #0e1f36 44rem, #0b1424 64rem) no-repeat !important; color: #f4f6fb; }
+html:not([data-koyu]) body.home-on .home-page { background: transparent !important; }
+html:not([data-koyu]) body.home-on .home .home-top { background: transparent !important; border: 0 !important; }
+body.home-on .home-top .home-brand svg { filter: brightness(0) invert(1) !important; }
+body.home-on .home-top .acc-chip { background: linear-gradient(135deg, #ffb38a, #ff6b4a) !important; color: #fff !important; border: 0 !important; font-weight: 600 !important; }
+body.home-on .home-top .tool, body.home-on .home-top .tool svg { color: #fff !important; }
+body.home-on .home-top .home-search { background: rgba(255,255,255,.1) !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 99px !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 0 12px; }
+body.home-on .home-top .home-search input { color: #fff !important; }
+body.home-on .home-top .home-search input::placeholder, body.home-on .home-top .home-search svg { color: rgba(235,242,250,.6) !important; }
+/* öne çıkan: kutusuz, denizin üstünde; çizim buzlu camda */
+body.home-on .nx-hero { background: transparent !important; border: 0 !important; padding: 8px 0 12px !important; margin-top: 4px !important; }
+body.home-on .nx-art { background: linear-gradient(180deg, rgba(120,190,235,.16), rgba(120,190,235,.06)) !important; border: 1px solid rgba(255,255,255,.12); border-radius: 1.5rem !important; overflow: hidden;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+body.home-on .nx-title { color: #fff !important; font-weight: 600 !important; text-shadow: 0 2px 24px rgba(0,20,40,.25); }
+body.home-on .nx-dur { color: var(--dz-mut) !important; }
+body.home-on .nx-play { background: var(--dz-or) !important; color: #fff !important; border-radius: 1rem !important; height: 48px !important; padding: 0 22px !important; box-shadow: 0 8px 22px rgba(255,107,74,.35) !important; font-weight: 600 !important; }
+body.home-on .nx-dots button { background: rgba(255,255,255,.2) !important; border-radius: 2px !important; }
+body.home-on .nx-dots button.on { background: var(--dz-or) !important; }
+/* çizimler koyu denizde: çizgiler açık */
+body.home-on :is(.nx-art, .nx-thumb, .nx-make-thumb) svg [stroke="#8a877e"] { stroke: rgba(255,255,255,.5); }
+body.home-on :is(.nx-art, .nx-thumb, .nx-make-thumb) svg [stroke="#26262a"] { stroke: #e9eef5; }
+body.home-on :is(.nx-art, .nx-thumb, .nx-make-thumb) svg [fill="#26262a"] { fill: #fff; }
+body.home-on :is(.nx-art, .nx-thumb, .nx-make-thumb) svg [fill="#8a877e"] { fill: rgba(255,255,255,.6); }
+body.home-on :is(.nx-art, .nx-thumb, .nx-make-thumb) svg [fill="#2f6f5e"] { fill: #5fd3a8; }
+body.home-on :is(.nx-art, .nx-thumb, .nx-make-thumb) svg [stroke="#2f6f5e"] { stroke: #5fd3a8; }
+body.home-on :is(.nx-art, .nx-thumb, .nx-make-thumb) svg rect[fill="#f4f3ef"]:not([stroke]) { fill: transparent; }
+/* kutular: buzlu cam */
+body.home-on .nx-yap-h, body.home-on .nx-rh h3 { color: #fff !important; font-weight: 600 !important; }
+body.home-on .nx-acts .nx-make, body.home-on .nx-acts .ck-act { background: var(--dz-glass) !important; border: 1px solid var(--dz-line) !important; border-radius: 1.5rem !important; color: #fff !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); animation: dzIn .9s cubic-bezier(.2,.8,.2,1) both; transform: none; margin: 0 !important; }
+body.home-on .nx-acts .ck-act:nth-child(2) { animation-delay: .07s } body.home-on .nx-acts .ck-act:nth-child(3) { animation-delay: .14s }
+body.home-on .nx-acts .ck-act:nth-child(4) { animation-delay: .21s } body.home-on .nx-acts .ck-act:nth-child(5) { animation-delay: .28s } body.home-on .nx-acts .ck-act:nth-child(6) { animation-delay: .35s }
+body.home-on .nx-acts .ck-act:hover { background: rgba(255,255,255,.11) !important; }
+body.home-on .nx-acts .ck-act:active { transform: scale(.97) !important; background: rgba(255,255,255,.11) !important; }
+body.home-on .nx-acts .nx-make:hover, body.home-on .nx-acts .nx-make:active { background: var(--dz-glass) !important; border-color: var(--dz-line) !important; }
+body.home-on .nx-acts :is(.ck-act, .nx-make) b { color: #fff !important; }
+body.home-on .nx-acts :is(.ck-act, .nx-make) .ck-ic { background: rgba(255,255,255,.1) !important; color: #fff !important; }
+body.home-on .nx-acts .ck-chev { stroke: var(--dz-mut) !important; }
+body.home-on .beta { color: #ffb38a !important; }
+body.home-on .nx-mk-b { border-radius: 1rem !important; border: 0 !important; background: rgba(255,255,255,.12) !important; color: #fff !important; box-shadow: none !important; }
+body.home-on .nx-mk-b.on { background: var(--dz-or) !important; box-shadow: 0 8px 22px rgba(255,107,74,.3) !important; }
+body.home-on .nx-mk-n:not(:empty) { background: rgba(255,255,255,.18) !important; }
+@keyframes dzIn { from { opacity: 0; transform: translateY(10px) scale(.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+/* ders satırları: yana kaydırmalı */
+body.home-on .nx-track { display: grid !important; grid-auto-flow: column; grid-template-columns: none !important; grid-auto-columns: 44%; gap: 12px !important;
+  overflow-x: auto !important; scroll-snap-type: x mandatory !important; padding-bottom: 6px !important; scrollbar-width: none; overscroll-behavior-x: contain; }
+body.home-on .nx-track::-webkit-scrollbar { display: none; }
+body.home-on .nx-track > :nth-child(n+7) { display: flex !important; }
+body.home-on .nx-track > * { scroll-snap-align: start; }
+@media (min-width: 700px) { body.home-on .nx-track { grid-auto-columns: 28%; } }
+@media (min-width: 1000px) { body.home-on .nx-track { grid-auto-columns: calc((100% - 24px) / 3.3); } }
+@media (orientation: landscape) and (max-height: 500px) { body.home-on .nx-track { grid-auto-columns: 23%; } }
+body.home-on .nx-card .nx-thumb { background: linear-gradient(180deg, rgba(120,190,235,.14), rgba(120,190,235,.05)) !important; border: 1px solid var(--dz-line) !important; border-radius: 1.1rem !important; }
+body.home-on .nx-card b { color: #f4f6fb !important; }
+body.home-on .nx-card.seen b { color: var(--dz-mut) !important; }
+body.home-on .nx-rh { padding-top: 28px !important; }
+body.home-on .nx-n { color: var(--dz-mut) !important; }
+body.home-on .nx-more, body.home-on .nx-ok { color: var(--dz-or2) !important; }
+body.home-on .nx-new .nx-thumb svg, body.home-on .nx-feat .nx-thumb svg { color: #fff; width: 30px; height: 30px; }
+/* taktik kartında ⋯ */
+body.home-on .nx-card.nx-own { padding-right: 0 !important; position: relative; }
+body.home-on .nx-card > .nx-dots { position: absolute !important; top: 8px !important; right: 8px !important; left: auto !important; bottom: auto !important; transform: none; width: 34px; height: 34px; min-width: 0; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(11,20,36,.55) !important; color: #fff; box-shadow: none !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+body.home-on .nx-card > .nx-dots svg { width: 20px; height: 20px; fill: currentColor; }
+/* alt çubuk koyu cam */
+html:not([data-koyu]) body.home-on .kg-tabbar { background: rgba(12,26,46,.82) !important; border-top: 1px solid rgba(255,255,255,.06) !important; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+html body.home-on .kg-tabbar a, html body.home-on .kg-tabbar button { color: rgba(235,242,250,.5) !important; }
+html body.home-on .kg-tabbar [aria-current="page"], html body.home-on .kg-tabbar .on { color: #fff !important; }
+html body.home-on .kg-tabbar [aria-current="page"]::after, html body.home-on .kg-tabbar .on::after { background: var(--dz-or) !important; }
+/* menü */
+.tac-menu { position: fixed; z-index: 90; min-width: 170px; padding: 6px; border-radius: 14px; background: #13243d; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 40px rgba(0,0,0,.35); display: flex; flex-direction: column; }
+.tac-menu.hidden { display: none; }
+.tac-menu > * { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border-radius: 10px; color: #f4f6fb; font: inherit; font-size: 15px; text-decoration: none; background: none; border: 0; cursor: pointer; }
+.tac-menu > *:hover { background: rgba(255,255,255,.08); }
+.tac-menu svg { width: 18px; height: 18px; }
+.tac-menu [data-a="del"] { color: #ff8a80; }
+@media (prefers-reduced-motion: reduce) { body.home-on .nx-acts .ck-act, body.home-on .nx-acts .nx-make { animation: none; } }
+body.home-on .nx > *, body.home-on #nxRows > *, body.home-on .nx-track-wrap { min-width: 0; }
+@media (min-width: 1000px) { body.home-on #nxRows { display: block !important; } }
+body.home-on .kg-tb.on { color: #fff !important; border-bottom-color: var(--dz-or) !important; }
+body.home-on .home-top .acc-chip, body.home-on .home-top .acc-chip * { color: #fff !important; }
+/* SADE: büyük soluk simge arkada, yalnız ad */
+body.home-on .nx-yap-h, body.home-on .nx-acts .ck-chev, body.home-on .nx-acts .beta, body.home-on .nx-dur, body.home-on .nx-n, body.home-on .nx-acts small { display: none !important; }
+body.home-on .nx-acts .ck-act, body.home-on .nx-acts .nx-make { position: relative; overflow: hidden; min-height: 112px !important; padding: 16px !important; align-items: flex-end !important; flex-direction: row !important; }
+body.home-on .nx-acts :is(.ck-act, .nx-make) .ck-ic { position: absolute !important; right: -14px; top: -10px; width: 120px !important; height: 120px !important; background: none !important; opacity: .13; pointer-events: none; }
+body.home-on .nx-acts :is(.ck-act, .nx-make) .ck-ic svg { width: 120px !important; height: 120px !important; stroke-width: 1.2; }
+body.home-on .nx-acts :is(.ck-act, .nx-make) b { font-size: 18px !important; font-weight: 600 !important; letter-spacing: -.01em; }
+body.home-on .nx-acts .nx-make { flex-direction: column !important; align-items: stretch !important; gap: 14px; min-height: 150px !important; }
+body.home-on .nx-acts .nx-make .ck-ic { width: 150px !important; height: 150px !important; right: -18px; top: -20px; }
+body.home-on .nx-acts .nx-make .ck-ic svg { width: 150px !important; height: 150px !important; }
+body.home-on .nx-acts .nx-make b { font-size: 22px !important; }
+body.home-on .nx-acts .nx-make-tx { margin-top: auto !important; }
+body.home-on .nx-acts { margin-top: 18px !important; }
+@media (max-width: 699px), (min-width: 1000px) { body.home-on .nx-acts .ck-act[data-q="rehber"] { grid-column: auto !important; } }
+/* RENKLİ GEÇİŞ: her kutu kendi renginde koyudan açığa; simge sağ altta, büyük, soluk, hafif eğik */
+body.home-on .nx-acts :is(.ck-act, .nx-make) { --g1: rgba(90,120,200,.55); --g2: rgba(20,35,70,.35); --gi: #b9cdf5;
+  background: linear-gradient(150deg, var(--g2) 0%, var(--g1) 100%) !important; border: 1px solid rgba(255,255,255,.12) !important;
+  align-items: flex-start !important; justify-content: flex-start !important; min-height: 124px !important; }
+body.home-on .nx-acts .nx-make { --g1: rgba(255,107,74,.55); --g2: rgba(70,30,50,.35); --gi: #ffc2ad; }
+body.home-on .nx-side > #lnkSim { --g1: rgba(64,140,230,.6); --g2: rgba(15,40,80,.35); --gi: #bfe0ff; }
+body.home-on .nx-side > #btnLive { --g1: rgba(40,190,180,.55); --g2: rgba(10,50,60,.35); --gi: #b5f2ea; }
+body.home-on .nx-side > [data-q="dersler"] { --g1: rgba(140,110,230,.55); --g2: rgba(35,25,80,.35); --gi: #ddd0ff; }
+body.home-on .nx-side > [data-q="havuz"] { --g1: rgba(240,180,70,.5); --g2: rgba(70,45,15,.35); --gi: #ffe2a8; }
+body.home-on .nx-side > [data-q="sozluk"] { --g1: rgba(80,190,130,.5); --g2: rgba(15,55,40,.35); --gi: #c4f0d8; }
+body.home-on .nx-side > [data-q="rehber"] { --g1: rgba(130,150,190,.45); --g2: rgba(25,35,60,.35); --gi: #dbe4f5; }
+body.home-on .nx-acts :is(.ck-act, .nx-make):hover { filter: brightness(1.12); }
+body.home-on .nx-acts :is(.ck-act, .nx-make) .ck-ic { top: auto !important; right: 8px !important; bottom: 6px; width: 84px !important; height: 84px !important; opacity: .32 !important; color: var(--gi) !important; transform: rotate(-10deg); }
+body.home-on .nx-acts :is(.ck-act, .nx-make) .ck-ic svg { width: 84px !important; height: 84px !important; }
+body.home-on .nx-acts .nx-make .ck-ic { right: 14px !important; top: 14px !important; bottom: auto; width: 96px !important; height: 96px !important; }
+body.home-on .nx-acts .nx-make .ck-ic svg { width: 96px !important; height: 96px !important; }
+body.home-on .nx-acts .ck-act .ck-tx { margin-top: 0 !important; max-width: 70%; }
+body.home-on .nx-acts .nx-make-tx { margin-top: 0 !important; }
+body.home-on .nx-acts .nx-make-btns { margin-top: auto; position: relative; z-index: 1; }
+body.home-on .nx-acts :is(.ck-act, .nx-make) b { text-shadow: 0 1px 12px rgba(0,20,40,.35); }
+body.home-on .nx-acts .nx-make .ck-ic { top: 10px !important; right: 16px !important; width: 70px !important; height: 70px !important; }
+body.home-on .nx-acts .nx-make .ck-ic svg { width: 70px !important; height: 70px !important; }
+/* Taktik oluştur kutusu: yanında oynayan örnek taktik (kullanıcı 2026-12-17); soluk simge yok */
+body.home-on .nx-acts .nx-make { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "tx art" "btn art"; column-gap: 14px; row-gap: 12px; align-items: start !important; }
+body.home-on .nx-acts .nx-make .ck-ic { display: none !important; }
+body.home-on .nx-acts .nx-make-tx { grid-area: tx; }
+body.home-on .nx-acts .nx-make-btns { grid-area: btn; display: flex !important; flex-direction: column; gap: 8px; align-self: end; width: auto !important; }
+body.home-on .nx-acts .nx-make-btns .nx-mk-b { width: 100%; justify-content: center; }
+body.home-on .nx-acts .nx-make-art { display: block !important; grid-area: art; position: relative; align-self: stretch; margin: 0 !important; height: auto !important; min-height: 130px; border-radius: 1.1rem;
+  background: linear-gradient(180deg, rgba(120,190,235,.16), rgba(120,190,235,.05)) !important; border: 1px solid rgba(255,255,255,.12); }
+@media (max-width: 699px) {
+  body.home-on .nx-acts .nx-make { grid-template-columns: minmax(0, 1fr); grid-template-areas: "art" "tx" "btn"; }
+  body.home-on .nx-acts .nx-make-art { min-height: 0; aspect-ratio: 16 / 9; }
+  body.home-on .nx-acts .nx-make-btns { flex-direction: row; }
+}
+body.home-on .nx-acts .nx-make-btns .nx-mk-b { height: 44px !important; min-height: 0 !important; flex: none !important; }
+/* Antrenman yarışı kalkınca (v1.324) 5 kutu: Nasıl kullanılır? son sırada tam genişlik */
+body.home-on .nx-acts .ck-act[data-q="rehber"] { grid-column: 1 / -1 !important; min-height: 96px !important; }
+/* liste görünümü (Tüm dersler, Taktiklerim) de koyu denizde: renk değişkenleri .home (.acik) üstünde de deniz */
+html:not([data-koyu]) body.home-on .home { --bg: #0e1f36; --panel: rgba(255,255,255,.07); --panel-solid: #13243d; --raised: rgba(255,255,255,.08); --raised2: rgba(255,255,255,.12);
+  --text: #f4f6fb; --text2: rgba(244,246,251,.86); --muted: rgba(235,242,250,.62); --border: rgba(255,255,255,.1); --border-strong: rgba(255,255,255,.18);
+  --accent: #ff8a6a; --accent-soft: rgba(255,107,74,.16); --accent-ink: #fff; --hover: rgba(255,255,255,.05); color-scheme: dark; }
+body.home-on #nxAll .thumb { background: linear-gradient(180deg, rgba(120,190,235,.14), rgba(120,190,235,.05)) !important; border-color: rgba(255,255,255,.1) !important; }
+body.home-on #nxAll .thumb svg [stroke="#8a877e"] { stroke: rgba(255,255,255,.5); }
+body.home-on #nxAll .thumb svg [stroke="#26262a"] { stroke: #e9eef5; }
+body.home-on #nxAll .thumb svg [fill="#26262a"] { fill: #fff; }
+body.home-on #nxAll .thumb svg rect[fill="#f4f3ef"]:not([stroke]) { fill: transparent; }
+body.home-on #nxAll .nx-dots { background: rgba(255,255,255,.12) !important; color: #fff; }
