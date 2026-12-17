@@ -990,6 +990,7 @@
   }
   function newHandRace(msg) {
     if (st.netWatch || (st.drive && st.drive.net)) return;   // online yarış sürerken simülatörün kendi yarışı başlamaz
+    if (CANLI && !st.task) return;                          // canlı yarış sayfasında simülatör yarışı hiç yok
     if (st.drawMode) endDraw(false);
     if (st.drive || st.mode !== 'setup') backToSetup(true);
     if (st.task) { st.task.watch = null; st.task.ended = false; useSetup(st.task.setup); taskName(); setSpeed(1); }   // görev: herkes aynı yerden başlar
@@ -2059,6 +2060,7 @@
   window.addEventListener('blur', () => { if (st.drive) { st.drive.keyRud = 0; st.drive.touchRud = 0; } });
   document.addEventListener('keydown', e => {
     if (e.target.closest('input, select, textarea')) return;
+    if (CANLI && !document.body.classList.contains('net-on')) return;   // canlı yarış: odada değilken simülatör kısayolları yok
     if (dlgOpen()) { if (e.key === 'Escape') { closeSaveDlg(); closeRecDlg(); } return; }
     if (st.drive) {                                      // elle sürerken klavye dümen ve iskotadır
       const k = e.key;
@@ -2264,7 +2266,7 @@
       const s = S.newRace(jcopy(st.fleet), { wind: st.wind, gusts: st.gusts, course: st.course, sea: st.sea, boat: st.boat });
       if (setup.patch) setup.patch(s);
       st.frames = [s]; st.playT = 0; st.sim = s; st.mode = 'run'; st.sel = null; st.ended = false; st.rec = null; st.gsel = null;
-      document.body.classList.add('net-on');
+      document.body.classList.add('net-on'); document.body.classList.remove('net-idle');
       enterDrive();
       if (!st.drive) { document.body.classList.remove('net-on'); return null; }
       st.drive.net = net; st.drive.frames = null;          // online yarış kaydedilmez (kareler tutulmaz)
@@ -2282,7 +2284,7 @@
       const s = S.newRace(jcopy(st.fleet), { wind: st.wind, gusts: st.gusts, course: st.course, sea: st.sea, boat: st.boat });
       st.frames = [s]; st.playT = 0; st.sim = s; st.mode = 'run'; st.sel = null; st.ended = false; st.rec = null; st.gsel = null;
       st.netWatch = { s, net, view: null, prev: null };
-      document.body.classList.add('net-on', 'net-watch');
+      document.body.classList.add('net-on', 'net-watch'); document.body.classList.remove('net-idle');
       camFit();
       updatePanel(true);
       return s;
@@ -2293,12 +2295,15 @@
       document.body.classList.remove('net-on', 'net-watch');
       if (netPrev) { const p = netPrev; netPrev = null; st.fleet = p.fleet; st.wind = p.wind; st.gusts = p.gusts; st.course = p.course; st.sea = p.sea; setBoatCfg(p.boat); st.speed = p.speed; S.setCourse(st.course); }
       st.mode = 'setup'; st.sim = null; st.frames = []; st.cam.follow = false; st.cam.z = 1; applyCam();
+      if (CANLI) { document.body.classList.add('net-idle'); updatePanel(true); return; }   // canlı yarış: arkada simülatör yarışı açılmaz (kullanıcı 2026-12-17)
       newHandRace('Online yarıştan çıktın · kendi yarışın baştan başladı');
     },
     refresh: () => updatePanel(true)
   };
   applyLayout();
   updatePanel(true);
-  newHandRace("Start'a 2 dakika · yelken boş, pırpırlıyor. İskota Çek ile doldur, ◀ ▶ dümen");
+  // canlı yarış sayfası: odaya girip yarış başlayana kadar su boş, simülatörün kendi yarışı (bilgisayar tekneleri) hiç açılmaz
+  if (CANLI) document.body.classList.add('net-idle');
+  else newHandRace("Start'a 2 dakika · yelken boş, pırpırlıyor. İskota Çek ile doldur, ◀ ▶ dümen");
   requestAnimationFrame(ts => { st.lastTs = ts; tick(ts); });
 })();

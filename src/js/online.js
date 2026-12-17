@@ -240,6 +240,7 @@
     try { return (hostOk = (await be.get('sailHosts/' + uid)) === true); } catch (e) { return (hostOk = false); }
   }
 
+  const CANLI = document.documentElement.classList.contains('canli');
   // ---------- Arayüz: üst çubuk düğmesi, yarış çipi, pencere ----------
   const html = s => { const t = document.createElement('template'); t.innerHTML = s.trim(); return t.content.firstChild; };
   const btn = html('<button id="btnNet" class="tool net-tool" title="Online yarış: şifreli odaya katıl ya da oda aç"><svg><use href="#i-fleet"/></svg><span class="lbl">Online</span></button>');
@@ -275,15 +276,15 @@
   // Yarış menüsü (çipteki Bitir, kullanıcı 2026-12-17: "yarışı bitiremiyorum, kapatamıyorum, silemiyorum"):
   // tek dokunuşla, açık adlı büyük düğmeler; menünün kendisi onay adımıdır
   function menuHtml() {
-    const host = isHost(), m = N.meta || {}, racing = m.state === 'racing';
+    const host = isHost(), m = N.meta || {}, racing = m.state === 'racing', inRace = !!N.s;
     const it = (act, ic, t, d, cls) => `<button class="net-mi${cls ? ' ' + cls : ''}" data-act="${act}"><svg class="ci"><use href="#${ic}"/></svg><span><b>${t}</b><small>${d}</small></span></button>`;
     return `<div class="net-menu">
       ${host && racing ? it('endNow', 'i-flag', 'Yarışı bitir', 'Saat durur, o ana kadarki sıralama sonuç olarak kaydedilir. Oda açık kalır, yeni yarış başlatabilirsin.') : ''}
       ${host ? it('closeNow', 'i-trash', 'Odayı kapat ve sil', 'Yarış biter, oda herkes için silinir, açık odalar listesinden kalkar.', 'warn') : ''}
-      ${it('leaveNow', 'i-back', host ? 'Odadan çık' : 'Yarıştan çık', host ? 'Sen çıkarsın, oda ve yarış öbürleri için sürer.' : 'Teknen yarıştan çıkar, ana ekrana dönersin.')}
-      ${it('home', 'i-home', 'Ana sayfaya dön', host ? 'Odayı kapatıp siler ve ana sayfaya gider.' : 'Yarıştan çıkıp ana sayfaya gider.')}
+      ${it('leaveNow', 'i-back', host ? 'Odadan çık' : inRace ? 'Yarıştan çık' : 'Odadan çık', host ? 'Sen çıkarsın, oda öbürleri için açık kalır.' : 'Odadan çıkar, canlı yarış girişine dönersin.')}
+      ${it('home', 'i-home', 'Ana sayfaya dön', host ? 'Odayı kapatıp siler ve ana sayfaya gider.' : 'Odadan çıkıp ana sayfaya gider.')}
       </div>
-      <div class="dlg-actions"><button class="tb primary" data-act="hide">Vazgeç, yarışa dön</button></div>`;
+      <div class="dlg-actions"><button class="tb primary" data-act="${inRace ? 'hide' : 'toRoom'}">${inRace ? 'Vazgeç, yarışa dön' : 'Vazgeç, odaya dön'}</button></div>`;
   }
   // giriş: katıl / oda aç
   function homeHtml() {
@@ -363,7 +364,7 @@
       <p class="dlg-note">${racing ? (inRace ? 'Yarış sürüyor.' : 'Yarış sürüyor, bu yarışta yoksun: tekne sürmeden izleyebilirsin.') : host ? '<b>Başlat</b>\'a basınca oda kilitlenir (yeni kimse giremez), geri sayım herkeste aynı anda başlar. Herkes kendi teknesini elle sürer; yelken boş, start hattının dibinde başlarsın.' : 'Oda sahibinin <b>Başlat</b>\'a basması bekleniyor. Başlayınca teknen start hattının dibinde, yelken boş olur: ← → dümen, Çek ile yelkeni doldur.'}</p>
       </div>
       <div class="dlg-actions">
-        ${host ? '<button class="tb" data-act="close">Odayı kapat</button>' : '<button class="tb" data-act="leave">Odadan çık</button>'}
+        ${host ? '<button class="tb" data-act="close">Odayı kapat ve sil</button>' : '<button class="tb" data-act="leave">Odadan çık</button>'}
         ${host && !racing ? `<button class="tb primary" data-act="start" ${ps.filter(p => p.on !== false).length ? '' : 'disabled'}><svg class="ci"><use href="#i-play"/></svg>Başlat</button>` : ''}
         ${inRace && !N.s ? '<button class="tb primary" data-act="rejoin">Yarışa dön</button>' : ''}
         ${racing && !inRace && !N.s ? '<button class="tb primary" data-act="watchNow"><svg class="ci"><use href="#i-eye"/></svg>İzle</button>' : ''}
@@ -429,9 +430,11 @@
       ${done ? seriesHtml() : ''}${chatHtml()}
       <div class="dlg-actions">
         ${host && !done ? '<button class="tb" data-act="end">Yarışı bitir</button>' : ''}
-        ${host ? '<button class="tb primary" data-act="again">Yeni yarış (aynı oda)</button>' : ''}
+        ${host && done ? '<button class="tb" data-act="close">Odayı kapat ve sil</button>' : ''}
         ${!host && done ? '<button class="tb" data-act="leave">Odadan çık</button>' : ''}
-        <button class="tb${host ? '' : ' primary'}" data-act="hide">${done ? 'Kapat' : 'Yarışa dön'}</button>
+        ${done ? '<button class="tb" data-act="toRoom">Odaya dön</button>' : ''}
+        ${host && done ? '<button class="tb primary" data-act="again">Yeni yarış (aynı oda)</button>' : ''}
+        ${!done && N.s ? '<button class="tb primary" data-act="hide">Yarışa dön</button>' : ''}
       </div>`;
   }
   // Firebase kurulumu (yalnız oda açabilecek kişiye: kuralların içinde kendi uid'i)
@@ -492,13 +495,15 @@
     else if (a === 'endNow') { N.view = 'res'; N.resOpen = true; endRace().then(render); render(); }
     else if (a === 'closeNow') { show(false); closeRoom(); }
     else if (a === 'leaveNow') { show(false); leave(true); }
+    else if (a === 'toRoom' && isHost() && N.meta && N.meta.state === 'done') { stopRace(); again(); N.resOpen = false; show(true); }
+    else if (a === 'toRoom') { if (N.s && (!N.meta || N.meta.state !== 'racing')) stopRace(); N.resOpen = false; N.view = 'room'; show(true); }
     else if (a === 'home') { (isHost() ? closeRoom() : leave(true)).finally(() => { location.href = './'; }); }
     else if (a === 'ready') { const me = N.players[N.pid] || {}; be.update(`${base()}/players/${N.pid}`, { ready: !me.ready }).catch(() => {}); }
     else if (a === 'watch') { const me = N.players[N.pid] || {}; be.update(`${base()}/players/${N.pid}`, { watch: !me.watch, ready: false }).catch(() => {}); }
     else if (a === 'watchNow') { show(false); startWatch(); }
     else if (a === 'say') { const x = $('netMsg'); if (x) { say(x.value); x.value = ''; } }
     else if (a === 'again') again();
-    else if (a === 'hide') { N.resOpen = false; show(false); if (N.meta && N.meta.state === 'done' && !N.s) { N.view = 'room'; } }
+    else if (a === 'hide') { N.resOpen = false; if (CANLI && !N.s) { N.view = 'room'; render(); return; } show(false); if (N.meta && N.meta.state === 'done' && !N.s) { N.view = 'room'; } }
     else if (a === 'rejoin') { show(false); startRace(); }
     else if (a === 'copy') copy(t.dataset.link, 'Bağlantı kopyalandı');
     else if (a === 'copyRules') copy($('netRules').textContent, 'Kurallar kopyalandı: Firebase konsolunda Kurallar sekmesine yapıştır');
@@ -548,10 +553,23 @@
     N.view = 'home'; render();
   }
   btn.addEventListener('click', () => openDlg());
-  $('netClose').addEventListener('click', () => { N.resOpen = false; show(false); });
+  $('netClose').addEventListener('click', () => closeX());
+  // pencerenin ✕'i: yarış sürerken yarışa döner; canlı yarış sayfasında odada değilken ana sayfaya, odadayken çıkış menüsüne gider
+  function closeX() {
+    N.resOpen = false;
+    if (N.s) { if (N.view === 'menu' || N.view === 'res') { show(false); return; } }
+    if (CANLI && !N.key) { location.href = './'; return; }
+    if (CANLI && N.view === 'room') { N.view = 'menu'; render(); return; }
+    if (CANLI && N.view === 'menu' && !N.s) { N.view = 'room'; render(); return; }
+    if (CANLI && N.view === 'res' && !N.s) { N.view = 'room'; render(); return; }
+    show(false);
+  }
+  // üst çubuktaki tek Kapat düğmesi (canlı yarış)
+  const cx = $('btnCanliX');
+  if (cx) cx.addEventListener('click', () => { if (!N.key) { location.href = './'; return; } N.view = N.s ? 'menu' : N.view === 'room' ? 'menu' : 'room'; show(true); });
   $('ncRes').addEventListener('click', () => { N.view = 'res'; N.resOpen = true; show(true); });
   $('ncLeave').addEventListener('click', () => { N.view = N.s ? 'menu' : 'room'; N.resOpen = false; show(true); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dlgOpen()) { e.stopImmediatePropagation(); N.resOpen = false; show(false); } }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dlgOpen()) { e.stopImmediatePropagation(); closeX(); } }, true);
   async function doJoin() {
     const code = (($('netCode') && $('netCode').value) || '').trim().toUpperCase(), pass = ($('netPass') && $('netPass').value) || '', name = readName();
     if (!code) return setErr('Oda kodunu yaz.');
@@ -697,6 +715,7 @@
     store.sset(SESS, null);
     Object.assign(N, { key: null, pid: null, meta: null, players: {}, boats: {}, results: {}, view: 'home', resOpen: false, watching: false });
     chipUpdate();
+    if (CANLI) { N.code = ''; if (be) { N.view = 'home'; show(true); } return; }   // canlı yarış: odadan çıkınca giriş ekranı
     if (dlgOpen()) render();
   }
 
@@ -869,8 +888,8 @@
     if (meta.state === 'open') { N.view = 'room'; show(true); }
     return true;
   }
-  const kick0 = () => { if (qCode) openDlg(qCode); else if (q.has('online')) openDlg(); };   // ?online: ana sayfadaki Online yarış kartı
-  if (sess) resume().then(ok => { if (!ok) kick0(); }); else if (qCode || q.has('online')) {
+  const kick0 = () => { if (qCode) openDlg(qCode); else if (q.has('online') || CANLI) openDlg(); };   // ?online: ana sayfadaki Online yarış kartı
+  if (sess) resume().then(ok => { if (!ok) kick0(); }); else if (qCode || q.has('online') || CANLI) {
     // giriş ekranı (access.js) önce gelsin: hesap hazır olunca aç
     if (window.SailAccess && SailAccess.account()) setTimeout(kick0, 300);
     else document.addEventListener('sail-access', () => setTimeout(kick0, 300), { once: true });

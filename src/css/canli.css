@@ -131,3 +131,24 @@ html.canli .helm-pad button:active { transform: scale(.94); }
   html.canli .helm-pad { --R: 66px; --T: 80px; --S: 52px; --M: 44px; --gp: 9px; }
   html.canli body.driving .bottombar { padding-bottom: calc(10px + var(--sab)); }
 }
+
+/* ---------- Sade sayfa (kullanıcı 2026-12-17: "üstte birden fazla geri, ayarlar… baştan, sağlıklı çalışsın") ----------
+   Canlı yarışta simülatörün araçları yok: geri oku, Kayıtlar, Online düğmesi, ayar rayı/paneli, alt şerit.
+   Üstte tek çıkış: sağ üstte Kapat (odada değilken ana sayfa, odadayken çıkış menüsü). */
+.canli-x { display: none; }
+html.canli .canli-x { display: inline-flex; }
+html.canli :is(.sim-top .back-btn, #btnRecs, #btnNet, #netFab, .cr-cats, .sim-panel, .mode-strip, #driveBar, .bottombar .play, #btnReset, #btnDrive) { display: none !important; }
+html.canli .sim-top .sim-h1 { margin-left: 4px; }
+/* odada değilken / yarış başlamadan: su boş, sahnede yalnız giriş penceresi */
+html.canli body.net-idle .stage > :not(#netDlg):not(#toast) { visibility: hidden !important; }
+html.canli body.net-idle .stage { background: linear-gradient(180deg, #d7e9f3, #c4dceb); }
+html.canli body.net-idle .picker.net-dlg { background: rgba(214,232,242,.55) !important; }
+/* pencere içi: koyu kalan satırlar açık, eylemler altta hep görünür */
+html.canli .picker-panel :is(.net-res li, .net-series, .net-series th, .net-series td) { background: #fff !important; color: var(--cam-ink) !important; border-color: #e3e0d8 !important; }
+html.canli .picker-panel .net-series th { background: #f4f2ec !important; color: #6e6e73 !important; }
+html.canli .picker-panel .net-res li.me { background: #eef6f2 !important; border-color: rgba(47,111,94,.45) !important; }
+html.canli .picker-panel .np-no { background: #eef6f2 !important; color: var(--cam-acc) !important; }
+html.canli .net-players li { flex-wrap: wrap; }
+html.canli .net-players b { min-width: 70px; }
+html.canli .net-body .dlg-actions { position: sticky; bottom: 0; z-index: 2; margin: 0 -22px; padding: 10px 22px calc(12px + var(--sab, 0px)); background: linear-gradient(180deg, rgba(244,243,239,0), rgba(244,243,239,.96) 22%); }
+@media (max-height: 500px), (max-width: 640px) { html.canli .net-body .dlg-actions { margin: 0 -16px; padding: 8px 16px calc(8px + var(--sab, 0px)); } }
