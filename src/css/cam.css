@@ -57,3 +57,7 @@ body.taktik .tk-hint { background: transparent; }
 }
 body.taktik .tk-stage { margin: 0 !important; border-radius: 0 !important; border: 0 !important; }
 @media (max-width: 480px) { body.taktik .tk-top .tk-ref { width: 44px !important; min-width: 44px; padding: 0 !important; justify-content: center; border-radius: 50% !important; } }
+/* Kaydet yok (kendiliğinden kaydediliyor, 2026-12-17): Oynat ana düğme, yeşil */
+body.taktik .tk-g-run .tk-prev { background: #2f6f5e !important; color: #fff !important; box-shadow: 0 3px 10px rgba(47,111,94,.35) !important; min-width: 76px; }
+body.taktik .tk-g-run .tk-prev:disabled { background: rgba(47,111,94,.35) !important; box-shadow: none !important; }
+body.taktik .tk-g-run .tk-save.hidden { display: none !important; }

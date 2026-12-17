@@ -61,20 +61,25 @@
   routeTrack(false);
   let prev = null;         // önizleme (hesaplanan yollar)
 
-  // ---------- Kayıt: Kaydet düğmesiyle. Değişiklikler yalnız cihazdaki taslağa yazılır ----------
-  let saveTimer = 0;
+  // ---------- Kayıt: kendiliğinden (kullanıcı 2026-12-17: "otomatik kaydetme yapsak, genelde öyle kullanılıyor") ----------
+  // Her değişiklikten ~1 sn sonra Taktiklerim'e yazılır. Hazır sahne / paylaşılan taktik yalnız açılınca kaydedilmez:
+  // kişi bir şey değiştirince (touched) kaydedilir. Sınır dolduysa cihazdaki taslakta kalır ve bir kez uyarılır.
+  let saveTimer = 0, touched = !fresh;
   function changed(opts) {
     const now = JSON.stringify(doc);
     if (now !== last && !(opts && opts.noUndo)) { undo.push(last); if (undo.length > 60) undo.shift(); }
+    if (now !== last) touched = true;
     last = now;
     routeTrack(!(opts && opts.noUndo));
     prev = null; render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(keepDraft, opts && opts.now ? 0 : 400);
+    saveTimer = setTimeout(keepDraft, opts && opts.now ? 0 : 900);
     saveState();
   }
   function keepDraft() {
     clearTimeout(saveTimer);
+    if (touched && dirty() && T.canAdd(doc.id)) { persist(); return; }
+    if (touched && dirty() && !T.canAdd(doc.id)) limitNote();
     try { if (dirty()) localStorage.setItem(DRAFT, JSON.stringify(T.clean(doc))); else localStorage.removeItem(DRAFT); } catch (e) { /* yok */ }
   }
   function saveState(msg) {
@@ -97,7 +102,8 @@
   }
   // kaydedilmemiş değişiklik varken başka yere geçmeden önce sor: Kaydet / Kaydetme / Vazgeç
   function guard(next) {
-    if (!dirty()) { next(); return; }
+    if (dirty() && touched && T.canAdd(doc.id)) persist();
+    if (!dirty() || !touched) { next(); return; }
     openDlg('Kaydedilsin mi?', `<p class="tk-p">Bu taktikte kaydetmediğin değişiklikler var. Kaydedelim mi?</p>
       <div class="tk-dlg-a tk-dlg-a2"><button class="tb" data-g="no">Kaydetme</button><button class="tb primary" data-g="yes">Kaydet</button></div>`, b => {
       b.onclick = e => {
@@ -749,7 +755,7 @@
     if (doc.line) sel = { kind: 'pin' };     // pin ucu seçeneği (şamandıra / tekne) hemen görünsün
     changed();
   };
-  function setDoc(d) { d.cls = T.clsOf(d); doc = d; sel = null; undo.length = 0; for (const k in rhist) delete rhist[k]; for (const k in rlast) delete rlast[k]; routeTrack(false); last = JSON.stringify(doc); const sv = T.get(d.id); savedSig = sv ? sig(sv) : null; prev = null; fitAll(true); }
+  function setDoc(d) { d.cls = T.clsOf(d); doc = d; touched = false; sel = null; undo.length = 0; for (const k in rhist) delete rhist[k]; for (const k in rlast) delete rlast[k]; routeTrack(false); last = JSON.stringify(doc); const sv = T.get(d.id); savedSig = sv ? sig(sv) : null; prev = null; fitAll(true); }
   $('tkCls').onclick = () => { zoneMode = false; sel = sel && sel.kind === 'cls' ? null : { kind: 'cls' }; render(); };
   $('tkUndo').onclick = () => {
     if (!undo.length) return;
@@ -851,7 +857,7 @@
     ai.busy = false;
     if (err || !r.doc) { ai.msgs.push({ who: 'yz', text: err || r.say, err: true }); aiDraw(); return; }
     if (editIt) { r.doc.updated = doc.updated; doc = r.doc; sel = null; changed({ now: true }); fitAll(); }
-    else { setDoc(r.doc); history.replaceState(null, '', location.pathname); changed({ now: true }); }
+    else { setDoc(r.doc); touched = true; history.replaceState(null, '', location.pathname); changed({ now: true }); }
     ai.id = doc.id;
     ai.msgs.forEach(m => { m.undo = false; });
     ai.msgs.push({ who: 'yz', text: r.say || 'Tamam, sahneyi güncelledim.', undo: true });
@@ -1385,6 +1391,9 @@
   }
 
   window.addEventListener('resize', () => { render(); placeSel(); });
+  // uygulamadan çıkarken / sekme gizlenirken bekleyen kayıt hemen yazılsın
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keepDraft(); });
+  window.addEventListener('pagehide', keepDraft);
   if (window.SailReport) SailReport.source('taktik', () => ({ ozet: `taktik ${doc.id} · ${doc.boats.length} tekne · rüzgar ${doc.wind}°`, doc: T.clean(doc) }));
   if (window.SailTrack) SailTrack.log('taktik', { id: doc.id });
   render();
