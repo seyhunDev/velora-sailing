@@ -179,15 +179,18 @@
   }
 
   // yalnız bilinen alanlar, tam sayıya yuvarlanmış (paylaşım bağlantısı kısa kalsın)
-  // kamera (kullanıcı 2026-12-17: "paylaşınca benim istediğim zoom ayarıyla gitsin"): oynatırken hangi saniyede nasıl görünsün.
-  // cam: [{ t: saniye, v: 'genel' | 'takip' | 'yakin' }], ilki t=0 (başlangıç görünümü). Boş = varsayılan (tekneleri izle).
-  const CAM_VIEWS = { genel: 'Üstten genel', takip: 'Tekneleri izle', yakin: 'Yakın' };
+  // kamera (kullanıcı 2026-12-17): oynatırken kamera KENDİ KENDİNE hareket etmez (izleme/otomatik yakınlaşma yok).
+  // cam: [{ t: saniye, v: 'genel' }] (bütün sahne) ya da { t, v: 'yer', x, y, w, h } (düzenleyicide haritada görülen yer: merkez + boyut).
+  // İlki t=0 (başlangıç görünümü); boş = bütün sahne. Taktikle kaydedilir, paylaşımda gider. İzleyen +/−, iki parmak ve sürükleyerek kendisi ayarlar.
+  const CAM_VIEWS = { genel: 'Bütün sahne', yer: 'Haritadaki görünüm' };
   function camOf(d) {
-    const a = (Array.isArray(d.cam) ? d.cam : []).filter(x => x && CAM_VIEWS[x.v]).slice(0, 7)
-      .map(x => ({ t: Math.max(0, Math.min(120, Math.round(+x.t || 0))), v: x.v })).sort((x, y) => x.t - y.t);
+    const a = (Array.isArray(d.cam) ? d.cam : []).filter(x => x && CAM_VIEWS[x.v] && (x.v !== 'yer' || [x.x, x.y, x.w, x.h].every(isFinite))).slice(0, 7)
+      .map(x => ({ t: Math.max(0, Math.min(120, Math.round(+x.t || 0))), v: x.v,
+        ...(x.v === 'yer' ? { x: r1(+x.x), y: r1(+x.y), w: Math.max(120, Math.min(4000, r1(+x.w))), h: Math.max(120, Math.min(4000, r1(+x.h))) } : {}) }))
+      .sort((x, y) => x.t - y.t);
     if (a.length) a[0].t = 0;
-    const out = a.filter((x, i) => !i || x.v !== a[i - 1].v && x.t > a[i - 1].t);
-    return out.length === 1 && out[0].v === 'takip' ? [] : out;
+    const out = a.filter((x, i) => !i || x.t > a[i - 1].t);
+    return out.length === 1 && out[0].v === 'genel' ? [] : out;
   }
   function clean(d) {
     const pt = p => ({ x: r1(p.x), y: r1(p.y) });

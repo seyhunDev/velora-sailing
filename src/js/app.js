@@ -92,9 +92,9 @@
   // yalnız kaydırma yapılır: zoom oynayıp göz yormasın.
   const CAM = { dt: 0.5, floor: 0.5, minScale: 0.85, maxScale: 1.3, pad: 64, padTop: 70, minBox: 340, back: 2, ahead: 4 };
   let camCur = null, camFull = null, camWins = [];
-  // Taktiklerim (kendi taktiğin, ön izleme dahil): kamera her cihazda tekneleri izler, tekneler açıldıkça uzaklaşır;
-  // elle yakınlaştırma (uz: tekerlek, iki parmak, +/−) kameranın seçtiği yakınlığın üstüne çarpan (kullanıcı 2026-11-28)
-  let uz = 1;
+  // Taktiklerim (kendi taktiğin, ön izleme dahil): kamera KENDİLİĞİNDEN hareket etmez; görünüm taktiğin kamera ayarından (scn.cam) gelir.
+  // elle kamera (camMan: +/−, tekerlek, iki parmak, sürükle) taktiğin kamera anahtarının yerine geçer (kullanıcı 2026-12-17)
+  let camMan = null, camKeyI = -2;
   const follow = () => !!(state.scn && state.scn.user);
   function camOn() { if (dene) return true; if (state.zoom == null && follow()) return true; return state.zoom == null ? phoneMq.matches : state.zoom; }
   function boxOf(t0, t1, full) {
@@ -149,29 +149,27 @@
     const cx = (box.x0 + box.x1) / 2, cy = (box.y0 - CAM.padTop + box.y1 + CAM.pad) / 2;
     return { k, cx, cy };
   }
-  function camMode() {
-    const c = state.scn && state.scn.cam; let v = 'takip';
-    if (c) for (const x of c) if (x.t <= state.t + 0.01) v = x.v;
-    return v;
+  function camKey() {
+    const c = state.scn && state.scn.cam; let i = -1;
+    if (c) c.forEach((x, j) => { if (x.t <= state.t + 0.01) i = j; });
+    return i;
+  }
+  function camBase(a, i) {
+    const x = i >= 0 && state.scn.cam[i];
+    if (x && x.v === 'yer') return { k: Math.max(0.12, Math.min(4, a.w / x.w, a.h / x.h)), cx: x.x, cy: x.y };
+    const F = camTarget(camFull, a);
+    return { k: Math.min(F.k, a.w / COURSE.w, a.h / COURSE.h), cx: F.cx, cy: F.cy };
   }
   function camView(snap, dt) {
     const svg = $('course'), W = svg.clientWidth || 1, H = svg.clientHeight || 1, a = camArea();
     let tg = camTarget(camFull, a);
-    if (follow() && camWins.length) {
-      // izleyen kamera: ±2 sn içindeki pencereleri sığdıracak yakınlık (yumuşak), en yakın = parkurun tamamı ya da tekne ≈ 42 px
-      const i0 = Math.max(0, Math.floor((state.t - 2) / CAM.dt)), i1 = Math.min(camWins.length - 1, Math.ceil((state.t + 2) / CAM.dt));
-      let k = Math.max(Math.min(a.w / COURSE.w, a.h / COURSE.h), CAM.minScale);
-      for (let i = i0; i <= i1; i++) k = Math.min(k, camTarget(camWins[i], a).k);
-      // taktiğe kaydedilen kamera (kullanıcı 2026-12-17): genel = tüm sahne üstten sabit, yakın = izleyen kameradan ~1.7 kat yakın
-      const cv = camMode();
-      if (cv === 'genel') { const F = camTarget(camFull, a); k = Math.min(F.k, Math.min(a.w / COURSE.w, a.h / COURSE.h)); tg = { k: Math.max(0.12, Math.min(4, k * uz)), cx: F.cx, cy: F.cy }; }
-      else {
-        if (cv === 'yakin') k = Math.min(2.6, k * 1.7);
-        k = Math.max(0.12, Math.min(4, k * uz));
-        const win = camTarget(boxOf(Math.max(0, state.t - (cv === 'yakin' ? 0.5 : 1)), Math.min(state.scn.duration, state.t + (cv === 'yakin' ? 1 : 2))), a, k);
-        tg = { k, cx: win.cx, cy: win.cy };
-      }
-    } else if (tg.k < CAM.minScale && camWins.length) {
+    if (follow()) {
+      // kendi taktiğin (kullanıcı 2026-12-17: "zoom otomatik olmasın, ben ayarlayayım"): kamera kendiliğinden İZLEMEZ.
+      // Görünüm = taktiğin kamera anahtarı (bütün sahne ya da kaydedilen yer); izleyen +/−, tekerlek, iki parmak, sürükleme ile değiştirir.
+      // Yeni bir kamera anahtarına geçilince (yazarın zamanladığı görünüm) elle ayar bırakılır.
+      const ki = camKey();
+      if (ki !== camKeyI) { camKeyI = ki; camMan = null; }
+      tg = camMan ? { ...camMan } : camBase(a, ki);    } else if (tg.k < CAM.minScale && camWins.length) {
       // yakınlık: ±3 sn içindeki pencerelerin hepsini sığdıracak kadar (yavaş değişir), en az tüm senaryo kadar;
       // merkez dersin teknelerinin o anki çevresi; senaryo kutusunun dışına boşuna taşmasın
       const i0 = Math.max(0, Math.floor((state.t - 3) / CAM.dt)), i1 = Math.min(camWins.length - 1, Math.ceil((state.t + 3) / CAM.dt));
@@ -194,21 +192,47 @@
     state.vb = { x: cx - (a.x + a.w / 2) / k, y: cy - (a.y + a.h / 2) / k, w, h };
     svg.setAttribute('viewBox', `${state.vb.x.toFixed(1)} ${state.vb.y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
   }
-  // elle yakınlaştırma (yalnız izleyen kamerada): tekerlek, iki parmak, +/− ve Kendiliğinden
-  function setUz(v) { uz = Math.max(0.35, Math.min(4, v)); render({ snap: !state.playing }); }
-  $('zIn').onclick = () => setUz(uz * 1.35);
-  $('zOut').onclick = () => setUz(uz / 1.35);
-  $('zFit').onclick = () => setUz(1);
+  // elle kamera (kendi taktiğin): +/−, tekerlek (imlecin altındaki nokta yerinde kalır), iki parmak (sıkıştır + kaydır), tek parmak / fare sürükle = kaydır.
+  // Sığdır = taktiğin kendi görünümüne dön. Seçilen görünüm, yazarın sonraki kamera anahtarına kadar kalır.
+  function camScreen(cl) {
+    const a = camArea(), r = $('course').getBoundingClientRect(), acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+    return { dx: (cl ? cl.clientX - r.left : acx) - acx, dy: (cl ? cl.clientY - r.top : acy) - acy };
+  }
+  function manZoom(f, cl) {
+    const c = camMan || camCur; if (!c) return;
+    const m = camScreen(cl), px = c.cx + m.dx / c.k, py = c.cy + m.dy / c.k, k = Math.max(0.12, Math.min(4, c.k * f));
+    camMan = { k, cx: px - m.dx / k, cy: py - m.dy / k }; render({ snap: true });
+  }
+  function manPan(dx, dy) {
+    const c = camMan || camCur; if (!c) return;
+    camMan = { k: c.k, cx: c.cx - dx / c.k, cy: c.cy - dy / c.k }; render({ snap: true });
+  }
+  $('zIn').onclick = () => manZoom(1.35);
+  $('zOut').onclick = () => manZoom(1 / 1.35);
+  $('zFit').onclick = () => { camMan = null; render({ snap: !state.playing }); };
   $('course').addEventListener('wheel', e => {
-    if (!follow()) return;
-    e.preventDefault(); setUz(uz * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.004)));
+    if (!follow() || dene) return;
+    e.preventDefault(); manZoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.004)), e);
   }, { passive: false });
-  { const tp = new Map(); let p0 = null;
-    const dist = () => { const a = [...tp.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  { const tp = new Map(); let last = null, moved = false;
     const st = $('course');
-    st.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || !follow()) return; tp.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (tp.size === 2) p0 = { d: dist(), uz }; });
-    st.addEventListener('pointermove', e => { if (!tp.has(e.pointerId)) return; tp.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (p0 && tp.size === 2) setUz(p0.uz * dist() / p0.d); });
-    const up = e => { tp.delete(e.pointerId); if (tp.size < 2) p0 = null; };
+    const mid = () => { const v = [...tp.values()], n = v.length || 1; return { clientX: v.reduce((s, p) => s + p.x, 0) / n, clientY: v.reduce((s, p) => s + p.y, 0) / n, d: v.length > 1 ? Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1 : 0 }; };
+    st.addEventListener('pointerdown', e => {
+      if (!follow() || dene || e.button > 0 || tp.size >= 2) return;
+      tp.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = mid(); if (tp.size === 1) moved = false;
+      try { st.setPointerCapture(e.pointerId); } catch (er) { /* yok */ }
+    });
+    st.addEventListener('pointermove', e => {
+      if (!tp.has(e.pointerId)) return;
+      tp.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const m = mid();
+      if (!moved && Math.hypot(m.clientX - last.clientX, m.clientY - last.clientY) < 5 && !(m.d && last.d && Math.abs(m.d - last.d) > 5)) return;
+      moved = true;
+      if (m.d && last.d) manZoom(m.d / last.d, m);
+      manPan(m.clientX - last.clientX, m.clientY - last.clientY);
+      last = m;
+    });
+    const up = e => { if (!tp.delete(e.pointerId)) return; last = tp.size ? mid() : null; };
     st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   }
   function updateView(snap, dt) { if (state.scn && camOn()) camView(snap, dt); else fitViewBox(); }
@@ -217,7 +241,7 @@
   function loadScenario(scn) {
     if (dene) deneExit(); deneOffer(false);
     const wasUser = document.body.classList.contains('scn-user');
-    state.scn = scn; state.t = 0; state.playing = false; state.stepIdx = 0; uz = 1;
+    state.scn = scn; state.t = 0; state.playing = false; state.stepIdx = 0; camMan = null; camKeyI = -2;
     document.body.classList.toggle('scn-user', !!scn.user);
     if (wasUser && !scn.user && !state.infoOpen) setInfoOpen(true);   // taktikten derse geçince bilgi kartı geri
     state.watchNew = true;                                          // izleme sayacı yeniden (watchTick)

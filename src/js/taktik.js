@@ -564,7 +564,7 @@
           <b>${z.kn || doc.kn} kn</b>
           <button class="tk-ic" data-zkn="1" title="Artır" aria-label="Artır"><svg><use href="#i-plus"/></svg></button>
           ${z.kn ? '<button class="tb" data-zkn="g">Genel</button>' : '<small class="tk-muted">genel</small>'}</div>
-        <div class="tk-sel-a"><button class="tb danger" data-a="del"><svg><use href="#i-trash"/></svg>Sil</button></div>`;
+        <div class="tk-sel-a"><button class="tb danger" data-a="del" title="Sil" aria-label="Sil"><svg><use href="#i-trash"/></svg><span>Sil</span></button></div>`;
       return;
     }
     if (sel.kind === 'pt') {
@@ -583,7 +583,7 @@
         <p class="tk-sel-p">${how}${st ? ' Sonra 3-4 sn’de yeniden hızlanır.' : ''}</p>
         <div class="tk-sel-a">
           <button class="tb" data-a="boat">‹ Tekne</button>
-          <button class="tb danger" data-a="delpt"><svg><use href="#i-trash"/></svg>Noktayı sil</button>
+          <button class="tb danger" data-a="delpt" title="Noktayı sil" aria-label="Noktayı sil"><svg><use href="#i-trash"/></svg><span>Noktayı sil</span></button>
         </div>`;
     } else if (sel.kind === 'boat') {
       const b = doc.boats[sel.i]; if (!b) { sel = null; return drawSel(); }
@@ -610,7 +610,7 @@
           <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
         <p class="tk-sel-p">Rüzgar burada daha sert. İçine giren tekne hızlanır. Sağanak rüzgarla birlikte yavaşça aşağı kayar.</p>
         ${(() => { const GR = [[70, 'Küçük'], [100, 'Orta'], [140, 'Büyük']], cur = GR.find(([r]) => Math.abs(gu.r - r) < 15); return pick('gr', 'Büyüklük', cur ? cur[1] : 'Özel', GR.map(([r, l]) => ['data-gr', r, l, '', cur && cur[0] === r])); })()}
-        <div class="tk-sel-a"><button class="tb danger" data-a="del"><svg><use href="#i-trash"/></svg>Sağanağı sil</button></div>`;
+        <div class="tk-sel-a"><button class="tb danger" data-a="del" title="Sağanağı sil" aria-label="Sağanağı sil"><svg><use href="#i-trash"/></svg><span>Sağanağı sil</span></button></div>`;
     } else if (sel.kind === 'pin') {
       if (!doc.line) { sel = null; return drawSel(); }
       c.innerHTML = `<div class="tk-sel-h"><span class="tk-dot" style="background:#ff8c42"></span><b class="tk-sel-t">Start hattının pin ucu</b>
@@ -622,7 +622,7 @@
       c.innerHTML = `<div class="tk-sel-h"><span class="tk-dot" style="background:#ff8c42"></span><b class="tk-sel-t">Şamandıra</b>
           <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
         <label class="tk-sw"><input type="checkbox" id="tkZone" ${m.zone ? 'checked' : ''}><span>Bölge çemberi (3 tekne boyu)</span></label>
-        <div class="tk-sel-a"><button class="tb danger" data-a="del"><svg><use href="#i-trash"/></svg>Şamandırayı sil</button></div>`;
+        <div class="tk-sel-a"><button class="tb danger" data-a="del" title="Şamandırayı sil" aria-label="Şamandırayı sil"><svg><use href="#i-trash"/></svg><span>Şamandırayı sil</span></button></div>`;
       $('tkZone').onchange = e => { m.zone = e.target.checked; changed(); };
     }
     placeSel();
@@ -1029,37 +1029,45 @@
   };
   $('tkWindR').onclick = () => rotWind(10);
 
-  // Kamera (kullanıcı 2026-12-17: "bazen yukarıdan göstermek istiyorum, sonra yaklaşsın; paylaşınca benim ayarımla gitsin"):
-  // başlangıç görünümü + "X. saniyede şu görünüme geç" satırları. Taktikle kaydedilir, paylaşım bağlantısında da gider.
+  // Kamera (kullanıcı 2026-12-17: "zoom otomatik olmasın, ben ayarlayayım; paylaşınca benim ayarımla gitsin"):
+  // oynatırken kamera kendiliğinden hareket etmez. Başlangıç = Bütün sahne ya da haritada şu an görünen yer;
+  // "X. sn'de şu görünüme geç" satırları. Taktikle kaydedilir, paylaşım bağlantısında da gider.
+  function seenBox() {                                    // haritada görünen yer (üst çubuk ve alt çubuk hariç), sahne birimiyle
+    const r = svg.getBoundingClientRect(), s = Math.min(r.width / view.w, r.height / view.h) || 1;
+    const bar = $('tkSide') && $('tkSide').getBoundingClientRect();
+    const top = r.top + 64, bot = bar && bar.height && bar.top > top + 100 ? Math.min(r.bottom, bar.top) : r.bottom;
+    const ccx = r.left + r.width / 2, ccy = r.top + r.height / 2, vx = view.x + view.w / 2, vy = view.y + view.h / 2;
+    const y0 = vy + (top - ccy) / s, y1 = vy + (bot - ccy) / s, w = r.width / s - 40 / s;
+    return { x: Math.round(vx), y: Math.round((y0 + y1) / 2), w: Math.round(w), h: Math.round(y1 - y0) };
+  }
   $('tkCam').onclick = () => {
-    const V = T.CAM_VIEWS, cur = T.camOf(doc);
-    let start = cur.length ? cur[0].v : 'takip', list = cur.slice(1).map(x => ({ ...x }));
-    const dur = (prev && prev.scn.duration) || 10, max = 5;
-    const seg = (v, i) => `<div class="tk-seg tk-camseg" data-i="${i}">${Object.keys(V).map(k => `<button data-v="${k}" class="${k === v ? 'on' : ''}">${V[k]}</button>`).join('')}</div>`;
+    const cur = T.camOf(doc);
+    let list = cur.length ? cur.map(x => ({ ...x })) : [{ t: 0, v: 'genel' }];
+    const dur = (prev && prev.scn.duration) || 10, max = 6;
+    const seg = (x, i) => `<div class="tk-seg tk-camseg" data-i="${i}"><button data-v="genel" class="${x.v === 'genel' ? 'on' : ''}">Bütün sahne</button><button data-v="yer" class="${x.v === 'yer' ? 'on' : ''}">${x.v === 'yer' ? 'Kaydedilen yer ✓' : 'Haritadaki görünüm'}</button></div>`;
     openDlg('Kamera', '<div id="tkCamBox"></div>', b => {
       const box = b.querySelector('#tkCamBox');
       const draw = () => {
-        box.innerHTML = `<p class="tk-p">Oynatırken taktik nasıl görünsün? Bu ayar taktikle kaydedilir; paylaştığın kişi de aynı görünümle izler. İzlerken + / − ile yine kendisi yakınlaştırabilir.</p>
-          <div class="tk-camr tk-cam0"><b>Başlangıç</b>${seg(start, -1)}</div>
+        box.innerHTML = `<p class="tk-p">Oynatırken kamera kendi kendine yaklaşıp uzaklaşmaz; burada seçtiğin görünümde durur. Bir yere yakın göstermek için pencereyi kapat, haritayı o yere yaklaştır, sonra burada <b>Haritadaki görünüm</b>'e dokun. Paylaştığın kişi de aynı görünümle izler.</p>
           <div class="tk-shl">${list.map((x, i) => `<div class="tk-shr tk-camr" data-i="${i}">
-              <span class="tk-sec"><input type="number" data-f="t" min="1" max="120" step="1" value="${x.t}" aria-label="Saniye"><span>. sn</span></span>
-              ${seg(x.v, i)}
-              <button class="tk-ic sm" data-a="x" title="Sil" aria-label="Sil"><svg><use href="#i-trash"/></svg></button></div>`).join('')}</div>
+              ${i ? `<span class="tk-sec"><input type="number" data-f="t" min="1" max="120" step="1" value="${x.t}" aria-label="Saniye"><span>. sn</span></span>` : '<b class="tk-cam0b">Başlangıç</b>'}
+              ${seg(x, i)}
+              ${i ? '<button class="tk-ic sm" data-a="x" title="Sil" aria-label="Sil"><svg><use href="#i-trash"/></svg></button>' : ''}</div>`).join('')}</div>
           <button class="tb" id="tkCamAdd" ${list.length >= max ? 'disabled' : ''}><svg><use href="#i-plus"/></svg>Görünüm değişimi ekle</button>
-          <p class="tk-p small"><b>Üstten genel</b>: bütün sahne sabit. <b>Tekneleri izle</b>: kamera tekneleri takip eder. <b>Yakın</b>: teknelere daha çok yaklaşır. Geçişler yumuşaktır. Taktik şu an ${dur} sn sürüyor.</p>
+          <p class="tk-p small">Taktik şu an ${dur} sn sürüyor. İzlerken herkes + / − , iki parmak ve sürükleyerek kendisi de yaklaşıp kaydırabilir.</p>
           <div class="tk-dlg-a"><button class="tb primary" id="tkCamOk">Tamam</button></div>`;
       };
-      const fix = () => { list.sort((a, c) => a.t - c.t); for (let i = 0; i < list.length; i++) list[i].t = Math.max(i ? list[i - 1].t + 1 : 1, list[i].t); };
+      const fix = () => { const f = list.shift(); list.sort((a, c) => a.t - c.t); for (let i = 0; i < list.length; i++) list[i].t = Math.max(i ? list[i - 1].t + 1 : 1, list[i].t); list.unshift(f); };
       box.addEventListener('change', e => { const r = e.target.closest('[data-i]'); if (!r || e.target.dataset.f !== 't') return; list[+r.dataset.i].t = Math.max(1, Math.min(120, Math.round(+e.target.value || 1))); fix(); draw(); });
       box.addEventListener('click', e => {
-        if (e.target.closest('#tkCamOk')) { const c = T.camOf({ cam: [{ t: 0, v: start }, ...list] }); if (JSON.stringify(c) !== JSON.stringify(T.camOf(doc))) { doc.cam = c; changed(); } closeDlg(); return; }
+        if (e.target.closest('#tkCamOk')) { const c = T.camOf({ cam: list }); if (JSON.stringify(c) !== JSON.stringify(T.camOf(doc))) { doc.cam = c; changed(); } closeDlg(); return; }
         if (e.target.closest('#tkCamAdd')) {
           if (list.length >= max) return;
-          const last = list.length ? list[list.length - 1] : { t: 0, v: start };
-          list.push({ t: Math.min(120, last.t + Math.max(2, Math.round(dur / 3))), v: last.v === 'yakin' ? 'genel' : last.v === 'genel' ? 'takip' : 'yakin' }); draw(); return;
+          const last = list[list.length - 1];
+          list.push({ t: Math.min(120, Math.max(1, last.t + Math.max(2, Math.round(dur / 3)))), ...(last.v === 'genel' ? { v: 'yer', ...seenBox() } : { v: 'genel' }) }); draw(); return;
         }
         const sb = e.target.closest('.tk-camseg button');
-        if (sb) { const i = +sb.parentNode.dataset.i; if (i < 0) start = sb.dataset.v; else list[i].v = sb.dataset.v; draw(); return; }
+        if (sb) { const i = +sb.parentNode.dataset.i; list[i] = { t: list[i].t, v: sb.dataset.v, ...(sb.dataset.v === 'yer' ? seenBox() : {}) }; draw(); return; }
         const a = e.target.closest('[data-a="x"]'), r = e.target.closest('.tk-shr[data-i]');
         if (a && r) { list.splice(+r.dataset.i, 1); draw(); }
       });

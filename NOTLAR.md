@@ -468,6 +468,12 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-17 – Oynatmada otomatik kamera kalktı + dikey şerit sil düğmesi
+- Kullanıcı: "zoom ve uzaklaşma otomatik olmasın, ben ayarlayayım; yaklaştırınca orayı izlemek istiyorum; kasıyor." → kendi taktiklerde izleyen kamera kaldırıldı (camWins/boxOf her karede kullanılmıyor).
+- doc.cam artık { t, v:'genel' } ya da { t, v:'yer', x, y, w, h } (düzenleyicide haritada görünen yer, seenBox()). Eski takip/yakin anahtarları düşer.
+- Oynatıcı: camKey()/camBase(); elle kamera camMan (+/−, tekerlek imleç altında, iki parmak sıkıştır+kaydır, tek parmak/fare sürükle). Sığdır = taktiğin görünümü. Yeni anahtara geçince elle ayar bırakılır.
+- iPad dikey: şamandıra/nokta/sağanak "sil" düğmelerinde yazı span'de değildi; ≤1100px simge kipinde yazı taşıp "Bölge çemberi"nin üstüne biniyordu → span + title.
+
 ### 2026-12-17 · Velora girişi (adımlı açılış) ve çıkış
 - Kullanıcı: Velora'dan geçişte açılış %0'da kalıyor, giriş yapıldığı animasyonla görünsün; çıkışta Velora'dan geldiysem Velora'ya, değilse Sailing giriş ekranına dön, şu an sayfada kalınıyor.
 - Yapıldı: app-shell adım satırları + kayan ilerleme, access.js logout yönlendirmesi, Ayarlar Çıkış aynı yoldan; style.css yarım satır (giriş ekranını gizleyen asıl hata) silindi, check-css.mjs eklendi. Velora tarafı: sesliasistan sailing/page.jsx SailingBoot adımları (PR).

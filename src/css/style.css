@@ -1447,7 +1447,8 @@ html:not(.tek) .scn-top .tool-group { margin-left: auto; }
 .zoom-ctl { display: none; position: absolute; z-index: 5; left: calc(12px + var(--sal)); top: 50%; transform: translateY(-50%); flex-direction: column; gap: 4px; padding: 4px;
   background: var(--panel, #17171a); border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.45), inset 0 0 0 1px var(--border, #26262b); }
 body.scn-user .zoom-ctl { display: flex; }
-body.scn-user svg#course { touch-action: none; }
+body.scn-user svg#course { touch-action: none; cursor: grab; }
+body.scn-user svg#course:active { cursor: grabbing; }
 .zc-b { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 11px; background: var(--raised, #1f1f22); color: var(--text, #f4f4f5); cursor: pointer; padding: 0; }
 .zc-b:hover { background: var(--raised2, #2a2a2e); }
 .zc-b svg { width: 20px; height: 20px; }
