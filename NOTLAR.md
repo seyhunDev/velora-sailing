@@ -324,6 +324,10 @@
 - Senaryolarda İngilizce terimlerin parantez içinde verilmesi devam etsin mi, yoksa yalnızca Türkçe mi?
 - Antrenörler sahada tablet mi kullanacak? (Mobil düzenin önceliğini belirler.)
 
+## Start dersleri sırası (kullanıcı 2026-12-17: "start'a odaklanıyoruz, liste yapalım, sırasıyla doğru, gerçekçi, detaylı yapalım")
+> ✅ yayında · Y yedekten yeniden yazılacak (id yedekte) · ★ yeni. Sırayla gidilir; her ders yenileme kurallarından geçer (Güncel durum ilk madde), sonra `YAYINDA`'ya eklenir.
+1 ✅ `a1-line-bias` · 2 ✅ `a1b-measure` · 3 ✅ `ia2-line-sag` · 4 ✅ `ia2b-no-sag` (2026-12-17: pis rüzgar yanlışı düzeldi, K13/K15/K11 tramola adımı) · 5 ★ Karadan nişan al (transit, kıyıda işaret çizimi gerekir) · 6 Y `a2-timing` · 7 ★ Hızlanma mesafesi · 8 Y `ia9-brake-back` · 9 Y `ia7-hold-climb` · 10 Y `a3-pin-favored` · 11 Y `a10-pin-tack-start` · 12 Y `ia1-port-approach-pin` · 13 Y `ia8-pin-chaos` · 14 ★ Pin'e değdin: ceza turu · 15 Y `a4-committee-favored` · 16 Y `ia3-committee-hold` · 17 Y `ia5-committee-crowd` · 18 Y `ia6-committee-gap` · 19 Y `ia14-committee-slip-in` · 20 Y `ia15-committee-escape` · 21 Y `ia2c-pick-gap` · 22 Y `ia11-plan-b` · 23 Y `ia10-defend-gap` · 24 Y `ia4-leeward-of-windward` · 25 Y `ia12-late-port-tack` · 26 ★ Start öncesi kurallar (K11/K15/K16) · 27 Y `a12-flags` · 28 Y `ia13-black-flag` · 29 Y `a13-ocs-return` · 30 ★ Genel geri çağırma · 31 Y `a9-clear-air-tack` · 32 Y `a9b-foot-out` · 33 Y `a9c-lift-hold` · 34 ★ Hafif havada start · 35 ★ Akıntıda start
+
 ## Senaryo kartları (her senaryo için ayrı sohbet açılabilir)
 > Kullanım: yeni sohbette "NOTLAR.md'deki **İA2 kartını** geliştir: <istek>" de. Sohbet, kartı okur, işi yapar, kartı günceller.
 > Kart formatı: id · dosyadaki yer · durum · bilinen eksikler · fikirler · bağlı senaryolar.

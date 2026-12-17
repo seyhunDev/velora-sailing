@@ -572,7 +572,7 @@
     id: 'ia2b-no-sag',
     category: 'İleri Taktik', topic: 'Start · Orta',
     title: 'İA2b · Yay yok: hattı gör, boşluğa herkesle aynı hizada gir',
-    summary: 'S3\'ün eşi: bu kez filo hattın dibinde, yay yok. Pin tarafından transitle bakan tekne bunu görür; ortaya gelir, bir boşluğa komşularıyla AYNI hizada yerleşir. Avantaj yukarı durmaktan değil, zamanlamadan ve rüzgaraltındaki boşluktan gelir. Yay yokken yukarı durmaya çalışan, erken çıkar (OCS).',
+    summary: 'Bu kez filo start hattının dibine düzgün dizilmiş, yay yok. Pin\'in dışından bakan tekne bunu görür. Önde durmaya çalışmaz, çünkü önde duran erken çıkar. Ortaya gelir, bir teknenin hemen rüzgaraltına herkesle aynı hizada yerleşir. Avantaj altında bıraktığı boş sudan ve zamanlamadan gelir.',
     duration: 32,
     baseSpeed: 40, tau: 1.0,
     clockScale: 3,
@@ -581,15 +581,15 @@
     startAt: 24,
     committeeLabel: 'upright',
     rungs: { boat: 'S', from: 24.5 },
-    sightline: { from: 0, to: 6, label: 'Transit: pin\'den hakem botuna bak — hat burada' },
-    sag: { from: 0, to: 21.5, label: 'Yay yok: filo hattın dibinde (en fazla {d} boy)' },
+    sightline: { from: 0, to: 6, label: 'Pin ile hakem botunu hizala: hat burada' },
+    sag: { from: 0, to: 15.5, label: 'Yay yok: filo hattın dibinde (en fazla {d} boy)' },
     boats: [
       { id: 'S', name: 'Hattı gören, boşlukta aynı hizada', role: 'dogru', color: '#2a9d8f',
         start: { x: 88, y: 452, h: 90 }, v0: 2,
         segs: [
           { mode: 'hold', h: 90, dur: 4, speed: 0.04, turn: 0 },
           { mode: 'heading', h: 160, dur: 3.2, turn: 0.8, note: 'Hattın altına iniyor' },
-          { mode: 'heading', h: 90, dur: 7.5, turn: 1.0, note: 'Apaz: hattın altından 4 numaraya' },
+          { mode: 'heading', h: 90, dur: 7.5, turn: 1.0, note: 'Filonun iki boy altından' },
           { mode: 'heading', h: 35, dur: 1.6, turn: 1.0, speed: 1, note: '4\'ün rüzgaraltına sokul' },
           { mode: 'hold', h: 340, dur: 5.2, speed: 0.04, turn: 1.0, note: '4\'ün rüzgaraltında, aynı hiza' },
           { mode: 'closehauled', tack: 'starboard', dur: 10.5, turn: 0.8 }
@@ -609,12 +609,15 @@
       { slot: 0.80, row: 1, wait: { x: 912, y: 498, h: 355, until: 14.4, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 72 saniye: yine start hattına bak', text: 'S yine pin\'in dışında, pin ile hakem botunu bir hizaya getirip start hattına bakıyor. Bu kez filo hattın dibine düzgünce dizilmiş, yani yay yok.' },
-      { t: 4, title: 'Yay yoksa plan değişir', text: 'Şimdi herkesten önde durmanın bir faydası yok, çünkü önde duran erken çıkar. Avantaj doğru zamanda doğru boşluğa girmekten ve altında boş su bırakmaktan gelir; S de yine hattın altından ortaya gidiyor.' },
-      { t: 8, title: 'Rüzgar gölgesi', text: 'Filonun altından geçerken her teknenin arkasında pis hava var ve S bunların içinden geçerken yavaşlıyor. Etiketteki sayı ne kadar yavaşladığını gösteriyor, bu yüzden yola erken çıkmalısın.' },
-      { t: 13.5, title: 'Boşluğa gir, herkesle aynı hizada', text: 'S, 3 ile 4 arasındaki boşluğa giriyor ama ortasına değil, 4\'ün hemen altına ve ona yakın. Böylece 4 yukarıda kalıp S\'ye yol vermek zorunda, buna Kural 11 diyoruz; S\'nin altında da 3\'e kadar boş su oluyor.' },
-      { t: 21.5, title: '2.5 saniye kala doldur', text: 'Herkes aynı yerden hızlanıyor, o yüzden fark zamanlamada ortaya çıkıyor. S altındaki boşluk sayesinde rahatça hızlanırken geç kalan ya da boşluğu kapanan tekne geride kalıyor.' },
-      { t: 24, title: 'START: aynı hizada, temiz', text: 'S komşularıyla aynı anda start hattında ve hat yayı dersindeki gibi önde değil, ama temiz havada ve tam hızda. Yay yoksa amaç öne geçmek değil, kötü bir start yapmamaktır.' }
+      { t: 0, title: 'Start\'a 72 saniye: hattı gör', text: 'S yine pin\'in dışında duruyor. Pin ile hakem botunu bir hizaya getirip start hattına bakıyor. Bu kez filo start hattının dibine düzgün dizilmiş. Yani yay yok.' },
+      { t: 2.5, title: 'Yay yoksa plan değişir', text: 'Şimdi herkesten önde durmanın faydası yok, çünkü önde duran erken çıkar. Avantaj iki şeyden gelir: doğru boşluğa girmek ve altında boş su bırakmak.' },
+      { t: 5, title: 'Filonun altından geç', text: 'S iskele kontrada, filo ise sancak kontrada. Bu yüzden S herkese yol verir. Filonun pis rüzgarına girmemek için iki boy kadar altından geçiyor.' },
+      { t: 12, title: 'Hangi boşluk?', text: '3 ile 4 arasında geniş bir boşluk var. S boşluğun ortasına değil, 4\'ün hemen altına gidecek. Böylece altında 3\'e kadar boş su kalır, startta o sudan hızlanır.' },
+      { t: 16.3, title: 'Tramolayı erken at', text: 'S tramola atıp sancak kontraya geçiyor ve 4\'ün rüzgaraltına giriyor. Tramola atan tekne herkese yol verir, buna Kural 13 diyoruz. Hakkı kendi tramolasıyla kazandığı için 4\'e kaçacak yer de bırakmalı. Bu da Kural 15.' },
+      { t: 18, title: 'Aynı hizada bekle', text: 'Saate bak, start\'a 20 saniyeden az kaldı. S, 4 ile aynı hizada ve onun hemen rüzgaraltında bekliyor. Artık 4 rüzgarüstünde kaldı ve S\'ye yol vermek zorunda. Buna Kural 11 diyoruz.' },
+      { t: 21.5, title: '8 saniye kala doldur', text: 'Herkes aynı çizgiden hızlanıyor, bu yüzden fark zamanlamada çıkar. S yelkenini dolduruyor. Altındaki boş su sayesinde biraz burnunu düşürüp rahatça hızlanabiliyor.' },
+      { t: 24, title: 'Start: aynı hizada, temiz', text: 'S komşularıyla aynı anda start hattında. Önde değil, ama tam hızda ve havası temiz. Yay yoksa amaç öne geçmek değil, kötü bir start yapmamaktır.' },
+      { t: 27, title: 'Özet', text: 'Filo start hattının dibindeyse önde durmaya çalışma. Erken git, bir teknenin hemen rüzgaraltına yanaş, altında boş su bırak ve zamanında doldur.' }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2672,7 +2675,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
