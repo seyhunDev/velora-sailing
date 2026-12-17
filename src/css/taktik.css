@@ -679,3 +679,12 @@ body.tk-ai-on.taktik #tkSvg { left: calc(404px + var(--sal, 0px)); width: calc(1
   body.tk-ai-on.taktik #tkSvg { left: 0; width: 100%; height: calc(100% - var(--tkbar) - var(--sab) - min(52%, 520px) - 8px); }
 }
 @media (max-height: 460px) { body.tk-ai-on.taktik #tkSvg { left: calc(332px + var(--sal, 0px)); width: calc(100% - 332px - var(--sal, 0px)); } }
+/* yazma alanı tek sıra (kullanıcı 2026-12-17: "Claude'daki gibi sağda mikrofon, yanında gönder"): yazı · mikrofon · gönder */
+.tk-ai-comp { display: flex; align-items: flex-end; gap: 4px; padding: 6px 6px 6px 16px; border-radius: 26px; }
+.tk-ai-row { display: contents; }
+.tk-ai-flex { display: none; }
+.tk-ai-comp textarea, .tk-ai-rec { flex: 1; min-width: 0; align-self: center; }
+.tk-ai-comp textarea { padding: 7px 2px; }
+.tk-ai-mic { order: 2; } .tk-ai-send { order: 3; }
+.tk-ai-cancel { order: -1; margin-left: -10px; } .tk-ai-rec { order: 1; } .tk-ai-stop { order: 2; }
+.tk-ai-comp.rec { padding-left: 16px; }
