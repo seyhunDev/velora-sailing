@@ -1629,6 +1629,70 @@
     expectEarly: ['E']
   });
 
+  // ---------- Start 30: genel geri çağırma (yeni ders, 2026-12-17) ----------
+  {
+    // erken çıkan filo teknesi: bekler, erken doldurur, start'tan sonra döner ve geri gelip bekler
+    const FB = (id, x, y, fill, turnAt, back) => ({ id, name: 'Filo', color: '#b8c7d6', crowd: true, start: { x, y, h: 345 }, v0: 0,
+      segs: [
+        { mode: 'hold', h: 345, dur: fill, speed: 0.004, turn: 0 },
+        { mode: 'closehauled', tack: 'starboard', dur: turnAt - fill, turn: 0.8 },
+        { mode: 'heading', h: 180, dur: back, turn: 2.2, speed: 0.7 },
+        { mode: 'hold', h: 345, dur: 40 - turnAt - back, speed: 0.004, turn: 2.0 }
+      ] });
+    S.push({
+      id: 'st30-general-recall',
+      category: 'Kurallar', topic: 'Start',
+      title: 'Genel geri çağırma: herkes geri döner',
+      summary: 'Start\'ta filonun çoğu erken çıkarsa hakem kimin erken çıktığını ayıramaz ve start\'ı tekrarlar. Buna genel geri çağırma denir. Hakem botu genel geri çağırma bayrağını çeker ve iki ses verir. Herkes geri döner ve yeni start\'a hazırlanır. Yeşil G sesleri duyar, hemen döner. Turuncu H dinlemez, devam eder ve uzaklaşır.',
+      duration: 40,
+      baseSpeed: 40, tau: 1.0,
+      wind: 0,
+      line: { pin: { x: 140, y: 440 }, boat: { x: 840, y: 440 } },
+      startAt: 15,
+      genelGeri: { from: 15.5, to: 34 },
+      committeeLabel: 'right',
+      expectEarly: ['H', '1', '2', '3', '4', '5', '6'],
+      boats: [
+        { id: 'G', name: 'Sesleri duyan', role: 'dogru', color: '#2a9d8f',
+          start: { x: 600, y: 497, h: 345 }, v0: 0,
+          segs: [
+            { mode: 'hold', h: 345, dur: 12.4, speed: 0.004, turn: 0 },
+            { mode: 'closehauled', tack: 'starboard', dur: 4.6, turn: 0.8 },
+            { mode: 'heading', h: 180, dur: 4.5, turn: 2.2, speed: 0.7, note: 'İki ses: geri dönüyor' },
+            { mode: 'hold', h: 345, dur: 18.5, speed: 0.004, turn: 2.0, note: 'Yeni start\'a hazır' }
+          ] },
+        { id: 'H', name: 'Dinlemeyen', role: 'hata', color: '#e76f51',
+          start: { x: 440, y: 488, h: 345 }, v0: 0,
+          segs: [
+            { mode: 'hold', h: 345, dur: 10, speed: 0.004, turn: 0 },
+            { mode: 'closehauled', tack: 'starboard', dur: 13, turn: 0.8, note: 'Dinlemiyor, devam ediyor' },
+            { mode: 'heading', h: 180, dur: 9, turn: 2.2, speed: 0.5, note: 'Geç fark etti' },
+            { mode: 'hold', h: 345, dur: 8, speed: 0.004, turn: 2.0 }
+          ] },
+        FB('1', 370, 486, 11.6, 17.0, 6.5),
+        FB('2', 510, 487, 11.2, 16.6, 6.5),
+        FB('3', 670, 486, 11.4, 17.2, 6.5),
+        FB('4', 730, 488, 11.8, 17.6, 6.5),
+        FB('5', 790, 486, 11.6, 18.0, 6.5),
+        FB('6', 585, 540, 11.4, 17.8, 5.5),
+        FB('7', 440, 545, 12.0, 18.0, 5.0)
+      ],
+      steps: [
+        { t: 0, title: 'Start\'a 15 saniye', text: 'Filo start hattının dibinde ve herkes çok sabırsız. Yeşil G hattın yarım boy gerisinde bekliyor.' },
+        { t: 11.2, title: 'Filo erken dolduruyor', text: 'Ortadaki tekneler 4 saniye kala yelkenlerini doldurdu. Bu çok erken. G biraz daha bekliyor.' },
+        { t: 12.4, title: 'G doğru anda', text: 'G yelkenini 3 saniye kala dolduruyor. Tam start\'ta start hattına varır.' },
+        { t: 15, title: 'START', text: 'Start işaretinde filonun çoğu hattın önündeydi. Hakem bu kadar teknenin numarasını tek tek göremez.' },
+        { t: 15.5, title: 'Genel geri çağırma', text: 'Hakem botu genel geri çağırma bayrağını çekti ve iki ses verdi. Bu, start sayılmadı demek. Herkes geri döner, yeni start yapılacak.' },
+        { t: 18, title: 'Herkes dönüyor', text: 'G iki sesi duydu ve hemen dönüyor. Filo da dönüyor. Dönerken çevrene bak, başka teknelere çarpma.' },
+        { t: 23, title: 'H geç fark etti', text: 'Turuncu H sesleri duymadı ya da dinlemedi ve devam etti. Ancak şimdi fark ediyor. Start hattından çok uzaklaştı. Yeni start\'a yetişmekte zorlanır.' },
+        { t: 28, title: 'Yeni start', text: 'Bayrak inince, bir dakika sonra yeni start için uyarı işareti gelir. Yeni start\'ta hazırlık bayrağı çoğu zaman U ya da siyah olur. O zaman son dakikada hattı geçen yarıştan çıkar.' },
+        { t: 34, title: 'Özet', text: 'Start\'tan sonra hep hakem botunu dinle. Bir ses, erken çıkan var demek. İki ses ve üçgen bayrak, herkes geri demek. Yeni start\'ta daha temkinli ol.' }
+      ],
+      addBoat: { pin: { x: 260, y: 580 }, middle: { x: 490, y: 580 }, committee: { x: 740, y: 580 } },
+      startSlots: { pin: [0.2], middle: [0.5], committee: [0.85] }
+    });
+  }
+
   // ---------- E4: Bitiş hattı ----------
   S.push({
     id: 'e4-finish-line',
@@ -2830,6 +2894,7 @@
     ['ia10-defend-gap', 'Start', 'Yer tutma ve zamanlama', 'Boşluğunu savun', 'Rüzgaraltındaki boşluğu kapat, kimse araya girmesin.'],
     ['a12-flags', 'Start', 'Bayraklar', 'Start bayrakları: P, I, U, siyah', 'Hazırlık bayrağı, erken çıkarsan ne olacağını söyler.'],
     ['ia13-black-flag', 'Start', 'Bayraklar', 'Siyah bayrak: son dakikada start hattına değme', 'Son dakikada hattı geçen diskalifiye olur. Yarım boy geride bekle.'],
+    ['st30-general-recall', 'Start', 'Bayraklar', 'Genel geri çağırma', 'Filonun çoğu erken çıkarsa start tekrarlanır. İki ses duyunca herkes geri döner.'],
     ['a9-clear-air-tack', 'Start', 'Start sonrası', 'Pis havadan tramolayla çık', 'Öndekinin pis rüzgarındaysan omzuna bak, yol boşsa tramola at.'],
     ['a9b-foot-out', 'Start', 'Start sonrası', 'Tramola yolu kapalı: bordala, hızlan', 'Burnu biraz düşür, hızlan, rüzgaraltındaki boşluğa kay.'],
     ['a9c-lift-hold', 'Start', 'Start sonrası', 'Rüzgar çekiyorsa devam et', 'Rüzgar çekerken tramola atma; rüzgar açınca ilk fırsatta at.'],
@@ -2878,7 +2943,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
@@ -2892,6 +2957,7 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-12-17', id: 'st30-general-recall' },
     { t: '2026-12-17', id: 'st26-prestart-rules' },
     { t: '2026-12-17', id: 'st14-pin-touch' },
     { t: '2026-12-17', id: 'st7-accel' },

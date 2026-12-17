@@ -111,11 +111,12 @@
       fixed.push([{ x: pin.x, y: pin.y }, { x: pin.x, y: pin.y + 28 }], [{ x: cb.x - 20, y: cb.y - 50 }, { x: cb.x + 70, y: cb.y + 64 }]);
       if (scn.prepFlag) fixed.push([{ x: cb.x + 70 + textW(`Hazırlık bayrağı: ${scn.prepFlag}`, 11), y: cb.y - 46 }]);
       if (scn.recall) fixed.push([{ x: cb.x + 70 + textW('X bayrağı: erken çıkan var', 11), y: cb.y - 46 }]);
+      if (scn.genelGeri) fixed.push([{ x: cb.x + 76 + textW('Genel geri çağırma', 11), y: cb.y - 46 }]);
     }
     for (const m of scn.marks || []) fixed.push([{ x: m.x, y: m.y - 28 }, { x: m.x + 16 + textW(m.label || '', 12) , y: m.y + 6 }]);
     const near = 170, b0 = { ...b };
     for (const f of fixed) {
-      const keep = full || ((scn.prepFlag || scn.recall) && scn.line) || f.some(p => p.x > b0.x0 - near && p.x < b0.x1 + near && p.y > b0.y0 - near && p.y < b0.y1 + near);
+      const keep = full || ((scn.prepFlag || scn.recall || scn.genelGeri) && scn.line) || f.some(p => p.x > b0.x0 - near && p.x < b0.x1 + near && p.y > b0.y0 - near && p.y < b0.y1 + near);
       if (keep) f.forEach(p => add(p.x, p.y));
     }
     // karadan kerteriz dersinde fener ve pin hep görünür (telefonda yakın görünüm dahil)
@@ -821,6 +822,14 @@
         el('rect', { x: bx, y: by - 6, width: 30, height: 20, fill: '#fff', stroke: '#1f4fa0', 'stroke-width': 1, 'data-keep': 1 }, g);   // bayrak gerçek renginde (kâğıtta da)
         el('path', { d: `M${bx + 3},${by - 3} L${bx + 27},${by + 11} M${bx + 27},${by - 3} L${bx + 3},${by + 11}`, stroke: '#1f4fa0', 'stroke-width': 4, 'data-keep': 1 }, g);
         el('text', { x: bx + 36, y: by + 8, fill: '#ffd166', 'font-size': 11, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.6)', 'stroke-width': 3 }, g).textContent = 'X bayrağı: erken çıkan var';
+      }
+      // genel geri çağırma bayrağı (üçgen flama, mavi kenar sarı iç; iki ses): scn.genelGeri = {from, to}
+      if (scn.genelGeri && scn.line && state.t >= scn.genelGeri.from && state.t < scn.genelGeri.to) {
+        const bx = scn.line.boat.x + 34, by = scn.line.boat.y - 40;
+        el('line', { x1: bx, y1: by + 46, x2: bx, y2: by - 6, stroke: '#fff', 'stroke-width': 2 }, g);
+        el('path', { d: `M${bx},${by - 6} L${bx + 36},${by + 4} L${bx},${by + 14} Z`, fill: '#1f4fa0', 'data-keep': 1 }, g);
+        el('path', { d: `M${bx + 4},${by - 1} L${bx + 22},${by + 4} L${bx + 4},${by + 9} Z`, fill: '#ffd166', 'data-keep': 1 }, g);
+        el('text', { x: bx + 42, y: by + 8, fill: '#ffd166', 'font-size': 11, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.6)', 'stroke-width': 3 }, g).textContent = 'Genel geri çağırma';
       }
       // hazırlık bayrağı: son 1 dakikada indirilir
       if (scn.prepFlag && scn.line) {
