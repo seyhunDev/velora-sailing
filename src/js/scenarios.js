@@ -1896,18 +1896,17 @@
   S.push({
     id: 'ia6-committee-gap',
     category: 'İleri Taktik', topic: 'Start · Hakem botu',
-    title: 'İA6 · Kuvvetli rüzgar: hakem botunda açılan boşluğa gir',
-    summary: 'Kuvvetli rüzgarda (18 knot) hakem botunun yanı yine kalabalık ama orada durmak zordur: yelkeni boş bekleyen tekneler rüzgaraltına, aşağı kayar ve son 30-40 saniyede botun dibinde boşluk açılır. Turuncu Y erkenden bayrağın dibine park eder, yerini tutamaz, kayar. Yeşil D hakem botunun sancak tarafında, start hattı hizasında bekler; boşluğun açılacağını bildiği için yavaş yavaş botun kıçından dolaşıp açılan boşluğa girer ve hakem botu ucundan, temiz havada start eder.',
+    title: 'Kuvvetli rüzgar: hakem botunda açılan boşluğa gir',
+    summary: 'Rüzgar 18 knot. Hakem botunun yanı yine kalabalık ama orada durmak zordur. Yelkeni boş bekleyen tekneler aşağı kayar ve son saniyelerde botun dibinde boşluk açılır. Turuncu Y erkenden bayrağın dibine park eder, yerini tutamaz ve kayar. Yeşil D hakem botunun dışında, start hattı hizasında bekler. Boşluğun açılacağını bildiği için yavaşça botun kıçından dolaşıp oraya girer ve hakem botu ucundan, temiz havada çıkar.',
     duration: 40,
-    baseSpeed: 40,
-    clockScale: 4,
+    baseSpeed: 40, tau: 0.8,   // gerçek zaman (2026-12-17); eski clockScale 4 + 18 knot ile aynı hareket
     windKn: 18,
     wind: 5,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 32,
     rungs: { boat: 'D', from: 32.5 },
     committeeLabel: 'upright',
-    leeway: { from: 18, ramp: 3, rate: 4 },   // kuvvetli rüzgar: bekleyen filo son 1 dk rüzgaraltına kayar (rules.simulate)
+    leeway: { from: 18, ramp: 3, rate: 4 },   // kuvvetli rüzgar: bekleyen filo son 14 saniyede rüzgaraltına kayar (rules.simulate)
     laylines: [{ x: 770, y: 452, tack: 'starboard', len: 260, from: 0, to: 6, label: 'Hakem botu layline\'ı' }],
     boats: [
       { id: 'D', name: 'Dışarıda bekleyip boşluğa giren', role: 'dogru', color: '#2a9d8f',
@@ -1917,8 +1916,8 @@
           { mode: 'heading', h: 212, dur: 3.4, turn: 1.4, speed: 0.5, note: 'Boşluk açılacak: yavaşça botun kıçına' },
           { mode: 'heading', h: 285, dur: 2.7, turn: 1.0, speed: 0.55, note: 'Açılan boşluğa giriyor' },
           { mode: 'heading', h: 335, dur: 1.1, turn: 0.8, speed: 0.4, note: 'Açılan boşluğa giriyor' },
-          { mode: 'hold', h: 325, dur: 1.5, speed: 0.01, turn: 0.8, note: 'Botun dibinde: yer benim' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.5, turn: 0.8 }
+          { mode: 'hold', h: 325, dur: 2.45, speed: 0.01, turn: 0.8, note: 'Botun dibinde: yer benim' },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.55, turn: 0.8 }
         ] },
       { id: 'Y', name: 'Erken park edip kayan', role: 'hata', color: '#e76f51',
         start: { x: 893, y: 660, h: 320 }, v0: 30,
@@ -1935,21 +1934,21 @@
       { slot: 0.42, row: 1, back: -12 }, { slot: 0.55, row: 1, back: -6 }, { slot: 0.75, row: 1, back: -12 },
       // D gibi dışarıda bekleyen iki tekne daha: biri açılan boşluğa D'den önce, alttan girer; geç kalan ikinci sırada
       { slot: 0.80, back: -12, wait: { x: 870, y: 575, h: 355, until: 21.5, speed: 0.55 } },
-      { slot: 0.86, row: 1, back: -12, wait: { x: 965, y: 520, h: 0, until: 24, speed: 0.5 } }
+      { slot: 0.84, row: 1, back: 6, wait: { x: 965, y: 520, h: 0, until: 25, speed: 0.5 } }
     ],
     spots: [{ x: 772, y: 482, r: 27, from: 23.5, to: 30, label: 'Boşluk', dx: -48, dy: 4 }],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: sert rüzgar', text: 'Sol üstte gördüğün gibi rüzgar 18 knot, yani sert. Hakem botu ucu avantajlı ve filo oraya toplanıyor, ama sert rüzgarda yelkeni boş bir Optimist yerinde duramaz.' },
-      { t: 1.5, title: 'Y bayrağın dibine park ediyor', text: 'Turuncu Y erken gelip bayrağın hemen yanına yerleşiyor. Orta ve hafif havada bu doğru bir plan, ama sert rüzgarda orada iki dakika beklemek çok zor.' },
-      { t: 6, title: 'D dışarıda bekliyor', text: 'Yeşil D kalabalığa girmiyor ve hakem botunun dışında, hatla aynı hizada bekliyor. Buradan kalabalığı rahatça görüyor, kimse onu sıkıştıramıyor ve hattan da geride değil.' },
-      { t: 11, title: 'Sert rüzgarda durmak zor', text: 'Yelken boşken rüzgar teknenin gövdesini ve direğini iter, bu yüzden tekne yana ve geriye kayar. Y sık sık yelkenini doldurup burnunu rüzgara veriyor ama her seferinde biraz daha aşağı iniyor, filo da aynı sorunu yaşıyor.' },
-      { t: 18, title: 'Son dakika: tekneler kayıyor', text: 'Bekleme uzadıkça kayma artıyor ve Y ile yanındakiler aşağıya, pin tarafına kayıyor. Böylece hakem botunun dibi yavaş yavaş boşalıyor; sert rüzgarda bu hemen her start\'ta olur.' },
-      { t: 21.6, title: 'D yavaşça geliyor', text: 'D boşluğun açılacağını bildiği için beklemeden yola çıkıyor ve yelkenini yarım doldurup yavaşça hakem botunun arkasına geliyor. Hızlı gelirse erken varıp beklemek zorunda kalır, yavaş gelirse boşluk açıldığında tam oradadır.' },
-      { t: 24.5, title: 'Boşluk açıldı: D giriyor', text: 'Y ve filo bir buçuk boy aşağı kaydı ve sarı halkanın gösterdiği yerde bir tekne sığacak boşluk açıldı. D botun arkasından dolaşıp oraya giriyor; boşluğu ilk gören ve hızı olan alır.' },
-      { t: 28.5, title: 'Hızı var, yeri var', text: 'D boşluğa yavaş ama hareket halinde girdiği için zaten biraz hızı var, bekleyen tekneler ise sıfırdan hızlanacak. Kayan Y kendi yerinden bir buçuk boy geride ve sıkışık durumda.' },
-      { t: 30.2, title: '7 saniye kala doldur', text: 'D yelkenini doldurup orsaya dönüyor. Sert rüzgarda Optimist çabuk hızlanır, bu yüzden geç doldurursan geride kalırsın; Y de dolduruyor ama hattın çok gerisinden başlıyor.' },
-      { t: 32, title: 'START: hakem botu ucundan', text: 'D hakem botunun yanından, avantajlı uçtan, temiz havada ve hızla çıkıyor. Erken park eden Y ise kaydığı için hattın bir buçuk boy gerisinde kaldı.' },
-      { t: 36, title: 'Özet', text: 'Sert rüzgarda bayrağın dibine erken park etme, çünkü orada duramaz ve kayarsın. Hakem botunun dışında, hat hizasında bekle, son 30 40 saniyede açılan boşluğu önceden gör ve yavaşça gelip oraya hızlı bir tekne olarak gir.' }
+      { t: 0, title: 'Start\'a 32 saniye: sert rüzgar', text: 'Sol üstte gördüğün gibi rüzgar 18 knot, yani sert. Hakem botu ucu avantajlı ve filo oraya toplanıyor. Ama sert rüzgarda yelkeni boş bir Optimist yerinde duramaz.' },
+      { t: 1.5, title: 'Y bayrağın dibine park ediyor', text: 'Turuncu Y erken gelip bayrağın hemen yanına yerleşiyor. Orta ve hafif havada bu doğru bir plan. Ama sert rüzgarda orada yarım dakika beklemek çok zor.' },
+      { t: 6, title: 'D dışarıda bekliyor', text: 'Yeşil D kalabalığa girmiyor. Hakem botunun dışında, start hattıyla aynı hizada bekliyor. Buradan kalabalığı rahatça görüyor ve kimse onu sıkıştıramıyor.' },
+      { t: 11, title: 'Sert rüzgarda durmak zor', text: 'Yelken boşken rüzgar teknenin gövdesini ve direğini iter, tekne yana ve geriye kayar. Y sık sık yelkenini doldurup burnunu rüzgara veriyor ama her seferinde biraz daha aşağı iniyor. Filo da aynı sorunu yaşıyor.' },
+      { t: 18, title: '14 saniye kala: tekneler kayıyor', text: 'Bekleme uzadıkça kayma artıyor. Y ile yanındakiler aşağıya, pin tarafına kayıyor. Böylece hakem botunun dibi yavaş yavaş boşalıyor. Sert rüzgarda bu çok sık olur.' },
+      { t: 21.6, title: 'D yavaşça geliyor', text: 'D boşluğun açılacağını bildiği için yola çıkıyor. Yelkenini yarım doldurup yavaşça hakem botunun arkasına geliyor. Hızlı gelirse erken varıp beklemek zorunda kalır. Yavaş gelirse boşluk açıldığında tam oradadır.' },
+      { t: 24.5, title: 'Boşluk açıldı: D giriyor', text: 'Y ve filo aşağı kaydı. Sarı halkanın gösterdiği yerde bir tekne sığacak boşluk açıldı. D botun arkasından dolaşıp oraya giriyor. Boşluğu ilk gören ve hızı olan alır.' },
+      { t: 28.5, title: 'Hızı var, yeri var', text: 'D boşluğa yavaş ama hareket halinde girdi, bu yüzden biraz hızı var. Bekleyen tekneler ise sıfırdan hızlanacak. Kayan Y start hattının gerisinde ve sıkışık durumda.' },
+      { t: 31, title: 'Bir saniye kala doldur', text: 'D yelkenini doldurup orsaya dönüyor. Sert rüzgarda Optimist çabuk hızlanır ve D start hattına çok yakın. Y de dolduruyor ama hattın gerisinden başlıyor.' },
+      { t: 32, title: 'START: hakem botu ucundan', text: 'D hakem botunun yanından, avantajlı uçtan ve temiz havada çıkıyor. Erken park eden Y ise kaydığı için geride kaldı. Merdivene bak.' },
+      { t: 36, title: 'Özet', text: 'Sert rüzgarda bayrağın dibine erken park etme, çünkü orada duramaz ve kayarsın. Hakem botunun dışında, start hattı hizasında bekle. Açılacak boşluğu önceden gör, yavaşça gel ve oraya hareket halinde gir.' }
     ],
     addBoat: { pin: { x: 290, y: 580 }, middle: { x: 500, y: 580 }, committee: { x: 720, y: 610 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.8] }
@@ -2824,7 +2823,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
