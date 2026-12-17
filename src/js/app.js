@@ -543,7 +543,7 @@
     const g = $('overlayLayer'); g.innerHTML = '';
     const scn = state.scn; state.rungNotes = [];
     // rüzgar bölgeleri (Taktik oluştur, 2026-12-13): içinde rüzgar başka yönden (ve hızda) eser
-    for (const z of scn.zones || []) E.drawZone(el, el('g', { 'pointer-events': 'none' }, g), z, { ui: state.ls || 1, flow: true, off: LIVE_RM.matches ? 0 : state.t * 12, ...(scn.user ? { bg: 'rgba(255,255,255,.4)' } : {}), label: `${Math.round(E.norm360(z.d))}°${z.kn ? ` · ${z.kn} kn` : ''}` });
+    for (const z of scn.zones || []) E.drawZone(el, el('g', { 'pointer-events': 'none' }, g), z, { ui: state.ls || 1, flow: true, off: LIVE_RM.matches ? 0 : state.t * 12, ...(scn.user ? { bg: 'rgba(255,255,255,.4)' } : {}), label: `${Math.round(E.norm360(z.d))}°${z.kn ? ` · ${z.kn} kn` : ''}`, ...(scn.user ? { base: { d: E.windAt(scn.wind, 0), kn: scn.kn } } : {}) });
     // sağanak alanları (Taktik oluştur): rüzgarla rüzgaraltına kayar, içindeki tekne hızlanır
     for (const gu of scn.gusts || []) {
       if ((gu.from != null && state.t < gu.from) || (gu.to != null && state.t > gu.to)) continue;

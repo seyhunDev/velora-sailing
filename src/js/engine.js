@@ -423,12 +423,16 @@
       : el('circle', { cx: z.x, cy: z.y, r: z.r, ...attrs }, g);
     shape({ fill: o.bg || 'rgba(244,243,239,.86)', 'data-keep': 1 });   // o.bg: mavi denizde (taktik) daha saydam
     shape({ fill: 'rgba(47,111,94,.07)', stroke: C, 'stroke-width': (o.on ? 2.4 : 1.5) * u, 'stroke-dasharray': '8 6', 'data-keep': 1 });
-    const d = fwd(z.d + 180), px = fwd(z.d + 90), len = 24, hd = 6, rx = z.sh === 'r' ? z.w / 2 : z.r, ry = z.sh === 'r' ? z.h / 2 : z.r;
+    // o.base {d, kn}: genel rüzgar (kullanıcı 2026-12-17: bölgenin farklı yönü ve şiddeti daha iyi görünsün).
+    // Sert bölgede oklar koyu, kalın ve uzun; hafifte açık ve ince; etikette genele göre fark yazar.
+    const bk = o.base && o.base.kn, sk = bk && z.kn ? Math.max(-8, Math.min(8, z.kn - bk)) : 0;
+    const AC = sk > 0 ? '#1d4e89' : sk < 0 ? '#6f9cc4' : C;
+    const d = fwd(z.d + 180), px = fwd(z.d + 90), len = 24 + Math.max(sk, -3) * 1.6, hd = 6 + Math.max(sk, 0) * .35, rx = z.sh === 'r' ? z.w / 2 : z.r, ry = z.sh === 'r' ? z.h / 2 : z.r;
     const arrow = (ax, ay) => { const tx = ax + d.x * len / 2, ty = ay + d.y * len / 2;
       return `M${(ax - d.x * len / 2).toFixed(1)} ${(ay - d.y * len / 2).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}` +
         `M${(tx - d.x * hd + px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd + px.y * hd * .8).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(tx - d.x * hd - px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd - px.y * hd * .8).toFixed(1)}`; };
     let dd = '';
-    const ast = { fill: 'none', stroke: C, 'stroke-opacity': .55, 'stroke-width': 1.8 * u, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-keep': 1, 'pointer-events': 'none' };
+    const ast = { fill: 'none', stroke: AC, 'stroke-opacity': sk > 0 ? .8 : sk < 0 ? .6 : .6, 'stroke-width': (1.8 + sk * .14) * u, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-keep': 1, 'pointer-events': 'none' };
     if (o.flow) {
       // canlı sahne (2026-12-16): oklar bölgenin kendi rüzgar yönünde akar. Izgara o yöne göre (2·70 kayınca kendisiyle çakışır),
       // bölge şekliyle kırpılır; o.off (px) başlangıç kayması, sarmalayıcı g.zflow.g'nin transform'u sonra güncellenebilir.
@@ -448,7 +452,18 @@
       if (!dd) dd = arrow(z.x, z.y);
       el('path', Object.assign({ d: dd }, ast), g);
     }
-    if (o.label !== false) el('text', { x: z.x, y: z.y - ry + 16 * Math.min(u, 1.4), 'text-anchor': 'middle', 'font-size': 12 * Math.min(u, 1.4), 'font-weight': 600, fill: C, 'data-keep': 1, 'pointer-events': 'none' }, g)
+    if (o.label !== false && o.base) {
+      // etiket rozeti: bölgenin rüzgar yönünü gösteren küçük ok + genele göre fark ("15° sağa · 14 kn sert")
+      const df = Math.round(norm180(z.d - o.base.d)), parts = df ? [`${Math.abs(df)}° ${df > 0 ? 'sağa' : 'sola'}`] : z.kn ? [] : ['aynı yön'];
+      if (z.kn) parts.push(`${z.kn} kn${sk > 0 ? ' sert' : sk < 0 ? ' hafif' : ''}`);
+      const txt = parts.join(' · '), fs = 12.5 * Math.min(u, 1.4), w = txt.length * fs * .56 + fs * 2.6, h = fs * 2, cy = z.y - ry + h * .5 + 6 * Math.min(u, 1.4);
+      const lg = el('g', { 'pointer-events': 'none', 'data-keep': 1 }, g);
+      el('rect', { x: z.x - w / 2, y: cy - h / 2, width: w, height: h, rx: h / 2, fill: '#fff', 'fill-opacity': .92, stroke: AC, 'stroke-opacity': .35, 'stroke-width': 1, 'data-keep': 1 }, lg);
+      const ax = z.x - w / 2 + fs * 1.1, al = fs * .55;
+      el('path', { d: `M${(ax - d.x * al).toFixed(1)} ${(cy - d.y * al).toFixed(1)}L${(ax + d.x * al).toFixed(1)} ${(cy + d.y * al).toFixed(1)}M${(ax + d.x * al - d.x * 4 + px.x * 3.5).toFixed(1)} ${(cy + d.y * al - d.y * 4 + px.y * 3.5).toFixed(1)}L${(ax + d.x * al).toFixed(1)} ${(cy + d.y * al).toFixed(1)}L${(ax + d.x * al - d.x * 4 - px.x * 3.5).toFixed(1)} ${(cy + d.y * al - d.y * 4 - px.y * 3.5).toFixed(1)}`,
+        fill: 'none', stroke: AC, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-keep': 1 }, lg);
+      el('text', { x: ax + fs * .9, y: cy + fs * .36, 'font-size': fs, 'font-weight': 700, fill: AC === '#6f9cc4' ? '#3f6f99' : AC, 'data-keep': 1 }, lg).textContent = txt;
+    } else if (o.label !== false) el('text', { x: z.x, y: z.y - ry + 16 * Math.min(u, 1.4), 'text-anchor': 'middle', 'font-size': 12 * Math.min(u, 1.4), 'font-weight': 600, fill: C, 'data-keep': 1, 'pointer-events': 'none' }, g)
       .textContent = o.label || `${Math.round(norm360(z.d))}°`;
     return g;
   }
@@ -654,7 +669,7 @@
     sailPose, sailShape, seedOf, drawCommitteeBoat, committeeBoatTransform, pinBoatTransform, pinBoatCenter, drawStartLaylines,
     SHADOW, shadowStrength, shadowOf, shadowK, shadowPolygon,
     DEG, norm180, norm360, lerp, lerpAngle, fwd,
-    windAt, windHere, zoneWeight, ZONE_EDGE, tackHeading, runHeading, buildTrack, sampleTrack, sailState, speedFor, obstaclesOf, orientObstacle, obstacleNear, obstacleGap, hullObstacleGap, avoidDir, steerAround,
+    windAt, windHere, zoneWeight, zoneDepth, ZONE_EDGE, tackHeading, runHeading, buildTrack, sampleTrack, sailState, speedFor, obstaclesOf, orientObstacle, obstacleNear, obstacleGap, hullObstacleGap, avoidDir, steerAround,
     CLOSE_HAULED, RUN, BOAT_CLASSES, upwindKn, accelTau, scenarioTau, RACE_TAU,
     GUST, gustAt, gustK, drawGust, drawZone, waveCrest, BOAT_LEN_PX, BOAT_MODELS, boatModel, hullOf, boatOutline, CB_HULL
   };

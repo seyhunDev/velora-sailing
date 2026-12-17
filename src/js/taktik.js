@@ -216,7 +216,8 @@
     // görünen alan: SVG'nin ekrandaki kutusu (dikey ekranda viewBox'tan uzun; oklar her yeri doldursun)
     let vis = { x: view.x, y: view.y, w: view.w, h: view.h };
     try { const r = svg.getBoundingClientRect(); if (r.width && r.height) { const a = toSvg({ clientX: r.left, clientY: r.top }), b = toSvg({ clientX: r.right, clientY: r.bottom }); vis = { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }; } } catch (e) { /* yok */ }
-    const sp = 110, step = 150, len = 26, hd = 6, cx0 = vis.x + vis.w / 2, cy0 = vis.y + vis.h / 2;
+    const zs = doc.zones || [];
+    const sp = 110, step = 150, len = 30, hd = 7, cx0 = vis.x + vis.w / 2, cy0 = vis.y + vis.h / 2;
     // canlı sahne: ok ızgarası rüzgar yönünde 2·step (300) kayınca kendisiyle çakışır → kenarlar bir periyot geniş çizilir
     const R = Math.hypot(vis.w, vis.h) / 2 + 150 + 2 * step, mg = 60 + 2 * step;
     drawSea(vis, w);
@@ -231,8 +232,16 @@
       dd += `M${(cx - d.x * len / 2).toFixed(1)} ${(cy - d.y * len / 2).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}` +
         `M${(tx - d.x * hd + px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd + px.y * hd * .8).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(tx - d.x * hd - px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd - px.y * hd * .8).toFixed(1)}`;
     }
-    const fg = el('g', {}, g); live.wind = { g: fg, d, per: 2 * step, sp: LIVE.wind };
-    if (showOpt().wind) el('path', { d: dd, fill: 'none', stroke: 'rgba(255,255,255,.09)', 'stroke-width': 1.6 * ui, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, fg);
+    // bölgelerin içinde genel oklar çizilmez (orada bölgenin kendi okları var): maske sabit, oklar altında kayar
+    let wrap = g;
+    if (zs.length) {
+      const m = el('mask', { id: 'tkWindMask', maskUnits: 'userSpaceOnUse', x: vis.x - mg, y: vis.y - mg, width: vis.w + 2 * mg, height: vis.h + 2 * mg }, g);
+      el('rect', { x: vis.x - mg, y: vis.y - mg, width: vis.w + 2 * mg, height: vis.h + 2 * mg, fill: '#fff' }, m);
+      zs.forEach(z => z.sh === 'r' ? el('rect', { x: z.x - z.w / 2 - 14, y: z.y - z.h / 2 - 14, width: z.w + 28, height: z.h + 28, rx: 20, fill: '#000' }, m) : el('circle', { cx: z.x, cy: z.y, r: z.r + 14, fill: '#000' }, m));
+      wrap = el('g', { mask: 'url(#tkWindMask)' }, g);
+    }
+    const fg = el('g', {}, wrap); live.wind = { g: fg, d, per: 2 * step, sp: LIVE.wind };
+    if (showOpt().wind) el('path', { d: dd, fill: 'none', stroke: 'rgba(29,62,99,.3)', 'stroke-width': 1.8 * ui, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, fg);
     liveMove(live.wind);
     $('tkWindArrow').setAttribute('transform', `rotate(${w})`);
     $('tkWindDeg').textContent = `${Math.round(E.norm360(w))}°`;
@@ -258,7 +267,8 @@
     }
     const fg = el('g', {}, g); live.water = { g: fg, d, per: 2 * WROW, sp: LIVE.water };
     // mavi deniz (kullanıcı 2026-12-16): dalga tepeleri beyaz, göz yormayan
-    el('path', { d: dd, fill: 'none', stroke: '#ffffff', 'stroke-opacity': 0.75, 'stroke-width': 1.5 * ui, 'stroke-linecap': 'round', 'data-keep': 1 }, fg);
+    // (kullanıcı 2026-12-17) beyaz dalga tepeleri kalktı: rüzgar okları ve bölgeler net okunsun
+    void dd;
     liveMove(live.water);
   }
   // ---------- Bölgesel rüzgar (kullanıcı 2026-12-13) ----------
@@ -269,7 +279,7 @@
     (doc.zones || []).forEach((z, i) => {
       const on = sel && sel.kind === 'zone' && sel.i === i;
       const gg = el('g', { 'data-k': 'zone', 'data-i': i, class: on ? 'tk-drag' : '' }, g);
-      const zg = E.drawZone(el, gg, z, { on, ui, label: zoneLbl(z), flow: true, bg: 'rgba(255,255,255,.4)' });
+      const zg = E.drawZone(el, gg, z, { on, ui, label: zoneLbl(z), flow: true, bg: 'rgba(255,255,255,.4)', base: { d: doc.wind, kn: doc.kn } });
       if (zg.zflow) { const o = { g: zg.zflow.g, d: zg.zflow.d, per: zg.zflow.per, sp: LIVE.zone }; live.zones.push(o); liveMove(o); }
       if (on) {   // boyut tutamağı: dairede sağ kenar, dikdörtgende sağ alt köşe
         const hx = z.sh === 'r' ? z.x + z.w / 2 : z.x + z.r, hy = z.sh === 'r' ? z.y + z.h / 2 : z.y;

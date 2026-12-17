@@ -467,6 +467,11 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-17 · Taktik oluştur: rüzgar gösterimi
+- Kullanıcı: beyaz dalgalar kalksın, rüzgar yönü görünsün, bölgelerin farklı yönü ve şiddeti daha iyi anlaşılsın.
+- drawSea artık dalga çizmez. Genel rüzgar okları koyu mavi-gri (.3), biraz uzun; bölgelerin içinde maskeyle gizli (#tkWindMask, oklar kayarken maske sabit).
+- engine drawZone `o.base {d,kn}`: sert bölgede oklar koyu lacivert, kalın, uzun; hafifte açık mavi ince. Etiket = beyaz rozet: bölge yönünde küçük ok + genele göre fark ("20° sola", "14 kn sert"). Oynatıcıda (app.js, scn.user) da aynı.
+
 ### 2026-12-17 · Yapay zeka kutusu sahne kurulunca incelir
 - Kullanıcı: sahne kurulunca sohbet kutusu (özellikle iPad'de) sahneyi kapatıyor. Artık her başarılı cevaptan sonra kutu alta ince şerit olur (.tk-aip.mini, body.tk-ai-mini): son cevap + Geri al + "Değişiklik iste…" kutusu + mikrofon. Kutuya dokununca / ▴ / alt çubuktaki Yapay zeka → yeniden büyür. Yatay telefonda tek satır. Bir şey seçiliyken şerit gizlenir (ayar şeridine yer).
 - Dikey iPad'de büyük kutu yanlışlıkla üstte duruyordu (cam.css top kuralı), haritayı kapatıyordu: artık altta, harita üstte.
