@@ -100,59 +100,58 @@
   S.push({
     id: 'a2-timing',
     category: 'Taktik', topic: 'Start',
-    title: 'A2 · Zamanlama: hattın dibinde bekle, 10-12 sn kala doldur',
-    summary: 'Optimist ve ILCA gibi küçük tekneler start hattının hemen gerisinde (1-1.5 tekne boyu) rüzgara baş verip beklerler; aralarında boşluk bırakırlar. İyi start = sinyalden 10-12 saniye önce yelkeni doldurup (Optimist tam hıza bu sürede çıkar) sinyal anında hattı tam hızla geçmek.',
-    duration: 28,
+    title: 'A2 · Zamanlama: bekle, doğru anda doldur',
+    summary: 'Optimist start hattının bir iki boy gerisinde rüzgara baş verip bekler. Ne zaman dolduracağın hattan ne kadar uzakta olduğuna bağlıdır: yakınsan geç, uzaksan erken doldurursun. Erken dolduran ya da hatta çok yakın bekleyen erken çıkar, geç dolduran start hattını yavaş geçer.',
+    duration: 27,
     baseSpeed: 40,
-    goBefore: 2.5,       // bu derste filo da 10 gerçek sn kala doldurur (diğer start senaryolarında 6 sn, hattın daha dibinde)
-    clockScale: 4,       // 1 animasyon saniyesi = 4 gerçek saniye; ivme simülatördeki Optimist tablosundan (engine.accelTau)
+    goBefore: 4.0,
     wind: 0,
     line: { pin: { x: 250, y: 420 }, boat: { x: 750, y: 420 } },
     startAt: 20,
     committeeLabel: 'upright',
+    rungs: { boat: 'D', from: 20.5 },
     boats: [
       { id: 'D', name: 'Doğru zamanlama', role: 'dogru', color: '#2a9d8f',
-        start: { x: 700, y: 540, h: 290 }, v0: 25,
+        start: { x: 700, y: 600.0, h: 290 }, v0: 25,
         segs: [
-          { mode: 'heading', h: 290, dur: 4, speed: 0.5, turn: 0 },         // hattın dibine yarım hızla gel
-          { mode: 'hold', h: 340, dur: 12.9, speed: 0.05, turn: 1.0 },      // rüzgara baş ver, bekle
-          { mode: 'closehauled', tack: 'starboard', dur: 11.1, turn: 0.8 }  // 3 s kala doldur, hızlan
+          { mode: 'heading', h: 290, dur: 4, speed: 0.5, turn: 0 },
+          { mode: 'hold', h: 340, dur: 12.0, speed: 0.03, turn: 1.0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 11.0, turn: 0.8 }
         ] },
-      { id: 'E', name: 'Erken (fodepar)', role: 'hata', color: '#e76f51',
-        start: { x: 455, y: 492, h: 340 }, v0: 2,
+      { id: 'E', name: 'Erken', role: 'hata', color: '#e76f51',
+        start: { x: 455, y: 482.0, h: 340 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 340, dur: 17.2, speed: 0.05, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 3.3, turn: 0.8 },   // 2.8 s kala doldurdu: yarım boy erken → burnu çizgiyi geçer
-          { mode: 'hold', h: 0, dur: 1.5, speed: 0.05, turn: 0.8, note: 'Fodepar!' },        // durdu
-          { mode: 'heading', h: 180, dur: 2.4, turn: 1.2, note: 'Geri dön' },                  // çizginin altına in
-          { mode: 'closehauled', tack: 'starboard', dur: 3.6, turn: 1.2 }
+          { mode: 'hold', h: 340, dur: 16.0, speed: 0.03, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 5.0, turn: 0.8 },
+          { mode: 'hold', h: 0, dur: 1.5, speed: 0.05, turn: 0.8, note: 'Erken çıktı' },
+          { mode: 'heading', h: 180, dur: 3.6, turn: 1.2, note: 'Geri dönüyor' },
+          { mode: 'closehauled', tack: 'starboard', dur: 3, turn: 1.2 }
         ] },
-      { id: 'G', name: 'Geç kalan', role: 'hata', color: '#c77dff',
-        start: { x: 335, y: 495, h: 340 }, v0: 2,
+      { id: 'G', name: 'Geç dolduran', role: 'hata', color: '#c77dff',
+        start: { x: 335, y: 495.0, h: 340 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 340, dur: 19.5, speed: 0.05, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 8.5, turn: 0.8 }
+          { mode: 'hold', h: 340, dur: 18.0, speed: 0.03, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.0, turn: 0.8 }
         ] }
     ],
     crowdLife: { gap: 38 },
-    leeway: { from: 0, rate: 1.0, ang: 75 },   // gerçekçi
+    leeway: { from: 0, rate: 0.6, ang: 75 },
     crowd: [
-      { slot: 0.215, drift: 0.5 }, { slot: 0.455, back: 6 }, { slot: 0.70, back: -4 }, { slot: 0.79, back: 6 },
-      { slot: 0.17, row: 1, drift: 0 }, { slot: 0.44, row: 1 },
-      // hakem botunun dibi baştan boş: iki tekne dışarıda bekler, filo kaydıkça açılan boşluğa süzülür
-      { slot: 0.905, wait: { x: 828, y: 442, h: 0, until: 10, speed: 0.45 } },
-      { slot: 0.86, row: 1, wait: { x: 862, y: 485, h: 355, until: 11, speed: 0.5 } }
+      { slot: 0.215, back: 20, drift: 0.3 }, { slot: 0.455, back: 22 }, { slot: 0.70, back: 18 }, { slot: 0.79, back: 24 },
+      { slot: 0.17, row: 1, back: 20, drift: 0 },
+      { slot: 0.89, back: 22 },
+      { slot: 0.86, row: 1, wait: { x: 862, y: 495, h: 355, until: 11, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 1 dakika 20 saniye', text: 'Gri tekneler hattın bir boy kadar gerisinde, burunları rüzgarda ve yelkenleri boş bekliyor. Aralarındaki boşluklar çok önemli, çünkü hızlanacağın yer orası; yeşil tekne de yavaşça yerine geliyor.' },
-      { t: 4, title: 'Yerini al, rüzgara baş ver', text: 'Yeşil tekne de hattın dibinde durdu ve yelkeni boş, sallanıyor. Optimist hattan uzakta değil, hemen gerisinde bekler. Altındaki boşluğu koru, biri sokulmaya çalışırsa orsa edip kapat, buna Kural 11 diyoruz.' },
-      { t: 16.5, title: '14 saniye kala: hazırlan', text: 'Yeşil tekne yelkenini doldurmaya başladı, filo ise 10 saniye kala dolduracak. Optimist yelkeni doldurunca tam hıza 10 12 saniyede çıkar, bu yüzden hattın dibinde bekleyip son 10 12 saniyede hızlanmalısın.' },
-      { t: 17.2, title: 'Turuncu bir saniye erken doldurdu', text: 'Turuncu yelkenini 11 saniye kala, yeşil ise 12 saniye kala doldurdu ama yeşil bir boy daha gerideydi. Bir iki saniye bile yarım boy fark ettirir.' },
-      { t: 19.6, title: 'Burun çizgiyi geçti: erken start', text: 'Start anında teknenin bir parçası, mesela burnu, çizginin önündeyse erken çıkmış olursun ve buna fodepar denir. Çoğu fodepar böyle yarım boyla olur, ne yapman gerektiğini de hakem botundaki bayrak söyler; bunu start bayrakları dersinde göreceksin.' },
-      { t: 20, title: 'START', text: 'Yeşil tekne tam start anında, tam hızla çizgide ve filo da onunla birlikte çıkıyor. Turuncu geri dönmek zorunda kaldığı için çok zaman kaybedecek, geç dolduran mor G de start hattını yavaş geçecek.' },
-      { t: 25, title: 'Sonuç', text: 'Hattın bir boy gerisinde rüzgara baş verip bekle, altında boşluk tut ve start\'tan 10 12 saniye önce yelkenini doldur. Antrenmanda bir boyu kaç saniyede gittiğini tekrar tekrar ölç, böylece zamanlaman kendiliğinden oturur.' }
+      { t: 0, title: 'Start\'a 20 saniye', text: 'Gri tekneler start hattının bir boy kadar gerisinde bekliyor. Burunları rüzgarda, yelkenleri boş. Aralarındaki boşluklar çok önemli, çünkü hızlanacağın yer orası. Yeşil D de yerine geliyor.' },
+      { t: 4, title: 'Yerini al, rüzgara baş ver', text: 'D, start hattının bir boy kadar gerisinde durdu, yelkeni boş. Altındaki boşluğu koru. Biri altına sokulmaya çalışırsa burnunu biraz düşürüp boşluğu kapat.' },
+      { t: 11, title: 'Ne zaman doldurmalı?', text: 'Doldurma anı, start hattından ne kadar uzakta olduğuna bağlı. Optimist durduğu yerden birkaç saniyede hızlanır ve bu sürede bir boydan fazla yol alır. Start hattına ne kadar yakınsan o kadar geç doldurursun.' },
+      { t: 16.0, title: '4 saniye kala doldur', text: 'D yelkenini dolduruyor ve burnunu biraz düşürüp hızlanıyor. Turuncu E de neredeyse aynı anda dolduruyor, ama E start hattına biraz daha yakın bekliyordu.' },
+      { t: 19, title: 'E\'nin burnu çizgiyi geçti', text: 'Start işaretinden önce E\'nin burnu start hattını geçti. Teknenin herhangi bir parçası çizginin önündeyse erken çıkmış olursun. Erken çıkan geri dönüp start hattının gerisinden yeniden çıkmak zorunda.' },
+      { t: 20, title: 'Start', text: 'D start işaretinde tam start hattında ve hızlanmış. E geri dönmek zorunda kalıp çok zaman kaybedecek. Mor G ise start\'a 2 saniye kala doldurduğu için hâlâ yavaş ve geride.' },
+      { t: 24, title: 'Sonuç', text: 'Start hattının bir iki boy gerisinde bekle, altında boşluk tut. Ne zaman dolduracağını hattan uzaklığına göre seç. Antrenmanda ölç: durduğun yerden doldurup bir boyu kaç saniyede alıyorsun? Bunu bir sonraki derste göreceksin.' }
     ],
-    addBoat: { pin: { x: 290, y: 560 }, middle: { x: 390, y: 640 }, committee: { x: 720, y: 560 } },
+    addBoat: { pin: { x: 290, y: 580 }, middle: { x: 390, y: 640 }, committee: { x: 720, y: 580 } },
     expectEarly: ['E'],
     startSlots: { pin: [0.28], middle: [0.54], committee: [0.86] }
   });
@@ -623,11 +622,11 @@
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
   });
 
-  // ---------- Karadan nişan al (transit), kullanıcı 2026-12-17 start listesi 5 ----------
+  // ---------- Karadan kerteriz al (transit), kullanıcı 2026-12-17 start listesi 5 ----------
   S.push({
     id: 'st5-transit',
     category: 'Taktik', topic: 'Start',
-    title: 'Karadan nişan al: hattı ortadan gör',
+    title: 'Karadan kerteriz al: hattı ortadan gör',
     summary: 'Hattın ortasında pin ile hakem botunu aynı anda göremezsin, ikisi iki yanında kalır. Bu yüzden start öncesi hakem botunun dışına git, pin ile hakem botunu bir hizaya getir ve pin\'in tam arkasında kıyıda bir işaret bul. Sonra ortada beklerken yalnız pin\'e bak: işaret pin\'in arkasındaysa start hattındasın, yanında görünüyorsa hattın gerisindesin.',
     duration: 27,
     baseSpeed: 40, tau: 1.0,
@@ -640,7 +639,7 @@
     transit: { boat: 'S', wins: [[0, 5.2], [15.4, 22]] },
     rungs: { boat: 'S', from: 20.5 },
     boats: [
-      { id: 'S', name: 'Nişan alan', role: 'dogru', color: '#2a9d8f',
+      { id: 'S', name: 'Kerteriz alan', role: 'dogru', color: '#2a9d8f',
         start: { x: 880, y: 445, h: 350 }, v0: 2,
         segs: [
           { mode: 'hold', h: 350, dur: 5.2, speed: 0.005, turn: 0 },
@@ -659,13 +658,13 @@
       { slot: 0.26, row: 1, back: 55 }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 60 saniye: nişan al', text: 'S, hakem botunun dışında, start hattının uzantısında duruyor. Hakem botunun üstünden pin\'e bakıyor ve pin\'in tam arkasında, kıyıda bir fener görüyor. Hakem botu, pin ve fener şimdi aynı çizgide.' },
+      { t: 0, title: 'Start\'a 60 saniye: kerteriz al', text: 'S, hakem botunun dışında, start hattının uzantısında duruyor. Hakem botunun üstünden pin\'e bakıyor ve pin\'in tam arkasında, kıyıda bir fener görüyor. Hakem botu, pin ve fener şimdi aynı çizgide. Buna kerteriz almak diyoruz.' },
       { t: 2.6, title: 'Neden kıyıda bir işaret?', text: 'Hattın ortasındayken pin bir yanında, hakem botu öbür yanında kalır, ikisine birden bakamazsın. Ama pin ile fener aynı yönde. Ortadan yalnız pin\'e bakarak hattı bulabilirsin.' },
       { t: 5.6, title: 'Ortaya git', text: 'S aşağı inip filonun altından ortadaki boşluğa gidiyor. Filo hattı göremediği için start hattının bir boy kadar gerisinde bekliyor.' },
       { t: 15.4, title: 'Pin\'e bak: fener nerede?', text: 'S yerine geldi ve pin\'e bakıyor. Fener pin\'in solunda görünüyor. Bu, start hattının gerisinde olduğun anlamına gelir. Fener pin\'den ne kadar uzaksa, hattan o kadar geridesin.' },
       { t: 18.1, title: '6 saniye kala doldur', text: 'S yelkenini dolduruyor ve hızlanıyor. Hattı bildiği için tam zamanında doldurabiliyor. Fener yavaş yavaş pin\'in arkasına kayıyor.' },
       { t: 20, title: 'Start: fener pin\'in arkasında', text: 'Fener tam pin\'in arkasına geldi, S start hattında ve tam hızda. Filo ise hattı göremediği için bir boy kadar geride kaldı.' },
-      { t: 23, title: 'Fener öbür yandaysa?', text: 'Fener pin\'in sağına geçerse hattı geçmişsin demektir, start\'tan önce olursa erken çıkarsın. Kıyıda kolay görünen bir şey seç: fener, kule ya da büyük bir bina. Pin ya da hakem botu yer değiştirirse nişanı yeniden al.' }
+      { t: 23, title: 'Fener öbür yandaysa?', text: 'Fener pin\'in sağına geçerse hattı geçmişsin demektir, start\'tan önce olursa erken çıkarsın. Kıyıda kolay görünen bir şey seç: fener, kule ya da büyük bir bina. Pin ya da hakem botu yer değiştirirse kerterizi yeniden al.' }
     ],
     addBoat: { pin: { x: 380, y: 560 }, middle: { x: 560, y: 570 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2655,7 +2654,7 @@
     ['a1b-measure', 'Start', 'Hattı oku', 'Avantajlı ucu bulmanın 3 yolu', 'Starttan önce ölç: rüzgara dön, hat boyunca seyret, pusulaya bak.'],
     ['ia2-line-sag', 'Start', 'Hattı oku', 'Hat yayı: ortada önde dur', 'Ortadaki filo hattan geride kalır; hattı gören biraz önde durur.'],
     ['ia2b-no-sag', 'Start', 'Hattı oku', 'Yay yok: herkesle aynı hizada dur', 'Filo hattın dibindeyse önde durma, erken çıkarsın.'],
-    ['st5-transit', 'Start', 'Hattı oku', 'Karadan nişan al: hattı ortadan gör', 'Pin\'in arkasında kıyıda bir işaret bul; ortada yalnız pin\'e bakarak hattı gör.'],
+    ['st5-transit', 'Start', 'Hattı oku', 'Karadan kerteriz al: hattı ortadan gör', 'Pin\'in arkasında kıyıda bir kerteriz bul; ortada yalnız pin\'e bakarak hattı gör.'],
     ['a3-pin-favored', 'Start', 'Pin ucu', 'Pin avantajlı: pin\'den çık, tramola at', 'Pin\'in yanından çık, hemen tramolayla filonun önünden geç.'],
     ['a10-pin-tack-start', 'Start', 'Pin ucu', 'Pin çok avantajlı: hemen tramola at', 'Pin\'den çık, hemen tramola at, herkesin önünden geç.'],
     ['ia1-port-approach-pin', 'Start', 'Pin ucu', 'Dışarıda bekle, alttan tramola', 'Kavganın dışında bekle, apaz gel, grubun altına tramola at.'],
@@ -2669,7 +2668,7 @@
     ['ia2c-pick-gap', 'Start', 'Boşluk seçme', 'Boşluk seç: dar mı, geniş mi?', '2 dakika kala bak, geniş ve avantajlı boşluğu seç.'],
     ['ia11-plan-b', 'Start', 'Boşluk seçme', 'B planı: ikinci boşluğu aklında tut', 'Seçtiğin boşluk dolarsa yoldaki ikinci boşluğa gir.'],
     ['ia12-late-port-tack', 'Start', 'Boşluk seçme', 'Son saniyede tramola: boşluk yeter mi?', 'İskele kontradan geliyorsan yalnız geniş boşluğa tramola at.'],
-    ['a2-timing', 'Start', 'Yer tutma ve zamanlama', 'Zamanlama: bekle, 10-12 sn kala doldur', 'Hattın hemen gerisinde bekle, sinyalden 10-12 sn önce yelkeni doldur.'],
+    ['a2-timing', 'Start', 'Yer tutma ve zamanlama', 'Zamanlama: bekle, doğru anda doldur', 'Hattın gerisinde bekle; ne zaman dolduracağını hattan uzaklığına göre seç.'],
     ['ia4-leeward-of-windward', 'Start', 'Yer tutma ve zamanlama', 'Sıkıştıysan boş yere geç', 'Kalabalıktan çık, bir teknenin hemen rüzgaraltına yanaş.'],
     ['ia7-hold-climb', 'Start', 'Yer tutma ve zamanlama', 'Kaydıkça yüksel', 'Kaybettiğin yüksekliği kısa iskota ve tramola hamleleriyle geri al.'],
     ['ia9-brake-back', 'Start', 'Yer tutma ve zamanlama', 'Fren yap, geri git', 'Orsala; yetmezse yelkeni ters bas ve kontrollü geri git.'],
@@ -2724,7 +2723,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));

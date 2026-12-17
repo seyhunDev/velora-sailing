@@ -118,7 +118,7 @@
       const keep = full || ((scn.prepFlag || scn.recall) && scn.line) || f.some(p => p.x > b0.x0 - near && p.x < b0.x1 + near && p.y > b0.y0 - near && p.y < b0.y1 + near);
       if (keep) f.forEach(p => add(p.x, p.y));
     }
-    // karadan nişan dersinde fener ve pin hep görünür (telefonda yakın görünüm dahil)
+    // karadan kerteriz dersinde fener ve pin hep görünür (telefonda yakın görünüm dahil)
     if (scn.shore && scn.shore.mark && scn.line) { const m = scn.shore.mark; add(m.x - 24, m.y - 34); add(m.x + 24, m.y + 30); add(scn.line.pin.x, scn.line.pin.y); }
     return b;
   }
@@ -641,7 +641,7 @@
       el('circle', { cx: pin.x - ux * 120, cy: pin.y - uy * 120, r: 6, fill: 'none', stroke: '#fff', 'stroke-width': 2 }, g);
       el('text', { x: pin.x - ux * 120 - 10, y: pin.y - uy * 120 - 14, 'text-anchor': 'start', fill: '#fff', 'font-size': 12, 'font-weight': 600 }, g).textContent = scn.sightline.label || 'Transit: pin → hakem botu hizası';
     }
-    /* kıyı + karadan nişan (kullanıcı 2026-12-17, start dersi "Karadan nişan al"): scn.shore = { x, mark: {x, y}, name }
+    /* kıyı + karadan kerteriz (kullanıcı 2026-12-17, start dersi "Karadan kerteriz al"): scn.shore = { x, mark: {x, y}, name }
        sahnenin solunda kara şeridi ve fener; scn.transit = { boat, wins: [[t0, t1], …] } bu aralıklarda teknenin gözünden
        pin'e doğru bakış çizgisi kıyıya kadar uzar, fenerin pin'in neresinde göründüğü yazılır (arkasında / solunda / sağında). */
     if (scn.shore) {
