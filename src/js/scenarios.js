@@ -2593,76 +2593,74 @@
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
   });
 
-  // ---------- İA13: genel geri çağırmadan sonra siyah bayrak ----------
+  // ---------- Start 28: genel geri çağırmadan sonra siyah bayrak (2026-12-17 gerçek zamanla yeniden) ----------
   S.push({
     id: 'ia13-black-flag',
     category: 'İleri Taktik', topic: 'Start',
-    title: 'İA13 · Genel geri çağırma, sonra siyah bayrak: son dakikada burun start hattına değmesin',
-    summary: 'İlk start\'ta filonun çoğu erken çıktı ve hakem genel geri çağırma yaptı (Birinci Tekrar bayrağı, iki ses). Yeniden start siyah bayrakla: son 1 dakikada gövdesinin bir parçası hat üçgenindeki tekne diskalifiye olur (BFD), yelken numarası hakem botunda gösterilir ve start yeniden yapılsa da yarışamaz. Filo temkinli, hattın gerisinde bekliyor ve ortada yay oluşuyor. Yeşil S transitle hattın yerini bilir, hattın yarım boy altında bekler ve tam hızla çıkar. Turuncu B son dakikada burnunu start hattına sokar: BFD. Mor C hattın üstüne son dakikadan ÖNCE çıkar: ceza yok, geri çekilir.',
-    duration: 40,
-    baseSpeed: 40,
-    clockScale: 4,
+    title: 'Siyah bayrak: son dakikada start hattına değme',
+    summary: 'İlk start\'ta filonun çoğu erken çıktı ve hakem start\'ı tekrarladı. Yeni start siyah bayrakla. Son dakikada hattı geçen tekne diskalifiye olur, start tekrarlansa da o yarışa giremez. Filo temkinli bekler ve ortada yay oluşur. Yeşil S pin ile hakem botunu bir hizaya getirir, yarım boy geride bekler ve tam hızla çıkar. Turuncu B son dakikada burnunu hattın önüne çıkarır ve diskalifiye olur. Mor C hattın önüne son dakikadan önce çıkar, geri çekilir ve ceza almaz.',
+    duration: 86,
+    baseSpeed: 40, tau: 1.0,
     prepFlag: 'Siyah',
-    flagDownAt: 17,
+    flagDownAt: 15,           // start'a 1 dakika kala bayrak iner
     wind: 0,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
-    startAt: 32,
+    startAt: 75,
     committeeLabel: 'right',
-    rungs: { boat: 'S', from: 32.5 },
-    sightline: { from: 0, to: 6, label: 'Transit: pin\'den hakem botuna bak — hat burada' },
-    sag: { from: 2, to: 30 },
+    rungs: { boat: 'S', from: 75.5 },
+    sightline: { from: 18, to: 27, label: 'Kerteriz: pin ile hakem botu bir hizada, hat burada' },
+    sag: { from: 22, to: 72 },
     expectEarly: ['B'],
     boats: [
-      { id: 'S', name: 'Transitle, yarım boy altta', role: 'dogru', color: '#2a9d8f',
-        start: { x: 528, y: 476, h: 345 }, v0: 0,
+      { id: 'S', name: 'Yarım boy geride', role: 'dogru', color: '#2a9d8f',
+        start: { x: 556, y: 497, h: 345 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 345, dur: 29.4, speed: 0.004, turn: 0, note: 'Hat yarım boy önde: transit' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.6, turn: 0.8 }
+          { mode: 'hold', h: 345, dur: 72.4, speed: 0.001, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 13.6, turn: 0.8 }
         ] },
-      { id: 'B', name: 'Son dakikada burnu start hattında: BFD', role: 'hata', color: '#e76f51',
-        start: { x: 392, y: 484, h: 345 }, v0: 0,
+      { id: 'B', name: 'Son dakikada hattı geçen', role: 'hata', color: '#e76f51',
+        start: { x: 392, y: 494, h: 345 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 345, dur: 18, speed: 0.004, turn: 0, note: 'Hattın dibinde' },
-          { mode: 'hold', h: 350, dur: 3.2, speed: 0.18, turn: 0.6, note: 'Sürünüyor…' },
-          { mode: 'hold', h: 350, dur: 2.2, speed: 0.004, turn: 0, note: 'Burnu start hattında: BFD!' },
-          { mode: 'back', h: 350, dur: 2.0, speed: 0.25, turn: 0, note: 'Geri çekilmek kurtarmaz' },
-          { mode: 'hold', h: 345, dur: 4.6, speed: 0.004, turn: 0.6, note: 'Numarası hakem botunda: BFD' },
-          { mode: 'heading', h: 160, dur: 3.0, turn: 1.0, speed: 0.5, note: 'Yarıştan çıktı' },
-          { mode: 'heading', h: 180, dur: 7.0, turn: 1.0, speed: 0.5, note: 'Yarıştan çıktı' }
+          { mode: 'hold', h: 345, dur: 26, speed: 0.004, turn: 0, note: 'Hattın dibinde' },
+          { mode: 'hold', h: 350, dur: 6, speed: 0.15, turn: 1.0, note: 'Yavaş yavaş ilerliyor' },
+          { mode: 'hold', h: 350, dur: 3, speed: 0.004, turn: 0, note: 'Burnu hattın önünde: diskalifiye' },
+          { mode: 'back', h: 350, dur: 4, speed: 0.15, note: 'Geri gitmek kurtarmaz' },
+          { mode: 'hold', h: 345, dur: 34.5, speed: 0.001, turn: 1.0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 4.5, turn: 0.8 },
+          { mode: 'heading', h: 160, dur: 4, turn: 2.0, speed: 0.5, note: 'Yarıştan çıktı' },
+          { mode: 'heading', h: 180, dur: 4, turn: 1.0, speed: 0.5, note: 'Yarıştan çıktı' }
         ] },
-      { id: 'C', name: 'Son dakikadan önce üstte: ceza yok', role: 'hak', color: '#c77dff',
-        start: { x: 652, y: 482, h: 345 }, v0: 0,
+      { id: 'C', name: 'Son dakikadan önce önde', role: 'hak', color: '#c77dff',
+        start: { x: 652, y: 486, h: 345 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 350, dur: 5.5, speed: 0.1, turn: 0, note: 'Sürünüyor' },
-          { mode: 'hold', h: 350, dur: 2.0, speed: 0.004, turn: 0, note: 'Hattın üstünde: henüz son dakika değil' },
-          { mode: 'back', h: 350, dur: 2.6, speed: 0.3, turn: 0, note: 'Geri çekiliyor: ceza yok' },
-          { mode: 'hold', h: 345, dur: 19.6, speed: 0.004, turn: 0.6, note: 'Yarım boy altta' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.3, turn: 0.8 }
+          { mode: 'hold', h: 345, dur: 5, speed: 0.004, turn: 0 },
+          { mode: 'hold', h: 350, dur: 5.5, speed: 0.15, turn: 1.0, note: 'İlerliyor' },
+          { mode: 'hold', h: 350, dur: 1.0, speed: 0.004, turn: 0, note: 'Hattın önünde: henüz son dakika değil' },
+          { mode: 'back', h: 350, dur: 3.5, speed: 0.2, note: 'Geri gidiyor: ceza yok' },
+          { mode: 'hold', h: 345, dur: 58.1, speed: 0.001, turn: 1.0, note: 'Yarım boy geride' },
+          { mode: 'closehauled', tack: 'starboard', dur: 12.9, turn: 0.8 }
         ] }
     ],
     // temkinli filo: uçlar hatta yakın, orta 1-1,5 boy geride (siyah bayrak yayı)
     crowdLife: { gap: 38 },
-    leeway: { from: 0, rate: 1.0, ang: 75 },   // gerçekçi
+    leeway: { from: 0, rate: 0.3, ang: 75 },
     crowd: [
-      { slot: 0.06, back: 0, drift: 0.2 }, { slot: 0.13, back: 10, drift: 0.5 }, { slot: 0.33, back: 45, drift: 0 },
-      { slot: 0.40, back: 55, drift: 0 }, { slot: 0.60, back: 55 }, { slot: 0.73, back: 40 },
-      { slot: 0.80, back: 32 },
-      // hakem botunun dibi baştan boş: tekneler dışarıda bekler, filo kaydıkça açılan boşluğa süzülür
-      { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.86, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
+      { slot: 0.06, back: 22 }, { slot: 0.13, back: 28 }, { slot: 0.33, back: 50 },
+      { slot: 0.37, back: 58 }, { slot: 0.60, back: 58 }, { slot: 0.73, back: 45 },
+      { slot: 0.80, back: 36 }, { slot: 0.90, back: 24 }
     ],
     steps: [
-      { t: 0, title: 'Az önce: start tekrarlandı', text: 'İlk start\'ta filonun çoğu hattın önündeydi ve hakem erken çıkanları tek tek ayıramadığı için start\'ı tekrarladı, buna genel geri çağırma denir. Herkes geri döndü ve bu kez hazırlık bayrağı siyah.' },
-      { t: 3, title: 'Siyah bayrak ne demek?', text: 'Son dakikada teknenin bir parçası hattın önündeki alana girerse diskalifiye olursun ve yelken numaran hakem botunda yazılır. Start yine tekrarlanırsa bir sonrakine de giremezsin, geri dönmek de seni kurtarmaz.' },
-      { t: 6, title: 'Filo temkinli: yay oluşuyor', text: 'Siyah bayrakta herkes hattan uzak durur, ortadaki tekneler de uçları göremediği için daha da geride bekler. Böylece ortada bir yay oluşur ve bu, hattın yerini bilen için büyük bir fırsattır.' },
-      { t: 7.5, title: 'C hattın önünde ama', text: 'Mor C hattın önüne çıktı ama henüz son dakika değil, bayrak hâlâ yukarıda ve siyah bayrak kuralı son dakikada başlar. C yelkenini ters basıp geri çekiliyor, bu yüzden ceza yok.' },
-      { t: 12, title: 'S hattı biliyor', text: 'Yeşil S, pin ile hakem botunu bir hizaya getirerek hattın yerini biliyor ve hattın yarım boy gerisinde bekliyor. Komşuları bir boy geride, ama yarım boy siyah bayrakta bile güvenlidir.' },
-      { t: 17, title: '1 dakika: bayrak indi', text: 'Hazırlık bayrağı indi, uzun bir ses geldi ve siyah bayrak kuralı başladı. Artık start\'a kadar hattın önüne geçen diskalifiye olur.' },
-      { t: 18, title: 'B kayıyor', text: 'Turuncu B yelkenini yarım dolu tutuyor ve yavaş yavaş ilerliyor. Komşularından öne geçti ama hattın nerede olduğunu bilmiyor.' },
-      { t: 21.2, title: 'B\'nin burnu start hattında', text: 'B\'nin burnu hattın önüne geçti ve siyah bayrakta bu kadarı yeter, hakem numarasını yazdı. B geri çekilse de diskalifiye; P bayrağında bunu düzeltebilirdi ama siyah bayrakta düzeltme yok.' },
-      { t: 28, title: 'Numaralar hakem botunda', text: 'Hakem diskalifiye olan teknelerin numaralarını hakem botunda gösteriyor ve B yarıştan çıkıyor.' },
-      { t: 29.4, title: '10 saniye kala doldur', text: 'S yarım boy geride yelkenini doldurup hızlanıyor, komşuları ise bir boy geriden ve yavaş başlıyor.' },
-      { t: 32, title: 'START', text: 'S yayın ortasından, komşularından bir boy önde ve tam hızda çıkıyor. Siyah bayrakta en büyük kazanç, hattın yerini bilmek ve yarım boy geride korkmadan beklemektir.' },
-      { t: 36, title: 'Özet', text: 'Start tekrarlanınca çoğu zaman U ya da siyah bayrak gelir. Siyah bayrakta son dakikada hattın önüne geçme, çünkü geri dönmek kurtarmaz; son dakikadan önce önde olmak ise ceza değildir. Herkes temkinliyken hattı bilen kazanır.' }
+      { t: 0, title: 'Az önce: start tekrarlandı', text: 'İlk start\'ta filonun çoğu hattın önündeydi. Hakem erken çıkanları tek tek ayıramadı ve start\'ı tekrarladı. Buna genel geri çağırma denir. Bu kez hazırlık bayrağı siyah.' },
+      { t: 7, title: 'Siyah bayrak ne demek?', text: 'Son dakikada teknen hattın önüne geçerse diskalifiye olursun. Geri dönmek seni kurtarmaz. Start yine tekrarlanırsa ona da giremezsin.' },
+      { t: 10.5, title: 'C hattın önünde ama', text: 'Mor C hattın önüne çıktı. Ama bayrak hâlâ yukarıda. Siyah bayrak kuralı son dakikada başlar. C geri gidiyor ve ceza almıyor.' },
+      { t: 15, title: '1 dakika: bayrak indi', text: 'Hazırlık bayrağı indi ve uzun bir ses geldi. Siyah bayrak kuralı başladı. Artık start\'a kadar hattın önüne geçen diskalifiye olur.' },
+      { t: 19, title: 'S hattı biliyor', text: 'Yeşil S pin ile hakem botunu bir hizaya getirdi. Böylece hattın yerini biliyor ve yarım boy geride bekliyor. Yarım boy, siyah bayrakta bile güvenlidir.' },
+      { t: 25, title: 'Filo temkinli: yay oluşuyor', text: 'Siyah bayrakta herkes hattan uzak durur. Ortadaki tekneler uçları göremez ve daha da geride bekler. Ortada bir yay oluşur. Hattın yerini bilen için bu büyük bir fırsat.' },
+      { t: 31, title: 'B\'nin burnu hattın önünde', text: 'Turuncu B yavaş yavaş ilerledi ve burnu hattın önüne geçti. Siyah bayrakta bu kadarı yeter. B geri gitse de diskalifiye. Ama B bunu bilmiyor ve beklemeye devam ediyor.' },
+      { t: 72.4, title: '3 saniye kala doldur', text: 'S yelkenini dolduruyor. Yarım boy geride olduğu için 3 saniyede start hattına varır. Komşuları bir boy geriden başlıyor.' },
+      { t: 75, title: 'START', text: 'S yayın ortasından, komşularından önde ve tam hızda çıkıyor. Komşuları hâlâ hızlanıyor.' },
+      { t: 79, title: 'Numaralar hakem botunda', text: 'Start\'tan sonra hakem botu diskalifiye olan teknelerin numaralarını gösterir. B numarasını görüyor ve yarıştan çıkıyor.' },
+      { t: 82, title: 'Özet', text: 'Start tekrarlanınca çoğu zaman U ya da siyah bayrak gelir. Siyah bayrakta son dakikada hattın önüne geçme. Herkes temkinliyken hattın yerini bilen kazanır.' }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2829,7 +2827,7 @@
     ['ia7-hold-climb', 'Start', 'Yer tutma ve zamanlama', 'Kaydıkça yüksel', 'Kaybettiğin yüksekliği kısa iskota ve tramola hamleleriyle geri al.'],
     ['ia10-defend-gap', 'Start', 'Yer tutma ve zamanlama', 'Boşluğunu savun', 'Rüzgaraltındaki boşluğu kapat, kimse araya girmesin.'],
     ['a12-flags', 'Start', 'Bayraklar', 'Start bayrakları: P, I, U, siyah', 'Hazırlık bayrağı, erken çıkarsan ne olacağını söyler.'],
-    ['ia13-black-flag', 'Start', 'Bayraklar', 'Siyah bayrak: son dakikada start hattına değme', 'Son 1 dakikada hattı geçen diskalifiye olur; yarım boy geride bekle.'],
+    ['ia13-black-flag', 'Start', 'Bayraklar', 'Siyah bayrak: son dakikada start hattına değme', 'Son dakikada hattı geçen diskalifiye olur. Yarım boy geride bekle.'],
     ['a9-clear-air-tack', 'Start', 'Start sonrası', 'Pis havadan tramolayla çık', 'Öndekinin pis rüzgarındaysan omzuna bak, yol boşsa tramola at.'],
     ['a9b-foot-out', 'Start', 'Start sonrası', 'Tramola yolu kapalı: bordala, hızlan', 'Burnu biraz düşür, hızlan, rüzgaraltındaki boşluğa kay.'],
     ['a9c-lift-hold', 'Start', 'Start sonrası', 'Rüzgar çekiyorsa devam et', 'Rüzgar çekerken tramola atma; rüzgar açınca ilk fırsatta at.'],
@@ -2878,7 +2876,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
