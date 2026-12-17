@@ -2082,10 +2082,10 @@
     id: 'ia7-hold-climb',
     category: 'İleri Taktik', topic: 'Start · Yer tutma',
     title: 'İA7 · Kaydıkça yüksel: iskota, ikili tramola, yerinde tramola',
-    summary: 'Start\'ı beklerken rüzgar ve akıntı tekneyi aşağı ve rüzgaraltına kaydırır. Yeşil S iki grup teknenin arasında bekliyor ve rüzgaraltındaki gruba doğru kayıyor; oysa yeri rüzgarüstü grubun en alttaki teknesinin hemen rüzgaraltı. S kaybettiği yüksekliği dört yolla geri alır: iskotayı bir an çekip orsalamak, ikili tramola (tramola + tramola + hemen dur), durduğu yerde tramola ve burnu açıp doldurup orsalamak. Hepsinde ölçü aynı: hareket çabuk biter, tekne kendini öne atmaz. Turuncu H aynı hamleyi fazla hızla yapar, hattın üstüne fırlar.',
+    summary: 'Yelken boş beklerken rüzgar tekneyi geriye ve yana kaydırır. Yeşil S iki grubun arasında bekliyor ve soldaki gruba doğru kayıyor. Oysa S\'nin yeri sağdaki grubun en alttaki teknesi W\'nin hemen altı. S kaybettiği yeri dört yolla geri alır. İskotayı bir an çekip orsalar. İki tramola atıp hemen durur. Durduğu yerde tramola atar. Burnu açıp yelkeni doldurur ve orsalar. Hepsinde hareket kısa biter ve tekne öne fırlamaz. Turuncu H aynı hamleyi tam dolu yelkenle yapar ve start hattının önüne fırlar.',
     duration: 40,
     baseSpeed: 40,
-    clockScale: 4,
+    tau: 0.8,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     windKn: 12,
     wind: 0,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
@@ -2116,7 +2116,7 @@
           { mode: 'heading', h: 45, dur: 2.0, speed: 1, turn: 0.6, note: 'Tramola: yelken tam dolu' },
           { mode: 'heading', h: 340, dur: 1.6, speed: 0.9, turn: 0.6, note: 'Çok hızlı: kendini öne attı!' },
           { mode: 'hold', h: 350, dur: 2.0, speed: 0.01, turn: 0.6, note: 'Burnu start hattında: rüzgarüstü kapandı' },
-          { mode: 'hold', h: 345, dur: 15.5, speed: 0.004, turn: 0.8, drift: 3, note: 'Önde, korumasız bekliyor' },
+          { mode: 'hold', h: 345, dur: 15.5, speed: 0.004, turn: 0.8, drift: 3, note: 'Geri kayıyor: yerini kaybetti' },
           { mode: 'closehauled', tack: 'starboard', dur: 8.4, turn: 0.8 }
         ] }
     ],
@@ -2129,18 +2129,18 @@
       { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 6, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: iki grubun arasında', text: 'Rüzgar 12 knot ve akıntı da tekneleri aşağı itiyor. Yeşil S iki grubun arasında bekliyor ve gitmek istediği yer belli: sağdaki grubun en alttaki teknesi W\'nin hemen altı, çünkü oradaki boşluk S\'nin hızlanma yolu olacak.' },
-      { t: 2.5, title: 'Beklerken kayıyorsun', text: 'Yelken boşken rüzgar ve akıntı tekneyi aşağıya, pin tarafına iter, bu yüzden S yavaş yavaş soldaki gruba yaklaşıp hattan uzaklaşıyor. Hiçbir şey yapmazsan iki dakikada iki üç boy kaybedersin.' },
-      { t: 5.5, title: 'Birinci yol: iskotayı bir an çek', text: 'En küçük düzeltme şu: burnu biraz açıp iskotayı bir an çek, tekne biraz ileri ve yukarı gidince hemen orsalayıp yelkeni boşalt. Böylece hızlanmadan yükselirsin, ama çok çekersen tekne hızlanır ve start hattına fırlarsın.' },
-      { t: 8, title: 'Ama yine kayıyor', text: 'Bu düzeltme seni sadece yukarı taşır, yana taşımaz. S hâlâ soldaki gruba yakın ve istediği yer sağda, W\'nin altında, yana gitmek için de tramola gerekir.' },
-      { t: 12, title: 'İkinci yol: iki tramola ve dur', text: 'S tramola atıp yukarı ve W\'ye doğru gidiyor, hemen ikinci tramolayı atıp sancağa dönüyor ve yelkeni boşaltıp duruyor. Hem yükseldi hem de W\'ye yaklaştı; iskele kontradayken herkese yol verdiği için bu hamleyi kısa tutuyor.' },
-      { t: 12.6, title: 'H: aynı hamle, fazla hız', text: 'Turuncu H de iki tramola atıyor ama yelkenini tam doldurduğu için tekne hızlanıyor, duramıyor ve öne fırlıyor. Burnu hattın önüne çıkıyor, son dakikada bu erken start riski demek.' },
-      { t: 15.5, title: 'W\'nin altında yer', text: 'S artık W\'nin hemen altında ve ona yakın, altında da soldaki gruba kadar boş su var. Ama rüzgar ve akıntı kaydırmaya devam ettiği için yerini tutmak sürekli küçük düzeltmeler istiyor.' },
-      { t: 20, title: 'Üçüncü yol: durduğun yerde tramola', text: 'Neredeyse duran bir tekne de tramola atabilir: dümeni basıp burnu rüzgardan geçir ve yelken öbür tarafa geçince yine dur. Burun rüzgara girerken tekne biraz yukarı çıkar, sen de hareketi çabuk bitir ama teknenin öne fırlamasına izin verme.' },
-      { t: 25.2, title: 'Dördüncü yol: aç, doldur, orsala', text: 'Burnu biraz açıp yelkeni doldur ve tekne biraz hız alınca orsalayıp burnu rüzgara ver. Hız tekneyi yukarı taşır ve tekne W\'nin hizasında yeniden durur; kaydıysan ya da sıkıştıysan en çabuk yükselme yolu budur.' },
-      { t: 29.9, title: '8 saniye kala doldur', text: 'S, W\'nin hemen altında ve hat hizasında, şimdi altındaki boşluğa biraz düşüp yelkenini dolduruyor ve hızlanıyor.' },
-      { t: 32, title: 'START', text: 'S, W ile yan yana, temiz havada ve tam hızda çıkıyor. H ise öne fırladığı için uzun süre korumasız kaldı, komşuları onun yukarısında ve hızlanma yolu çok kısa.' },
-      { t: 36, title: 'Özet', text: 'Beklerken kayarsın ama dört çaren var: iskotayı bir an çekmek, iki tramola atmak, durduğun yerde tramola atmak ya da burnu açıp doldurup orsalamak. Her birinde hareket çabuk bitsin ve tekne öne fırlamasın; senin yerin yukarıdaki teknenin hemen altı.' }
+      { t: 0, title: 'Start\'a 32 saniye: iki grubun arasında', text: 'Rüzgar 12 knot. Yeşil S iki grubun arasında bekliyor. Gitmek istediği yer sağdaki grubun en alttaki teknesi W\'nin hemen altı. Oradaki boşluk S\'nin hızlanma yolu olacak.' },
+      { t: 2.5, title: 'Beklerken kayıyorsun', text: 'Yelken boşken rüzgar tekneyi geriye ve pin tarafına iter. S yavaş yavaş soldaki gruba yaklaşıyor ve start hattından uzaklaşıyor. Hiçbir şey yapmazsan yarım dakikada iki üç boy kaybedersin.' },
+      { t: 5.5, title: 'Birinci yol: iskotayı bir an çek', text: 'En küçük düzeltme bu. Burnu biraz aç ve iskotayı bir an çek. Tekne biraz ileri gidince hemen orsala ve yelkeni boşalt. Böylece hızlanmadan yükselirsin. Çok çekersen tekne hızlanır ve start hattına fırlarsın.' },
+      { t: 8, title: 'Ama yine kayıyor', text: 'Bu düzeltme seni yukarı taşır ama sağa taşımaz. S hâlâ soldaki gruba yakın. İstediği yer sağda, W\'nin altında. Sağa gitmek için tramola gerekir.' },
+      { t: 12, title: 'İkinci yol: iki tramola ve dur', text: 'S tramola atıp W\'ye doğru gidiyor. Hemen ikinci tramolayı atıp sancak kontraya dönüyor ve yelkeni boşaltıp duruyor. Hem yükseldi hem de W\'ye yaklaştı. İskele kontradayken herkese yol verir, bu Kural 10. Bu yüzden S bu hamleyi kısa tutuyor.' },
+      { t: 12.6, title: 'H: aynı hamle, fazla hız', text: 'Turuncu H de iki tramola atıyor ama yelkenini tam dolduruyor. Tekne hızlanıyor, duramıyor ve öne fırlıyor. Burnu start hattının önüne çıkıyor. Start\'a 20 saniye kala bu, erken start tehlikesi demek.' },
+      { t: 15.5, title: 'W\'nin altında yer', text: 'S artık W\'nin hemen altında. Altında da soldaki gruba kadar boş su var. Ama rüzgar onu kaydırmaya devam ediyor. Yerini tutmak için sürekli küçük düzeltmeler yapmalı.' },
+      { t: 20, title: 'Üçüncü yol: durduğun yerde tramola', text: 'Neredeyse duran bir tekne de tramola atabilir. Dümeni bas ve bumbayı ters iterek burnu rüzgardan geçir. Yelken öbür tarafa geçince yine dur. Dümeni ileri geri sallayıp tekneyi itmek yasak, bu Kural 42. Hareketi çabuk bitir ama tekneyi öne fırlatma.' },
+      { t: 25.2, title: 'Dördüncü yol: aç, doldur, orsala', text: 'Burnu biraz aç ve yelkeni doldur. Tekne biraz hız alınca orsala ve burnu rüzgara ver. Hız tekneyi yukarı taşır ve S, W\'nin hizasında yeniden durur. Kaydıysan ya da sıkıştıysan en çabuk yükselme yolu budur.' },
+      { t: 29.9, title: '2 saniye kala doldur', text: 'S, W\'nin hemen altında ve start hattına çok yakın. Bu yüzden 2 saniye kala doldurması yetiyor. Altındaki boşluğa biraz düşüp hızlanıyor.' },
+      { t: 32, title: 'START', text: 'S, W ile yan yana ve temiz havada çıkıyor. H ise öne fırladıktan sonra yelken boş geri kaydı. Start\'ta komşularının gerisinde kaldı.' },
+      { t: 36, title: 'Özet', text: 'Beklerken kayarsın ama dört çaren var. İskotayı bir an çek. İki tramola at ve dur. Durduğun yerde tramola at. Ya da burnu aç, doldur ve orsala. Her birinde hareket kısa bitsin ve tekne öne fırlamasın. Senin yerin yukarıdaki teknenin hemen altı.' }
     ],
     expectFaults: [],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
@@ -2723,8 +2723,8 @@
     ['a2-timing', 'Start', 'Yer tutma ve zamanlama', 'Zamanlama: bekle, doğru anda doldur', 'Hattın gerisinde bekle; ne zaman dolduracağını hattan uzaklığına göre seç.'],
     ['st7-accel', 'Start', 'Yer tutma ve zamanlama', 'Hızlanma: bir boyu kaç saniyede alırsın?', 'Ne kadar gerideysen o kadar erken doldur; kendi tekneni ölç.'],
     ['ia4-leeward-of-windward', 'Start', 'Yer tutma ve zamanlama', 'Sıkıştıysan boş yere geç', 'Kalabalıktan çık, bir teknenin hemen rüzgaraltına yanaş.'],
-    ['ia7-hold-climb', 'Start', 'Yer tutma ve zamanlama', 'Kaydıkça yüksel', 'Kaybettiğin yüksekliği kısa iskota ve tramola hamleleriyle geri al.'],
     ['ia9-brake-back', 'Start', 'Yer tutma ve zamanlama', 'Fren yap, geri git', 'Orsala; yetmezse yelkeni ters bas ve kontrollü geri git.'],
+    ['ia7-hold-climb', 'Start', 'Yer tutma ve zamanlama', 'Kaydıkça yüksel', 'Kaybettiğin yüksekliği kısa iskota ve tramola hamleleriyle geri al.'],
     ['ia10-defend-gap', 'Start', 'Yer tutma ve zamanlama', 'Boşluğunu savun', 'Rüzgaraltındaki boşluğu kapat, kimse araya girmesin.'],
     ['a12-flags', 'Start', 'Bayraklar', 'Start bayrakları: P, I, U, siyah', 'Hazırlık bayrağı, erken çıkarsan ne olacağını söyler.'],
     ['ia13-black-flag', 'Start', 'Bayraklar', 'Siyah bayrak: son dakikada start hattına değme', 'Son 1 dakikada hattı geçen diskalifiye olur; yarım boy geride bekle.'],
@@ -2776,7 +2776,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
