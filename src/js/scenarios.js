@@ -434,60 +434,60 @@
   S.push({
     id: 'a9b-foot-out',
     category: 'Taktik', topic: 'Start sonrası',
-    title: 'A9b · Tramola yolun kapalı: bordala, hızlan, rüzgaraltındaki boşluğa çık',
-    summary: 'Pis havadasın ama rüzgarüstünde, hemen yanında bir tekne var: tramola atarsan ona çarparsın. Çıkış rüzgaraltında: burnu 20-25° düşür, yelkeni biraz kaçır, hızlan ve öndeki iki tekne arasındaki boşluğa kay; boşlukta orsaya dön. Yeşil S bunu yapar. Turuncu H gölgeden orsalayarak (sıkıştırarak, pinch) kurtulmaya çalışır: tekne yavaşlar, gölgede daha uzun kalır ve iyice geride kalır.',
-    duration: 36,
-    baseSpeed: 16,
+    title: 'Tramola yolun kapalı: bordala, boşluğa çık',
+    summary: 'Pis havadasın ama hemen sağında, yukarıda bir tekne var. Tramola atarsan ona çarparsın. Çıkış aşağıda: burnunu biraz düşür, yelkeni biraz kaçır, hızlan ve öndeki iki tekne arasındaki boşluğa kay. Boşlukta yeniden orsa git. Yeşil S bunu yapar. Turuncu H gölgeden orsalayarak çıkmaya çalışır. Tekne yavaşlar, gölgede daha uzun kalır ve geride kalır.',
+    duration: 28,
+    baseSpeed: 28, tau: 1.0,
+    windKn: 6,
     wind: 0,
-    line: { pin: { x: 300, y: 480 }, boat: { x: 900, y: 480 } },
-    startAt: 6,
+    line: { pin: { x: 280, y: 520 }, boat: { x: 880, y: 520 } },
+    startAt: 5,
     goBefore: 4,
     committeeLabel: 'upright',
     rungs: { boat: 'S', from: 16 },
-    gaps: { from: 0, to: 6.5, items: [
-      { a: 3, b: 4, label: 'Boşluk', color: '#34d399' },
-      { a: 5, b: 6, label: 'Boşluk', color: '#34d399' }
+    gaps: { from: 0, to: 5.5, items: [
+      { a: 2, b: 3, label: 'Boşluk', color: '#34d399' },
+      { a: 4, b: 5, label: 'Boşluk', color: '#34d399' }
     ] },
     boats: [
       { id: 'S', name: 'Bordala, boşluğa kay', role: 'dogru', color: '#2a9d8f',
-        start: { x: 609, y: 547, h: 340 }, v0: 0,
+        start: { x: 671, y: 644, h: 340 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 340, dur: 2, speed: 0.015, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 5, turn: 1.0, note: 'Pis hava; sağında tekne: tramola yok' },
-          { mode: 'heading', h: 290, dur: 5, turn: 1.2, speed: 1.2, note: 'Bordala, hızlan: boşluğa' },
-          { mode: 'closehauled', tack: 'starboard', dur: 24, turn: 1.4, note: 'Boşlukta, temiz havada' }
+          { mode: 'hold', h: 340, dur: 1, speed: 0.015, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 5, turn: 1.0, note: 'Pis hava, sağında tekne: tramola yok' },
+          { mode: 'heading', h: 290, dur: 5, turn: 1.0, speed: 1.15, note: 'Bordala, hızlan: boşluğa' },
+          { mode: 'closehauled', tack: 'starboard', dur: 17, turn: 1.4, note: 'Boşlukta, temiz havada' }
         ] },
-      { id: 'H', name: 'Sıkıştırıyor (pinch)', role: 'hata', color: '#e76f51',
-        start: { x: 790, y: 545, h: 340 }, v0: 0,
+      { id: 'H', name: 'Orsalayıp sıkıştırıyor', role: 'hata', color: '#e76f51',
+        start: { x: 833, y: 644, h: 340 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 340, dur: 2, speed: 0.015, turn: 0 },
+          { mode: 'hold', h: 340, dur: 1, speed: 0.015, turn: 0 },
           { mode: 'closehauled', tack: 'starboard', dur: 5, turn: 1.0 },
-          { mode: 'closehauled', tack: 'starboard', angle: 36, dur: 14, turn: 1.0, note: 'HATA: orsalıyor, hız yok' },
-          { mode: 'closehauled', tack: 'starboard', dur: 15, turn: 1.0, note: 'Geride kaldı' }
+          { mode: 'closehauled', tack: 'starboard', angle: 36, dur: 12, turn: 1.0, note: 'HATA: orsalıyor, hız yok' },
+          { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 1.0, note: 'Geride kaldı' }
         ] },
       // rüzgarüstündeki komşular (gri filo): tramola yolunu kapatırlar
-      { id: '10', name: 'Filo', crowd: true, color: '#b8c7d6', start: { x: 658, y: 553, h: 340 }, v0: 0,
-        segs: [{ mode: 'hold', h: 340, dur: 2, speed: 0.015, turn: 0 }, { mode: 'closehauled', tack: 'starboard', dur: 34, turn: 1.0 }] },
-      { id: '11', name: 'Filo', crowd: true, color: '#b8c7d6', start: { x: 882, y: 563, h: 340 }, v0: 0,
-        segs: [{ mode: 'hold', h: 340, dur: 2, speed: 0.015, turn: 0 }, { mode: 'closehauled', tack: 'starboard', dur: 34, turn: 1.0 }] }
+      { id: '10', name: 'Filo', crowd: true, color: '#b8c7d6', start: { x: 725, y: 652, h: 340 }, v0: 0,
+        segs: [{ mode: 'hold', h: 340, dur: 1, speed: 0.015, turn: 0 }, { mode: 'closehauled', tack: 'starboard', dur: 27, turn: 1.0 }] },
+      { id: '11', name: 'Filo', crowd: true, color: '#b8c7d6', start: { x: 925, y: 660, h: 340 }, v0: 0,
+        segs: [{ mode: 'hold', h: 340, dur: 1, speed: 0.015, turn: 0 }, { mode: 'closehauled', tack: 'starboard', dur: 27, turn: 1.0 }] }
     ],
     crowdLife: { gap: 38 },
     crowd: [
-      { slot: 0.07, back: 6, drift: 0 }, { slot: 0.16 }, { slot: 0.25, back: 4 }, { slot: 0.34, drift: 0 },
-      { slot: 0.52, drift: 0 }, { slot: 0.61, drift: 0 }, { slot: 0.79, drift: 0 }, { slot: 0.88, drift: 0 },
-      { slot: 0.16, row: 1 }
+      { slot: 0.16, back: 24 }, { slot: 0.25, back: 24 }, { slot: 0.34, back: 24 },
+      { slot: 0.52, back: 24 }, { slot: 0.61, back: 24 }, { slot: 0.79, back: 24 }, { slot: 0.88, back: 24 }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 6 saniye', text: 'Yeşil S ve turuncu H ikinci sırada, öndeki teknenin hemen arkasındalar ve ikisinin de sağında, yukarısında bir tekne var. Ön sırada yeşil işaretlerle gösterilen iki boşluk var.' },
-      { t: 6, title: 'START: gölgedesin', text: 'Filo sancak kontrada çıkıyor ve S ile H öndeki teknenin pis havasında kaldığı için yavaşlıyor. Pis hava öndeki teknenin bir iki boy arkasına kadar uzanır.' },
-      { t: 6.8, title: 'Tramola yolu kapalı', text: 'Tramola atsalar sağdaki tekneye çarparlar, oysa tramola atan tekne herkese yol vermelidir, buna Kural 13 diyoruz. O zaman çıkış yolu aşağıda, rüzgaraltında.' },
-      { t: 8, title: 'S bordalıyor', text: 'S burnunu biraz düşürüp yelkenini biraz kaçırıyor, hızlanıyor ve aşağıdaki boşluğa kayıyor. Bunu yaparken soldaki tekneden uzak duruyor, çünkü yukarıdaki tekne S ve yukarıdaki tekne yol verir. Buna Kural 11 diyoruz.' },
-      { t: 10, title: 'H sıkıştırıyor', text: 'H gölgeden yukarı doğru, orsalayarak çıkmaya çalışıyor ama yelkeni boşalıp tekne yavaşlıyor. Öndeki tekne de uzaklaşmadığı için gölgeden bir türlü çıkamıyor.' },
-      { t: 13, title: 'S boşlukta orsaya döndü', text: 'S boşluğa yerleşti, önü ve yukarısı açık, şimdi temiz havada tam hızla gidiyor. Aşağı inerken kaybettiğini birkaç saniyede geri alıyor.' },
-      { t: 18, title: 'Kim önde?', text: 'Kesikli çizgiye bakınca S\'nin filoyla aynı hızda gittiğini görüyorsun, H ise hem sıkıştırdığı hem de gölgede kaldığı için geride.' },
-      { t: 30, title: 'Özet', text: 'Pis havadaysan ve tramola atamıyorsan aşağıya bak; boşluk varsa bordala, hızlan ve boşlukta orsaya dön. Gölgeden orsalayarak çıkmaya çalışma, çünkü sıkıştıran tekne yavaşlar ve gölgede kalır; yarım dakikada S, H\'nin bir boy önüne geçti.' }
+      { t: 0, title: 'Start\'a 5 saniye', text: 'Hafif rüzgar var. Yeşil S ve turuncu H ikinci sırada, öndeki teknenin hemen arkasındalar. İkisinin de sağında, yukarısında bir tekne var. Ön sırada yeşil işaretli iki boşluk var.' },
+      { t: 5, title: 'START: gölgedesin', text: 'Filo sancak kontrada çıkıyor. S ile H öndeki teknenin pis havasında kaldı ve yavaşlıyor. Pis hava öndeki teknenin iki üç boy arkasına kadar uzanır.' },
+      { t: 6, title: 'Tramola yolu kapalı', text: 'Tramola atsalar sağdaki tekneye çarparlar. Tramola atan tekne herkese yol verir, bu Kural 13. O zaman çıkış yolu aşağıda, rüzgaraltında.' },
+      { t: 7, title: 'S bordalıyor', text: 'S burnunu biraz düşürüp yelkenini biraz kaçırıyor. Hızlanıyor ve aşağıdaki boşluğa kayıyor. Soldaki tekneden uzak duruyor, çünkü yukarıdaki tekne S. Yukarıdaki tekne yol verir, bu Kural 11.' },
+      { t: 10, title: 'S boşlukta orsaya döndü', text: 'S boşluğa yerleşti. Önü ve yukarısı açık. Şimdi temiz havada tam hızla gidiyor.' },
+      { t: 12.5, title: 'H sıkıştırıyor', text: 'H gölgeden orsalayarak çıkmaya çalışıyor. Ama yelkeni boşalıyor ve tekne yavaşlıyor. Öndeki tekne de uzaklaştığı için gölgeden çıkamıyor.' },
+      { t: 17, title: 'Kim önde?', text: 'Kesikli çizgi merdiven basamağı gibi kimin önde olduğunu gösteriyor. S filoyla aynı hızda gidiyor. H hem sıkıştırdığı hem de gölgede kaldığı için geride.' },
+      { t: 24, title: 'Özet', text: 'Pis havadaysan ve tramola atamıyorsan aşağıya bak. Boşluk varsa bordala, hızlan ve boşlukta orsaya dön. Gölgeden orsalayarak çıkmaya çalışma. Sıkıştıran tekne yavaşlar ve gölgede kalır.' }
     ],
-    addBoat: { pin: { x: 380, y: 600 }, middle: { x: 560, y: 620 }, committee: { x: 860, y: 620 } },
+    addBoat: { pin: { x: 400, y: 640 }, middle: { x: 580, y: 650 }, committee: { x: 880, y: 650 } },
     startSlots: { pin: [0.1], middle: [0.4], committee: [0.67] }
   });
 
@@ -2943,7 +2943,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack','a9b-foot-out']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
