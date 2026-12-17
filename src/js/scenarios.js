@@ -1694,6 +1694,54 @@
     });
   }
 
+  // ---------- Start 34: hafif havada start (yeni ders, 2026-12-17) ----------
+  S.push({
+    id: 'st34-light-air',
+    category: 'Taktik', topic: 'Start',
+    title: 'Hafif havada start: erken doldur, hızını koru',
+    summary: 'Hafif havada tekne çok yavaş hızlanır ve durursa yeniden hızlanması uzun sürer. Bu yüzden hattın biraz daha gerisinde, yavaş da olsa ilerleyerek bekle ve yelkeni daha erken doldur. Yeşil L bir buçuk boy geride hiç durmadan bekler, 9 saniye kala doldurur ve start\'ta tam hızla geçer. Turuncu D sert havadaki gibi hattın dibinde durur, 3 saniye kala doldurur ama hızlanamaz. Start\'ta L\'nin yarı hızında kalır.',
+    duration: 42,
+    baseSpeed: 22, tau: 4.0,
+    windKn: 4,
+    goBefore: 9,
+    wind: 0,
+    line: { pin: { x: 220, y: 440 }, boat: { x: 820, y: 440 } },
+    startAt: 30,
+    committeeLabel: 'upright',
+    rungs: { boat: 'L', from: 33 },
+    boats: [
+      { id: 'L', name: 'Hızını koruyan', role: 'dogru', color: '#2a9d8f',
+        start: { x: 470, y: 555, h: 345 }, v0: 2,
+        segs: [
+          { mode: 'hold', h: 345, dur: 21, speed: 0.03, turn: 0, note: 'Bir buçuk boy geride, yavaşça ilerliyor' },
+          { mode: 'closehauled', tack: 'starboard', dur: 21, turn: 1.2, note: 'Erken doldurdu' }
+        ] },
+      { id: 'D', name: 'Dibinde duran', role: 'hata', color: '#e76f51',
+        start: { x: 640, y: 476, h: 345 }, v0: 0,
+        segs: [
+          { mode: 'hold', h: 345, dur: 27, speed: 0.004, turn: 0, note: 'Hattın dibinde duruyor' },
+          { mode: 'closehauled', tack: 'starboard', dur: 15, turn: 1.2, note: 'Hızlanamıyor' }
+        ] }
+    ],
+    crowdLife: { gap: 38 },
+    crowd: [
+      { slot: 0.08, back: 24 }, { slot: 0.17, back: 24 }, 
+      { slot: 0.53, back: 24 }, { slot: 0.73, back: 24 }, { slot: 0.82, back: 24 }, { slot: 0.91, back: 24 }
+    ],
+    steps: [
+      { t: 0, title: 'Start\'a 30 saniye: hafif rüzgar', text: 'Rüzgar çok hafif, 4 knot. Hafif havada tekne çok yavaş hızlanır. Durursan yeniden hızlanman uzun sürer.' },
+      { t: 6, title: 'L hiç durmuyor', text: 'Yeşil L hattın bir buçuk boy gerisinde. Yelkenini biraz doldurup yavaşça ilerliyor. Böylece tekne hiç durmuyor ve dümen tutuyor.' },
+      { t: 12, title: 'D hattın dibinde durdu', text: 'Turuncu D sert havadaki gibi hattın dibinde durdu. Yelkeni boş, tekne neredeyse hiç kıpırdamıyor.' },
+      { t: 21, title: '9 saniye kala doldur', text: 'L yelkenini dolduruyor. Hafif havada erken doldurmak gerekir, çünkü tekne hızlanmak için çok zaman ister.' },
+      { t: 27, title: 'D 3 saniye kala dolduruyor', text: 'D yelkenini 3 saniye kala doldurdu. Sert havada bu yeterdi. Ama hafif havada tekne bu kadar sürede hızlanamaz.' },
+      { t: 30, title: 'START', text: 'L start hattını tam hızla geçiyor. D start hattına bir saniye geç varıyor ve hızı L\'nin yarısı kadar.' },
+      { t: 36, title: 'Kim önde?', text: 'Kesikli çizgi farkı gösteriyor. L hızını start\'ta aldığı için öne geçti. D hızlanana kadar L yarım boydan fazla açıldı.' },
+      { t: 39, title: 'Özet', text: 'Hafif havada hattın biraz daha gerisinde bekle ve hiç durma. Yelkeni erken doldur. Hızın start\'tan daha önemli.' }
+    ],
+    addBoat: { pin: { x: 300, y: 580 }, middle: { x: 520, y: 580 }, committee: { x: 740, y: 580 } },
+    startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
+  });
+
   // ---------- E4: Bitiş hattı ----------
   S.push({
     id: 'e4-finish-line',
@@ -2898,6 +2946,7 @@
     ['st30-general-recall', 'Start', 'Bayraklar', 'Genel geri çağırma', 'Filonun çoğu erken çıkarsa start tekrarlanır. İki ses duyunca herkes geri döner.'],
     ['a9-clear-air-tack', 'Start', 'Start sonrası', 'Pis havadan tramolayla çık', 'Öndekinin pis rüzgarındaysan omzuna bak, yol boşsa tramola at.'],
     ['a9b-foot-out', 'Start', 'Start sonrası', 'Tramola yolu kapalı: bordala, hızlan', 'Burnu biraz düşür, hızlan, rüzgaraltındaki boşluğa kay.'],
+    ['st34-light-air', 'Start', 'Yer tutma ve zamanlama', 'Hafif havada start', 'Hafif havada hiç durma, yelkeni erken doldur.'],
     ['a9c-lift-hold', 'Start', 'Start sonrası', 'Rüzgar çekiyorsa devam et', 'Rüzgar çekerken tramola atma. Rüzgar açınca ilk fırsatta at.'],
     // Parkur
     ['c1-header-tack', 'Parkur', 'Orsa ayağı', 'Rüzgar açınca tramola at', 'Rüzgar seni şamandıradan uzaklaştırırsa tramola at, çeken kontrada kal.'],
@@ -2944,7 +2993,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack','a9b-foot-out','a9c-lift-hold']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack','a9b-foot-out','a9c-lift-hold','st34-light-air']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
@@ -2958,6 +3007,7 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-12-17', id: 'st34-light-air' },
     { t: '2026-12-17', id: 'st30-general-recall' },
     { t: '2026-12-17', id: 'st26-prestart-rules' },
     { t: '2026-12-17', id: 'st14-pin-touch' },
