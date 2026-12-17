@@ -275,11 +275,11 @@
   S.push({
     id: 'a4-committee-favored',
     category: 'Taktik', topic: 'Start',
-    title: 'A4 · Hakem botu ucu avantajlıysa: layline, barging ve güvenli yer',
-    summary: 'Hakem botu ucu avantajlıysa herkes oraya ister. Oraya ancak hakem botunun layline\'ında, rüzgaraltından gelerek hak kazanılır. Rüzgarüstünden sokulmak (barging) hak vermez: rüzgaraltındaki tekne orsa edip kapıyı kapatabilir.',
+    title: 'Hakem botu ucu avantajlıysa: layline, barging ve güvenli yer',
+    summary: 'Hakem botu ucu avantajlıysa herkes oraya ister. Oraya ancak hakem botunun layline\'ından, rüzgaraltından gelerek girilir. Yukarıdan araya sokulmaya barging denir ve hak vermez. Rüzgaraltındaki tekne orsalayıp kapıyı kapatabilir. Mavi C ise kavgaya girmez, biraz aşağıda temiz havada çıkar.',
     duration: 18,
     baseSpeed: 40,
-    clockScale: 4,            // sayaç gerçek saniye (1 animasyon sn = 4 sn); ivme Optimist tablosundan
+    tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 15,
     line: { pin: { x: 240, y: 400 }, boat: { x: 640, y: 400 } },
     startAt: 7.5,
@@ -290,8 +290,8 @@
         start: { x: 706, y: 612, h: 330 }, v0: 40,
         segs: [
           { mode: 'closehauled', tack: 'starboard', dur: 2.5, turn: 0 },
-          { mode: 'hold', h: 355, dur: 1.3, speed: 0.15, turn: 0.8, note: 'Orsa ediyor: "Yer yok!"' },
-          { mode: 'closehauled', tack: 'starboard', dur: 14.2, turn: 1.0 }
+          { mode: 'hold', h: 355, dur: 1.95, speed: 0.15, turn: 0.8, note: 'Orsalıyor: yer yok!' },
+          { mode: 'closehauled', tack: 'starboard', dur: 13.55, turn: 1.0 }
         ] },
       { id: 'W', name: 'Rüzgarüstü · barging', role: 'hata', color: '#e76f51',
         start: { x: 841, y: 545, h: 285 }, v0: 46,
@@ -303,19 +303,19 @@
       { id: 'C', name: '4 boy aşağıda, güvenli', role: 'dogru', color: '#1f77b4',
         start: { x: 455, y: 462, h: 340 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 340, dur: 5, speed: 0.05, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 13, turn: 0.8 }
+          { mode: 'hold', h: 340, dur: 5.85, speed: 0.05, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 12.3, turn: 0.8 }
         ] }
     ],
     steps: [
-      { t: 0, title: 'Hakem botu ucu avantajlı', text: 'Rüzgar hakem botu tarafından geldiği için herkes hakem botunun hemen yanından çıkmak istiyor, ama orada sadece tek kişilik yer var.' },
-      { t: 1, title: 'Layline ve güvenli yer', text: 'Mavi çizgi hakem botuna giden layline ve yeşil L tam bu çizgide aşağıdan geliyor, o yüzden o yer onun. Mavi C ise hakem botundan dört boy aşağıda, kavganın dışında ve temiz havada bekliyor.' },
-      { t: 2.2, title: 'W araya sokulmaya çalışıyor', text: 'Turuncu W yukarıdan hızla gelip L ile hakem botunun arasına girmek istiyor; buna barging deniyor ve kurallara aykırı. İki tekne aynı kontrada yan yanaysa yukarıdaki aşağıdakine yol verir, buna Kural 11 diyoruz.' },
-      { t: 2.6, title: 'L kapıyı kapatıyor', text: 'L orsa edip yer yok diye bağırıyor ve W\'nin girecek yeri kalmıyor. W hakem botuna çarparsa yine ceza alacak.' },
-      { t: 3.9, title: 'W arkadan geçmek zorunda', text: 'W\'nin tek çaresi sert bordalayıp L\'nin arkasından geçmek, bu yüzden çok daha aşağıdan start alacak ve iki üç boy kaybedip pis havada kalacak.' },
-      { t: 7.5, title: 'START', text: 'L hakem botunun hemen yanından, avantajlı uçtan ve tam hızda çıkıyor. C dört boy aşağıda ama temiz havada, W ise geride kaldı.' },
-      { t: 10, title: 'Kim önde?', text: 'L önde, C ise biraz kaybetti ama kavga etmeden temiz çıktı. En kötüsü W, çünkü hem geride hem de L\'nin rüzgar gölgesinde.' },
-      { t: 14, title: 'Sonuç', text: 'Hakem botu ucunu istiyorsan layline\'a erken gel ve altındaki boşluğu koru, ya da üç beş boy aşağıda güvenli bir yer seç. Asla yukarıdan araya sokulma, çünkü kapı kapanır ve çarparsan ceza senin olur.' }
+      { t: 0, title: 'Hakem botu ucu avantajlı', text: 'Rüzgar hakem botu tarafından geliyor ve hakem botu ucu yaklaşık iki boy önde. Herkes hakem botunun hemen yanından çıkmak istiyor ama orada tek kişilik yer var.' },
+      { t: 1, title: 'Layline ve güvenli yer', text: 'Mavi çizgi hakem botuna giden layline. Yeşil L tam bu çizgide aşağıdan geliyor, o yüzden o yer onun. Mavi C ise hakem botundan dört boy aşağıda, kavganın dışında ve temiz havada bekliyor.' },
+      { t: 2.2, title: 'W araya sokulmaya çalışıyor', text: 'Turuncu W yukarıdan hızla gelip L ile hakem botunun arasına girmek istiyor. Buna barging denir. Aynı kontrada yan yana iki tekneden yukarıdaki yol verir, bu Kural 11. Hakem botunda içerideki tekneye yer verme kuralı start\'ta geçerli değil, yani W yer isteyemez.' },
+      { t: 2.6, title: 'L kapıyı kapatıyor', text: 'L orsalıyor ve yer yok diye bağırıyor. W\'nin girecek yeri kalmıyor. W hakem botuna değerse bir tur ceza atar, bu Kural 31.' },
+      { t: 3.9, title: 'W arkadan geçmek zorunda', text: 'W\'nin tek çaresi sert bordalayıp L\'nin arkasından geçmek. Bu yüzden daha aşağıdan ve geç start alacak, pis havada kalacak.' },
+      { t: 7.5, title: 'START', text: 'L hakem botunun yanından, avantajlı uçtan ve tam hızda çıkıyor. C dört boy aşağıda ama temiz havada. W ise geride kaldı.' },
+      { t: 10, title: 'Kim önde?', text: 'Merdivene bak. L önde, C biraz geride ama kavga etmeden temiz çıktı. En kötüsü W, hem geride hem de L\'nin pis havasında.' },
+      { t: 14, title: 'Sonuç', text: 'Hakem botu ucunu istiyorsan layline\'a erken gel ve altındaki boşluğu koru. Ya da birkaç boy aşağıda güvenli bir yer seç. Yukarıdan araya sokulma, çünkü kapı kapanır ve değersen ceza senin olur.' }
     ],
     addBoat: { pin: { x: 300, y: 600 }, middle: { x: 420, y: 660 }, committee: { x: 760, y: 640 } },
     startSlots: { pin: [0.12], middle: [0.3], committee: [0.62] },
@@ -2826,7 +2826,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
