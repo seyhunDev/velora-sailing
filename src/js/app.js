@@ -118,6 +118,8 @@
       const keep = full || ((scn.prepFlag || scn.recall) && scn.line) || f.some(p => p.x > b0.x0 - near && p.x < b0.x1 + near && p.y > b0.y0 - near && p.y < b0.y1 + near);
       if (keep) f.forEach(p => add(p.x, p.y));
     }
+    // karadan nişan dersinde fener ve pin hep görünür (telefonda yakın görünüm dahil)
+    if (scn.shore && scn.shore.mark && scn.line) { const m = scn.shore.mark; add(m.x - 24, m.y - 34); add(m.x + 24, m.y + 30); add(scn.line.pin.x, scn.line.pin.y); }
     return b;
   }
   // görünür alan (SVG öğesinin pikselleri): bilgi kartının ve sol üst göstergenin kapladığı yer çıkarılır
@@ -638,6 +640,40 @@
       el('line', { x1: pin.x - ux * 120, y1: pin.y - uy * 120, x2: boat.x + ux * 160, y2: boat.y + uy * 160, stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '2 6', opacity: .9 }, g);
       el('circle', { cx: pin.x - ux * 120, cy: pin.y - uy * 120, r: 6, fill: 'none', stroke: '#fff', 'stroke-width': 2 }, g);
       el('text', { x: pin.x - ux * 120 - 10, y: pin.y - uy * 120 - 14, 'text-anchor': 'start', fill: '#fff', 'font-size': 12, 'font-weight': 600 }, g).textContent = scn.sightline.label || 'Transit: pin → hakem botu hizası';
+    }
+    /* kıyı + karadan nişan (kullanıcı 2026-12-17, start dersi "Karadan nişan al"): scn.shore = { x, mark: {x, y}, name }
+       sahnenin solunda kara şeridi ve fener; scn.transit = { boat, wins: [[t0, t1], …] } bu aralıklarda teknenin gözünden
+       pin'e doğru bakış çizgisi kıyıya kadar uzar, fenerin pin'in neresinde göründüğü yazılır (arkasında / solunda / sağında). */
+    if (scn.shore) {
+      const sh = scn.shore, X = sh.x, H = 2000, wv = [];
+      for (let y = -H; y <= H; y += 40) wv.push(`${X + (Math.round(y / 40) % 2 ? 6 : -4)},${y}`);
+      el('path', { d: `M-2000,${-H} L${wv.join(' L')} L-2000,${H} Z`, fill: '#e8dcc0', stroke: '#c9b88f', 'stroke-width': 2, 'data-keep': 1 }, g);
+      el('path', { d: `M-2000,${-H} L${X - 34},${-H} L${X - 34},${H} L-2000,${H} Z`, fill: '#b9c99a', 'data-keep': 1 }, g);
+      if (sh.mark) {
+        const m = sh.mark, lg = el('g', { transform: `translate(${m.x},${m.y})` }, g);
+        el('path', { d: 'M-7,10 L-4,-22 L4,-22 L7,10 Z', fill: '#fff', stroke: '#3a3a3a', 'stroke-width': 1.5, 'data-keep': 1 }, lg);
+        el('path', { d: 'M-5.4,-2 L5.4,-2 L5.9,4 L-5.9,4 Z M-4.4,-16 L4.4,-16 L4.8,-10 L-4.8,-10 Z', fill: '#d1453b', 'data-keep': 1 }, lg);
+        el('path', { d: 'M-6,-22 L0,-30 L6,-22 Z', fill: '#3a3a3a', 'data-keep': 1 }, lg);
+        el('circle', { cx: 0, cy: 10, r: 2.5, fill: '#3a3a3a', 'data-keep': 1 }, lg);
+        if (sh.name) el('text', { x: 0, y: 26, 'text-anchor': 'middle', fill: '#3a3a3a', 'font-size': 12, 'font-weight': 600, 'data-keep': 1 }, lg).textContent = sh.name;
+      }
+    }
+    const tr = scn.transit;
+    if (tr && scn.shore && scn.shore.mark && scn.line && (tr.wins || [[0, null]]).some(([a, b]) => state.t >= a && (b == null || state.t <= b))) {
+      const bo = state.boats.find(x => x.id === tr.boat);
+      if (bo) {
+        const c0 = E.sampleTrack(bo.track, state.t), f0 = E.fwd(c0.h || 0), s = { x: c0.x + f0.x * HULL * 0.4, y: c0.y + f0.y * HULL * 0.4 };   // sporcunun gözü: baş tarafı
+        const pin = scn.line.pin, m = scn.shore.mark;
+        const vx = pin.x - s.x, vy = pin.y - s.y, k = (m.x - s.x) / (vx || 1e-6);
+        const hit = { x: m.x, y: s.y + vy * k };
+        el('line', { x1: s.x, y1: s.y, x2: hit.x, y2: hit.y, stroke: '#26262a', 'stroke-width': 1.6, 'stroke-dasharray': '3 5', opacity: .85, 'data-keep': 1 }, g);
+        const off = hit.y - m.y, cross = vx * (m.y - s.y) - vy * (m.x - s.x);
+        const ok = Math.abs(off) < 5;
+        if (!ok) el('line', { x1: m.x + 16, y1: m.y, x2: m.x + 16, y2: hit.y, stroke: '#d1453b', 'stroke-width': 2.5, 'data-keep': 1 }, g);
+        const txt = ok ? 'Fener pin\'in tam arkasında: start hattındasın'
+          : cross > 0 ? 'Fener pin\'in sağında görünüyor' : 'Fener pin\'in solunda görünüyor';
+        state.rungNotes.push({ x: pin.x - 40, y: pin.y - 34, kind: 'rung', color: ok ? '#2f6f5e' : '#26262a', text: txt });
+      }
     }
     const inWin = o => o && state.t >= (o.from || 0) && (o.to == null || state.t <= o.to);
     const crowdNow = () => state.extras.filter(b => b.crowd).map(b => E.sampleTrack(b.track, state.t));

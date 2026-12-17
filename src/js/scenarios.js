@@ -623,6 +623,54 @@
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
   });
 
+  // ---------- Karadan nişan al (transit), kullanıcı 2026-12-17 start listesi 5 ----------
+  S.push({
+    id: 'st5-transit',
+    category: 'Taktik', topic: 'Start',
+    title: 'Karadan nişan al: hattı ortadan gör',
+    summary: 'Hattın ortasında pin ile hakem botunu aynı anda göremezsin, ikisi iki yanında kalır. Bu yüzden start öncesi hakem botunun dışına git, pin ile hakem botunu bir hizaya getir ve pin\'in tam arkasında kıyıda bir işaret bul. Sonra ortada beklerken yalnız pin\'e bak: işaret pin\'in arkasındaysa start hattındasın, yanında görünüyorsa hattın gerisindesin.',
+    duration: 27,
+    baseSpeed: 40, tau: 1.0,
+    clockScale: 3,
+    wind: 0,
+    line: { pin: { x: 300, y: 440 }, boat: { x: 800, y: 440 } },
+    startAt: 20,
+    committeeLabel: 'upright',
+    shore: { x: 92, mark: { x: 60, y: 440 }, name: 'Fener' },
+    transit: { boat: 'S', wins: [[0, 5.2], [15.4, 22]] },
+    rungs: { boat: 'S', from: 20.5 },
+    boats: [
+      { id: 'S', name: 'Nişan alan', role: 'dogru', color: '#2a9d8f',
+        start: { x: 880, y: 445, h: 350 }, v0: 2,
+        segs: [
+          { mode: 'hold', h: 350, dur: 5.2, speed: 0.005, turn: 0 },
+          { mode: 'heading', h: 205, dur: 4.4, turn: 0.8, note: 'Aşağı in' },
+          { mode: 'heading', h: 270, dur: 3.0, turn: 1.0, note: 'Filonun altından ortaya' },
+          { mode: 'closehauled', tack: 'starboard', dur: 2.4, turn: 1.0 },
+          { mode: 'hold', h: 345, dur: 2.7, speed: 0.04, turn: 1.0, note: 'Pin\'e bak, feneri bul' },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.4, turn: 0.8 }
+        ] }
+    ],
+    crowdLife: { gap: 38 },
+    leeway: { from: 0, rate: 1.0, ang: 75 },
+    crowd: [
+      { slot: 0.13, back: 45 }, { slot: 0.22, back: 50 }, { slot: 0.30, back: 55 }, { slot: 0.38, back: 55 },
+      { slot: 0.62, back: 55 }, { slot: 0.70, back: 50 }, { slot: 0.78, back: 45 }, { slot: 0.86, back: 35 },
+      { slot: 0.26, row: 1, back: 55 }
+    ],
+    steps: [
+      { t: 0, title: 'Start\'a 60 saniye: nişan al', text: 'S, hakem botunun dışında, start hattının uzantısında duruyor. Hakem botunun üstünden pin\'e bakıyor ve pin\'in tam arkasında, kıyıda bir fener görüyor. Hakem botu, pin ve fener şimdi aynı çizgide.' },
+      { t: 2.6, title: 'Neden kıyıda bir işaret?', text: 'Hattın ortasındayken pin bir yanında, hakem botu öbür yanında kalır, ikisine birden bakamazsın. Ama pin ile fener aynı yönde. Ortadan yalnız pin\'e bakarak hattı bulabilirsin.' },
+      { t: 5.6, title: 'Ortaya git', text: 'S aşağı inip filonun altından ortadaki boşluğa gidiyor. Filo hattı göremediği için start hattının bir boy kadar gerisinde bekliyor.' },
+      { t: 15.4, title: 'Pin\'e bak: fener nerede?', text: 'S yerine geldi ve pin\'e bakıyor. Fener pin\'in solunda görünüyor. Bu, start hattının gerisinde olduğun anlamına gelir. Fener pin\'den ne kadar uzaksa, hattan o kadar geridesin.' },
+      { t: 18.1, title: '6 saniye kala doldur', text: 'S yelkenini dolduruyor ve hızlanıyor. Hattı bildiği için tam zamanında doldurabiliyor. Fener yavaş yavaş pin\'in arkasına kayıyor.' },
+      { t: 20, title: 'Start: fener pin\'in arkasında', text: 'Fener tam pin\'in arkasına geldi, S start hattında ve tam hızda. Filo ise hattı göremediği için bir boy kadar geride kaldı.' },
+      { t: 23, title: 'Fener öbür yandaysa?', text: 'Fener pin\'in sağına geçerse hattı geçmişsin demektir, start\'tan önce olursa erken çıkarsın. Kıyıda kolay görünen bir şey seç: fener, kule ya da büyük bir bina. Pin ya da hakem botu yer değiştirirse nişanı yeniden al.' }
+    ],
+    addBoat: { pin: { x: 380, y: 560 }, middle: { x: 560, y: 570 }, committee: { x: 720, y: 560 } },
+    startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
+  });
+
   // ---------- İA2c: yay yok, hangi boşluk? ----------
   S.push({
     id: 'ia2c-pick-gap',
@@ -2607,6 +2655,7 @@
     ['a1b-measure', 'Start', 'Hattı oku', 'Avantajlı ucu bulmanın 3 yolu', 'Starttan önce ölç: rüzgara dön, hat boyunca seyret, pusulaya bak.'],
     ['ia2-line-sag', 'Start', 'Hattı oku', 'Hat yayı: ortada önde dur', 'Ortadaki filo hattan geride kalır; hattı gören biraz önde durur.'],
     ['ia2b-no-sag', 'Start', 'Hattı oku', 'Yay yok: herkesle aynı hizada dur', 'Filo hattın dibindeyse önde durma, erken çıkarsın.'],
+    ['st5-transit', 'Start', 'Hattı oku', 'Karadan nişan al: hattı ortadan gör', 'Pin\'in arkasında kıyıda bir işaret bul; ortada yalnız pin\'e bakarak hattı gör.'],
     ['a3-pin-favored', 'Start', 'Pin ucu', 'Pin avantajlı: pin\'den çık, tramola at', 'Pin\'in yanından çık, hemen tramolayla filonun önünden geç.'],
     ['a10-pin-tack-start', 'Start', 'Pin ucu', 'Pin çok avantajlı: hemen tramola at', 'Pin\'den çık, hemen tramola at, herkesin önünden geç.'],
     ['ia1-port-approach-pin', 'Start', 'Pin ucu', 'Dışarıda bekle, alttan tramola', 'Kavganın dışında bekle, apaz gel, grubun altına tramola at.'],
@@ -2675,7 +2724,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
@@ -2689,6 +2738,7 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-12-17', id: 'st5-transit' },
     { t: '2026-12-17', k: 'canli-taktik', ad: 'Canlı yarış yeni görünümde', metin: 'Parkur Taktik oluştur’da kurulur: şamandıralar sırayla, rüzgar bölgeleri ve dönüşler yarışta da var.', git: 'sim.html?online' },
     { t: '2026-11-29', k: 'rehber', ad: 'Nasıl kullanılır?', metin: 'Hangi bölüm nerede? Ana sayfadaki kısayollardan ya da Ayarlar → Yardım’dan aç.', git: '#rehber' },
     { t: '2026-11-29', k: 'simdi-sen-dene', ad: 'Şimdi sen dene', metin: 'Senaryo bitince bir tekneyi sen sür: öbürleri senaryodaki gibi gider, sonunda yıldızını gör.' },
