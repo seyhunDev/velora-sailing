@@ -2153,11 +2153,11 @@
   S.push({
     id: 'ia8-pin-chaos',
     category: 'İleri Taktik', topic: 'Start · Pin',
-    title: 'İA8 · Pin\'de karmaşa: layline\'ın üstünde kal, altında kalırsan çık',
-    summary: 'Rüzgar 15° sola dönmüş, pin çok avantajlı ve filonun yarısı pin\'e yığılıyor. Yeşil P erken gelir, pin layline\'ının ÜSTÜNDE, pin\'in yarım boy içinde yerini alır ve pin\'den çıkar. Turuncu L kalabalıkta aşağı itilir, layline\'ın ALTINDA kalır: sinyalde pin\'i dönemez, tramola atıp herkese yol vermek zorunda kalır (Kural 13, 10). Mor Y geç gelir, ön sıra dolmuştur: ikinci sırada, pis rüzgarda çıkar.',
+    title: 'Pin\'de karmaşa: layline\'ın üstünde kal, altında kalırsan çık',
+    summary: 'Rüzgar sola dönmüş, pin çok avantajlı ve filonun yarısı pin\'e yığılıyor. Yeşil P erken gelir, pin layline\'ının üstünde ve pin\'in bir boy içinde yerini alır, start\'ta pin\'den çıkar. Turuncu L kalabalıkta aşağı itilir ve layline\'ın altında kalır. Start\'ta pin\'e yetişemez, tramola atıp herkese yol vermek zorunda kalır. Mor Y geç gelir, ön sıra dolmuştur ve ikinci sırada, pis havada çıkar.',
     duration: 38,
     baseSpeed: 40,
-    clockScale: 4,
+    tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 345,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 30,
@@ -2169,11 +2169,11 @@
         start: { x: 410, y: 572, h: 300 }, v0: 25,
         segs: [
           { mode: 'closehauled', tack: 'starboard', dur: 5.4, turn: 0, speed: 0.75, note: 'Erken: layline üstünden pin\'e' },
-          { mode: 'hold', h: 335, dur: 23.2, speed: 0.006, turn: 1.2, note: 'Pin\'in yarım boy içinde: yer benim' },
-          { mode: 'closehauled', tack: 'starboard', dur: 9.4, turn: 0.8 }
+          { mode: 'hold', h: 335, dur: 23.35, speed: 0.006, turn: 1.2, note: 'Pin\'in bir boy içinde: yer benim' },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.25, turn: 0.8 }
         ] },
       { id: 'L', name: 'Layline altında kalan', role: 'hata', color: '#e76f51',
-        start: { x: 268, y: 522, h: 335 }, v0: 0,
+        start: { x: 290, y: 540, h: 335 }, v0: 0,
         segs: [
           { mode: 'hold', h: 335, dur: 14, speed: 0.006, turn: 0, drift: 1, note: 'Kalabalıkta aşağı itildi' },
           { mode: 'hold', h: 335, dur: 12, speed: 0.006, turn: 0, drift: 1, note: 'Layline\'ın ALTINDA' },
@@ -2185,7 +2185,7 @@
       { id: 'Y', name: 'Geç gelen, ikinci sırada', role: 'hata', color: '#c77dff',
         start: { x: 700, y: 610, h: 270 }, v0: 10,
         segs: [
-          { mode: 'hold', h: 270, dur: 13, speed: 0.05, turn: 0, note: '"Pin\'e son dakika girerim"' },
+          { mode: 'hold', h: 270, dur: 13, speed: 0.05, turn: 0, note: 'Pin\'e son anda girerim' },
           { mode: 'heading', h: 290, dur: 6.5, turn: 1.0, speed: 0.75, note: 'Geç: pin\'e doğru' },
           { mode: 'hold', h: 335, dur: 9, speed: 0.01, turn: 1.0, note: 'Ön sıra dolu: ikinci sırada' },
           { mode: 'closehauled', tack: 'starboard', dur: 9.5, turn: 0.8, note: 'Pis rüzgarda' }
@@ -2200,18 +2200,18 @@
       { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 6, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: pin çok avantajlı', text: 'Rüzgar sola dönmüş ve pin ucu neredeyse üç boy önde, bu yüzden filonun yarısı pin\'e toplanıyor. Mavi kesikli çizgi pin\'in layline\'ı; bu çizginin üstündeysen pin\'e yetişirsin.' },
-      { t: 2, title: 'P erken ve layline\'ın üstünden geliyor', text: 'Yeşil P, iki dakika kala sancak kontrada ve layline\'ın üstünden pin\'e geliyor. Aşağıdan gelen teknenin hakkı vardır, buna Kural 11 diyoruz, o yüzden bekleyenler ona yer açıyor.' },
-      { t: 6, title: 'Pin\'e yakın dur ama değme', text: 'P pin\'in yarım boy içinde ve layline\'ın üstünde duruyor ama pin\'e hiç değmiyor, çünkü değerse bir tur ceza atar. Pin\'in dışında da bekleyebilirsin ama start\'ta mutlaka içeri girmen gerekir.' },
-      { t: 10, title: 'L kalabalıkta aşağı itildi', text: 'Turuncu L, P\'nin hemen arkasında bekliyor ve önünde P, yukarısında filo olduğu için yer açılmadıkça kayıyor. Sonunda layline\'ın altında kaldı.' },
-      { t: 13, title: 'Y geç geliyor', text: 'Mor Y son dakikada girerim diye dışarıda bekledi, şimdi geliyor ama ön sıra çoktan doldu.' },
-      { t: 16, title: 'Layline\'ın altındaysan', text: 'Layline\'ın altındaki tekne orsa gitse de pin\'e yetişemez, burnu pin\'in soluna düşer. Ya erken tramola atıp çıkmalı ya da start\'ta herkesin arkasından dolaşmalı, çünkü son anda orsalayıp pin\'i dönmeye çalışırsan pin\'e çarparsın.' },
-      { t: 21, title: 'Y ikinci sırada', text: 'Y ön sıradakilerin hemen arkasında, pis havada kaldı ve hızlanacak yeri yok. Arkadaki tekne öndekine yol verir, buna Kural 12 diyoruz.' },
-      { t: 26, title: 'L yetişemeyecek', text: 'L yelkenini doldurup pin\'e gidiyor ama layline\'ın altında olduğu için pin\'in soluna düşecek, pin\'in dışından geçmek de start sayılmaz.' },
-      { t: 27.8, title: 'L tramola atıyor', text: 'L tramola atıyor ve hem tramola atarken hem de iskele kontradayken herkese yol vermek zorunda. Herkesin arkasından dolaşacağı için 30 40 saniye kaybedecek.' },
-      { t: 28.6, title: '6 saniye kala doldur', text: 'P burnunu biraz düşürüp yelkenini dolduruyor ve layline\'ın üstünde olduğu için pin\'i rahatça geçecek.' },
-      { t: 30, title: 'START: P pin\'den çıkıyor', text: 'P pin\'in hemen yanından, avantajlı uçtan ve temiz havada çıkıyor. Y ikinci sırada pis havada, L ise herkesin arkasında.' },
-      { t: 35, title: 'Özet', text: 'Pin avantajlıysa erken gel, layline\'ın üstünde kal ve pin\'in yarım boy içinde dur ama ona değme. Layline\'ın altına düştüysen inat etmeden erken çık, geç kalırsan da ön sıranın dolduğunu göreceksin.' }
+      { t: 0, title: 'Start\'a 30 saniye: pin çok avantajlı', text: 'Rüzgar sola dönmüş ve pin ucu yaklaşık üç boy önde. Bu yüzden filonun yarısı pin\'e toplanıyor. Mavi kesikli çizgi pin\'in layline\'ı. Bu çizginin üstündeysen pin\'e yetişirsin.' },
+      { t: 2, title: 'P erken ve layline\'ın üstünden geliyor', text: 'Yeşil P erkenden, sancak kontrada ve layline\'ın üstünden pin\'e geliyor. Aynı kontrada yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. O yüzden bekleyenler ona yer açıyor.' },
+      { t: 6, title: 'Pin\'e yakın dur ama değme', text: 'P pin\'in bir boy içinde ve layline\'ın üstünde duruyor ama pin\'e hiç değmiyor. Değerse bir tur ceza atar, bu Kural 31.' },
+      { t: 10, title: 'L kalabalıkta aşağı itildi', text: 'Turuncu L, P\'nin arkasında bekliyor. Önünde P, yukarısında filo var. Yer bulamadıkça kayıyor ve sonunda layline\'ın altında kaldı.' },
+      { t: 13, title: 'Y geç geliyor', text: 'Mor Y son anda girerim diye dışarıda bekledi. Şimdi geliyor ama ön sıra çoktan doldu.' },
+      { t: 16, title: 'Layline\'ın altındaysan', text: 'Layline\'ın altındaki tekne orsa gitse de pin\'e yetişemez, burnu pin\'in soluna düşer. Ya erken tramola atıp çıkmalı ya da herkesin arkasından dolaşmalı. Son anda orsalayıp pin\'i dönmeye çalışırsan pin\'e çarparsın.' },
+      { t: 21, title: 'Y ikinci sırada', text: 'Y ön sıradakilerin hemen arkasında, pis havada kaldı ve hızlanacak yeri yok. Arkadaki tekne öndekine yol verir, bu Kural 12.' },
+      { t: 26, title: 'L yetişemeyecek', text: 'L yelkenini doldurup pin\'e gidiyor ama layline\'ın altında olduğu için pin\'in soluna düşecek. Pin\'in dışından geçmek start sayılmaz.' },
+      { t: 27.8, title: 'L tramola atıyor', text: 'L tramola atıyor. Tramola atarken herkese yol verir, bu Kural 13. İskele kontradayken de yol verir, bu Kural 10. Herkesin arkasından dolaşacak ve pis havada kalacak.' },
+      { t: 28.6, title: 'Bir buçuk saniye kala doldur', text: 'P start hattına çok yakın, bu yüzden geç dolduruyor. Burnunu biraz düşürüp hızlanıyor. Layline\'ın üstünde olduğu için pin\'i rahatça geçecek.' },
+      { t: 30, title: 'START: P pin\'den çıkıyor', text: 'P pin\'in yanından, avantajlı uçtan ve temiz havada çıkıyor. Y ikinci sırada ve pis havada. L ise herkesin arkasında.' },
+      { t: 35, title: 'Özet', text: 'Pin avantajlıysa erken gel, layline\'ın üstünde kal ve pin\'e yakın dur ama ona değme. Layline\'ın altına düştüysen inat etme, erken çık. Geç gelirsen ön sıra dolmuş olur.' }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2778,7 +2778,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
