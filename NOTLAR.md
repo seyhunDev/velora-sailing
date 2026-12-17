@@ -468,6 +468,13 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-17 – Akıcılık ve göz yorgunluğu (kullanıcı: "hepsini yap", 7 madde)
+- 1 Sakin sahne: taktik.js CALM=true (canlı döngü başlamaz, tekne salınımı yok), .tk-ring gizli, .tk-pulse sabit.
+- 2 Kendi taktikte hız etiketi yalnız sağanak/sert bölgede (gustK>1.03); etiket ölçeği follow'da en çok 1.7 (eskiden 3).
+- 3 Rüzgar okları seyrek (sp 170, step 220) ve soluk (.2) hem oynatıcıda hem düzenleyicide. 4 Pis rüzgar alanı soluk (.16/.22), kapatma zaten ⚙'da.
+- 5 Kendi taktikte kamera geçişi daha yavaş (üs 1.8). 6 Dokunmatikte oynatma en çok 30 kare/sn (FPS_CAP, tick).
+- 7 Gece görünümü: SailShow.gece → html.gece, kagit.css ::after çarpan katman. Senaryo ⚙, ana sayfa Genel ayarlar (chkGece2), Taktik oluştur ⋯ Ayarlar.
+
 ### 2026-12-17 – Oynatmada otomatik kamera kalktı + dikey şerit sil düğmesi
 - Kullanıcı: "zoom ve uzaklaşma otomatik olmasın, ben ayarlayayım; yaklaştırınca orayı izlemek istiyorum; kasıyor." → kendi taktiklerde izleyen kamera kaldırıldı (camWins/boxOf her karede kullanılmıyor).
 - doc.cam artık { t, v:'genel' } ya da { t, v:'yer', x, y, w, h } (düzenleyicide haritada görünen yer, seenBox()). Eski takip/yakin anahtarları düşer.

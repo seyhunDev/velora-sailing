@@ -570,10 +570,9 @@ body.taktik #btnVelora { display: none !important; }
 #tkSvg .tk-pulse { transform-box: fill-box; transform-origin: center; animation: tkPulse 1.8s ease-in-out infinite; }
 @keyframes tkRing { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.4); opacity: 0; } }
 @keyframes tkPulse { 0%, 100% { transform: scale(1); opacity: .45; } 50% { transform: scale(1.06); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  #tkSvg .tk-ring { animation: none; display: none; }
-  #tkSvg .tk-pulse { animation: none; }
-}
+/* Sakin sahne (2026-12-17): halka ve nabız kapalı; seçili nesne sabit çerçeveyle belli olur */
+#tkSvg .tk-ring { animation: none; display: none; }
+#tkSvg .tk-pulse { animation: none; opacity: .9; }
 
 /* Yapay zekaya anlat (2026-12-16) */
 .tk-tpl-ai .tk-ai-art { display: grid; place-items: center; width: 100%; aspect-ratio: 1000 / 680; border-radius: 9px; background: #e4efe9; margin-bottom: 4px; color: #2f6f5e; }

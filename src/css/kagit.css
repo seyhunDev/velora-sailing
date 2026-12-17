@@ -461,3 +461,6 @@ html:not([data-koyu]) .set-body .del-a .del-ok { background: #c2473f !important;
 .card > .nx-del { top: 8px; transform: none; }
 .scn-row.nx-own .row-chev { display: none; }
 .del-dlg { z-index: 300 !important; }
+/* Gece görünümü (kullanıcı 2026-12-17, göz yorgunluğu): bütün ekranı koyulaştıran, tıklamayı geçiren katman.
+   multiply: beyazlar loş gri-maviye iner, parlaklık ve kontrast düşer; sayfa düzenine dokunmaz. */
+html.gece::after { content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: rgba(40,52,74,.5); mix-blend-mode: multiply; }

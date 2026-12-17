@@ -187,7 +187,7 @@
       tg = { k: tg.k, cx: b.x + f.x * look, cy: b.y + f.y * look };
     }
     if (snap || !camCur) camCur = { ...tg };
-    else { const f = 1 - Math.exp(-(dt || 0.016) * 2.5); for (const key of ['k', 'cx', 'cy']) camCur[key] += (tg[key] - camCur[key]) * f; }
+    else { const f = 1 - Math.exp(-(dt || 0.016) * (follow() ? 1.8 : 2.5)); for (const key of ['k', 'cx', 'cy']) camCur[key] += (tg[key] - camCur[key]) * f; }
     const { k, cx, cy } = camCur, w = W / k, h = H / k;
     state.vb = { x: cx - (a.x + a.w / 2) / k, y: cy - (a.y + a.h / 2) / k, w, h };
     svg.setAttribute('viewBox', `${state.vb.x.toFixed(1)} ${state.vb.y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
@@ -508,9 +508,10 @@
     }
     const r = ROLES[b.role], tack = sail.tack === 'starboard' ? 'S' : 'İ';
     // hız (Taktik oluştur ya da speedLabels): knot, sağanaktayken sarı ve oklu
-    const scn = state.scn, spd = scn.user || scn.speedLabels;
+    // (kullanıcı 2026-12-17 daha az yazı) kendi taktiğinde hız yalnız sağanakta / sert bölgede görünür
+    const scn = state.scn, inG = (scn.user || scn.speedLabels) && E.gustK(scn, s.x, s.y, state.t) > 1.03, spd = scn.user ? inG : scn.speedLabels;
     const kn = spd ? (s.v || 0) / (scn.baseSpeed || 55) * E.upwindKn(scn.boatClass || 'optimist', scn.windKn || 8) : 0;
-    const inGust = spd && E.gustK(scn, s.x, s.y, state.t) > 1.03;
+    const inGust = spd && inG;
     const spT = spd ? `${inGust ? '▲ ' : ''}${kn.toFixed(1).replace('.', ',')} kn` : '', spW = spd ? Math.ceil(textW(spT, 10.5, 700)) + 10 : 0;
     const idW = Math.ceil(textW(b.id, 12, 700)), gW = r ? 15 : 0, w = 8 + gW + idW + 5 + 14 + 3 + (spd ? spW + 3 : 0), h = 20;
     const g = el('g', { transform: `translate(${(x - w * ls / 2).toFixed(1)},${(y - h * ls / 2).toFixed(1)}) scale(${ls.toFixed(3)})` }, parent);
@@ -563,12 +564,12 @@
     if (state.scn.user) {
       // Kendi taktiğin (kullanıcı 2026-12-17: "yana kayma gibi görünüyor"): oklar suya sabit (kamera takip etse de yerinde durur,
       // akmaz), tekne ilerleyişi okların yanından geçerek görünür. Bölgelerin içinde genel ok yok (orada bölgenin kendi okları).
-      const sp = 110, step = 150, len = 30, hd = 7, mg = 60, zs = state.scn.zones || [];
+      const sp = 170, step = 220, len = 30, hd = 7, mg = 60, zs = state.scn.zones || [];
       const Rr = Math.hypot(vb.w, vb.h) / 2 + 2 * step;
       const ox = Math.round((cx0 - 500) / (sp * 2)) * sp * 2, oy = Math.round((cy0 - 340) / (step * 2)) * step * 2;
       let du = '';
       for (let i = 0; i * sp < 2 * Rr; i++) for (let j = 0; j * step < 2 * Rr; j++) {
-        const lat = -Rr + i * sp + (j % 2) * 55, along = -Rr + j * step;
+        const lat = -Rr + i * sp + (j % 2) * 85, along = -Rr + j * step;
         const cx = 500 + ox + px.x * lat + d.x * along, cy = 340 + oy + px.y * lat + d.y * along;
         if (cx < vb.x - mg || cx > vb.x + vb.w + mg || cy < vb.y - mg || cy > vb.y + vb.h + mg) continue;
         if (zs.some(z => E.zoneDepth(z, cx, cy) > -18)) continue;
@@ -576,7 +577,7 @@
         du += `M${(cx - d.x * len / 2).toFixed(1)} ${(cy - d.y * len / 2).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}` +
           `M${(tx - d.x * hd + px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd + px.y * hd * .8).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(tx - d.x * hd - px.x * hd * .8).toFixed(1)} ${(ty - d.y * hd - px.y * hd * .8).toFixed(1)}`;
       }
-      el('path', { d: du, fill: 'none', stroke: 'rgba(29,62,99,.3)', 'stroke-width': 1.8 * (state.ls || 1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none' }, g);
+      el('path', { d: du, fill: 'none', stroke: 'rgba(29,62,99,.2)', 'stroke-width': 1.6 * (state.ls || 1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none' }, g);
       return;
     }
     const R = Math.hypot(vb.w, vb.h) / 2 + 100;         // alanı kaplayacak yarıçap
@@ -694,8 +695,8 @@
       const all = [...state.boats, ...state.extras].map(b => ({ ...E.sampleTrack(b.track, state.t), ref: b }));
       all.forEach(c => c.str = E.shadowStrength(c.v, base));
       if (state.show.shadows && inWin(scn.shadows === true || !scn.shadows ? {} : scn.shadows)) {
-        for (const c of all) el('polygon', { points: E.shadowPolygon(c, w, scn.shadowLen), fill: `rgba(2,10,20,${(0.3 * c.str).toFixed(2)})`,
-          stroke: `rgba(248,113,113,${(0.4 * c.str).toFixed(2)})`, 'stroke-dasharray': '3 4' }, g);
+        for (const c of all) el('polygon', { points: E.shadowPolygon(c, w, scn.shadowLen), fill: `rgba(2,10,20,${(0.16 * c.str).toFixed(2)})`,
+          stroke: `rgba(248,113,113,${(0.22 * c.str).toFixed(2)})`, 'stroke-dasharray': '3 4' }, g);
       }
       for (const p of all) {
         if (p.ref.crowd || p.ref.extra || (p.v || 0) < base * 0.25) continue;          // yalnızca seyreden senaryo teknelerine not
@@ -803,7 +804,7 @@
     if (camOn()) camView(!state.playing || opts.snap, opts.dt);
     // yakın görünümde sahne küçük ölçekle sığdıysa tekne etiketleri ve notlar biraz büyür (okunabilsin)
     const upp = state.vb.w / ($('course').clientWidth || state.vb.w);
-    state.ls = camOn() ? Math.max(1, Math.min(follow() ? 3 : 1.45, upp * 0.9)) : 1;
+    state.ls = camOn() ? Math.max(1, Math.min(follow() ? 1.7 : 1.45, upp * (follow() ? 0.75 : 0.9))) : 1;   // daha küçük yazı (kullanıcı 2026-12-17)
     $('course').style.setProperty('--ls', state.ls.toFixed(3));
     const w = E.windAt(scn.wind, state.t);
     if (cbNode) cbNode.setAttribute('transform', E.committeeBoatTransform(scn.line.boat.x, scn.line.boat.y, w));
@@ -825,7 +826,10 @@
   // ---------- Zaman döngüsü ----------
   // Döngü hiçbir hatada durmaz (tek bir çizim hatası zinciri koparıp sayfayı donuk bırakmasın); hata konsola yazılır.
   let tickErr = 0;
+  // iPad / telefon (dokunmatik): en çok 30 kare/sn (kullanıcı 2026-12-17: pil, ısınma, akıcılık; göz farkı görmez)
+  const FPS_CAP = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 1000 / 30 - 2 : 0;
   function tick(ts) {
+    if (FPS_CAP && ts - state.lastTs < FPS_CAP) { requestAnimationFrame(tick); return; }
     try {
       if (dene) deneTick(Math.min(0.1, (ts - state.lastTs) / 1000));
       else if (state.playing) {
@@ -1279,11 +1283,13 @@
   $('scrub').oninput = e => { deneOffer(false); quizHide(); state.t = +e.target.value; quizRewind(); narrStop(); setFollow(true); render(); };
   $('btnAdd').onclick = addBoat; $('btnRemove').onclick = removeBoat;
   // Sahne ayarları: senaryo, taktik oynatma ve Taktik oluştur ortak; değişiklik cihaza yazılır (SailShow)
-  const SHOW_CHK = { wind: 'chkWind', startLay: 'chkStartLay', rungs: 'chkRungs', labels: 'chkLabels', shadows: 'chkShadows', trails: 'chkTrails' };
-  const syncShow = () => { for (const k in SHOW_CHK) $(SHOW_CHK[k]).checked = !!state.show[k]; };
+  const SHOW_CHK = { wind: 'chkWind', startLay: 'chkStartLay', rungs: 'chkRungs', labels: 'chkLabels', shadows: 'chkShadows', trails: 'chkTrails', gece: 'chkGece' };
+  const syncShow = () => { for (const k in SHOW_CHK) $(SHOW_CHK[k]).checked = !!state.show[k]; $('chkGece2').checked = !!state.show.gece; };
+  $('chkGece2').onchange = e => { state.show.gece = e.target.checked; if (window.SailShow) SailShow.set('gece', e.target.checked); syncShow(); };
   for (const k in SHOW_CHK) $(SHOW_CHK[k]).onchange = e => {
     state.show[k] = e.target.checked; if (window.SailShow) SailShow.set(k, e.target.checked);
     if (k === 'labels') buildLegend();
+    if (k === 'gece') syncShow();
     render();
   };
   syncShow();

@@ -198,10 +198,13 @@
   // Sahne ayarları (kullanıcı 2026-12-16): senaryo oynatıcı, taktik oynatma ve Taktik oluştur aynı ayarları paylaşır,
   // cihazda kalır. Başka sekmede/çerçevede değişince 'storage' olayıyla haber verilir (taktik.html ↔ ön izleme çerçevesi).
   window.SailShow = (() => {
-    const KEY = 'ps.show.v1', DEF = { wind: true, rungs: true, labels: true, trails: false, shadows: true, startLay: false };
+    // gece: bütün sayfayı karartan katman (kullanıcı 2026-12-17 göz yorgunluğu), html.gece → kagit.css
+    const KEY = 'ps.show.v1', DEF = { wind: true, rungs: true, labels: true, trails: false, shadows: true, startLay: false, gece: false };
     const get = () => { let o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* yok */ } return Object.assign({}, DEF, o && typeof o === 'object' ? o : {}); };
-    const set = (k, v) => { if (!(k in DEF)) return; const o = get(); o[k] = !!v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* yok */ } };
+    const night = () => H.classList.toggle('gece', !!get().gece);
+    const set = (k, v) => { if (!(k in DEF)) return; const o = get(); o[k] = !!v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* yok */ } night(); };
     const watch = fn => addEventListener('storage', e => { if (e.key === KEY) fn(get()); });
+    night(); addEventListener('storage', e => { if (e.key === KEY) night(); });
     return { get, set, watch, DEF };
   })();
 

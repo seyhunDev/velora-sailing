@@ -207,7 +207,9 @@
       if (b.boom) { b.boom.setAttribute('x2', sh.tip.x.toFixed(1)); b.boom.setAttribute('y2', sh.tip.y.toFixed(1)); }
     }
   }
-  function liveStart() { if (!live.raf && !RM.matches && !document.hidden) live.raf = requestAnimationFrame(liveFrame); }
+  // Sakin sahne (kullanıcı 2026-12-17: akıcılık + göz yorgunluğu): düzenleyicide sürekli hareket yok, döngü başlamaz.
+  const CALM = true;
+  function liveStart() { if (!CALM && !live.raf && !RM.matches && !document.hidden) live.raf = requestAnimationFrame(liveFrame); }
   function liveStop() { if (live.raf) cancelAnimationFrame(live.raf); live.raf = 0; }
   document.addEventListener('visibilitychange', () => { if (document.hidden) liveStop(); else liveStart(); });
   const rmChange = () => { liveStop(); live.t = 0; if (!RM.matches) liveStart(); render(); };
@@ -221,13 +223,13 @@
     let vis = { x: view.x, y: view.y, w: view.w, h: view.h };
     try { const r = svg.getBoundingClientRect(); if (r.width && r.height) { const a = toSvg({ clientX: r.left, clientY: r.top }), b = toSvg({ clientX: r.right, clientY: r.bottom }); vis = { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }; } } catch (e) { /* yok */ }
     const zs = doc.zones || [];
-    const sp = 110, step = 150, len = 30, hd = 7, cx0 = vis.x + vis.w / 2, cy0 = vis.y + vis.h / 2;
+    const sp = 170, step = 220, len = 30, hd = 7, cx0 = vis.x + vis.w / 2, cy0 = vis.y + vis.h / 2;
     // canlı sahne: ok ızgarası rüzgar yönünde 2·step (300) kayınca kendisiyle çakışır → kenarlar bir periyot geniş çizilir
     const R = Math.hypot(vis.w, vis.h) / 2 + 150 + 2 * step, mg = 60 + 2 * step;
     drawSea(vis, w);
     let dd = '';
     for (let i = 0; i * sp < 2 * R; i++) for (let j = 0; j * step < 2 * R; j++) {
-      const lat = -R + i * sp + (j % 2) * 55, along = -R + j * step;
+      const lat = -R + i * sp + (j % 2) * 85, along = -R + j * step;
       // ızgara dünyaya bağlı kalsın (kaydırınca oklar kaymasın): merkez, aralığın katına yuvarlanır
       const ox = Math.round((cx0 - 500) / (sp * 2)) * sp * 2, oy = Math.round((cy0 - 340) / (step * 2)) * step * 2;
       const cx = 500 + ox + px.x * lat + d.x * along, cy = 340 + oy + px.y * lat + d.y * along;
@@ -245,7 +247,7 @@
       wrap = el('g', { mask: 'url(#tkWindMask)' }, g);
     }
     const fg = el('g', {}, wrap); live.wind = { g: fg, d, per: 2 * step, sp: LIVE.wind };
-    if (showOpt().wind) el('path', { d: dd, fill: 'none', stroke: 'rgba(29,62,99,.3)', 'stroke-width': 1.8 * ui, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, fg);
+    if (showOpt().wind) el('path', { d: dd, fill: 'none', stroke: 'rgba(29,62,99,.2)', 'stroke-width': 1.6 * ui, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, fg);
     liveMove(live.wind);
     $('tkWindArrow').setAttribute('transform', `rotate(${w})`);
     $('tkWindDeg').textContent = `${Math.round(E.norm360(w))}°`;
@@ -1372,6 +1374,8 @@
     const o = showOpt();
     const sw = (k, ad, alt) => `<label class="switch row-sw tk-sw"><span class="sw-lbl">${ad}${alt ? `<small>${alt}</small>` : ''}</span><input type="checkbox" data-k="${k}"${o[k] ? ' checked' : ''}><span class="track"><span class="knob"></span></span></label>`;
     openDlg('Ayarlar', `<div class="tk-set">
+      <div class="pop-title">Ekran</div>
+      ${sw('gece', 'Gece görünümü', 'Ekranı karartır, gözü yormaz')}
       <div class="pop-title">Kurarken ve oynatırken</div>
       ${sw('wind', 'Rüzgar çizgileri')}
       ${sw('startLay', "Pin ve hakem botu layline'ı", 'Start hattı ekliyse')}
