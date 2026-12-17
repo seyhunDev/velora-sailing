@@ -727,7 +727,7 @@ body.home-on #nxAll .nx-dots { background: rgba(255,255,255,.12) !important; col
    - Deniz (sahne) açık mavi kalır: dersler de Taktik oluştur gibi açık mavi denizde.
    - Tek vurgu turuncu #ff6b4a. Simülatör sahnesi zaten koyu.
    ========================================================================== */
-html:is([data-koyu],:not([data-koyu])) body :is(.topbar.acik, .topbar, .home-top, .set-panel, .picker, .gl-pop, .info-card, .bottombar, .tac-menu, .tk-menu, .dz) {
+html:is([data-koyu],:not([data-koyu])) body :is(.topbar.acik, .topbar, .home-top, .set-panel, .picker, .gl-pop, .info-card, .bottombar, .tac-menu, .tk-menu, .acc-menu, .rep-panel, .gate-card, .dz) {
   color-scheme: dark;
   --bg: #0e1f36; --water: #d8ebf3; --panel: rgba(255,255,255,.06); --panel-solid: #172b48;
   --raised: rgba(255,255,255,.08); --raised2: rgba(255,255,255,.13); --hover: rgba(255,255,255,.07);
@@ -752,7 +752,7 @@ html:is([data-koyu],:not([data-koyu])) body .topbar :is(.nav-cap, .scn-nav, .der
 html:is([data-koyu],:not([data-koyu])) body .topbar :disabled, html:is([data-koyu],:not([data-koyu])) body .topbar [aria-disabled="true"] { opacity: .4; }
 
 /* pencereler */
-html:is([data-koyu],:not([data-koyu])) body :is(.set-panel, .picker, .gl-pop, .tac-menu, .tk-menu) {
+html:is([data-koyu],:not([data-koyu])) body :is(.set-panel, .picker, .gl-pop, .tac-menu, .tk-menu, .acc-menu, .rep-panel, .gate-card) {
   background: #11233d linear-gradient(180deg, #1b3157 0%, #11233d 55%, #0d1b30 100%) !important;
   border: 1px solid rgba(255,255,255,.1) !important; color: var(--text);
 }
@@ -841,3 +841,7 @@ html:not(.tek) .scn-top .scn-jump { border-radius: 12px !important; }
 html:not(.tek) .scn-top .scn-jump .scn-step { border-radius: 9px !important; }
 html:is([data-koyu],:not([data-koyu])) body .set-head .btn-round { border-radius: 12px !important; }
 html:is([data-koyu],:not([data-koyu])) body.home-on .nx-play { border-radius: 14px !important; }
+html:is([data-koyu],:not([data-koyu])) body .gate { background: rgba(5,12,24,.6); }
+html:is([data-koyu],:not([data-koyu])) body .gate-card :is(.gate-toggle, .du-tile) { background-color: rgba(255,255,255,.07) !important; border-color: rgba(255,255,255,.1) !important; }
+html:is([data-koyu],:not([data-koyu])) body .gate-card .tb:not(.primary) { background-color: rgba(255,255,255,.08) !important; color: #f4f6fb !important; border-color: rgba(255,255,255,.12) !important; }
+html:is([data-koyu],:not([data-koyu])) body .gate-card .tb.primary { background-color: #ff6b4a !important; border-color: #ff6b4a !important; color: #fff !important; }
