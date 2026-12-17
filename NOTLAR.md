@@ -467,6 +467,11 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-17 · Taktik oluştur: rota çizme kipi
+- Kullanıcı: tekne seçiliyken nereye dokunsa rota noktası oluyordu (ad değiştirdikten sonra çıkamıyordu). Artık rota yalnız çizim kipinde eklenir (drawBoat / drawing()).
+- Kip açılır: şeritteki "Rota çiz" (açıkken yeşil "Bitti"), rotaya dokunmak (görünmez geniş dokunma alanı data-k 'route'), rotası olmayan yeni ya da seçilen tekne. Kip kapalıyken suya dokunmak seçimi kapatır.
+- Bir yazı kutusu açıkken haritaya ilk dokunuş yalnız onu kapatır.
+
 ### 2026-12-17 · Taktik oluştur: otomatik seyir + sabit rüzgar okları
 - Kullanıcı: çizerken orsa seçili kalıyor; çizginin yönüne göre kendiliğinden orsa/apaz/geniş apaz/pupa olsun. Seyir'e "Otomatik" eklendi ve varsayılan oldu (ps.taktik.sail2='oto'; autoSail: <68° orsa, <112° apaz, <158° geniş apaz, üstü pupa; snapSail).
 - Kullanıcı: oynatırken tekneler yana kayıyor gibi görünüyor. İzler temizdi (yön = hareket yönü, ölçüldü); sebep oynatıcıda okların kameraya bağlı olup akmasıydı. Kendi taktiğinde (scn.user) oklar suya sabit ızgara, akmaz, bölge içinde yok; dalga yok; bölge okları akmaz. Editörde de LIVE.wind/zone = 0.

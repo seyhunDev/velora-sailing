@@ -342,6 +342,11 @@
   }
   // seçili tekne: tekne kartı ya da onun bir rota noktası seçiliyken
   const selBoat = i => !!sel && (sel.kind === 'boat' || sel.kind === 'pt') && sel.i === i;
+  // Rota çizme kipi (kullanıcı 2026-12-17: "nereye tıklasam rota oluyor, çıkamıyorum"): yalnız bu kip açıkken suya dokunmak
+  // nokta koyar / parmakla çizmek rota çizer. Kip: şeritteki "Rota çiz", rotaya dokunmak ya da rotası olmayan yeni tekne.
+  // Kip kapalıyken suya dokunmak seçimi kapatır.
+  let drawBoat = -1;
+  const drawing = () => !!sel && sel.kind === 'boat' && sel.i === drawBoat;
   function drawRoutes() {
     const g = $('tkRoutes'); g.innerHTML = '';
     const h = $('tkHandles'); h.innerHTML = '';
@@ -366,6 +371,8 @@
         el('rect', { x: mx - w / 2, y: my - 9, width: w, height: 18, rx: 9, fill: 'rgba(255,255,255,.92)', 'pointer-events': 'none' }, g);
         el('text', { x: mx, y: my + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#0b1a33' }, g).textContent = lbl;
       });
+      // rotaya dokun → tekne seçilir ve rota çizme kipi açılır (geniş, görünmez dokunma alanı)
+      if (b.route.length) el('polyline', { points: [b, ...b.route].map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: 'transparent', 'stroke-width': 26 * Math.min(ui, 1.6), 'stroke-linejoin': 'round', 'data-k': 'route', 'data-i': i, 'pointer-events': 'stroke' }, g);
       // bacak ortası tutamağı: çekince oraya yeni nokta girer (bacağı bükmek)
       if (on) b.route.forEach((p, k) => {
         const a = k ? b.route[k - 1] : b; if (Math.hypot(p.x - a.x, p.y - a.y) < 50 * Math.min(ui, 1.6)) return;
@@ -589,6 +596,7 @@
         ${pick('role', 'Rolü', (ROLES.find(o => o[0] === (b.role || '')) || ROLES[0])[1], ROLES.map(([k, l, d]) => ['data-role', k, l, d, (b.role || '') === k]))}
         ${pick('ign', 'Karşılaşınca', IGN[b.ignore ? 1 : 0][1], IGN.map(([k, l, d]) => ['data-ign', k, l, d, !!b.ignore === !!k]))}
         <div class="tk-sel-a">
+          <button class="tb tk-drawb${drawing() ? ' on' : ''}" data-a="draw" title="${drawing() ? 'Rota çizmeyi bitir' : 'Suya dokunarak ya da parmağınla rota çiz'}" aria-pressed="${drawing()}"><svg><use href="#${drawing() ? 'i-check' : 'i-route'}"/></svg><span>${drawing() ? 'Bitti' : 'Rota çiz'}</span></button>
           <button class="tb" data-a="rundo" ${(rhist[b.id] || []).length || n ? '' : 'disabled'} title="Bu teknenin rotasındaki son değişikliği geri al"><svg><use href="#i-undo"/></svg><span>Rotayı geri al</span></button>
           <button class="tb" data-a="clear" ${n ? '' : 'disabled'} title="Rotayı sil"><svg><use href="#i-route-x"/></svg><span>Rotayı sil</span></button>
           <button class="tb danger" data-a="del" title="Tekneyi sil"><svg><use href="#i-trash"/></svg><span>Tekne</span></button>
@@ -681,6 +689,7 @@
     }
     if (sel.kind === 'boat') {
       const b = doc.boats[sel.i];
+      if (act === 'draw') { drawBoat = drawing() ? -1 : sel.i; render(); return; }
       if (act === 'rundo') {
         const h = rhist[b.id] || [];
         if (h.length) { b.route = JSON.parse(h.pop()); rlast[b.id] = rsig(b); }   // geçmişe yeniden yazılmasın
@@ -689,7 +698,7 @@
       }
       else if (act === 'undo') b.route.pop();
       else if (act === 'clear') b.route = [];
-      else if (act === 'del') { doc.boats.splice(sel.i, 1); sel = null; }
+      else if (act === 'del') { doc.boats.splice(sel.i, 1); sel = null; drawBoat = -1; }
     } else if (act === 'del' && sel.kind === 'gust') { doc.gusts.splice(sel.i, 1); sel = null; }
     else if (act === 'del' && sel.kind === 'zone') { doc.zones.splice(sel.i, 1); sel = null; }
     else if (act === 'del') { doc.marks.splice(sel.i, 1); sel = null; }
@@ -746,7 +755,7 @@
     let t = '';
     if (zoneMode) t = '';
     else if (!doc.boats.length) t = '<b>1.</b> <b>Tekne</b> ekle. <b>2.</b> Tekneye dokun. <b>3.</b> Suya dokunarak rotasını çiz.';
-    else if (!doc.boats.some(b => b.route.length)) t = sel && sel.kind === 'boat' ? 'Suya dokun: teknenin gideceği noktayı koy.' : 'Bir tekneye dokun, sonra suya dokunarak rotasını çiz.';
+    else if (!doc.boats.some(b => b.route.length)) t = sel && sel.kind === 'boat' ? 'Suya dokun: teknenin gideceği noktayı koy.' : 'Bir tekneye dokun, sonra Rota çiz ile rotasını çiz.';
     h.innerHTML = t; h.classList.toggle('hidden', !t);
   }
 
@@ -766,7 +775,7 @@
     const usedCol = doc.boats.map(b => b.color), color = T.COLORS.find(c => !usedCol.includes(c)) || T.COLORS[0];
     const p = freeSpot(doc.line ? Math.min(540, Math.max(doc.line.pin.y, doc.line.boat.y) + 60) : 520);
     doc.boats.push({ id, name: '', color, x: p.x, y: p.y, route: [] });
-    sel = { kind: 'boat', i: doc.boats.length - 1 };
+    sel = { kind: 'boat', i: doc.boats.length - 1 }; drawBoat = sel.i;
     changed();
   };
   $('tkAddGust').onclick = () => {
@@ -1033,6 +1042,9 @@
       e.preventDefault(); return;
     }
     if (touches.size > 2) return;
+    // bir yazı kutusu (taktik adı, tekne adı) açıkken haritaya ilk dokunuş yalnız onu kapatır: rota noktası eklenmez
+    const ae = document.activeElement;
+    if (touches.size < 2 && ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.type !== 'checkbox') { ae.blur(); drag = null; e.preventDefault(); return; }
     const g = zoneMode ? null : e.target.closest('[data-k]'), p = toSvg(e);
     drag = { g, k: zoneMode ? 'zdraw' : g ? g.dataset.k : 'water', i: g ? +g.dataset.i : -1, j: g ? +g.dataset.j : -1, x0: e.clientX, y0: e.clientY, p0: p, moved: false, id: e.pointerId };
     if (drag.k === 'boat') drag.o = { x: doc.boats[drag.i].x, y: doc.boats[drag.i].y };
@@ -1043,7 +1055,7 @@
     else if (drag.k === 'pt') drag.o = { ...doc.boats[drag.i].route[drag.j] };
     else if (drag.k === 'mid') drag.o = { x: p.x, y: p.y };
     // tekne seçiliyken boş suda (ya da seçili olmayan bölgede) sürüklemek rota çizer; harita iki parmakla kayar
-    if (sel && sel.kind === 'boat' && (drag.k === 'water' || (drag.k === 'zone' && !drag.o))) { drag.k = 'draw'; drag.path = [p]; }
+    if (drawing() && (drag.k === 'water' || drag.k === 'gust' || (drag.k === 'zone' && !drag.o))) { drag.k = 'draw'; drag.path = [p]; }
     else if (drag.k === 'pin') drag.o = { ...doc.line.pin };
     else if (drag.k === 'cb') drag.o = { ...doc.line.boat };
     try { svg.setPointerCapture(e.pointerId); } catch (er) { /* yok */ }
@@ -1122,14 +1134,15 @@
     // dokunma
     // nokta kartı açıkken suya / sağanağa dokunmak tekne kartına döner (yanlışlıkla nokta eklenmesin)
     if (sel && sel.kind === 'pt' && (d.k === 'water' || d.k === 'gust' || d.k === 'zone')) { sel = { kind: 'boat', i: sel.i }; render(); return; }
-    if (d.k === 'zone' || d.k === 'zh') { if (sel && sel.kind === 'boat') return addPoint(d.p0); sel = { kind: 'zone', i: d.i }; render(); return; }   // tekne seçiliyken bölgeye dokunmak rota noktası koyar
-    if (d.k === 'boat') sel = sel && sel.kind === 'boat' && sel.i === d.i ? null : { kind: 'boat', i: d.i };
+    if (d.k === 'zone' || d.k === 'zh') { if (drawing()) return addPoint(d.p0); sel = { kind: 'zone', i: d.i }; render(); return; }   // çizim kipinde bölgeye dokunmak rota noktası koyar
+    if (d.k === 'route') { sel = { kind: 'boat', i: d.i }; drawBoat = d.i; render(); return; }
+    if (d.k === 'boat') { sel = sel && sel.kind === 'boat' && sel.i === d.i ? null : { kind: 'boat', i: d.i }; drawBoat = sel && !doc.boats[d.i].route.length ? d.i : -1; }
     else if (d.k === 'mark') sel = { kind: 'mark', i: d.i };
-    else if (d.k === 'gust') { if (sel && sel.kind === 'boat') return addPoint(d.p0); sel = { kind: 'gust', i: d.i }; }
+    else if (d.k === 'gust') { if (drawing()) return addPoint(d.p0); sel = { kind: 'gust', i: d.i }; }
     else if (d.k === 'pt') sel = selBoat(d.i) ? (sel.kind === 'pt' && sel.j === d.j ? { kind: 'boat', i: d.i } : { kind: 'pt', i: d.i, j: d.j }) : { kind: 'boat', i: d.i };   // seçili teknenin noktası: durma kartı
     else if (d.k === 'pin') sel = sel && sel.kind === 'pin' ? null : { kind: 'pin' };
     else if (d.k === 'cb') sel = null;
-    else if (sel && sel.kind === 'boat') return addPoint(d.p0);
+    else if (drawing()) return addPoint(d.p0);
     else sel = null;
     render();
   };

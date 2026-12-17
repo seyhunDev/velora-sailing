@@ -781,3 +781,7 @@ body.taktik .tk-aip.mini { top: auto; height: auto; max-height: none; }
 }
 /* dikey iPad/telefon: büyük sohbet kutusu altta dursun, harita üstte görünsün (cam.css'teki top kuralı onu yukarı çekiyordu) */
 @media (max-width: 900px) and (orientation: portrait) { body.taktik .tk-aip:not(.mini) { top: auto; } }
+/* rota çizme kipi düğmesi: kapalıyken belirgin, açıkken yeşil "Bitti" */
+.tk-side .tk-sel-a .tb.tk-drawb { border-color: #2f6f5e; color: #2f6f5e; font-weight: 700; }
+.tk-side .tk-sel-a .tb.tk-drawb.on { background: #2f6f5e; color: #fff; }
+@media (max-width: 1100px) { .tk-side .tk-sel-a .tb.tk-drawb { width: auto; padding: 0 12px; } .tk-side .tk-sel-a .tb.tk-drawb span { display: inline; } }
