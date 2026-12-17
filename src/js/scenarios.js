@@ -213,62 +213,62 @@
   S.push({
     id: 'a3-pin-favored',
     category: 'Taktik', topic: 'Start',
-    title: 'A3 · Pin ucu avantajlıysa: pin\'e yetiş, hemen tramola, pin\'e sıkışma',
-    summary: 'Pin ucu avantajlıysa en iyi start pin\'in hemen yanından, sancak kontra, tam zamanında; sonra hemen iskele kontraya tramola atıp filoyu ÖNDEN kesmek. Tek şart: pin\'e giden layline\'ın ÜSTÜNDE olmak. Layline\'ın altında kalan tekne pin\'i dönemez; dışarıdan geçer ve geri dönmek zorunda kalır.',
-    duration: 16.5,
-    baseSpeed: 48,
-    clockScale: 4,            // sayaç gerçek saniye (1 animasyon sn = 4 sn); ivme Optimist tablosundan
+    title: 'Pin ucu avantajlı: layline\'ın üstünden pin\'e yetiş',
+    summary: 'Rüzgar sola dönmüş ve pin ucu hakem botundan yaklaşık beş boy önde. Filonun çoğu pin tarafında. Yeşil P1 pin layline\'ının üstünde bekler ve start\'ta pin\'in hemen yanından çıkar. Turuncu P2 layline\'ın altında kalır, pin\'e yetişemez ve geri dolaşmak zorunda kalır. Mavi P3 pin\'den üç boy sağda, riskten uzak çıkar ve P1\'e göre yaklaşık bir boy geride kalır.',
+    duration: 34,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
+    goBefore: 4.0,
     wind: 335,
-    line: { pin: { x: 200, y: 420 }, boat: { x: 800, y: 420 } },
-    startAt: 6,
-    rungs: { boat: 'P1', from: 8 },
-    laylines: [{ x: 200, y: 420, tack: 'starboard', len: 400, from: 2, label: 'Pin layline\'ı (sancak)' }],
+    line: { pin: { x: 420, y: 420 }, boat: { x: 920, y: 420 } },
+    startAt: 22,
+    rungs: { boat: 'P1', from: 22.5 },
+    laylines: [{ x: 420, y: 420, tack: 'starboard', len: 400, from: 3, to: 23, label: 'Pin layline\'ı: altında kalan pin\'e yetişemez' }],
     boats: [
-      { id: 'P1', name: 'Pin\'de tam zamanında', role: 'dogru', color: '#2a9d8f',
-        start: { x: 324, y: 447, h: 310 }, v0: 2,
+      { id: 'P1', name: 'Layline üstünde, pin\'de', role: 'dogru', color: '#2a9d8f',
+        start: { x: 560, y: 472, h: 310 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 310, dur: 3.8, speed: 0.05, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 3.2, turn: 0.8 },
-          { mode: 'closehauled', tack: 'port', dur: 9.5, turn: 1.4, note: 'Tramola → filoyu önden kes' }
+          { mode: 'hold', h: 310, dur: 18.8, speed: 0.004, turn: 0.6, note: 'Layline\'ın üstünde bekliyor' },
+          { mode: 'closehauled', tack: 'starboard', dur: 16, turn: 0.8 }
         ] },
-      { id: 'P2', name: 'Layline altında, sıkışan', role: 'hata', color: '#e76f51',
-        start: { x: 290, y: 486, h: 310 }, v0: 2,
+      { id: 'P2', name: 'Layline altında kalan', role: 'hata', color: '#e76f51',
+        start: { x: 590, y: 528, h: 310 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 310, dur: 3.8, speed: 0.05, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 2, turn: 0.8 },
-          { mode: 'closehauled', tack: 'starboard', dur: 2.5, turn: 0, note: 'Pin\'e yetişemiyor!' },
-          { mode: 'heading', h: 118, dur: 4.6, turn: 1.4, note: 'Çizgi dışı → geri dönüyor' },
-          { mode: 'closehauled', tack: 'starboard', dur: 3.6, turn: 1.4 }
+          { mode: 'hold', h: 310, dur: 16, speed: 0.004, turn: 0.6, note: 'Layline\'ın altında kalmış' },
+          { mode: 'closehauled', tack: 'starboard', dur: 4.5, turn: 0.8, note: 'Pin\'e yetişemiyor!' },
+          { mode: 'heading', h: 330, dur: 2.0, speed: 0.4, turn: 1.0, note: 'Sıkıştı: pin\'in altında' },
+          { mode: 'hold', h: 330, dur: 3.5, speed: 0.004, turn: 1.0, note: 'Filonun geçmesini bekliyor' },
+          { mode: 'heading', h: 230, dur: 1.2, speed: 0.5, turn: 1.0, note: 'Kavança: geri dönüyor' },
+          { mode: 'heading', h: 150, dur: 1.4, speed: 0.6, turn: 1.0 },
+          { mode: 'heading', h: 95, dur: 1.6, speed: 0.7, turn: 1.0 },
+          { mode: 'closehauled', tack: 'port', dur: 8, turn: 1.0, note: 'Herkesin arkasından start' }
         ] },
-      { id: 'P3', name: 'Ortadan güvenli', role: 'dogru', color: '#1f77b4',
-        start: { x: 684, y: 447, h: 310 }, v0: 2,
+      { id: 'P3', name: 'Pin\'den üç boy sağda', role: 'dogru', color: '#1f77b4',
+        start: { x: 700, y: 468, h: 310 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 310, dur: 3.8, speed: 0.05, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 12.7, turn: 0.8 }
+          { mode: 'hold', h: 310, dur: 18, speed: 0.004, turn: 0.6 },
+          { mode: 'closehauled', tack: 'starboard', dur: 18, turn: 0.8 }
         ] }
     ],
+    crowdLife: { gap: 38 },
+    leeway: { from: 0, rate: 0.4, ang: 75 },
+    crowd: [
+      { slot: 0.185, back: 4 }, { slot: 0.47 }, { slot: 0.575, back: 6 }, { slot: 0.68 }, { slot: 0.86, back: 8 }
+    ],
     steps: [
-      { t: 0, title: 'Pin ucu avantajlı', text: 'Rüzgar sol taraftan, pin\'in tarafından geliyor ve pin ucu hakem botundan yaklaşık beş boy önde. Herkes pin\'e toplanmış, hakem botu tarafı bomboş ve start\'a 24 saniye var.' },
-      { t: 2, title: 'Pin layline\'ı', text: 'Mavi kesikli çizgi pin\'in layline\'ı; bu çizginin üstündeki tekne pin\'e yetişir, altında kalan yetişemez. Yeşil P1 tam çizginin üstünde, turuncu P2 ise altında kalmış.' },
-      { t: 4, title: 'P2 pin\'e yetişemiyor', text: 'P2 orsa gidiyor ama burnu pin\'in soluna düşüyor. Tramola atıp filoya girmeye çalışırsa iskele kontrada herkese yol vermek zorunda kalır, pin\'in dışından dolaşırsa da çok zaman kaybeder.' },
-      { t: 6, title: 'START: P1 pin\'de', text: 'P1 start anında pin\'in hemen yanında ve tam hızda, avantajlı uçta temiz havası var ve altında kimse yok.' },
-      { t: 7.0, title: 'P1 hemen tramola', text: 'Pin\'den çıkan tekne sancakta uzun gitmez, pin\'i geçer geçmez tramola atar. Çünkü artık filonun önünde ve iskele kontrada herkesin önünden geçip istediği tarafa gidebilir.' },
-      { t: 8.6, title: 'P2 çizgi dışından geçti', text: 'P2 pin\'in dışından geçti ve bu start sayılmaz, o yüzden geri dönüp hattı iki ucun arasından yeniden geçmesi gerekiyor.' },
-      { t: 11, title: 'P1 bütün filonun önünden geçiyor', text: 'İskele kontradaki P1, sancak kontradaki filonun ve P3\'ün önünden rahatça geçiyor. Normalde yol vermesi gerekirdi ama pin avantajı onu öne çıkardığı için kimseyi rahatsız etmiyor.' },
-      { t: 12.5, title: 'P2 geri dönüyor', text: 'P2 hattın altına inip yeniden start alıyor, yarım dakika kaybediyor ve filonun arkasında pis havada kalıyor. Pin\'e sıkışmanın bedeli işte bu.' },
-      { t: 15, title: 'Sonuç', text: 'Pin avantajlıysa son 30 saniyede layline\'ı kontrol et, biraz üstünden gel, son on saniyede hızlan ve pin\'i geçince tramola at. Emin değilsen pin\'den iki üç boy sağda start al; biraz kaybedersin ama hiç risk almazsın.' }
+      { t: 0, title: 'Pin ucu avantajlı', text: 'Rüzgar sola dönmüş ve pin\'in tarafından geliyor. Pin ucu hakem botundan yaklaşık beş boy önde. Bu yüzden herkes pin\'e yakın başlamak istiyor. Start\'a 22 saniye var.' },
+      { t: 3, title: 'Pin layline\'ı', text: 'Mavi kesikli çizgi pin\'in layline\'ı. Bu çizginin üstündeki tekne orsa giderek pin\'e yetişir. Altında kalan yetişemez. Yeşil P1 çizginin hemen üstünde, turuncu P2 ise altında.' },
+      { t: 7, title: 'Beklerken kayma', text: 'Yelken boş beklerken tekne yavaş yavaş aşağı kayar. Pin\'e yakın bekliyorsan layline\'ı sık sık kontrol et. Kaydıysan erken düzelt, son saniyeye bırakma.' },
+      { t: 11, title: 'P3 riski almıyor', text: 'Mavi P3 pin\'den üç boy sağda bekliyor. Orada kalabalık daha az ve layline derdi yok. Bunun bedeli küçük: P1\'e göre yaklaşık bir boy geride çıkacak.' },
+      { t: 16, title: 'P2 doldurdu ama yetişemeyecek', text: 'P2 yelkenini erken dolduruyor ama layline\'ın altında olduğu için burnu pin\'in soluna düşüyor. Pin\'in dışından geçmek start sayılmaz.' },
+      { t: 18, title: '4 saniye kala doldur', text: 'P1 yelkenini dolduruyor. Layline\'ın üstünde olduğu için pin\'i rahatça geçecek. P3 ve filo da aynı anda hızlanıyor.' },
+      { t: 20.5, title: 'P2 sıkıştı', text: 'P2 pin\'i dönmek için orsalıyor ama hızı bitiyor. Pin\'e değerse bir tur ceza atar, bu Kural 31. Çıkış yolu yok, geri dolaşmak zorunda.' },
+      { t: 22, title: 'START: P1 pin\'de', text: 'P1 start anında pin\'in hemen yanında ve tam hızda. Avantajlı uçta, temiz havada ve altında kimse yok. P3 bir boy kadar geride ama o da temiz çıktı.' },
+      { t: 26.5, title: 'P2 herkesin arkasından', text: 'P2 filonun geçmesini bekledi. Şimdi kavança atıp geri dönüyor. İskele kontrada, herkesin arkasından start hattını geçecek. Yaklaşık 10 saniye kaybetti, pin\'e sıkışmanın bedeli bu.' },
+      { t: 33, title: 'Özet', text: 'Pin avantajlıysa layline\'ın biraz üstünde bekle ve kaydıkça düzelt. Altına düştüysen erken vazgeç. Emin değilsen pin\'den iki üç boy sağda start al. Yaklaşık bir boy kaybedersin ama riskin olmaz.' }
     ],
     addBoat: { pin: { x: 400, y: 590 }, middle: { x: 560, y: 600 }, committee: { x: 660, y: 590 } },
     startSlots: { pin: [0.2], middle: [0.4], committee: [0.6] },
-    expectOutside: ['P2'],
-    // Gerçekçi filo (2026-11-27): pin tarafında sık ön sıra (4) + ikinci sıra (3, rüzgar 335° → konumla); hakem botu tarafı boş.
-    // P1 iskele kontrada hepsinin önünden temiz geçer (simülatörde K14/protesto yok). P3'e yakın filo teknesi P3'ü arkadan sıkıştırdığı için yok.
-    crowdLife: { gap: 38 },
-    crowd: [
-      { slot: 0.33 }, { slot: 0.41, back: 4 }, { slot: 0.49 }, { slot: 0.57, back: 6 },
-      // ikinci sıra: rüzgar 335° ile tekneler hatta neredeyse paralel durur, row (rota boyunca geri) yana kayar; konumla ver
-      { pos: { x: 470, y: 484 } }, { pos: { x: 528, y: 488 } }, { pos: { x: 586, y: 484 } }
-    ]
+    expectOutside: ['P2']
   });
 
   // ---------- A4: Hakem botu ucu avantajlı ----------
@@ -2707,7 +2707,7 @@
     ['ia2-line-sag', 'Start', 'Hattı oku', 'Hat yayı: ortada önde dur', 'Ortadaki filo hattan geride kalır; hattı gören biraz önde durur.'],
     ['ia2b-no-sag', 'Start', 'Hattı oku', 'Yay yok: herkesle aynı hizada dur', 'Filo hattın dibindeyse önde durma, erken çıkarsın.'],
     ['st5-transit', 'Start', 'Hattı oku', 'Karadan kerteriz al: hattı ortadan gör', 'Pin\'in arkasında kıyıda bir kerteriz bul; ortada yalnız pin\'e bakarak hattı gör.'],
-    ['a3-pin-favored', 'Start', 'Pin ucu', 'Pin avantajlı: pin\'den çık, tramola at', 'Pin\'in yanından çık, hemen tramolayla filonun önünden geç.'],
+    ['a3-pin-favored', 'Start', 'Pin ucu', 'Pin avantajlı: layline\'ın üstünden yetiş', 'Pin layline\'ının üstünde bekle, altına düşersen pin\'e yetişemezsin.'],
     ['a10-pin-tack-start', 'Start', 'Pin ucu', 'Pin çok avantajlı: hemen tramola at', 'Pin\'den çık, hemen tramola at, herkesin önünden geç.'],
     ['ia1-port-approach-pin', 'Start', 'Pin ucu', 'Dışarıda bekle, alttan tramola', 'Kavganın dışında bekle, apaz gel, grubun altına tramola at.'],
     ['ia8-pin-chaos', 'Start', 'Pin ucu', 'Pin kalabalık: layline\'ın üstünde kal', 'Pin layline\'ının üstünde yer tut; altında kalırsan pin\'i dönemezsin.'],
@@ -2776,7 +2776,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
