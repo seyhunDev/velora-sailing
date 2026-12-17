@@ -1958,11 +1958,10 @@
   S.push({
     id: 'ia14-committee-slip-in',
     category: 'İleri Taktik', topic: 'Start · Hakem botu',
-    title: 'İA14 · Hakem botu kapalı: açılan boşluğa gir, orada bekle',
-    summary: 'Hakem botu ucu kalabalık ve ön sıra kapalı. Yeşil D ikinci sırada, ön sıranın arkasında bekler ve gözünü boşluklarda tutar. Ön sıradaki gri K sıkışıp yerinden çıkınca küçük bir boşluk açılır; D hemen yavaşça oraya girer ve start\'a kadar orada durup bekler. Turuncu Y de ikinci sırada ama fırsatı kaçırır, start\'ı arkada, pis rüzgarda alır.',
+    title: 'Hakem botu kapalı: açılan boşluğa gir, orada bekle',
+    summary: 'Hakem botu ucu kalabalık ve ön sıra kapalı. Yeşil D ikinci sırada, ön sıranın arkasında bekler ve gözünü boşluklarda tutar. Ön sıradaki gri K sıkışıp yerinden çıkınca küçük bir boşluk açılır; D hemen ve yavaşça oraya girer, start\'a kadar orada durup bekler. Turuncu Y de ikinci sırada ama fırsatı kaçırır. Start\'ı arkada, pis havada alır.',
     duration: 38,
-    baseSpeed: 40,
-    clockScale: 4,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 5,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 30,
@@ -1974,8 +1973,8 @@
         segs: [
           { mode: 'hold', h: 0, dur: 15.2, speed: 0.008, turn: 0, note: 'İkinci sırada: boşluk kolla' },
           { mode: 'goto', x: 712, y: 490, speed: 0.45, rate: 60, dur: 4, note: 'Boşluk açıldı: hemen gir' },
-          { mode: 'hold', h: 3, dur: 8.0, speed: 0.008, turn: 1.2, note: 'Yer benim: bekle' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8 }
+          { mode: 'hold', h: 3, dur: 8.6, speed: 0.008, turn: 1.2, note: 'Yer benim: bekle' },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.4, turn: 0.8 }
         ] },
       { id: 'K', name: 'Sıkışıp çıkan', color: '#8d99ae',
         start: { x: 712, y: 482, h: 345 }, v0: 0,
@@ -1984,8 +1983,8 @@
           { mode: 'heading', h: 190, dur: 6.4, turn: 0.8, speed: 0.6, note: 'Çıkıyor' },
           { mode: 'heading', h: 268, dur: 2.5, turn: 1.0, speed: 0.95 },
           { mode: 'goto', x: 498, y: 488, speed: 0.75, rate: 70, dur: 6 },
-          { mode: 'hold', h: 345, dur: 2.5, speed: 0.008, turn: 1.4, note: 'Yeni yerinde' },
-          { mode: 'closehauled', tack: 'starboard', dur: 9, turn: 0.8 }
+          { mode: 'hold', h: 345, dur: 3.1, speed: 0.008, turn: 1.4, note: 'Yeni yerinde' },
+          { mode: 'closehauled', tack: 'starboard', dur: 8.4, turn: 0.8 }
         ] },
       { id: 'Y', name: 'Fırsatı kaçıran', role: 'hata', color: '#e76f51',
         start: { x: 615, y: 532, h: 350 }, v0: 0,
@@ -2003,15 +2002,15 @@
     ],
     spots: [{ x: 712, y: 488, r: 27, from: 14.5, to: 19.5, label: 'Boşluk', dx: 0, dy: -64 }],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: hakem botu kapalı', text: 'Hakem botu ucu avantajlı ve herkes orada. Ön sıra dolu, tekneler yan yana sıkışmış ve aralarda hiç boşluk yok.' },
+      { t: 0, title: 'Start\'a 30 saniye: hakem botu kapalı', text: 'Hakem botu ucu avantajlı ve herkes orada. Ön sıra dolu, tekneler yan yana sıkışmış ve aralarda hiç boşluk yok.' },
       { t: 2, title: 'D ikinci sırada bekliyor', text: 'Yeşil D geç kaldı ve ön sıraya giremedi. Ama pes etmiyor. Ön sıranın hemen arkasında, rüzgara baş vermiş bekliyor ve gözü teknelerin arasında.' },
       { t: 6, title: 'Y de arkada', text: 'Turuncu Y de ikinci sırada. O ise sadece bekliyor ve önündeki teknelere bakmıyor.' },
       { t: 9, title: 'K sıkıştı', text: 'Ön sıradaki gri K iki teknenin arasında sıkıştı. Yelkenini dolduramıyor, yavaş yavaş aşağı kayıyor. Bu yüzden yerinden çıkıp başka yer aramaya karar veriyor.' },
       { t: 14, title: 'Küçük bir boşluk açıldı', text: 'K çıkınca sarı halkanın olduğu yerde bir teknelik boşluk açıldı. Böyle bir boşluk birkaç saniye açık kalır. İlk gören ve hemen giden alır.' },
       { t: 15.2, title: 'D hemen giriyor', text: 'D hiç beklemeden yelkenini biraz dolduruyor ve yavaşça boşluğa giriyor. Hızlı girmiyor, çünkü öndeki tekneye ve start hattına çok yakın.' },
       { t: 19.6, title: 'Girdin mi, dur ve bekle', text: 'D boşluğa girince burnunu rüzgara verip duruyor. Start hattına erken gitmiyor. Şimdi ön sıradaki yer onun ve start\'a kadar orada bekleyecek.' },
-      { t: 22, title: 'Y fırsatı kaçırdı', text: 'Y boşluğu fark etmedi. Hâlâ arkada, ön sıradaki teknelerin hemen arkasında bekliyor. Start\'ta onların pis rüzgarında kalacak.' },
-      { t: 27.4, title: '10 saniye kala doldur', text: 'D yelkenini dolduruyor ve hızlanıyor. Burnunu biraz düşürüp hızlanma yerini kullanıyor.' },
+      { t: 22, title: 'Y fırsatı kaçırdı', text: 'Y boşluğu fark etmedi. Hâlâ ön sıradaki teknelerin hemen arkasında bekliyor. Start\'ta onların pis havasında kalacak.' },
+      { t: 28, title: '2 saniye kala doldur', text: 'D start hattına çok yakın, bu yüzden geç dolduruyor. Burnunu biraz düşürüp hızlanıyor.' },
       { t: 30, title: 'START: D ön sırada', text: 'D ön sıradan, temiz havada çıkıyor. Y ise ikinci sırada, pis havada ve yavaş.' },
       { t: 34, title: 'Özet', text: 'Arkada kaldıysan gözünü ön sıradaki boşluklarda tut. Küçük bir boşluk açılınca hemen ve yavaşça gir. Girdikten sonra burnunu rüzgara ver ve start\'a kadar orada bekle.' }
     ],
@@ -2823,7 +2822,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
