@@ -2397,17 +2397,16 @@
   S.push({
     id: 'ia11-plan-b',
     category: 'İleri Taktik', topic: 'Start · Orta',
-    title: 'İA11 · B planı: seçtiğin boşluk dolarsa yoldaki ikinci boşluğa gir',
-    summary: 'S12\'nin devamı: S 2 dk kala start hattına bakar, avantajlı hakem botu tarafındaki geniş boşluğu (A planı) seçer ve yoldaki orta boşluğu da aklına yazar (B planı). Filonun altından giderken gri F hakem botu tarafından gelip A boşluğunu doldurur. S bunu görünce hemen yanındaki B boşluğuna girer ve rahat start eder. Turuncu D aynı A planındadır ama B planı yoktur: dolan boşluğa gitmeye devam eder, F\'nin arkasında, ikinci sırada kalır.',
+    title: 'B planı: seçtiğin boşluk dolarsa yoldaki ikinci boşluğa gir',
+    summary: 'Yeşil S start\'a 32 saniye kala start hattına bakar. Hakem botu tarafındaki avantajlı geniş boşluğu seçer, bu A planı. Yoldaki orta boşluğu da aklına yazar, bu B planı. Filonun altından giderken gri F gelip A boşluğunu doldurur. S bunu görünce hemen B boşluğuna girer ve rahat çıkar. Turuncu D\'nin B planı yoktur. Dolan boşluğa gitmeye devam eder ve F\'nin arkasında, ikinci sırada kalır.',
     duration: 40,
-    baseSpeed: 40,
-    clockScale: 4,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 5,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 32,
     committeeLabel: 'upright',
     rungs: { boat: 'S', from: 32.5 },
-    sightline: { from: 0, to: 5, label: 'Transit: 2 dk kala start hattına bak, iki boşluk seç' },
+    sightline: { from: 0, to: 5, label: 'Pin ile hakem botunu hizala: iki boşluk seç' },
     gaps: { from: 2, to: 29, items: [
       { a: 4, b: 5, label: 'B planı', color: '#fbbf24' },
       { a: 6, b: 7, label: 'A planı · avantajlı', color: '#34d399' }
@@ -2420,46 +2419,46 @@
           { mode: 'heading', h: 160, dur: 3.2, turn: 0.8, note: 'Hattın altına iniyor' },
           { mode: 'heading', h: 90, dur: 7.2, turn: 1.0, note: 'Apaz: A planına doğru' },
           { mode: 'heading', h: 40, dur: 2.0, turn: 0.8, speed: 1, note: 'A doldu! B planına gir' },
-          { mode: 'hold', h: 350, dur: 13.4, speed: 0.004, turn: 1.0, note: 'B boşluğunda, komşunun altında' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.2, turn: 0.8 }
+          { mode: 'hold', h: 350, dur: 13.5, speed: 0.004, turn: 1.0, note: 'B boşluğunda, komşunun altında' },
+          { mode: 'closehauled', tack: 'starboard', dur: 10.1, turn: 0.8 }
         ] },
       { id: 'D', name: 'Yalnızca A planı', role: 'hata', color: '#e76f51',
-        start: { x: 70, y: 585, h: 90 }, v0: 2,
+        start: { x: 70, y: 600, h: 90 }, v0: 2,
         segs: [
           { mode: 'hold', h: 90, dur: 6, speed: 0.04, turn: 0 },
           { mode: 'heading', h: 92, dur: 12.4, turn: 1.0, note: 'Apaz: yalnızca A planı' },
           { mode: 'heading', h: 40, dur: 1.4, turn: 0.8, speed: 0.7, note: 'A dolu! B planı yok' },
           { mode: 'hold', h: 350, dur: 10.8, speed: 0.01, turn: 1.0, note: 'F\'nin arkasında, ikinci sırada' },
-          { mode: 'closehauled', tack: 'starboard', dur: 9.4, turn: 0.8, note: 'Kirli havada' }
+          { mode: 'closehauled', tack: 'starboard', dur: 9.4, turn: 0.8, note: 'Pis havada' }
         ] },
       { id: 'F', name: 'A boşluğunu dolduran', color: '#8d99ae',
         start: { x: 735, y: 612, h: 320 }, v0: 0,
         segs: [
           { mode: 'hold', h: 330, dur: 9, speed: 0.02, turn: 0 },
           { mode: 'closehauled', tack: 'starboard', dur: 5.0, turn: 0.8, speed: 0.8, note: 'A boşluğuna giriyor' },
-          { mode: 'hold', h: 350, dur: 15.6, speed: 0.004, turn: 1.0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.4, turn: 0.8 }
+          { mode: 'hold', h: 350, dur: 16.2, speed: 0.004, turn: 1.0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.8, turn: 0.8 }
         ] }
     ],
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 1.0, ang: 75 },   // gerçekçi
     crowd: [
-      { slot: 0.06, drift: 0.2 }, { slot: 0.13, back: 6, drift: 0.5 }, { slot: 0.20, back: -4 }, { slot: 0.27, back: 6 }, { slot: 0.34 },
-      { slot: 0.52, drift: 0 }, { slot: 0.59, drift: 0 }, { slot: 0.80 },
+      { slot: 0.06, back: 20, drift: 0.2 }, { slot: 0.13, back: 24, drift: 0.5 }, { slot: 0.20, back: 20 }, { slot: 0.27, back: 26 }, { slot: 0.34, back: 22 },
+      { slot: 0.52, back: 22, drift: 0 }, { slot: 0.59, back: 22, drift: 0 }, { slot: 0.80, back: 22 },
       // hakem botunun dibi baştan boş: tekne dışarıda bekler, açılan boşluğa süzülür
       { slot: 0.905, wait: { x: 878, y: 462, h: 5, until: 21, speed: 0.45 } },
-      { slot: 0.16, row: 1, drift: 0.3 }, { slot: 0.86, row: 1, wait: { x: 912, y: 505, h: 0, until: 22, speed: 0.5 } }
+      { slot: 0.15, row: 1, back: 6, drift: 0.3 }, { slot: 0.86, row: 1, wait: { x: 912, y: 505, h: 0, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: iki boşluk seç', text: 'Hakem botu ucu biraz avantajlı ve S hattın uzantısından bakıp iki boşluk seçiyor. Yeşil olan avantajlı taraftaki geniş boşluk, yani A planı; sarı olan da yolda kalan orta boşluk, yani B planı.' },
-      { t: 4, title: 'Filonun altından A planına', text: 'S hattın altına inip apaz giderek A planına yöneliyor. Yolda B boşluğunun altından geçeceği için gözü hem A\'da hem de B\'de.' },
-      { t: 9, title: 'F geliyor', text: 'Gri F hakem botu tarafından A boşluğuna doğru geliyor ve oraya daha yakın olduğu için S\'den önce varacak.' },
-      { t: 14.5, title: 'A doldu: B planı', text: 'S, F\'nin A boşluğuna girdiğini görünce, tam B\'nin altındayken hemen orsalayıp B\'ye giriyor ve yukarıdaki komşusunun altına yerleşiyor. Hızlı karar vermek çok önemli, çünkü biraz daha gitseydi B\'yi de kaçırırdı.' },
-      { t: 17.5, title: 'D\'nin B planı yok', text: 'Turuncu D de A planına gidiyordu ama yedek planı yok, bu yüzden A\'nın dolduğunu görse bile oraya gitmeye devam ediyor.' },
-      { t: 22, title: 'D ikinci sırada', text: 'D, A boşluğuna vardığında F çoktan yerleşmiş ve girecek yer kalmamış. F\'nin hemen arkasında, ikinci sırada kalıyor, çünkü arkadaki tekne öndekine yol verir.' },
-      { t: 29.8, title: '9 saniye kala doldur', text: 'S, B boşluğunda altındaki boş suya biraz düşüp yelkenini dolduruyor ve hızlanıyor.' },
-      { t: 32, title: 'START', text: 'S hattın ortasından, temiz havada ve tam hızda çıkıyor. A ucu biraz avantajlıydı ama temiz bir start, ikinci sırada pis havada kalmaktan çok daha iyidir; D ise F\'nin pis havasında.' },
-      { t: 36, title: 'Özet', text: 'Her zaman iki boşluk seç: en iyisi A, yolda kalanı da B olsun. A dolarsa ya da rüzgar dönerse hemen B\'ye geç, çünkü yedek planı olmayan tekne dolu boşluğa inatla gider ve arkada kalır.' }
+      { t: 0, title: 'Start\'a 32 saniye: iki boşluk seç', text: 'Hakem botu ucu biraz avantajlı. S start hattının uzantısından bakıp iki boşluk seçiyor. Yeşil olan avantajlı taraftaki geniş boşluk, bu A planı. Sarı olan yolda kalan orta boşluk, bu B planı.' },
+      { t: 4, title: 'Filonun altından A planına', text: 'S start hattının altına inip apaz giderek A planına gidiyor. Yolda B boşluğunun altından geçeceği için gözü hem A\'da hem de B\'de.' },
+      { t: 9, title: 'F geliyor', text: 'Gri F hakem botu tarafından A boşluğuna doğru geliyor. Oraya daha yakın olduğu için S\'den önce varacak.' },
+      { t: 14.5, title: 'A doldu: B planı', text: 'S, F\'nin A boşluğuna girdiğini görüyor. Tam B\'nin altındayken hemen orsalayıp B\'ye giriyor ve yukarıdaki komşusunun altına yerleşiyor. Hızlı karar vermek çok önemli. Biraz daha gitseydi B\'yi de kaçırırdı.' },
+      { t: 17.5, title: 'D\'nin B planı yok', text: 'Turuncu D de A planına gidiyordu ama yedek planı yok. A\'nın dolduğunu görse bile oraya gitmeye devam ediyor.' },
+      { t: 22, title: 'D ikinci sırada', text: 'D, A boşluğuna vardığında F çoktan yerleşmiş ve girecek yer kalmamış. F\'nin hemen arkasında, ikinci sırada kalıyor. Arkadaki tekne öndekine yol verir, bu Kural 12.' },
+      { t: 29.9, title: '2 saniye kala doldur', text: 'S start hattına çok yakın. Altındaki boş suya biraz düşüp yelkenini dolduruyor ve hızlanıyor.' },
+      { t: 32, title: 'START', text: 'S start hattının ortasından, temiz havada çıkıyor. A ucu biraz avantajlıydı ama temiz bir start, ikinci sırada pis havada kalmaktan çok daha iyidir. D ise F\'nin pis havasında.' },
+      { t: 36, title: 'Özet', text: 'Her zaman iki boşluk seç. En iyisi A, yolda kalanı B olsun. A dolarsa ya da rüzgar dönerse hemen B\'ye geç. Yedek planı olmayan tekne dolu boşluğa inatla gider ve arkada kalır.' }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2820,7 +2819,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
