@@ -462,17 +462,17 @@
          Hız ve yelken durumu üstte, rüzgar göstergesinin altında (#hpMid). Boyutlar ekrana göre kendiliğinden (css/sim.css → Kumanda v2). -->
     <div id="helmPad" class="helm-pad hidden" role="toolbar" aria-label="Dümen ve iskota">
       <div class="hp-grp hp-steer"><span class="hp-cap">DÜMEN</span><div class="hp-row">
-        <button class="hp-rud" id="hpLeft" title="Dümen: sola dön (← ya da A, basılı tut)"><span class="hp-arrow">◀</span><b>SOL</b></button>
-        <button class="hp-rud" id="hpRight" title="Dümen: sağa dön (→ ya da D, basılı tut)"><span class="hp-arrow">▶</span><b>SAĞ</b></button>
+        <button class="hp-rud" id="hpLeft" title="Dümen: sola dön (← ya da A, basılı tut)"><span class="hp-arrow">◀</span><b>SOL</b><svg class="hp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20v-7a5 5 0 0 0-5-5H6M9.5 4.5 6 8l3.5 3.5"/></svg></button>
+        <button class="hp-rud" id="hpRight" title="Dümen: sağa dön (→ ya da D, basılı tut)"><span class="hp-arrow">▶</span><b>SAĞ</b><svg class="hp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20v-7a5 5 0 0 1 5-5h6M14.5 4.5 18 8l-3.5 3.5"/></svg></button>
       </div></div>
       <div class="hp-grp hp-man"><span class="hp-cap">MANEVRA</span><div class="hp-row">
         <button class="tb hp-vmg" id="hpVmg" title="Orsa (VMG): tekne kendiliğinden orsa rotasına girer ve rüzgar dönse de orsada kalır; dümene dokununca bırakır (V)"><svg class="ci"><use href="#i-wind"/></svg><span>Orsa</span></button>
-        <button class="tb hp-tack" id="hpTack" title="Tramola: rüzgarın içinden öbür kontraya (T)"><span id="hpTackLbl">TRAMOLA</span></button>
+        <button class="tb hp-tack" id="hpTack" aria-label="Tramola" title="Tramola: rüzgarın içinden öbür kontraya (T)"><span id="hpTackLbl">TRAMOLA</span><svg class="hp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 11 7.5 5 12 5s8 6 8 15M16.5 16.5 20 20l3-3.5"/></svg></button>
         <button class="tb hp-back" id="hpBack" title="Tersle: basılı tuttukça yelken ters, tekne frenler, durur, geri gider. Bırakınca yelken salık kalır, tekne durur (B, basılı tut)"><svg class="ci"><use href="#i-undo"/></svg><span><span id="hpBackLbl">Tersle</span><small>basılı tut</small></span></button>
       </div></div>
       <div class="hp-grp hp-sail"><span class="hp-cap">YELKEN</span><div class="hp-row">
-        <button class="hp-sbtn" id="hpTrimBtn" title="İskotayı çek: yelken dolar, tekne hızlanır (I ya da ↑)"><span class="hp-sheeticon" aria-hidden="true"></span><b>ÇEK</b></button>
-        <button class="hp-sbtn" id="hpEaseBtn" title="İskotayı sal: yelken boşalır, tekne yavaşlar ve durur (I ya da ↓)"><span class="hp-sheeticon eased" aria-hidden="true"></span><b>SAL</b></button>
+        <button class="hp-sbtn" id="hpTrimBtn" aria-label="İskotayı çek" title="İskotayı çek: yelken dolar, tekne hızlanır (I ya da ↑)"><span class="hp-sheeticon" aria-hidden="true"></span><b>ÇEK</b></button>
+        <button class="hp-sbtn" id="hpEaseBtn" aria-label="İskotayı sal" title="İskotayı sal: yelken boşalır, tekne yavaşlar ve durur (I ya da ↓)"><span class="hp-sheeticon eased" aria-hidden="true"></span><b>SAL</b></button>
       </div></div>
     </div>
   </footer>

@@ -89,3 +89,45 @@ html.canli .sim-h1-t { display: none; }
 html.canli .sim-h1-c { display: inline; }
 html.canli .picker-panel .net-chat { background: #fff !important; border: 1px solid #e3e0d8 !important; color: var(--cam-ink) !important; }
 html.canli .picker-panel .net-chat .me { color: var(--cam-acc) !important; }
+
+/* ---- Kumanda: başparmağa göre (kullanıcı 2026-12-17: "karma karışık, parmaklarla uyumlu olsun; Tramola yazmaya gerek yok, şekille"):
+   Sol başparmak: iki büyük yuvarlak dümen (↰ ↱), üstünde küçük Orsa ve Tersle. Sağ başparmak: köşede en büyük düğme Tramola (rüzgarın
+   içinden dönen ok; kavançada ters döner), çevresinde yay üstünde Çek (yukarıda) ve Sal (solda). Yazı yok, simge; adları title/aria-label. */
+html.canli body.driving .bottombar { padding: 0 calc(14px + var(--sar)) calc(14px + var(--sab)) calc(14px + var(--sal)); }
+html.canli .helm-pad { --R: 84px; --T: 104px; --S: 66px; --M: 54px; --gp: 12px; display: block; position: relative; height: calc(var(--T) + var(--S) + var(--gp)); }
+html.canli .helm-pad .hp-grp, html.canli .helm-pad .hp-row { display: contents; }
+html.canli .helm-pad .hp-cap, html.canli .helm-pad button > b, html.canli .helm-pad .hp-arrow, html.canli .helm-pad #hpTackLbl,
+html.canli .helm-pad .hp-vmg > span, html.canli .helm-pad .hp-back > span { display: none !important; }
+html.canli .helm-pad button { position: absolute; padding: 0 !important; margin: 0; display: grid !important; place-items: center; border-radius: 50% !important;
+  -webkit-backdrop-filter: var(--cam-blur); backdrop-filter: var(--cam-blur); background: var(--cam-bg) !important; border: 1px solid var(--cam-brd) !important;
+  box-shadow: var(--cam-sh) !important; color: var(--cam-ink) !important; pointer-events: auto; min-height: 0 !important; }
+html.canli .helm-pad .hp-ic { display: block; width: calc(var(--R) * .42); height: calc(var(--R) * .42); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+html.canli .helm-pad .ci { width: calc(var(--M) * .46) !important; height: calc(var(--M) * .46) !important; color: inherit !important; }
+/* sol: dümen */
+html.canli .helm-pad .hp-rud { width: var(--R) !important; height: var(--R) !important; bottom: 0; color: var(--cam-acc) !important; }
+html.canli #hpLeft { left: 0; }
+html.canli #hpRight { left: calc(var(--R) + var(--gp)); }
+html.canli .helm-pad .hp-rud.held { background: var(--cam-acc) !important; color: #fff !important; transform: scale(.95); }
+html.canli .helm-pad .hp-vmg, html.canli .helm-pad .hp-back { width: var(--M) !important; height: var(--M) !important; bottom: calc(var(--R) + var(--gp)); }
+html.canli #hpVmg { left: calc((var(--R) - var(--M)) / 2); color: #2b6cb0 !important; }
+html.canli #hpBack { left: calc(var(--R) + var(--gp) + (var(--R) - var(--M)) / 2); color: var(--cam-red) !important; }
+html.canli .helm-pad .hp-vmg.on { background: #2b6cb0 !important; color: #fff !important; }
+html.canli .helm-pad .hp-back.on, html.canli .helm-pad .hp-back.held { background: var(--cam-red) !important; color: #fff !important; }
+/* sağ: Tramola köşede, Çek üstünde, Sal solunda */
+html.canli .helm-pad .hp-tack { width: var(--T) !important; height: var(--T) !important; right: 0; bottom: 0; background: var(--cam-acc) !important; color: #fff !important; border: 0 !important;
+  box-shadow: 0 8px 22px rgba(47,111,94,.38), inset 0 1px 1px rgba(255,255,255,.35) !important; }
+html.canli .helm-pad .hp-tack .hp-ic { width: calc(var(--T) * .5); height: calc(var(--T) * .5); stroke-width: 2.4; transition: transform .2s; }
+html.canli .helm-pad .hp-tack.jibe { background: #4a6fa5 !important; }
+html.canli .helm-pad .hp-tack.jibe .hp-ic { transform: scaleY(-1); }   /* kavança: rüzgarın altından (pupadan) döner */
+html.canli .helm-pad .hp-sbtn { width: var(--S) !important; height: var(--S) !important; }
+html.canli #hpTrimBtn { right: calc((var(--T) - var(--S)) / 2); bottom: calc(var(--T) + var(--gp)); }
+html.canli #hpEaseBtn { right: calc(var(--T) + var(--gp)); bottom: calc((var(--T) - var(--S)) / 2); }
+html.canli .helm-pad .hp-sbtn .hp-sheeticon { display: block !important; width: calc(var(--S) * .5) !important; height: calc(var(--S) * .5) !important; color: var(--cam-ink) !important; }
+html.canli .helm-pad .hp-sbtn.on { background: var(--cam-acc) !important; color: #fff !important; border-color: var(--cam-acc) !important; }
+html.canli .helm-pad .hp-sbtn.on .hp-sheeticon { color: #fff !important; }
+html.canli .helm-pad button:active { transform: scale(.94); }
+/* telefon yatay: daha küçük, sahne görünsün */
+@media (max-height: 500px) and (orientation: landscape) {
+  html.canli .helm-pad { --R: 66px; --T: 80px; --S: 52px; --M: 44px; --gp: 9px; }
+  html.canli body.driving .bottombar { padding-bottom: calc(10px + var(--sab)); }
+}
