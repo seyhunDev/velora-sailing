@@ -454,6 +454,8 @@
     if (!prev) prev = T.preview(doc);
     drawWind(); drawCourse(); drawRoutes(); drawBoats(); drawSel(); drawHint();
     $('tkClsL').textContent = T.CLASS_NAMES[doc.cls] || 'Optimist';
+    const cam = T.camOf(doc);
+    $('tkCam').classList.toggle('on', !!cam.length);
     $('tkCls').classList.toggle('on', !!sel && sel.kind === 'cls'); $('tkCls').setAttribute('aria-pressed', !!sel && sel.kind === 'cls');
     $('tkLine').setAttribute('aria-pressed', !!doc.line); $('tkLine').classList.toggle('on', !!doc.line);
     $('tkAddBoat').disabled = doc.boats.length >= T.MAX_BOATS;
@@ -1026,6 +1028,44 @@
     });
   };
   $('tkWindR').onclick = () => rotWind(10);
+
+  // Kamera (kullanıcı 2026-12-17: "bazen yukarıdan göstermek istiyorum, sonra yaklaşsın; paylaşınca benim ayarımla gitsin"):
+  // başlangıç görünümü + "X. saniyede şu görünüme geç" satırları. Taktikle kaydedilir, paylaşım bağlantısında da gider.
+  $('tkCam').onclick = () => {
+    const V = T.CAM_VIEWS, cur = T.camOf(doc);
+    let start = cur.length ? cur[0].v : 'takip', list = cur.slice(1).map(x => ({ ...x }));
+    const dur = (prev && prev.scn.duration) || 10, max = 5;
+    const seg = (v, i) => `<div class="tk-seg tk-camseg" data-i="${i}">${Object.keys(V).map(k => `<button data-v="${k}" class="${k === v ? 'on' : ''}">${V[k]}</button>`).join('')}</div>`;
+    openDlg('Kamera', '<div id="tkCamBox"></div>', b => {
+      const box = b.querySelector('#tkCamBox');
+      const draw = () => {
+        box.innerHTML = `<p class="tk-p">Oynatırken taktik nasıl görünsün? Bu ayar taktikle kaydedilir; paylaştığın kişi de aynı görünümle izler. İzlerken + / − ile yine kendisi yakınlaştırabilir.</p>
+          <div class="tk-camr tk-cam0"><b>Başlangıç</b>${seg(start, -1)}</div>
+          <div class="tk-shl">${list.map((x, i) => `<div class="tk-shr tk-camr" data-i="${i}">
+              <span class="tk-sec"><input type="number" data-f="t" min="1" max="120" step="1" value="${x.t}" aria-label="Saniye"><span>. sn</span></span>
+              ${seg(x.v, i)}
+              <button class="tk-ic sm" data-a="x" title="Sil" aria-label="Sil"><svg><use href="#i-trash"/></svg></button></div>`).join('')}</div>
+          <button class="tb" id="tkCamAdd" ${list.length >= max ? 'disabled' : ''}><svg><use href="#i-plus"/></svg>Görünüm değişimi ekle</button>
+          <p class="tk-p small"><b>Üstten genel</b>: bütün sahne sabit. <b>Tekneleri izle</b>: kamera tekneleri takip eder. <b>Yakın</b>: teknelere daha çok yaklaşır. Geçişler yumuşaktır. Taktik şu an ${dur} sn sürüyor.</p>
+          <div class="tk-dlg-a"><button class="tb primary" id="tkCamOk">Tamam</button></div>`;
+      };
+      const fix = () => { list.sort((a, c) => a.t - c.t); for (let i = 0; i < list.length; i++) list[i].t = Math.max(i ? list[i - 1].t + 1 : 1, list[i].t); };
+      box.addEventListener('change', e => { const r = e.target.closest('[data-i]'); if (!r || e.target.dataset.f !== 't') return; list[+r.dataset.i].t = Math.max(1, Math.min(120, Math.round(+e.target.value || 1))); fix(); draw(); });
+      box.addEventListener('click', e => {
+        if (e.target.closest('#tkCamOk')) { const c = T.camOf({ cam: [{ t: 0, v: start }, ...list] }); if (JSON.stringify(c) !== JSON.stringify(T.camOf(doc))) { doc.cam = c; changed(); } closeDlg(); return; }
+        if (e.target.closest('#tkCamAdd')) {
+          if (list.length >= max) return;
+          const last = list.length ? list[list.length - 1] : { t: 0, v: start };
+          list.push({ t: Math.min(120, last.t + Math.max(2, Math.round(dur / 3))), v: last.v === 'yakin' ? 'genel' : last.v === 'genel' ? 'takip' : 'yakin' }); draw(); return;
+        }
+        const sb = e.target.closest('.tk-camseg button');
+        if (sb) { const i = +sb.parentNode.dataset.i; if (i < 0) start = sb.dataset.v; else list[i].v = sb.dataset.v; draw(); return; }
+        const a = e.target.closest('[data-a="x"]'), r = e.target.closest('.tk-shr[data-i]');
+        if (a && r) { list.splice(+r.dataset.i, 1); draw(); }
+      });
+      draw();
+    });
+  };
 
   // ---------- Sürükle / dokun ----------
   let drag = null, pinch = null;

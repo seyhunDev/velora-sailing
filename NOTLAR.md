@@ -472,6 +472,12 @@
 - Kullanıcı: Velora'dan geçişte açılış %0'da kalıyor, giriş yapıldığı animasyonla görünsün; çıkışta Velora'dan geldiysem Velora'ya, değilse Sailing giriş ekranına dön, şu an sayfada kalınıyor.
 - Yapıldı: app-shell adım satırları + kayan ilerleme, access.js logout yönlendirmesi, Ayarlar Çıkış aynı yoldan; style.css yarım satır (giriş ekranını gizleyen asıl hata) silindi, check-css.mjs eklendi. Velora tarafı: sesliasistan sailing/page.jsx SailingBoot adımları (PR).
 - Sonraki sohbete: gerçek iPhone'da Velora uygulamasında denenmedi (testler sahte Firebase ile Playwright).
+### 2026-12-17 – Taktiğe kaydedilen kamera
+- Kullanıcı: "Hangi zoom ayarıyla kaydediliyor? Paylaşınca benim istediğim zoom ayarıyla gitmeli; bazen üstten, sonra yaklaşsın."
+- Önce: oynatıcı kendi taktiklerde hep izleyen kamera (±2 sn penceresi); elle +/− (uz) kaydedilmiyordu.
+- Şimdi: `doc.cam = [{t, v}]` (v: genel / takip / yakin; ilki t=0, boş = takip), taktik-core `camOf` + `CAM_VIEWS`, `clean` korur → paylaşım/izleme bağlantısı ve bulut kaydı taşır; `compile` → `scn.cam`.
+- app.js `camMode()`; camView: genel = tüm sahne (camFull, parkurdan yakın değil) sabit, yakin = takip × 1.7 (≤2.6), elle +/− yine üstüne çarpar; geçiş mevcut yumuşatmayla.
+- Taktik oluştur: alt çubuk Taktik grubunda "Kamera" düğmesi (ayar varsa .on) → pencere: Başlangıç + "X. sn" satırları (en çok 5).
 
 ### 2026-12-17 · Taktik silme: liste + ortada onay
 - Kullanıcı: Taktiklerim sayfasında (ana sayfa → Taktiklerim, buildList satırları) da sil olsun; "Silinsin mi?" yazısı düğmeyi büyütüyordu, ortada pencere olsun.

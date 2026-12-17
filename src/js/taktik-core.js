@@ -179,6 +179,16 @@
   }
 
   // yalnız bilinen alanlar, tam sayıya yuvarlanmış (paylaşım bağlantısı kısa kalsın)
+  // kamera (kullanıcı 2026-12-17: "paylaşınca benim istediğim zoom ayarıyla gitsin"): oynatırken hangi saniyede nasıl görünsün.
+  // cam: [{ t: saniye, v: 'genel' | 'takip' | 'yakin' }], ilki t=0 (başlangıç görünümü). Boş = varsayılan (tekneleri izle).
+  const CAM_VIEWS = { genel: 'Üstten genel', takip: 'Tekneleri izle', yakin: 'Yakın' };
+  function camOf(d) {
+    const a = (Array.isArray(d.cam) ? d.cam : []).filter(x => x && CAM_VIEWS[x.v]).slice(0, 7)
+      .map(x => ({ t: Math.max(0, Math.min(120, Math.round(+x.t || 0))), v: x.v })).sort((x, y) => x.t - y.t);
+    if (a.length) a[0].t = 0;
+    const out = a.filter((x, i) => !i || x.v !== a[i - 1].v && x.t > a[i - 1].t);
+    return out.length === 1 && out[0].v === 'takip' ? [] : out;
+  }
   function clean(d) {
     const pt = p => ({ x: r1(p.x), y: r1(p.y) });
     return {
@@ -188,7 +198,7 @@
       ref: d.ref !== false, quiz: !!d.quiz, cls: clsOf(d),
       src: /^[A-Z0-9]{6}$/.test(d.src || '') ? d.src : undefined, by: d.by ? String(d.by).slice(0, 40) : undefined,
       pub: d.pub ? true : undefined, showName: d.showName ? true : undefined,   // herkese açık / adım görünsün (yalnız sahibinin kaydında)
-      shifts: shiftsOf(d),
+      shifts: shiftsOf(d), cam: camOf(d),
       gusts: (d.gusts || []).slice(0, MAX_GUSTS).map(g => ({ ...pt(g), r: Math.max(50, Math.min(180, r1(+g.r || 90))) })),
       zones: (d.zones || []).slice(0, MAX_ZONES).filter(z => z && isFinite(+z.x) && isFinite(+z.y)).map(cleanZone),
       wind: r1(E.norm360(+d.wind || 0)), kn: Math.max(4, Math.min(20, r1(+d.kn || 8))),
@@ -325,7 +335,7 @@
       id: opts.id || 'u-' + d.id, category: CAT, topic: opts.topic || 'Kendi taktiklerim',
       title: `${opts.code || 'B1'} · ${d.title || 'Adsız taktik'}`,
       summary: d.text || 'Kendi kurduğun taktik.', boatClass: d.cls,
-      duration: 10, baseSpeed: BASE, wind, windKn: d.kn, gusts: d.gusts.map(g => ({ x: g.x, y: g.y, r: g.r })), zones: d.zones.length ? zonesOf(d) : undefined, narration: false, user: true, doc: d,
+      duration: 10, baseSpeed: BASE, wind, windKn: d.kn, gusts: d.gusts.map(g => ({ x: g.x, y: g.y, r: g.r })), zones: d.zones.length ? zonesOf(d) : undefined, narration: false, user: true, cam: (d.cam || []).length ? d.cam : undefined, doc: d,
       marks: d.marks.map((m, i) => ({ x: m.x, y: m.y, zone: m.zone, label: d.marks.length > 1 ? `Şamandıra ${i + 1}` : 'Şamandıra' })),
       boats: [], steps: [{ t: 0, title: d.title || 'Kendi taktiğin', text: d.text || 'Oynat ve teknelerin rotasını izle.' }]
     };
@@ -755,7 +765,7 @@
     return { doc: fromPlan(p, current), say: p.say || '' };
   }
 
-  const api = { CLASSES, CLASS_NAMES, clsOf, prefCls, watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, fromPlan, aiBuild, aiTranscribe, AI_URL, isOwner, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
+  const api = { CAM_VIEWS, camOf, CLASSES, CLASS_NAMES, clsOf, prefCls, watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, fromPlan, aiBuild, aiTranscribe, AI_URL, isOwner, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
   // ekleme düğmeleri bu değerlere bakar: role göre (sahip için HARD)
   for (const [k, f] of Object.entries({ MAX_BOATS: 'boats', MAX_MARKS: 'marks', MAX_PTS: 'pts', MAX_NOTES: 'notes', MAX_GUSTS: 'gusts', MAX_ZONES: 'zones', MAX_TACTICS: 'tactics' }))
     Object.defineProperty(api, k, { get: () => lim(f), enumerable: true });

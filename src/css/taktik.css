@@ -785,3 +785,10 @@ body.taktik .tk-aip.mini { top: auto; height: auto; max-height: none; }
 .tk-side .tk-sel-a .tb.tk-drawb { border-color: #2f6f5e; color: #2f6f5e; font-weight: 700; }
 .tk-side .tk-sel-a .tb.tk-drawb.on { background: #2f6f5e; color: #fff; }
 @media (max-width: 1100px) { .tk-side .tk-sel-a .tb.tk-drawb { width: auto; padding: 0 12px; } .tk-side .tk-sel-a .tb.tk-drawb span { display: inline; } }
+/* Kamera penceresi (2026-12-17) */
+.tk-camr { display: flex; align-items: center; gap: 8px; }
+.tk-cam0 { padding: 6px 2px 8px; border-bottom: 1px solid var(--border); }
+.tk-cam0 b { flex: 0 0 auto; min-width: 70px; font-size: 14px; }
+.tk-camr .tk-camseg { flex: 1 1 auto; flex-wrap: nowrap; }
+.tk-camr .tk-camseg button { padding: 0 6px; }
+@media (max-width: 520px) { .tk-cam0 b { min-width: 0; } .tk-camr .tk-camseg button { font-size: 11px; padding: 0 4px; } }

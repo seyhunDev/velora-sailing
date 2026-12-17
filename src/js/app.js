@@ -149,6 +149,11 @@
     const cx = (box.x0 + box.x1) / 2, cy = (box.y0 - CAM.padTop + box.y1 + CAM.pad) / 2;
     return { k, cx, cy };
   }
+  function camMode() {
+    const c = state.scn && state.scn.cam; let v = 'takip';
+    if (c) for (const x of c) if (x.t <= state.t + 0.01) v = x.v;
+    return v;
+  }
   function camView(snap, dt) {
     const svg = $('course'), W = svg.clientWidth || 1, H = svg.clientHeight || 1, a = camArea();
     let tg = camTarget(camFull, a);
@@ -157,9 +162,15 @@
       const i0 = Math.max(0, Math.floor((state.t - 2) / CAM.dt)), i1 = Math.min(camWins.length - 1, Math.ceil((state.t + 2) / CAM.dt));
       let k = Math.max(Math.min(a.w / COURSE.w, a.h / COURSE.h), CAM.minScale);
       for (let i = i0; i <= i1; i++) k = Math.min(k, camTarget(camWins[i], a).k);
-      k = Math.max(0.12, Math.min(4, k * uz));
-      const win = camTarget(boxOf(Math.max(0, state.t - 1), Math.min(state.scn.duration, state.t + 2)), a, k);
-      tg = { k, cx: win.cx, cy: win.cy };
+      // taktiğe kaydedilen kamera (kullanıcı 2026-12-17): genel = tüm sahne üstten sabit, yakın = izleyen kameradan ~1.7 kat yakın
+      const cv = camMode();
+      if (cv === 'genel') { const F = camTarget(camFull, a); k = Math.min(F.k, Math.min(a.w / COURSE.w, a.h / COURSE.h)); tg = { k: Math.max(0.12, Math.min(4, k * uz)), cx: F.cx, cy: F.cy }; }
+      else {
+        if (cv === 'yakin') k = Math.min(2.6, k * 1.7);
+        k = Math.max(0.12, Math.min(4, k * uz));
+        const win = camTarget(boxOf(Math.max(0, state.t - (cv === 'yakin' ? 0.5 : 1)), Math.min(state.scn.duration, state.t + (cv === 'yakin' ? 1 : 2))), a, k);
+        tg = { k, cx: win.cx, cy: win.cy };
+      }
     } else if (tg.k < CAM.minScale && camWins.length) {
       // yakınlık: ±3 sn içindeki pencerelerin hepsini sığdıracak kadar (yavaş değişir), en az tüm senaryo kadar;
       // merkez dersin teknelerinin o anki çevresi; senaryo kutusunun dışına boşuna taşmasın
