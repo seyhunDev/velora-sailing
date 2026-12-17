@@ -239,6 +239,8 @@
 
   // ---------- Senaryo yükleme ----------
   function loadScenario(scn) {
+    // açılan ders Yeni eklenenler'den çıkar (kullanıcı 2026-12-17: "bir kez bakınca bir daha yeni diye görünmesin")
+    if (scn && !scn.user && scn.id && location.hash.slice(1) === scn.id) try { yeniDone([{ id: scn.id }]); } catch (e) { /* yok */ }
     if (dene) deneExit(); deneOffer(false);
     const wasUser = document.body.classList.contains('scn-user');
     state.scn = scn; state.t = 0; state.playing = false; state.stepIdx = 0; camMan = null; camKeyI = -2;
@@ -1502,7 +1504,8 @@
     if (p >= watchRun.saved + 0.05 || (p >= SEEN_P && watchRun.saved < SEEN_P) || (p >= 1 && watchRun.saved < 1)) { watchSave(scn.id, p); watchRun.saved = Math.max(watchRun.saved, p); }
   }
   const seenBadge = (x, cls) => !x.user && isSeen(x.id) ? `<span class="${cls}"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>İzlendi</span>` : '';
-  // Yeni eklenenler (kullanıcı 2026-11-28): scenarios.js YENILER. "Tamam ✕" → o an görünenler görüldü (kişiye göre, bu cihazda
+  // Yeni eklenenler (kullanıcı 2026-11-28): scenarios.js YENILER. "Tamam ✕" → o an görünenler görüldü; tek karta dokunmak /
+  // dersi açmak da o kartı görüldü yapar (2026-12-17) (kişiye göre, bu cihazda
   // localStorage 'ps.yeni.v1' = { kişi: { anahtar: ms } }). İzlenen senaryo da yeni değildir; YENI_GUN'den eski satır yeni sayılmaz.
   const YENI = 'ps.yeni.v1';
   const yeniKey = y => y.id || 'f:' + y.k;
@@ -1520,6 +1523,7 @@
   // özellik kartı: ikon + ad + tek cümle; git varsa oraya gider
   function yeniCard(y) {
     const c = document.createElement(y.git ? 'a' : 'div'); c.className = 'nx-card nx-feat'; if (y.git) c.href = y.git;
+    c.addEventListener('click', () => yeniDone([y]));   // dokununca görüldü
     c.innerHTML = `<span class="nx-thumb"><span class="nx-yb">Yeni</span><svg viewBox="0 0 24 24"><path d="M12 3.5l2.3 5.2 5.7.5-4.3 3.8 1.3 5.5L12 15.6l-5 2.9 1.3-5.5L4 9.2l5.7-.5z" fill="currentColor"/></svg><span class="nx-ft">${esc(y.metin)}</span></span><b>${esc(y.ad)}</b><small>${y.git ? 'Dene' : 'Yeni özellik'}</small>`;
     return c;
   }

@@ -464,3 +464,83 @@ html:not([data-koyu]) .set-body .del-a .del-ok { background: #c2473f !important;
 /* Gece görünümü (kullanıcı 2026-12-17, göz yorgunluğu): bütün ekranı koyulaştıran, tıklamayı geçiren katman.
    multiply: beyazlar loş gri-maviye iner, parlaklık ve kontrast düşer; sayfa düzenine dokunmaz. */
 html.gece::after { content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: rgba(40,52,74,.5); mix-blend-mode: multiply; }
+
+/* ==========================================================================
+   NET görünüm (kullanıcı 2026-12-17: "üst kısım daha koyu, gövde beyaz, yazılar daha net; animasyonlar önde, yazı az";
+   C örneğini seçti). Gövde neredeyse beyaz, yazı koyu ve 400/500 (300 yok), soluk yazı #5d5b55 (okunur).
+   Ana sayfa: üst çubuk lacivert, öne çıkan ders lacivert kart (çizim açık mavi suda), özet yazısı yok;
+   kutularda yalnız simge + ad; ders satırları büyük hareketli resim + ad (alt yazı yok).
+   ========================================================================== */
+:root:not([data-koyu]), html:not([data-koyu]) .acik {
+  --bg: #fafaf8; --water: #fafaf8; --panel: #ffffff; --panel-solid: #ffffff;
+  --border: #e2e0da; --border-strong: #cfccc3;
+  --text: #17171a; --text2: #34332f; --muted: #5d5b55;
+  --koyu: #102131; --koyu2: #18304a; --koyu-tx: #f5f6f7; --koyu-mu: #aab6c2;
+}
+html:not([data-koyu]) body { font-weight: 400; }
+html:not([data-koyu]) body *:not(svg):not(svg *) { font-weight: 400 !important; }
+html:not([data-koyu]) body :is(h1, h2, h3, h4, b, strong, button, .btn, a, label, summary, th):not(svg *) { font-weight: 500 !important; }
+/* üst çubuk koyu */
+html:not([data-koyu]) .home .home-top { background: var(--koyu) !important; border-bottom: 0 !important; color: var(--koyu-tx); }
+.home-top .home-brand, .home-top .home-brand * { color: var(--koyu-tx) !important; }
+.home-top .home-brand svg { color: #fff; }
+.home-top .tool, .home-top .tool svg { color: var(--koyu-tx) !important; }
+.home-top .acc-chip { border-color: rgba(255,255,255,.35) !important; color: #fff !important; }
+.home-top .home-search { border-bottom-color: rgba(255,255,255,.28) !important; }
+.home-top .home-search input { color: #fff !important; }
+.home-top .home-search input::placeholder { color: var(--koyu-mu) !important; }
+.home-top .home-search svg { color: var(--koyu-mu) !important; stroke: var(--koyu-mu); }
+/* kutular beyaz, net çizgi */
+.nx-acts .nx-make, .nx-acts .ck-act { background: #fff !important; border-color: var(--border) !important; border-bottom-color: #d3d0c7 !important; }
+.nx-acts .nx-make:hover, .nx-acts .nx-make:active { background: #fff !important; }
+.nx-acts .ck-act b, .nx-acts .nx-make b { color: var(--text) !important; font-weight: 600 !important; }
+.nx-acts .ck-act small, .nx-acts .nx-make small, .nx-make small, .ck-act small { color: var(--muted) !important; }
+.nx-yap-h { color: var(--text) !important; font-size: 18px !important; font-weight: 600 !important; }
+.nx-title { font-weight: 600 !important; letter-spacing: -.015em !important; }
+.nx-kick { color: var(--muted) !important; }
+.nx-sum { color: var(--text2) !important; }
+/* öne çıkan: koyu kart, çizim açık mavi suda */
+.nx-hero { background: var(--koyu) !important; border-radius: 18px !important; border: 0 !important; padding: 18px 22px 20px !important; margin-top: 14px; color: var(--koyu-tx); }
+.nx-title { color: #fff !important; }
+.nx-kick { color: var(--koyu-mu) !important; }
+.nx-sum, .nx-dur { color: #d4dbe2 !important; }
+.nx-art { background: linear-gradient(180deg,#dcedf4,#c9e2ee); border-radius: 14px !important; overflow: hidden; background: linear-gradient(180deg,#dcedf4,#c9e2ee) !important; }
+.nx-dots button { background: rgba(255,255,255,.22) !important; }
+.nx-dots button.on { background: #7fd1b4 !important; }
+.nx-play { background: #fff !important; color: var(--koyu) !important; }
+/* alt çubuk */
+html:not([data-koyu]) body.home-on .kg-tabbar { background: #fff !important; }
+html:not([data-koyu]) .home .home-top { --accent: #8fd6bb; --lime: #8fd6bb; }
+.home-top .home-brand svg { filter: brightness(2.3) saturate(.7); }
+/* animasyon önde, yazı az */
+.nx-sum, .nx-kick { display: none !important; }
+html:not([data-koyu]) .nx-hero .nx-art { max-height: 340px; }
+/* kutular: yalnız simge + ad, alçak */
+.nx-acts .ck-act small, .nx-acts .nx-make small { display: none !important; }
+.nx-acts .ck-act { aspect-ratio: auto !important; min-height: 0 !important; flex-direction: row !important; align-items: center !important; padding: 12px 14px !important; }
+.nx-acts .ck-act .ck-tx { margin-top: 0 !important; }
+.nx-acts .ck-act .ck-ic { width: 44px !important; height: 44px !important; border-radius: 12px !important; }
+.nx-acts .ck-act .ck-ic svg { width: 26px !important; height: 26px !important; }
+.nx-acts .ck-chev { position: static !important; margin-left: auto; }
+.nx-acts .ck-act b { font-size: 16px !important; }
+.nx-acts .nx-make { min-height: 0 !important; flex-direction: row !important; flex-wrap: wrap; align-items: center !important; padding: 12px 14px !important; }
+.nx-acts .nx-make .ck-ic { width: 44px !important; height: 44px !important; border-radius: 12px !important; background: var(--accent-soft); display: grid; place-items: center; }
+.nx-acts .nx-make .ck-ic svg { width: 26px !important; height: 26px !important; }
+.nx-acts .nx-make-tx { margin-top: 0 !important; }
+.nx-acts .nx-make-btns { width: 100%; }
+/* ders satırları: büyük hareketli resim + kısa ad */
+.nx-rh { border-bottom: 0 !important; padding: 26px 0 12px !important; }
+.nx-rh h3 { color: var(--text) !important; font-size: 18px !important; font-weight: 600 !important; }
+.nx-track { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 14px !important; }
+.nx-card { display: flex !important; flex-direction: column; gap: 8px; padding: 0 !important; border: 0 !important; min-height: 0 !important; }
+.nx-card .nx-thumb { width: 100% !important; aspect-ratio: 16 / 10 !important; border-radius: 12px !important; border: 0 !important;
+  background: linear-gradient(180deg, #e3f0f5, #d2e7f0) !important; }
+.nx-card b { font-size: 15px !important; -webkit-line-clamp: 2 !important; line-height: 1.3 !important; font-weight: 500 !important; }
+.nx-card small { display: none !important; }
+.nx-card:hover { background: none !important; }
+@media (max-width: 700px) { .nx-track { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; } }
+.nx-acts .nx-make { justify-content: flex-start !important; }
+.nx-acts .nx-make-tx { flex: 1 1 auto !important; }
+.nx-acts .nx-make b { font-weight: 600 !important; }
+.nx-card { align-items: stretch !important; text-align: left !important; } .nx-card b { align-self: start !important; }
+@media (orientation: landscape) and (max-height: 500px) { .nx-track { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; } }

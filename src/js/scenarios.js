@@ -2696,6 +2696,6 @@
     { t: '2026-11-27', id: 'ia15-committee-escape' },
     { t: '2026-11-27', k: 'izlendi', ad: 'İzlediklerin işaretli', metin: 'İzlediğin senaryoda yeşil İzlendi rozeti var; izlemediklerin hep başta.' },
   ];
-  global.SAIL_YENI = { list: YENILER.filter(y => !y.id || S.some(x => x.id === y.id)), days: 30 };
+  global.SAIL_YENI = { list: YENILER.filter(y => !y.id || S.some(x => x.id === y.id)), days: 14 };   // 14 gün (kullanıcı 2026-12-17)
   global.SCENARIOS = S;
 })(typeof window !== 'undefined' ? window : globalThis);
