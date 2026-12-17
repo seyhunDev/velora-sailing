@@ -48,6 +48,9 @@
     <symbol id="i-zoomout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5 20 20M7.5 10.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-new" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10.5v6M9 13.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5.5M6 11.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -118,6 +121,7 @@
       </div></div>
       <div class="tk-g tk-g-run" role="group" aria-label="Taktik"><span class="tk-cap">Taktik</span><div class="tk-gb">
         <button class="tk-b tk-cls" id="tkCls" title="Tekne sınıfı (bu taktiğin)"><svg><use href="#i-boat"/></svg><span id="tkClsL">Optimist</span></button>
+        <button class="tk-b tk-aib hidden" id="tkAiB" title="Yapay zekaya anlat"><svg><use href="#i-spark"/></svg><span>Yapay zeka</span></button>
         <button class="tk-b tk-prev" id="tkPrev" title="Oynat (kaydetmeden izle)"><svg><use href="#i-play"/></svg><span>Oynat</span></button>
         <button class="tk-b tk-save" id="tkSave" title="Kaydet (Taktiklerim'e)"><svg><use href="#i-save"/></svg><span id="tkSaveL">Kaydet</span></button>
       </div></div>
@@ -140,6 +144,22 @@
     </div>
   </div>
   <div class="tk-toast hidden" id="tkToast" role="status"></div>
+  <!-- Yapay zeka sohbeti (2026-12-17): harita açıkken aynı taktiği mesaj mesaj geliştirir -->
+  <section class="tk-aip hidden" id="tkAiP" aria-label="Yapay zeka">
+    <header class="tk-ai-h"><span class="tk-ai-logo"><svg><use href="#i-spark"/></svg></span><div><b>Yapay zeka</b><small id="tkAiSub">Taktiği birlikte kuralım</small></div><button class="tk-ai-x" id="tkAiX" title="Kapat" aria-label="Kapat"><svg><use href="#i-close"/></svg></button></header>
+    <div class="tk-ai-list" id="tkAiList" aria-live="polite"></div>
+    <div class="tk-ai-comp" id="tkAiComp">
+      <textarea id="tkAiTa" rows="1" maxlength="1200" aria-label="Yapay zekaya yaz"></textarea>
+      <div class="tk-ai-rec" id="tkAiRec" aria-hidden="true"><span class="tk-ai-dot"></span><span class="tk-ai-wave" id="tkAiWave"></span><span class="tk-ai-time" id="tkAiTime">0:00</span></div>
+      <div class="tk-ai-row">
+        <button class="tk-ai-btn tk-ai-mic" id="tkAiMic" title="Sesle anlat" aria-label="Sesle anlat"><svg><use href="#i-mic"/></svg></button>
+        <button class="tk-ai-btn tk-ai-cancel" id="tkAiCancel" title="Kaydı sil" aria-label="Kaydı sil"><svg><use href="#i-close"/></svg></button>
+        <span class="tk-ai-flex"></span>
+        <button class="tk-ai-btn tk-ai-stop" id="tkAiStop" title="Kaydı bitir" aria-label="Kaydı bitir"><svg><use href="#i-check"/></svg></button>
+        <button class="tk-ai-btn tk-ai-send" id="tkAiGo" title="Gönder" aria-label="Gönder"><svg><use href="#i-up"/></svg></button>
+      </div>
+    </div>
+  </section>
   <!-- Ön izleme: oynatıcı (index.html?izle=onizle) sayfa açılınca arka planda hazırlanır, düğmeye basınca anında görünür -->
   <div class="tk-pv" id="tkPv" aria-hidden="true"><div class="tk-pv-wait" id="tkPvWait">Oynatıcı hazırlanıyor…</div></div>
 

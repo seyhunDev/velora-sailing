@@ -78,6 +78,7 @@
     try { if (dirty()) localStorage.setItem(DRAFT, JSON.stringify(T.clean(doc))); else localStorage.removeItem(DRAFT); } catch (e) { /* yok */ }
   }
   function saveState(msg) {
+    $('tkAiB').classList.toggle('hidden', !T.isOwner());
     const d = dirty();
     $('tkSave').classList.toggle('dirty', d);
     $('tkSave').title = d ? 'Kaydet (kaydedilmemiş değişiklik var)' : savedSig ? 'Kaydedildi' : "Kaydet (Taktiklerim'e)";
@@ -776,7 +777,7 @@
         const tb = e.target.closest('[data-tpl]'); if (!tb) return;
         const tpl = tb.dataset.tpl;
         if (tpl === '_devam') { closeDlg(); return; }
-        if (tpl === '_yz') { aiDlg(false); return; }
+        if (tpl === '_yz') { guard(() => { setDoc(T.fromTemplate('bos')); history.replaceState(null, '', location.pathname); changed({ now: true }); aiOpen(true); }); return; }
         guard(() => { setDoc(T.fromTemplate(tpl)); history.replaceState(null, '', location.pathname); closeDlg(); changed({ now: true }); });
       };
     });
@@ -793,43 +794,132 @@
     'Rüzgar 10. saniyede 15° sağa döner. Sağdaki tekne tramola atıp kazanır, soldaki devam edip kaybeder.',
     'Orsa şamandırasına üç tekne yaklaşıyor. İçerideki tekne Kural 18 ile yer ister, dışarıdakiler yer verir.'
   ];
-  let aiText = '';
-  function aiDlg(edit) {
-    const has = doc.boats.length > 0;
-    openDlg('Yapay zekaya anlat', `<p class="tk-p">Ne olmasını istediğini kendi cümlelerinle yaz: tekneler, rüzgar, start ya da şamandıra, kim doğru kim yanlış yapıyor. Yapay zeka sahneyi kurar, sen sonra istediğin gibi değiştirirsin.</p>
-      <textarea class="tk-ta tk-ai-ta" id="tkAiTa" rows="5" maxlength="1500" placeholder="Örnek: Start'a 30 saniye kala dört tekne hattın altında bekliyor…">${esc(aiText)}</textarea>
-      <div class="tk-ai-ex">${AI_EX.map((t, i) => `<button class="tk-ai-chip" data-ex="${i}">${esc(t.split('.')[0])}</button>`).join('')}</div>
-      ${has ? `<div class="tk-ai-mode" role="radiogroup"><label><input type="radio" name="tkAiM" value="edit"${edit ? ' checked' : ''}> Bu taktiği değiştir</label><label><input type="radio" name="tkAiM" value="new"${edit ? '' : ' checked'}> Yeni taktik kur</label></div>` : ''}
-      <p class="tk-ai-st hidden" id="tkAiSt" aria-live="polite"></p>
-      <div class="tk-dlg-a"><button class="tb primary" id="tkAiGo"><svg><use href="#i-spark"/></svg> Kur</button></div>`, b => {
-      const ta = b.querySelector('#tkAiTa'), go = b.querySelector('#tkAiGo'), st = b.querySelector('#tkAiSt');
-      setTimeout(() => ta.focus(), 50);
-      ta.oninput = () => { aiText = ta.value; };
-      b.querySelectorAll('[data-ex]').forEach(c => { c.onclick = () => { ta.value = aiText = AI_EX[+c.dataset.ex]; ta.focus(); }; });
-      const say = (m, err) => { st.textContent = m; st.classList.remove('hidden'); st.classList.toggle('err', !!err); };
-      go.onclick = async () => {
-        const text = ta.value.trim();
-        if (text.length < 4) { say('Önce ne kurmak istediğini yaz.', true); ta.focus(); return; }
-        const m = b.querySelector('input[name=tkAiM]:checked'), editIt = has && (!m || m.value === 'edit');
-        go.disabled = true; ta.disabled = true; b.classList.add('busy'); say('Sahne kuruluyor… (10-30 sn)');
-        if (window.SailTrack) SailTrack.log('taktik_ai', { edit: editIt, n: text.length });
-        let r;
-        try { r = await T.aiBuild(text, editIt ? doc : null); }
-        catch (e) { go.disabled = false; ta.disabled = false; b.classList.remove('busy'); say(e.message || 'Olmadı, tekrar dene.', true); return; }
-        go.disabled = false; ta.disabled = false; b.classList.remove('busy');
-        if (!r.doc) { say(r.say, true); return; }
-        const apply = () => {
-          if (editIt) { r.doc.updated = doc.updated; doc = r.doc; sel = null; changed({ now: true }); fitAll(true); }
-          else { setDoc(r.doc); history.replaceState(null, '', location.pathname); changed({ now: true }); }
-          aiText = '';
-          closeDlg();
-          toast((r.say || 'Sahne hazır.') + (editIt ? ' Beğenmezsen Geri al.' : ''), 6000);
-        };
-        if (editIt) apply(); else guard(apply);
-      };
-    });
+  // Sohbet kutusu (kullanıcı 2026-12-17: "aynı taktiği birkaç defa soru sorarak geliştirebilmeliyim"): harita açık kalır,
+  // her mesaj o anki taktiği değiştirir (tekne yoksa yeni kurar). Son istekler bağlam olarak birlikte gider. Her adım Geri al ile döner.
+  const AI_FIX = [
+    'Teknelerin arasını biraz aç.',
+    'Start hattını biraz uzat ve rüzgara dik yap.',
+    'Kaybeden teknenin neden kaybettiğini anlatan bir not ekle.',
+    'Bir tekne daha ekle, o da yanlış yapsın.'
+  ];
+  const ai = { msgs: [], busy: false, id: null, rec: null };
+  const aiP = $('tkAiP'), aiList = $('tkAiList'), aiTa = $('tkAiTa'), aiGo = $('tkAiGo');
+  function aiDraw() {
+    const last = ai.msgs.length - 1;
+    aiList.innerHTML = ai.msgs.length ? ai.msgs.map((m, i) => m.who === 'sen'
+        ? `<div class="tk-ai-m sen">${esc(m.text)}</div>`
+        : `<div class="tk-ai-m yz${m.err ? ' err' : ''}"><span class="tk-ai-av"><svg><use href="#i-spark"/></svg></span><div><p>${esc(m.text)}</p>${m.undo && i === last ? '<button class="tk-ai-undo" data-u="1"><svg><use href="#i-undo"/></svg>Geri al</button>' : ''}</div></div>`).join('')
+      : `<div class="tk-ai-empty"><span class="tk-ai-big"><svg><use href="#i-spark"/></svg></span><b>${doc.boats.length ? 'Bu taktikte ne değişsin?' : 'Hangi durumu kuralım?'}</b>
+         <p>${doc.boats.length ? 'Yaz ya da mikrofona söyle. Her mesajında sahneyi düzeltirim; beğenmezsen Geri al.' : 'Tekneleri, rüzgarı, startı ya da şamandırayı, kimin doğru kimin yanlış yaptığını anlat. Sonra mesaj mesaj düzeltiriz.'}</p>
+         <div class="tk-ai-ex">${(doc.boats.length ? AI_FIX : AI_EX).map((t, i) => `<button class="tk-ai-chip" data-ex="${i}">${esc(t.split('.')[0])}</button>`).join('')}</div></div>`;
+    if (ai.busy) aiList.insertAdjacentHTML('beforeend', `<div class="tk-ai-m yz wait"><span class="tk-ai-av"><svg><use href="#i-spark"/></svg></span><div><p>${ai.busy === 'ses' ? 'Sesini yazıya çeviriyorum' : 'Sahneyi kuruyorum'}<span class="tk-ai-dots"><i></i><i></i><i></i></span></p></div></div>`);
+    aiList.scrollTop = aiList.scrollHeight;
+    aiTa.disabled = !!ai.busy;
+    aiTa.placeholder = doc.boats.length ? 'Ne değişsin? Ör. B daha geç tramola atsın' : 'Durumu anlat…';
+    $('tkAiSub').textContent = doc.boats.length ? `${doc.title || 'Adsız taktik'} · ${doc.boats.length} tekne` : 'Taktiği birlikte kuralım';
+    aiComp();
   }
-  $('tkAi').onclick = () => aiDlg(true);
+  // yazı kutusu: içeriğe göre büyür (en çok 6 satır); gönder düğmesi yazı varken yeşil
+  function aiComp() {
+    aiTa.style.height = 'auto'; aiTa.style.height = Math.min(aiTa.scrollHeight, 150) + 'px';
+    const rec = !!ai.rec;
+    $('tkAiComp').classList.toggle('rec', rec);
+    aiGo.disabled = !!ai.busy || (!rec && aiTa.value.trim().length < 2);
+  }
+  function aiOpen(fresh) {
+    if (fresh || ai.id !== doc.id) { ai.msgs = []; ai.id = doc.id; }
+    menuOpen(false); closeDlg(); sel = null; render();
+    aiP.classList.remove('hidden'); document.body.classList.add('tk-ai-on'); aiDraw(); fitAll();
+    setTimeout(() => aiTa.focus(), 50);
+  }
+  function aiClose() { if (ai.rec) $('tkAiCancel').click(); aiP.classList.add('hidden'); document.body.classList.remove('tk-ai-on'); fitAll(); }
+  aiList.onclick = e => {
+    const c = e.target.closest('[data-ex]'); if (c) { aiTa.value = (doc.boats.length ? AI_FIX : AI_EX)[+c.dataset.ex]; aiComp(); aiTa.focus(); return; }
+    if (e.target.closest('[data-u]')) { $('tkUndo').click(); const m = ai.msgs[ai.msgs.length - 1]; if (m) { m.undo = false; m.text += ' (geri alındı)'; } aiDraw(); }
+  };
+  async function aiSend() {
+    const text = aiTa.value.trim();
+    if (ai.busy) return;
+    if (text.length < 4) { aiTa.focus(); return; }
+    const editIt = doc.boats.length > 0;
+    const before = ai.msgs.filter(m => m.who === 'sen' && !m.err).slice(-4).map(m => '- ' + m.text);
+    const req = (before.length ? `Daha önce istediklerim (taktiğe uygulandı):\n${before.join('\n')}\n\nŞİMDİKİ İSTEĞİM: ` : '') + text;
+    ai.msgs.push({ who: 'sen', text }); aiTa.value = ''; ai.busy = true; aiDraw();
+    if (window.SailTrack) SailTrack.log('taktik_ai', { edit: editIt, n: text.length, turn: ai.msgs.length });
+    let r = null, err = '';
+    try { r = await T.aiBuild(req.slice(-1500), editIt ? doc : null); } catch (e) { err = e.message || 'Olmadı, tekrar dene.'; }
+    ai.busy = false;
+    if (err || !r.doc) { ai.msgs.push({ who: 'yz', text: err || r.say, err: true }); aiDraw(); return; }
+    if (editIt) { r.doc.updated = doc.updated; doc = r.doc; sel = null; changed({ now: true }); fitAll(); }
+    else { setDoc(r.doc); history.replaceState(null, '', location.pathname); changed({ now: true }); }
+    ai.id = doc.id;
+    ai.msgs.forEach(m => { m.undo = false; });
+    ai.msgs.push({ who: 'yz', text: r.say || 'Tamam, sahneyi güncelledim.', undo: true });
+    if (ai.msgs.length > 40) ai.msgs.splice(0, ai.msgs.length - 40);
+    aiDraw();
+  }
+  aiGo.onclick = () => (ai.rec ? recStop(true) : aiSend());
+  aiTa.addEventListener('input', aiComp);
+  aiTa.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover: hover)').matches) { e.preventDefault(); aiSend(); } });
+  // ---- Sesli kayıt (kullanıcı 2026-12-17): mikrofon → kayıt (dalga + süre) → ✓ ile bitir, yazıya çevrilip kutuya gelir; ↑ ile hemen gönderilir ----
+  const wave = $('tkAiWave'); wave.innerHTML = '<i></i>'.repeat(28);
+  const bars = [...wave.children];
+  async function recStart() {
+    if (ai.busy || ai.rec) return;
+    if (!navigator.mediaDevices || !window.MediaRecorder) { ai.msgs.push({ who: 'yz', text: 'Bu cihazda ses kaydı açılamıyor. Yazarak anlatabilirsin.', err: true }); aiDraw(); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { ai.msgs.push({ who: 'yz', text: 'Mikrofona izin verilmedi. Ayarlardan izin verip tekrar dene ya da yazarak anlat.', err: true }); aiDraw(); return; }
+    const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+    const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), chunks = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    let ctx = null, an = null, buf = null;
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); an = ctx.createAnalyser(); an.fftSize = 256; ctx.createMediaStreamSource(stream).connect(an); buf = new Uint8Array(an.fftSize); } catch (e) { an = null; }
+    const rec = ai.rec = { mr, stream, chunks, ctx, t0: Date.now(), raf: 0, hist: [] };
+    const tick = () => {
+      if (ai.rec !== rec) return;
+      const s = Math.floor((Date.now() - rec.t0) / 1000);
+      $('tkAiTime').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      let v = 0.15;
+      if (an) { an.getByteTimeDomainData(buf); let m = 0; for (const x of buf) m = Math.max(m, Math.abs(x - 128)); v = Math.min(1, 0.08 + m / 60); }
+      rec.hist.push(v); if (rec.hist.length > bars.length) rec.hist.shift();
+      bars.forEach((b, i) => { const h = rec.hist[rec.hist.length - bars.length + i]; b.style.transform = `scaleY(${h == null ? 0.1 : h})`; });
+      if (s >= 90) { recStop(false); return; }       // en çok 90 sn
+      rec.raf = requestAnimationFrame(tick);
+    };
+    mr.start(250); tick(); aiComp();
+    if (window.SailTrack) SailTrack.log('taktik_ai_ses', {});
+  }
+  function recEnd() {
+    const rec = ai.rec; if (!rec) return null;
+    cancelAnimationFrame(rec.raf); ai.rec = null;
+    rec.stream.getTracks().forEach(t => t.stop()); if (rec.ctx) rec.ctx.close().catch(() => {});
+    return rec;
+  }
+  // send: yazıya çevrilince hemen gönder (↑); değilse yazı kutuya gelir, düzeltip gönderirsin (✓)
+  function recStop(send) {
+    const rec = ai.rec; if (!rec) return;
+    rec.mr.onstop = async () => {
+      recEnd();
+      const blob = new Blob(rec.chunks, { type: rec.mr.mimeType || 'audio/webm' });
+      if (Date.now() - rec.t0 < 700 || blob.size < 1500) { aiDraw(); return; }
+      ai.busy = 'ses'; aiDraw();
+      let text = '', err = '';
+      try { text = await T.aiTranscribe(blob); } catch (e) { err = e.message; }
+      ai.busy = false;
+      if (err || !text) { ai.msgs.push({ who: 'yz', text: err || 'Sesini anlayamadım, tekrar dener misin?', err: true }); aiDraw(); return; }
+      aiTa.value = (aiTa.value.trim() ? aiTa.value.trim() + ' ' : '') + text; aiDraw();
+      if (send) aiSend(); else aiTa.focus();
+    };
+    try { rec.mr.stop(); } catch (e) { recEnd(); aiDraw(); }
+    aiComp();
+  }
+  $('tkAiMic').onclick = recStart;
+  $('tkAiStop').onclick = () => recStop(false);
+  $('tkAiCancel').onclick = () => { const rec = ai.rec; if (!rec) return; rec.mr.onstop = null; try { rec.mr.stop(); } catch (e) { /* yok */ } recEnd(); aiComp(); };
+  $('tkAiX').onclick = aiClose;
+  $('tkAi').onclick = () => aiOpen(false);
+  $('tkAiB').onclick = () => (aiP.classList.contains('hidden') ? aiOpen(false) : aiClose());
 
   const rotWind = d => { doc.wind = E.norm360(doc.wind + d); (doc.zones || []).forEach(z => { z.d = E.norm360(z.d + d); }); doc.boats.forEach(b => T.resnap(b, doc)); changed(); };
   $('tkWindL').onclick = () => rotWind(-10);
@@ -1084,7 +1174,7 @@
   // ⋯ menüsü: Notlar, Taktiklerim, Paylaş (seçince kapanır; dışarı dokununca ya da Esc ile kapanır)
   const menu = $('tkMenu'), menuBtn = $('tkMoreBtn');
   const menuOpen = o => {
-    if (o) { $('tkAi').classList.toggle('hidden', !aiOn()); const r = menuBtn.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.right = `${Math.max(8, innerWidth - r.right)}px`; }
+    if (o) { $('tkAi').classList.toggle('hidden', !aiOn() || !aiP.classList.contains('hidden')); const r = menuBtn.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.right = `${Math.max(8, innerWidth - r.right)}px`; }
     menu.classList.toggle('hidden', !o); menuBtn.setAttribute('aria-expanded', o); };
   menuBtn.onclick = e => { e.stopPropagation(); menuOpen(menu.classList.contains('hidden')); };
   menu.addEventListener('click', () => menuOpen(false));

@@ -398,3 +398,10 @@ body.scn-user #btnInfo { display: none !important; }
 /* Ana sayfada geri (Velora'ya dön) ve ayrı ⚙ düğmesi yok (kullanıcı 2026-12-16): Ayarlar hesap menüsünde, Çıkış Ayarlar'ın içinde.
    Senaryo açılınca (body.home-on kalkar) ⚙ yine görünür: senaryo ayarları. */
 body.home-on #btnSettings, body.home-on .velora-back { display: none !important; }
+
+/* iOS: 16 px'ten küçük yazı alanına dokununca sayfa büyür ve geri küçülmez. Velora uygulamasında Sailing çerçevede açıldığı için
+   bizim maximum-scale ayarımız geçmez, büyüyen Velora sayfası olur: ekran iki yandan taşar (kullanıcı 2026-12-17, Taktik oluştur).
+   Dokunmatik cihazlarda bütün yazı alanları en az 16 px. */
+@media (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select { font-size: 16px !important; }
+}

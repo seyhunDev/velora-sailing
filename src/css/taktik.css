@@ -591,3 +591,91 @@ body.taktik #btnVelora { display: none !important; }
 @keyframes tkAiSpin { to { transform: rotate(360deg); } }
 #tkAiGo svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; }
 @media (max-height: 460px) { .tk-ai-ta { min-height: 64px; height: 76px; } .tk-ai-chip { padding: 4px 9px; font-size: 12.5px; } }
+
+/* Yapay zeka sohbeti (2026-12-17): haritanın solunda açık kalan kutu, altta Claude/ChatGPT gibi yazma alanı (mikrofon · yazı · gönder) */
+.tk-aip { position: absolute; z-index: 7; left: calc(12px + var(--sal, 0px)); top: 12px; bottom: calc(var(--tkbar) + 12px + var(--sab)); width: 380px; display: flex; flex-direction: column;
+  background: #f8f7f3; color: #26262a; border-radius: 20px; box-shadow: 0 10px 40px rgba(30,30,25,.18), 0 0 0 1px #e3e0d8; overflow: hidden; }
+.tk-aip.hidden { display: none; }
+.tk-ai-h { display: flex; align-items: center; gap: 10px; padding: 12px 10px 10px 14px; border-bottom: 1px solid #ebe8e1; }
+.tk-ai-h div { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
+.tk-ai-h b { font-size: 15px; font-weight: 500; }
+.tk-ai-h small { font-size: 12.5px; color: #8a877e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-ai-logo, .tk-ai-av, .tk-ai-big { display: grid; place-items: center; border-radius: 50%; background: #e4efe9; color: #2f6f5e; flex: none; }
+.tk-ai-logo { width: 32px; height: 32px; } .tk-ai-logo svg { width: 18px; height: 18px; }
+.tk-ai-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #8a877e; display: grid; place-items: center; cursor: pointer; }
+.tk-ai-x:hover { background: #eeece6; color: #26262a; } .tk-ai-x svg { width: 18px; height: 18px; }
+.tk-ai-list { flex: 1; overflow-y: auto; padding: 14px 14px 8px; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; }
+.tk-ai-m { font-size: 14.5px; line-height: 1.45; max-width: 100%; }
+.tk-ai-m.sen { align-self: flex-end; max-width: 85%; background: #2f6f5e; color: #fff; padding: 9px 13px; border-radius: 18px 18px 4px 18px; white-space: pre-wrap; }
+.tk-ai-m.yz { display: flex; gap: 9px; align-items: flex-start; }
+.tk-ai-m.yz p { margin: 4px 0 0; }
+.tk-ai-av { width: 26px; height: 26px; } .tk-ai-av svg { width: 15px; height: 15px; }
+.tk-ai-m.err p { color: #c2473f; }
+.tk-ai-undo { margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 8px; border: 1px solid #e3e0d8; border-radius: 999px; background: #fff; color: #26262a; font: inherit; font-size: 12.5px; cursor: pointer; }
+.tk-ai-undo svg { width: 14px; height: 14px; }
+.tk-ai-dots { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.tk-ai-dots i { width: 5px; height: 5px; border-radius: 50%; background: #2f6f5e; animation: tkAiDot 1.2s infinite ease-in-out; }
+.tk-ai-dots i:nth-child(2) { animation-delay: .15s; } .tk-ai-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes tkAiDot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.tk-ai-empty { margin: auto 0; text-align: center; display: grid; justify-items: center; gap: 6px; padding: 6px 4px; }
+.tk-ai-big { width: 52px; height: 52px; margin-bottom: 4px; } .tk-ai-big svg { width: 28px; height: 28px; }
+.tk-ai-empty b { font-size: 17px; font-weight: 500; }
+.tk-ai-empty p { margin: 0; font-size: 13.5px; color: #8a877e; line-height: 1.45; }
+.tk-aip .tk-ai-ex { justify-content: center; margin-top: 8px; }
+.tk-aip .tk-ai-chip { background: #fff; border-color: #e3e0d8; color: #26262a; }
+/* yazma alanı */
+.tk-ai-comp { margin: 6px 10px 10px; padding: 8px 8px 8px 14px; background: #fff; border-radius: 24px; box-shadow: 0 0 0 1px #e3e0d8, 0 2px 8px rgba(30,30,25,.05); display: grid; gap: 4px; transition: box-shadow .15s; }
+.tk-ai-comp:focus-within { box-shadow: 0 0 0 1.5px #2f6f5e, 0 2px 10px rgba(47,111,94,.12); }
+.tk-ai-comp textarea { border: 0; outline: none; resize: none; background: transparent; font: inherit; font-size: 16px; line-height: 1.4; color: #26262a; padding: 6px 2px 2px; max-height: 150px; min-height: 26px; }
+.tk-ai-comp textarea::placeholder { color: #a5a298; }
+.tk-ai-row { display: flex; align-items: center; gap: 6px; }
+.tk-ai-flex { flex: 1; }
+.tk-ai-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: transparent; color: #5d5a52; transition: background .15s, color .15s, opacity .15s; }
+.tk-ai-btn svg { width: 20px; height: 20px; }
+.tk-ai-mic:hover, .tk-ai-cancel:hover { background: #f1efe9; }
+.tk-ai-send { background: #2f6f5e; color: #fff; }
+.tk-ai-send:disabled { background: #e3e0d8; color: #fff; cursor: default; }
+.tk-ai-stop { background: #f1efe9; color: #26262a; }
+.tk-ai-cancel, .tk-ai-stop, .tk-ai-rec { display: none; }
+/* kayıt sürerken: yazı yerine dalga + süre; ✕ sil · ✓ yazıya çevir · ↑ çevir ve gönder */
+.tk-ai-comp.rec textarea, .tk-ai-comp.rec .tk-ai-mic { display: none; }
+.tk-ai-comp.rec .tk-ai-cancel, .tk-ai-comp.rec .tk-ai-stop { display: grid; }
+.tk-ai-comp.rec .tk-ai-rec { display: flex; }
+.tk-ai-rec { align-items: center; gap: 10px; height: 34px; padding: 0 2px; }
+.tk-ai-dot { width: 9px; height: 9px; border-radius: 50%; background: #c2473f; animation: tkAiBlink 1s infinite; flex: none; }
+@keyframes tkAiBlink { 50% { opacity: .3; } }
+.tk-ai-wave { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 28px; }
+.tk-ai-wave i { width: 3px; height: 100%; border-radius: 2px; background: #2f6f5e; transform: scaleY(.1); transition: transform .08s linear; }
+.tk-ai-time { font-size: 13px; color: #8a877e; font-variant-numeric: tabular-nums; flex: none; }
+.taktik .tk-b.tk-aib svg { color: #2f6f5e; }
+body.tk-ai-on .tk-b.tk-aib { background: #e4efe9; border-color: #2f6f5e; }
+/* iPad dikey / dar dikey: alttan açılan sayfa */
+@media (max-width: 900px) and (orientation: portrait) {
+  .tk-aip { left: 8px; right: 8px; width: auto; top: auto; height: min(52%, 520px); bottom: calc(var(--tkbar) + 8px + var(--sab)); }
+}
+/* yatay telefon: solda dar */
+@media (max-height: 460px) {
+  .tk-aip { top: 6px; bottom: calc(var(--tkbar) + 6px + var(--sab)); width: 320px; border-radius: 16px; }
+  .tk-ai-h { padding: 6px 6px 6px 10px; } .tk-ai-logo { width: 26px; height: 26px; }
+  .tk-ai-list { padding: 8px 10px 4px; gap: 8px; }
+  .tk-ai-empty .tk-ai-big, .tk-ai-empty p { display: none; }
+  .tk-ai-comp { margin: 4px 6px 6px; padding: 4px 4px 4px 10px; }
+  .tk-ai-btn { width: 32px; height: 32px; }
+}
+body.tk-ai-on .tk-hint { display: none !important; }
+@media (max-height: 460px) {
+  .tk-ai-comp { display: flex; align-items: flex-end; gap: 4px; border-radius: 22px; }
+  .tk-ai-row { display: contents; }
+  .tk-ai-mic, .tk-ai-cancel { order: -1; }
+  .tk-ai-comp textarea, .tk-ai-rec { flex: 1; min-width: 0; padding-bottom: 6px; }
+  .tk-ai-flex { display: none; }
+  .tk-ai-comp textarea { max-height: 64px; }
+  .tk-aip .tk-ai-chip { padding: 4px 9px; font-size: 12.5px; }
+  .tk-ai-empty b { font-size: 15px; }
+}
+/* sohbet açıkken harita kutunun yanında/üstünde kalan alana sığar */
+body.tk-ai-on.taktik #tkSvg { left: calc(404px + var(--sal, 0px)); width: calc(100% - 404px - var(--sal, 0px)); }
+@media (max-width: 900px) and (orientation: portrait) {
+  body.tk-ai-on.taktik #tkSvg { left: 0; width: 100%; height: calc(100% - var(--tkbar) - var(--sab) - min(52%, 520px) - 8px); }
+}
+@media (max-height: 460px) { body.tk-ai-on.taktik #tkSvg { left: calc(332px + var(--sal, 0px)); width: calc(100% - 332px - var(--sal, 0px)); } }

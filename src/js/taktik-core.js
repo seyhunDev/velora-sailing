@@ -700,12 +700,29 @@
     if (base) { c.id = base.id; if (base.pub) c.pub = true; if (base.showName) c.showName = true; c.src = base.src; c.by = base.by; }
     return c;
   }
-  // text: kullanıcının anlatımı; current: değiştirilecek taktik (yoksa yeni). Döner: { doc, say } ya da hata fırlatır (mesajı Türkçe).
-  async function aiBuild(text, current) {
-    const VA = global.VeloraAuth;
-    let tok = null;
+  // Sesli kayıt → yazı (Velora /api/transcribe, kullanıcı 2026-12-17). Döner: metin; olmazsa Türkçe hata fırlatır.
+  const STT_URL = 'https://sesliasistan.netlify.app/api/transcribe';
+  async function veloraToken() {
+    const VA = global.VeloraAuth; let tok = null;
     try { if (VA && VA.ready) await VA.ready(); tok = VA && VA.idToken ? await VA.idToken() : null; } catch (e) { tok = null; }
     if (!tok) throw new Error('Yapay zeka için Velora hesabınla giriş yapmış olmalısın.');
+    return tok;
+  }
+  async function aiTranscribe(blob) {
+    const tok = await veloraToken();
+    const fd = new FormData();
+    fd.append('audio', blob, /mp4|m4a|aac/.test(blob.type) ? 'kayit.m4a' : 'kayit.webm');
+    fd.append('terms', 'Optimist|ILCA|tramola|kavança|pin|hakem botu|layline|şamandıra|sancak|iskele');
+    let res;
+    try { res = await fetch(STT_URL, { method: 'POST', headers: { authorization: 'Bearer ' + tok }, body: fd }); }
+    catch (e) { throw new Error('Bağlantı kurulamadı. İnternetini kontrol et.'); }
+    let j = {}; try { j = await res.json(); } catch (e) { /* boş */ }
+    if (!res.ok) throw new Error(j.error || 'Ses yazıya çevrilemedi, tekrar dene.');
+    return String(j.text || '').trim();
+  }
+  // text: kullanıcının anlatımı; current: değiştirilecek taktik (yoksa yeni). Döner: { doc, say } ya da hata fırlatır (mesajı Türkçe).
+  async function aiBuild(text, current) {
+    const tok = await veloraToken();
     let res;
     try {
       res = await fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok },
@@ -718,7 +735,7 @@
     return { doc: fromPlan(p, current), say: p.say || '' };
   }
 
-  const api = { CLASSES, CLASS_NAMES, clsOf, prefCls, watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, fromPlan, aiBuild, AI_URL, isOwner, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
+  const api = { CLASSES, CLASS_NAMES, clsOf, prefCls, watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, fromPlan, aiBuild, aiTranscribe, AI_URL, isOwner, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
   // ekleme düğmeleri bu değerlere bakar: role göre (sahip için HARD)
   for (const [k, f] of Object.entries({ MAX_BOATS: 'boats', MAX_MARKS: 'marks', MAX_PTS: 'pts', MAX_NOTES: 'notes', MAX_GUSTS: 'gusts', MAX_ZONES: 'zones', MAX_TACTICS: 'tactics' }))
     Object.defineProperty(api, k, { get: () => lim(f), enumerable: true });
