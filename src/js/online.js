@@ -122,10 +122,12 @@
   // ---------- Oda ayarları ----------
   // src: parkur nereden. 'taktik' (kullanıcı 2026-12-17, varsayılan): Taktik oluştur'da kurulan parkur (tk: taktiğin parkur kısmı, tkK: büyütme);
   // start hattı, şamandıralar, rüzgar yönü ve hızı, bölgesel rüzgar, zamanlı dönüşler ve sınıf taktikten gelir. 'hazir': eski trapez / yalnız orsa formu.
-  const CFG0 = { max: 8, src: 'taktik', tk: null, tkId: '', tkK: 1.5, cls: 'optimist', windKn: 8, pre: 180, flag: 'P', line: 500, mark: 1500, course: 'trapez', bias: 0,
+  const CFG0 = { max: 8, src: 'kur', kur: null, kurTip: 'orsapupa', tk: null, tkId: '', tkK: 1.5, cls: 'optimist', windKn: 8, pre: 180, flag: 'P', line: 500, mark: 1500, course: 'trapez', bias: 0,
     shiftDir: 0, shiftDeg: 10, shiftAt: 2, shiftRamp: 40, osc: 0, oscPer: 2, gust: 'yok', cur: 0 };
   const isTk = c => !!(c && c.src === 'taktik' && c.tk && c.tk.line && c.tk.marks && c.tk.marks.length);
-  const hz = c => !(c && c.src === 'taktik');                 // hazır parkur satırları yalnız 'hazir'da
+  const isKur = c => !!(c && c.src === 'kur' && window.NetKur);   // oda açarken görsel kurulan parkur (js/online-kur.js)
+  const tkOf = c => (isKur(c) ? NetKur.toTk(c) : isTk(c) ? c.tk : null);
+  const hz = c => !!(c && c.src === 'hazir');                 // eski hazır parkur (trapez/orsa) yalnız 'hazir'da
   // taktikten yalnız parkur kısmı (tekneler, rotalar, notlar odaya gitmez)
   function tkSlim(d) {
     if (!d || !d.line || !d.marks || !d.marks.length) return null;
@@ -171,6 +173,15 @@
   ];
   const optTxt = (k, v) => { for (const [, rows] of FORM) for (const r of rows) if (r[0] === k) { const o = r[2].find(x => x[0] === v); return o ? o[1] : String(v); } return String(v); };
   function cfgSummary(c) {
+    if (isKur(c)) {
+      const k = NetKur.kurOf(c), L = NetKur.lens(c), pr = NetKur.PRESETS.find(p => p.id === k.tip);
+      const out = [`${pr ? pr.name.toLowerCase() : 'kendi'} parkur, ${k.marks.length} şamandıra`, `orsa ayağı ${L.up} boy`, `${c.windKn} kn`, NetKur.biasTxt(c.bias || 0).toLowerCase(), `geri sayım ${optTxt('pre', c.pre)}`, `${c.flag === 'Siyah' ? 'siyah' : c.flag} bayrağı`];
+      if (c.shiftDir) out.push(`${c.shiftAt ? c.shiftAt + '. dk' : 'start\'ta'} ${c.shiftDeg}° ${c.shiftDir > 0 ? 'sağa' : 'sola'} döner`);
+      if (c.osc) out.push(`±${c.osc}° salınım`);
+      if (c.gust !== 'yok') out.push(`sağanak: ${optTxt('gust', c.gust).toLowerCase()}`);
+      if (c.cur) out.push(`akıntı: ${optTxt('cur', c.cur).toLowerCase()}`);
+      return out;
+    }
     if (!hz(c)) {
       const t = c.tk;
       if (!isTk(c)) return ['Parkur seçilmedi: Taktiklerim\'den bir taktik seç'];
@@ -192,6 +203,12 @@
   // Rüzgar senaryosu: herkesin cihazında aynı (yarış saatine bağlı). Pozitif = sağa (saat yönü).
   function windAt(c, s) {
     const real = s.t * S.CLOCK_SCALE, after = (s.t - s.startAt) * S.CLOCK_SCALE;
+    if (isKur(c)) {                                         // görsel kurulan parkur: hatta göre açı parkurun dönüşünde; dönüş ve salınım üstüne
+      let w = 0;
+      if (c.shiftDir) w += c.shiftDir * c.shiftDeg * clamp((after - c.shiftAt * 60) / c.shiftRamp, 0, 1);
+      if (c.osc) w += c.osc * Math.sin(2 * Math.PI * real / (c.oscPer * 60));
+      return w;
+    }
     if (isTk(c)) {                                          // taktik: parkur rüzgar üstte olacak biçimde döndü (0°); dönüşler start'tan sonra, 3 sn'de
       let w = 0; for (const x of c.tk.shifts || []) w += x.d * clamp((after - x.t) / 3, 0, 1);
       if (c.osc) w += c.osc * Math.sin(2 * Math.PI * real / (c.oscPer * 60));
@@ -204,8 +221,8 @@
   }
   // Oyuncular → tekneler (herkeste aynı sıra: meta.order). Yerler simülatörün varsayılan start kalabalığı.
   function buildSetup(c, order, myPid) {
-    const tk = isTk(c);
-    const course = tk ? { ...S.courseFromTaktik(c.tk, c.tkK), flag: c.flag } : { lineLen: c.line, markDist: c.mark, flag: c.flag, type: c.course === 'orsa' ? 'orsa' : 'trapez' };
+    const tkd = tkOf(c), tk = !!tkd;
+    const course = tk ? { ...S.courseFromTaktik(tkd, c.tkK), flag: c.flag } : { lineLen: c.line, markDist: c.mark, flag: c.flag, type: c.course === 'orsa' ? 'orsa' : 'trapez' };
     S.setCourse(course);
     const pos = S.defaultFleet(order.length);
     const fleet = order.map((o, i) => {
@@ -217,7 +234,7 @@
     });
     const gx = d => ({ x: S.MARK.x + d * 270, y: (S.MARK.y + S.LINE.pin.y) / 2, rx: 120, ry: 190 });
     const gusts = tk ? [] : c.gust === 'sol' ? [gx(-1)] : c.gust === 'sag' ? [gx(1)] : c.gust === 'iki' ? [gx(-1), gx(1)] : [];
-    const cls = tk ? (S.CLASSES[c.tk.cls] ? c.tk.cls : 'optimist') : c.cls, kn = tk ? clamp(Math.round(+c.tk.kn || 8), 2, 30) : c.windKn;
+    const cls = tk ? (S.CLASSES[tkd.cls] ? tkd.cls : 'optimist') : c.cls, kn = tk ? clamp(Math.round(+tkd.kn || 8), 2, 30) : c.windKn;
     return { fleet, wind: tk ? 0 : c.bias, gusts, course, sea: { current: c.cur || 0, waves: 0 }, boat: { cls, windKn: kn, accelAt: 30, pre: c.pre, vis: 'normal' } };
   }
 
@@ -271,7 +288,12 @@
     $('netTitle').textContent = v === 'menu' ? 'Yarışı ne yapalım?' : v === 'room' ? `Oda ${N.code}` : v === 'res' ? 'Sonuçlar' : v === 'setup' ? 'Canlı yarışı aç' : 'Canlı yarış';
     $('netSub').textContent = v === 'menu' ? `Oda ${N.code}${N.meta && N.meta.name ? ' · ' + N.meta.name : ''}` : v === 'room' ? (N.meta ? N.meta.name : '') : v === 'res' ? (N.meta ? `${N.meta.name} · oda ${N.code}` : '') : v === 'setup' ? 'Firebase Realtime Database · tek seferlik kurulum' : 'Şifreli odada başka cihazlardaki sporcularla yarış';
     body.innerHTML = v === 'menu' ? menuHtml() : v === 'room' ? roomHtml() : v === 'res' ? resHtml() : v === 'setup' ? setupHtml() : v === 'wait' ? `<p class="net-wait">${esc(N.err || 'Bağlanıyor…')}</p>` : homeHtml();
-    if (v === 'home' && N.tab === 'host') formSync();
+    if (v === 'home' && N.tab === 'host') {
+      formSync();
+      const kp = body.querySelector('.kp');
+      if (kp) NetKur.mount(kp, () => N.form, () => { store.set(CFGK, pick(N.form)); formSync(); }, (t, quiet) => { if ((N.ktab || 'parkur') === t) return; N.ktab = t; formSync(); });
+    }
+    dlg.classList.toggle('kp-wide', v === 'home' && N.tab === 'host' && isKur(N.form || {}));
   }
   // Yarış menüsü (çipteki Bitir, kullanıcı 2026-12-17: "yarışı bitiremiyorum, kapatamıyorum, silemiyorum"):
   // tek dokunuşla, açık adlı büyük düğmeler; menünün kendisi onay adımıdır
@@ -311,6 +333,9 @@
       </div></div>`;
     if (!hostOk) return `${tabs}<p class="net-empty">Oda açma yetkisi yalnız site sahibinde (Velora hesabıyla giriş). ${acc() && acc().role === 'sahip' && acc().via !== 'velora' ? 'Sen site sahibisin ama Velora hesabınla girmedin: hesap menüsünden çıkıp <b>Velora hesabıyla gir</b>.' : 'Antrenörünün açtığı odaya <b>Odaya katıl</b>\'dan gir.'}</p>`;
     const c = N.form;
+    if (isKur(c)) return `${tabs}${NetKur.formHtml(c, { tab: N.ktab || 'parkur', nm, classes: Object.keys(S.CLASSES).map(k => [k, S.CLASSES[k].name]) })}
+      <p class="net-err" id="netErr">${esc(N.err)}</p>
+      <div class="dlg-actions kp-foot"><div class="net-sum" id="nfSum"></div><button class="tb primary net-go" data-act="create" ${N.busy ? 'disabled' : ''}><svg class="ci"><use href="#i-check"/></svg>Odayı aç</button></div>`;
     return `${tabs}
       <div class="net-form">
         <div class="net-row3">
@@ -328,6 +353,7 @@
   }
   function formSync() {
     const c = N.form;
+    if (isKur(c)) { NetKur.sync(body, c, N.ktab || 'parkur'); const sm = $('nfSum'); if (sm) sm.innerHTML = cfgSummary(c).slice(0, 4).map(x => `<span class="rc">${esc(x)}</span>`).join(''); return; }
     body.querySelectorAll('.seg[data-k]').forEach(sg => {
       const k = sg.dataset.k;
       [...sg.children].forEach(b => b.classList.toggle('on', b.dataset.v === String(c[k])));
@@ -353,13 +379,14 @@
     const link = `${location.origin}${location.pathname}?oda=${encodeURIComponent(N.code)}${mode === 'yerel' ? '&net=yerel' : ''}`;
     const racing = m.state === 'racing', inRace = racing && (m.order || []).some(o => o.pid === N.pid), me = (N.players || {})[N.pid];
     return `<div class="net-room">
+      ${window.NetKur ? NetKur.roomPreview(m.cfg) : ''}
       <div class="rec-sum">${cfgSummary(m.cfg || CFG0).map(x => `<span class="rc">${esc(x)}</span>`).join('')}</div>
       <div class="net-h">Katılımcılar <small>${ps.length}/${max}</small></div>
       <ul class="net-players">${ps.map((p, i) => `<li class="${p.on === false ? 'off' : ''}${p.ready ? ' ready' : ''}"><span class="np-no">${i + 1}</span><b>${esc(p.name)}</b>${p.pid === N.pid ? '<span class="np-me">sen</span>' : ''}${p.host ? '<span class="np-host">oda sahibi</span>' : ''}${p.watch ? '<span class="np-watch">izliyor</span>' : p.ready ? '<span class="np-ready">✓ hazır</span>' : ''}${p.on === false ? '<small>bağlantı yok</small>' : ''}${isOwner() && p.uid && p.uid !== be.uid() ? `<button class="tb np-coach${N.hosts[p.uid] ? ' on' : ''}" data-coach="${esc(p.uid)}" title="${OWNER_TIP}">${N.hosts[p.uid] ? '✓ Antrenör' : 'Antrenör yap'}</button>` : ''}${host && p.pid !== N.pid && m.state === 'open' ? `<button class="icon sm" data-kick="${esc(p.pid)}" title="Odadan çıkar"><svg><use href="#i-close"/></svg></button>` : ''}</li>`).join('')}</ul>
       ${m.state === 'open' ? `<div class="net-me">${me && me.watch ? '<span class="dlg-note">Bu yarışı tekne sürmeden izleyeceksin.</span>' : `<button class="tb net-ready${me && me.ready ? ' on' : ''}" data-act="ready">${me && me.ready ? '✓ Hazırım' : 'Hazırım'}</button>`}${host ? `<button class="tb" data-act="watch" title="Antrenör ekranı: yarışı tekne sürmeden, bütün tekneleri izle">${me && me.watch ? 'Ben de yarışacağım' : 'Ben izleyeceğim'}</button>` : ''}${host && ps.length > 1 ? `<span class="net-rc">${ps.filter(p => p.ready && !p.watch).length}/${ps.filter(p => !p.watch).length} hazır</span>` : ''}</div>` : ''}
       ${chatHtml()}
       ${seriesHtml()}
-      ${host ? `<div class="net-share"><span>Sporculara kodu (<b>${esc(N.code)}</b>) ve şifreyi söyle ya da bağlantıyı gönder:</span><button class="tb" data-act="copy" data-link="${esc(link)}">Bağlantıyı kopyala</button></div>` : ''}
+      ${host ? `<div class="net-share"><span>Sporculara oda kodunu (<b>${esc(N.code)}</b>)${N.pass ? ` ve şifreyi (<b>${esc(N.pass)}</b>)` : ' ve şifreyi'} söyle ya da bağlantıyı gönder:</span><button class="tb" data-act="copy" data-link="${esc(link)}">Bağlantıyı kopyala</button></div>` : ''}
       <p class="net-err" id="netErr">${esc(N.err)}</p>
       <p class="dlg-note">${racing ? (inRace ? 'Yarış sürüyor.' : 'Yarış sürüyor, bu yarışta yoksun: tekne sürmeden izleyebilirsin.') : host ? '<b>Başlat</b>\'a basınca oda kilitlenir (yeni kimse giremez), geri sayım herkeste aynı anda başlar. Herkes kendi teknesini elle sürer; yelken boş, start hattının dibinde başlarsın.' : 'Oda sahibinin <b>Başlat</b>\'a basması bekleniyor. Başlayınca teknen start hattının dibinde, yelken boş olur: ← → dümen, Çek ile yelkeni doldur.'}</p>
       </div>
@@ -540,13 +567,15 @@
     const b = await backend();
     if (!b) { N.view = 'setup'; render(); return; }
     await checkHost();
-    if (!N.form) N.form = { ...CFG0, ...store.get(CFGK, {}), name: `${(acc() && acc().name) || 'Antrenman'} yarışı`, code: newCode(), pass: '' };
+    if (!N.form) N.form = { ...CFG0, ...store.get(CFGK, {}), name: `${(acc() && acc().name) || 'Antrenman'} yarışı`, code: newCode(), pass: String(1000 + Math.floor(Math.random() * 9000)) };
+    if (window.NetKur) N.form.src = 'kur';                  // parkur oda açarken görsel kurulur (taktik seçmek yok, kullanıcı 2026-12-17)
     // seçili taktik sonradan değiştiyse parkur yenilenir; Taktik oluştur → "Bu parkurla canlı yarış" adreste taktiği getirir (?tk=)
     { const d = N.form.tkId && window.SailTaktik && SailTaktik.get(N.form.tkId); if (d) N.form.tk = tkSlim(d) || N.form.tk; }
     const qtk = new URLSearchParams(location.search).get('tk');
     if (qtk && window.SailTaktik) {
-      const d = SailTaktik.decode(qtk), sl = d && tkSlim(d);
-      if (sl) { Object.assign(N.form, { src: 'taktik', tk: sl, tkId: d.id || 'url' }); N.tab = 'host'; store.set(CFGK, pick(N.form)); }
+      const d = SailTaktik.decode(qtk), fk = d && window.NetKur && NetKur.fromTaktik(d), sl = d && tkSlim(d);
+      if (fk) { Object.assign(N.form, { src: 'kur', kur: fk.kur, windKn: S.WIND_KN.includes(Math.round(fk.kn)) ? Math.round(fk.kn) : N.form.windKn, cls: S.CLASSES[fk.cls] ? fk.cls : N.form.cls, bias: 0 }); N.tab = 'host'; N.ktab = 'parkur'; store.set(CFGK, pick(N.form)); }
+      else if (sl) { Object.assign(N.form, { src: 'taktik', tk: sl, tkId: d.id || 'url' }); N.tab = 'host'; store.set(CFGK, pick(N.form)); }
       const u = new URL(location.href); u.searchParams.delete('tk'); history.replaceState(null, '', u.pathname + u.search);
     }
     if (!N.lobbyOff) N.lobbyOff = be.on('sailLobby', v => { N.lobby = v || {}; if (N.view === 'home' && N.tab === 'join' && !body.contains(document.activeElement)) render(); });
@@ -596,7 +625,7 @@
     if (!/^[A-Z0-9ÇĞİÖŞÜ]{3,6}$/.test(code)) return setErr('Oda kodu 3-6 harf ya da rakam olmalı.');
     if (pass.length < 3) return setErr('Şifre en az 3 karakter olmalı.');
     if (!name) return setErr('Adını yaz: teknende görünecek.');
-    if (!hz(c) && !isTk(c)) return setErr('Parkur seç: Taktiklerim\'den bir taktik ya da Hazır parkur.');
+    if (c.src === 'taktik' && !isTk(c)) return setErr('Parkur seç: Taktiklerim\'den bir taktik ya da Hazır parkur.');
     busy(true); setErr('');
     try {
       const uid = be.uid(), key = await roomKey(code, pass), lob = await be.get('sailLobby/' + code);
@@ -611,7 +640,7 @@
       await be.set(`sailRooms/${key}/players/${pid}`, { name, at: SV, on: true, uid });
       store.set(CFGK, cfg);
       track('online_room', { code, max: cfg.max });
-      N.form.code = newCode();
+      N.form.code = newCode(); N.pass = pass;
       enterRoom(key, code, pid, name);
       toast(`Oda ${code} açıldı · sporculara kodu ve şifreyi söyle`);
     } catch (e) {
@@ -713,7 +742,7 @@
   }
   function reset() {
     store.sset(SESS, null);
-    Object.assign(N, { key: null, pid: null, meta: null, players: {}, boats: {}, results: {}, view: 'home', resOpen: false, watching: false });
+    Object.assign(N, { key: null, pid: null, meta: null, players: {}, boats: {}, results: {}, view: 'home', resOpen: false, watching: false, pass: '' });
     chipUpdate();
     if (CANLI) { N.code = ''; if (be) { N.view = 'home'; show(true); } return; }   // canlı yarış: odadan çıkınca giriş ekranı
     if (dlgOpen()) render();
