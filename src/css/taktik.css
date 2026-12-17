@@ -742,3 +742,42 @@ body.tk-ai-on.taktik #tkSvg { left: calc(404px + var(--sal, 0px)); width: calc(1
   .tk-side .tk-sel[data-kind="boat"] .tk-name { width: 110px; }
   .tk-side .tk-sel[data-kind="boat"] .tk-pick-l { display: none; }
 }
+/* ---------- Yapay zeka ince şerit (kullanıcı 2026-12-17): sahne kurulunca kutu alta iner, harita tam görünür ---------- */
+.tk-ai-grow { display: none; }
+.tk-aip.mini { top: auto; height: auto; left: 50%; right: auto; transform: translateX(-50%); width: min(640px, calc(100% - 16px - var(--sal, 0px) - var(--sar, 0px)));
+  bottom: calc(var(--tkbar) + 10px + var(--sab)); border-radius: 22px; overflow: visible;
+  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(248,247,243,.86)); -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow: 0 10px 34px rgba(30,30,25,.16), inset 0 0 0 1px rgba(255,255,255,.7), 0 0 0 1px rgba(30,30,25,.07); }
+.tk-aip.mini .tk-ai-h { display: none; }
+.tk-aip.mini .tk-ai-list { flex: none; overflow: hidden; padding: 10px 48px 2px 12px; gap: 0; }
+.tk-aip.mini .tk-ai-list > :not(:last-child) { display: none; }
+.tk-aip.mini .tk-ai-m.yz { align-items: center; gap: 8px; }
+.tk-aip.mini .tk-ai-m.yz > div { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.tk-aip.mini .tk-ai-m.yz p { margin: 0; flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tk-aip.mini .tk-ai-undo { margin: 0; flex: none; }
+.tk-aip.mini .tk-ai-grow { display: grid; place-items: center; position: absolute; top: 6px; right: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: #5d5a52; cursor: pointer; }
+.tk-aip.mini .tk-ai-grow:hover { background: #f1efe9; }
+.tk-aip.mini .tk-ai-grow svg { width: 16px; height: 16px; }
+.tk-aip.mini .tk-ai-comp { margin: 6px 8px 8px; padding: 3px 4px 3px 12px; display: flex; align-items: center; gap: 4px; border-radius: 20px; box-shadow: 0 0 0 1px #e3e0d8; }
+.tk-aip.mini .tk-ai-row { display: contents; }
+.tk-aip.mini .tk-ai-flex { display: none; }
+.tk-aip.mini .tk-ai-comp textarea, .tk-aip.mini .tk-ai-rec { flex: 1; min-width: 0; height: 32px !important; min-height: 0; padding: 6px 2px 4px; }
+.tk-aip.mini .tk-ai-btn { width: 32px; height: 32px; }
+.tk-aip.mini .tk-ai-btn svg { width: 18px; height: 18px; }
+body.tk-ai-mini .tk-hint { display: none !important; }
+body.tk-ai-mini .tk-b.tk-aib { background: #e4efe9; border-color: #2f6f5e; }
+body.tk-ai-mini:has(#tkSel:not(.hidden)) .tk-aip.mini { display: none; }   /* bir şey seçiliyken ayar şeridine yer aç */
+@media (max-height: 460px) { .tk-aip.mini { width: min(560px, calc(100% - 16px)); bottom: calc(var(--tkbar) + 6px + var(--sab)); } .tk-aip.mini .tk-ai-list { padding-top: 6px; } .tk-aip.mini .tk-ai-comp { margin: 4px 6px 6px; } }
+body.taktik .tk-aip.mini { top: auto; height: auto; max-height: none; }
+/* yatay telefon: şerit tek satır (cevap · büyüt · yazma kutusu), harita görünsün */
+@media (max-height: 460px) {
+  body.taktik .tk-aip.mini { flex-direction: row; align-items: center; width: calc(100% - 16px - var(--sal, 0px) - var(--sar, 0px)); max-width: 900px; border-radius: 20px; }
+  .tk-aip.mini .tk-ai-list { flex: 1 1 50%; min-width: 0; padding: 4px 4px 4px 8px; }
+  .tk-aip.mini .tk-ai-m.yz p { -webkit-line-clamp: 1; font-size: 12.5px; }
+  .tk-aip.mini .tk-ai-av { display: none; }
+  .tk-aip.mini .tk-ai-undo { padding: 3px 8px 3px 6px; }
+  .tk-aip.mini .tk-ai-grow { position: static; flex: none; width: 30px; height: 30px; }
+  .tk-aip.mini .tk-ai-comp { flex: 1 1 50%; min-width: 0; margin: 4px; }
+}
+/* dikey iPad/telefon: büyük sohbet kutusu altta dursun, harita üstte görünsün (cam.css'teki top kuralı onu yukarı çekiyordu) */
+@media (max-width: 900px) and (orientation: portrait) { body.taktik .tk-aip:not(.mini) { top: auto; } }

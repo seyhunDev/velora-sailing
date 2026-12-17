@@ -466,6 +466,10 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+
+### 2026-12-17 · Yapay zeka kutusu sahne kurulunca incelir
+- Kullanıcı: sahne kurulunca sohbet kutusu (özellikle iPad'de) sahneyi kapatıyor. Artık her başarılı cevaptan sonra kutu alta ince şerit olur (.tk-aip.mini, body.tk-ai-mini): son cevap + Geri al + "Değişiklik iste…" kutusu + mikrofon. Kutuya dokununca / ▴ / alt çubuktaki Yapay zeka → yeniden büyür. Yatay telefonda tek satır. Bir şey seçiliyken şerit gizlenir (ayar şeridine yer).
+- Dikey iPad'de büyük kutu yanlışlıkla üstte duruyordu (cam.css top kuralı), haritayı kapatıyordu: artık altta, harita üstte.
 - 2026-12-17 · Taktikleri hesapta sakla. Bulgu: kod zaten hesaba yazıyor ama Sailing Firestore kuralları yayında değil (PR #1681 açık). Birleşik kural dosyası hazırlandı; okuma/yazma azaltıldı (bkz. Güncel durum). Node'da sahte Firestore ile: 30 otomatik kayıt → 1 toplu yazım, ikinci açılış yalnız değişenleri okur. Yarım: kullanıcı PR #1681 birleştirip kuralı yayınlayacak, sonra iki cihazda deneme.
 
 ### 2026-12-17 · Taktik oluştur: seçim düğmeleri

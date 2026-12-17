@@ -849,7 +849,7 @@
     if (ai.busy) aiList.insertAdjacentHTML('beforeend', `<div class="tk-ai-m yz wait"><span class="tk-ai-av"><svg><use href="#i-spark"/></svg></span><div><p>${ai.busy === 'ses' ? 'Sesini yazıya çeviriyorum' : 'Sahneyi kuruyorum'}<span class="tk-ai-dots"><i></i><i></i><i></i></span></p></div></div>`);
     aiList.scrollTop = aiList.scrollHeight;
     aiTa.disabled = !!ai.busy;
-    aiTa.placeholder = doc.boats.length ? 'Ne değişsin? Ör. B daha geç tramola atsın' : 'Durumu anlat…';
+    aiTa.placeholder = aiP.classList.contains('mini') ? 'Değişiklik iste…' : doc.boats.length ? 'Ne değişsin? Ör. B daha geç tramola atsın' : 'Durumu anlat…';
     $('tkAiSub').textContent = doc.boats.length ? `${doc.title || 'Adsız taktik'} · ${doc.boats.length} tekne` : 'Taktiği birlikte kuralım';
     aiComp();
   }
@@ -860,13 +860,23 @@
     $('tkAiComp').classList.toggle('rec', rec);
     aiGo.disabled = !!ai.busy || (!rec && aiTa.value.trim().length < 2);
   }
+  // İnce şerit (kullanıcı 2026-12-17: "sahne kurulunca kutu bütün sahneyi kapatıyor"): sahne kurulunca kutu
+  // haritanın altında ince bir şerite iner: son cevap + Geri al + "Değişiklik iste" kutusu. Kutuya dokununca yeniden büyür.
+  function aiMini(on) {
+    aiP.classList.toggle('mini', on);
+    document.body.classList.toggle('tk-ai-on', !on); document.body.classList.toggle('tk-ai-mini', on);
+    aiDraw(); fitAll();
+  }
   function aiOpen(fresh) {
     if (fresh || ai.id !== doc.id) { ai.msgs = []; ai.id = doc.id; }
     menuOpen(false); closeDlg(); sel = null; render();
-    aiP.classList.remove('hidden'); document.body.classList.add('tk-ai-on'); aiDraw(); fitAll();
+    aiP.classList.remove('hidden'); aiMini(false);
     setTimeout(() => aiTa.focus(), 50);
   }
-  function aiClose() { if (ai.rec) $('tkAiCancel').click(); aiP.classList.add('hidden'); document.body.classList.remove('tk-ai-on'); fitAll(); }
+  function aiClose() { if (ai.rec) $('tkAiCancel').click(); aiP.classList.add('hidden'); aiP.classList.remove('mini'); document.body.classList.remove('tk-ai-on', 'tk-ai-mini'); fitAll(); }
+  function aiGrow() { if (!aiP.classList.contains('mini')) return; sel = null; render(); aiMini(false); setTimeout(() => aiTa.focus(), 50); }
+  aiTa.addEventListener('focus', aiGrow);
+  $('tkAiGrow').onclick = aiGrow;
   aiList.onclick = e => {
     const c = e.target.closest('[data-ex]'); if (c) { aiTa.value = (doc.boats.length ? AI_FIX : AI_EX)[+c.dataset.ex]; aiComp(); aiTa.focus(); return; }
     if (e.target.closest('[data-u]')) { $('tkUndo').click(); const m = ai.msgs[ai.msgs.length - 1]; if (m) { m.undo = false; m.text += ' (geri alındı)'; } aiDraw(); }
@@ -890,7 +900,7 @@
     ai.msgs.forEach(m => { m.undo = false; });
     ai.msgs.push({ who: 'yz', text: r.say || 'Tamam, sahneyi güncelledim.', undo: true });
     if (ai.msgs.length > 40) ai.msgs.splice(0, ai.msgs.length - 40);
-    aiDraw();
+    aiTa.blur(); aiMini(true);   // kurulan sahne hemen net görünsün
   }
   aiGo.onclick = () => (ai.rec ? recStop(true) : aiSend());
   aiTa.addEventListener('input', aiComp);
@@ -953,7 +963,7 @@
   $('tkAiCancel').onclick = () => { const rec = ai.rec; if (!rec) return; rec.mr.onstop = null; try { rec.mr.stop(); } catch (e) { /* yok */ } recEnd(); aiComp(); };
   $('tkAiX').onclick = aiClose;
   $('tkAi').onclick = () => aiOpen(false);
-  $('tkAiB').onclick = () => (aiP.classList.contains('hidden') ? aiOpen(false) : aiClose());
+  $('tkAiB').onclick = () => (aiP.classList.contains('hidden') ? aiOpen(false) : aiP.classList.contains('mini') ? aiGrow() : aiClose());
 
   const rotWind = d => { doc.wind = E.norm360(doc.wind + d); (doc.zones || []).forEach(z => { z.d = E.norm360(z.d + d); }); doc.boats.forEach(b => T.resnap(b, doc)); changed(); };
   $('tkWindL').onclick = () => rotWind(-10);
