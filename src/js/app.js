@@ -1985,7 +1985,7 @@
     return i < 0 ? null : order[i + dir] || null;
   }
   function updateScnNav() {
-    for (const [id, dir, lbl] of [['btnScnPrev', -1, 'Önceki senaryo'], ['btnScnNext', 1, 'Sonraki senaryo']]) {
+    for (const [id, dir, lbl] of [['btnScnPrev', -1, 'Önceki ders'], ['btnScnNext', 1, 'Sonraki ders']]) {
       const n = state.scn && scnNeighbor(dir), b = $(id);
       b.disabled = !n; b.title = n ? `${lbl}: ${n.title}${n.category !== state.scn.category ? ' (' + n.category + ')' : ''}` : lbl;
     }

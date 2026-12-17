@@ -35,6 +35,9 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19.5 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-skip-prev" viewBox="0 0 24 24"><path d="M6.5 6v12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18 6.5 10 12l8 5.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-skip-next" viewBox="0 0 24 24"><path d="M17.5 6v12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6 6.5 14 12l-8 5.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -147,19 +150,23 @@
 
   <!-- SENARYO ÇUBUĞU -->
   <header class="topbar scn-top acik">
-    <button id="btnHome" class="btn-round home-back" title="Ana sayfa" aria-label="Ana sayfa"><svg><use href="#i-prev"/></svg></button>
-    <!-- senaryo seçici + önceki/sonraki senaryo (seçicideki sırayla) tek parça -->
+    <!-- Ana sayfaya dön: uzun ok + yazı (kullanıcı 2026-12-17: geri oku ile önceki/sonraki ders okları karışıyordu) -->
+    <button id="btnHome" class="home-back home-back-lbl" title="Ana sayfa" aria-label="Ana sayfaya dön"><svg><use href="#i-back"/></svg><span class="hb-t">Ana sayfa</span></button>
+    <!-- senaryo seçici (ad + ⌄) -->
     <div class="scn-group">
-      <button id="btnScnPrev" class="scn-step" title="Önceki senaryo" aria-label="Önceki senaryo"><svg><use href="#i-prev"/></svg></button>
       <button id="btnScenarios" class="scn-btn" title="Senaryo seç" aria-haspopup="dialog">
         <span class="code-badge" id="curCode"></span>
         <span class="scn-title" id="curTitle">Senaryo seç</span>
         <svg class="chev"><use href="#i-chev-down"/></svg>
       </button>
-      <button id="btnScnNext" class="scn-step" title="Sonraki senaryo" aria-label="Sonraki senaryo"><svg><use href="#i-next"/></svg></button>
     </div>
     <a id="btnEdit" class="edit-btn hidden" href="taktik.html" title="Bu taktiği düzenle"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><span>Düzenle</span></a>
     <div class="spacer"></div>
+    <!-- önceki / sonraki DERS: başlıktan ayrı, sağda, yazılı ve çizgili simgeyle (adım okları ‹ › bilgi kartında kalır) -->
+    <div class="scn-jump" role="group" aria-label="Dersler arasında geç">
+      <button id="btnScnPrev" class="scn-step" title="Önceki ders" aria-label="Önceki ders"><svg><use href="#i-skip-prev"/></svg><span class="sj-t">Önceki ders</span></button>
+      <button id="btnScnNext" class="scn-step" title="Sonraki ders" aria-label="Sonraki ders"><span class="sj-t">Sonraki ders</span><svg><use href="#i-skip-next"/></svg></button>
+    </div>
     <!-- paylaşılan bağlantı (?izle=ID, html.tek): yalnız bu düğme; geri, sekme, başka senaryo yok -->
     <button id="btnTekClose" class="btn-round tek-close" title="Kapat" aria-label="Kapat"><svg><use href="#i-close"/></svg></button>
   </header>
