@@ -2217,6 +2217,53 @@
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
   });
 
+  // ---------- Start 14: pin'e değdin, ceza turu (yeni ders, 2026-12-17) ----------
+  S.push({
+    id: 'st14-pin-touch',
+    category: 'Taktik', topic: 'Start',
+    title: 'Pin\'e değdin: hemen bir tur ceza at',
+    summary: 'Start\'tan hemen önce yeşil T pin\'e çok yakın orsalıyor ve teknesinin burnu pin\'e değiyor. Start şamandırasına değmek yasak, bu Kural 31. T hemen filodan uzaklaşıyor ve bir tur ceza atıyor. Bir turda bir tramola ve bir kavança olur, bu Kural 44. Ceza atarken herkese yol verir, bu Kural 21. Sonra start hattını doğru yerden geçip yarışa devam ediyor. Cezayı atmasaydı protesto edilip diskalifiye olabilirdi.',
+    duration: 36,
+    baseSpeed: 40, tau: 1.0,
+    goBefore: 4.0,
+    wind: 0,
+    line: { pin: { x: 300, y: 440 }, boat: { x: 820, y: 440 } },
+    startAt: 20,
+    committeeLabel: 'upright',
+    rungs: { boat: 'T', from: 20.5 },
+    boats: [
+      { id: 'T', name: 'Pin\'e değdi, ceza turu attı', role: 'dogru', color: '#2a9d8f', noAvoid: true,   // pin'e değmesi gerekiyor: engelden kaçma kapalı
+        start: { x: 324, y: 474, h: 330 }, v0: 0,
+        segs: [
+          { mode: 'hold', h: 330, dur: 15, speed: 0.004, turn: 0.6, note: 'Pin\'e çok yakın bekliyor' },
+          { mode: 'heading', h: 330, dur: 2.1, speed: 0.3, turn: 0.6, note: 'Pin\'in içinde kalmak için orsalıyor' },
+          { mode: 'heading', h: 215, dur: 1.4, speed: 0.6, turn: 0.8, note: 'Değdi! Filodan uzaklaşıyor' },
+          { mode: 'heading', h: 160, dur: 1.4, speed: 0.6, turn: 1.0, note: 'Ceza turu: kavança' },
+          { mode: 'heading', h: 95, dur: 3.0, speed: 0.7, turn: 1.0 },
+          { mode: 'heading', h: 20, dur: 1.4, speed: 0.5, turn: 1.0, note: 'Ceza turu: tramola' },
+          { mode: 'closehauled', tack: 'starboard', dur: 13, turn: 1.0, note: 'Ceza bitti: şimdi start' }
+        ] }
+    ],
+    crowdLife: { gap: 38 },
+    leeway: { from: 0, rate: 0.4, ang: 75 },
+    crowd: [
+      { slot: 0.20 }, { slot: 0.31, back: 4 }, { slot: 0.42 }, { slot: 0.53, back: 6 }, { slot: 0.66 }, { slot: 0.80, back: 4 },
+      { slot: 0.36, row: 1 }, { slot: 0.60, row: 1 }
+    ],
+    steps: [
+      { t: 0, title: 'Start\'a 20 saniye', text: 'Yeşil T pin\'in hemen yanında bekliyor. Pin\'den çıkmak istiyor ama pin\'e çok yakın. Gri filo da start hattının dibinde.' },
+      { t: 15, title: 'Pin\'e fazla yakın', text: 'T pin\'in içinde kalmak için orsalıyor ama fazla yaklaştı. Burnu pin\'e değiyor. Start şamandırasına değmek yasak, bu Kural 31.' },
+      { t: 17.4, title: 'Hemen filodan uzaklaş', text: 'Değdiğini fark eden tekne cezayı hemen atar. T önce burnu açıp filodan uzaklaşıyor. Ceza atan tekne herkese yol verir, bu Kural 21.' },
+      { t: 18.8, title: 'Bir tur: kavança', text: 'Şamandıraya değmenin cezası bir tur. Bir turda bir kavança ve bir tramola olur, bu Kural 44. T önce kavança atıyor.' },
+      { t: 23.8, title: 'Bir tur: tramola', text: 'Şimdi de tramola atıyor ve tur tamamlanıyor. Bu arada filo start aldı ve hattan uzaklaşıyor.' },
+      { t: 26, title: 'Şimdi start', text: 'T cezasını bitirdi. Start hattını pin ile hakem botu arasından, doğru yönde geçmesi gerekiyor. Filonun arkasında ama yarışta.' },
+      { t: 30, title: 'Cezayı atmasaydı', text: 'T cezayı atmasaydı başka bir tekne onu protesto edebilirdi. Protestoda haksız bulunursa diskalifiye olur, yani o yarıştan puan alamaz. Birkaç saniye kaybetmek her zaman daha iyidir.' },
+      { t: 34, title: 'Özet', text: 'Pin\'e yakın dur ama değme. Değdiysen hemen filodan uzaklaş, bir kavança ve bir tramola at. Sonra start hattını doğru yerden geç.' }
+    ],
+    addBoat: { pin: { x: 400, y: 590 }, middle: { x: 560, y: 600 }, committee: { x: 700, y: 590 } },
+    startSlots: { pin: [0.2], middle: [0.5], committee: [0.8] }
+  });
+
   // ---------- İA9: bekleme teknikleri: orsala, yelkeni ters bas, geri git ----------
   S.push({
     id: 'ia9-brake-back',
@@ -2713,6 +2760,7 @@
     ['a10-pin-tack-start', 'Start', 'Pin ucu', 'Pin çok avantajlı: hemen tramola at', 'Pin\'den çık, hemen tramola at, herkesin önünden geç.'],
     ['ia1-port-approach-pin', 'Start', 'Pin ucu', 'Dışarıda bekle, alttan tramola', 'Kavganın dışında bekle, apaz gel, grubun altına tramola at.'],
     ['ia8-pin-chaos', 'Start', 'Pin ucu', 'Pin kalabalık: layline\'ın üstünde kal', 'Pin layline\'ının üstünde yer tut; altında kalırsan pin\'i dönemezsin.'],
+    ['st14-pin-touch', 'Start', 'Pin ucu', 'Pin\'e değdin: ceza turu', 'Pin\'e değersen hemen uzaklaş, bir kavança bir tramola at.'],
     ['a4-committee-favored', 'Start', 'Hakem botu ucu', 'Hakem botu avantajlı: alttan gel', 'Oraya rüzgaraltından gelerek girersin; üstten sokulmak hak vermez.'],
     ['ia3-committee-hold', 'Start', 'Hakem botu ucu', 'Hakem botunda yer tut', 'Erken gel, bayrağın dibinde bekle, altındaki boşluğu koru.'],
     ['ia5-committee-crowd', 'Start', 'Hakem botu ucu', 'Hakem botu kalabalık: erken gir', 'Son dakikada gelen yer bulamaz; erken gir, yerini tut.'],
@@ -2778,7 +2826,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
@@ -2792,6 +2840,7 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-12-17', id: 'st14-pin-touch' },
     { t: '2026-12-17', id: 'st7-accel' },
     { t: '2026-12-17', id: 'st5-transit' },
     { t: '2026-12-17', k: 'canli-taktik', ad: 'Canlı yarış yeni görünümde', metin: 'Parkur Taktik oluştur’da kurulur: şamandıralar sırayla, rüzgar bölgeleri ve dönüşler yarışta da var.', git: 'sim.html?online' },

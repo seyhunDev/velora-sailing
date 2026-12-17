@@ -117,7 +117,7 @@
   function classify(b, O, w, t) {
     const lt = x => (x.lastTack != null ? x.lastTack : -10);
     const tk = x => t - lt(x) < 1.4 && Math.abs(E.norm180(x.h - w)) < 44;
-    if (b.phase === 'penalty') return 22;                                 // ceza turu atan tekne herkese yol verir (K22.2)
+    if (b.phase === 'penalty') return 22;                                 // ceza turu atan tekne herkese yol verir (RRS 2025 K21.2)
     if (O.phase === 'penalty') return 0;
     if (b.phase === 'ocs') return 22;                                     // geri dönen tekne herkese yol verir
     if (O.phase === 'ocs') return 0;
@@ -196,7 +196,7 @@
   }
   function ruleText(rule, kind) {
     const act = { duck: 'bordalıyor', luff: 'orsalıyor', slow: 'yavaşlıyor', tack: 'tramola', hold: 'rotada' }[kind] || '';
-    const r = { 10: 'K10', 11: 'K11', 12: 'K12', 13: 'K13', 14: 'K14', 18: 'K18', 22: 'K22' }[rule];
+    const r = { 10: 'K10', 11: 'K11', 12: 'K12', 13: 'K13', 14: 'K14', 18: 'K18', 22: 'K21' }[rule];   // iç kod 22 = RRS 2025 Kural 21 (geri dönen / ceza atan)
     return rule === 14 ? `Temas önleme · K14 (${act})` : `${r} (${act})`;
   }
 
@@ -378,7 +378,7 @@
   /* Bir senaryonun tüm rotaları: senaryo tekneleri + kalabalık filo (+ ek tekneler), pis rüzgar dahil.
      extraSpecs: simulate() spec listesi (kalabalık + kullanıcı eklemeleri). Dönen: { scripted: [track], extras: [track] } */
   function buildScene(scn, extraSpecs) {
-    let scripted = scn.boats.map(b => ({ track: E.buildTrack(scn, b.start, b.segs, { v0: b.v0, t0: b.t0 }), noShadow: b.noShadow }));
+    let scripted = scn.boats.map(b => ({ track: E.buildTrack(scn, b.start, b.segs, { v0: b.v0, t0: b.t0, obstacles: b.noAvoid ? [] : undefined }), noShadow: b.noShadow }));
     let extras = extraSpecs.length ? simulate(scn, extraSpecs, scripted) : [];
     if (scn.shadows !== false) {
       const warped = warpForShadows(scn, scripted, extras);

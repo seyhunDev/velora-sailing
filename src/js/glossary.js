@@ -197,8 +197,8 @@
     { k: 'k18', ad: 'Kural 18', en: 'mark-room', p: ['kural 18(?!\\d)'],
       m: 'Bölgeye girerken yan yanaysanız içerideki tekneye şamandırayı dönmesi için yer verirsin.',
       d: `<circle cx="34" cy="42" r="30" fill="${LIME}" fill-opacity=".08" stroke="${LIME}" stroke-width="1.2" stroke-dasharray="4 3"/>` + buoy(34, 42) + boat(58, 38, -90, 's', { boom: 50 }) + boat(64, 56, -90, 's', { c: RED, boom: 50 }) + txt(94, 30, 'iç tekne', GREEN) + txt(96, 74, 'yer ver', RED) },
-    { k: 'k22', ad: 'Kural 22', en: 'moving astern', p: ['kural 22(?!\\d)'],
-      m: 'Geri giden ya da erken çıkıp dönen tekne herkese yol verir.',
+    { k: 'k21', ad: 'Kural 21', en: 'starting errors, penalties, backing a sail', p: ['kural 21(?!\\d)', 'kural 22(?!\\d)'],
+      m: 'Erken çıkıp geri dönen, ceza turu atan ya da yelkeni ters basıp geri giden tekne herkese yol verir.',
       d: wind(60, 12) + startLine() + boat(60, 40, 0, 's', { c: RED, boom: -40 }) + curve(60, 52, 60, 58, 60, 70, RED) + boat(32, 62, -45, 's', { s: .8 }) },
   ];
   const BY = Object.fromEntries(TERMS.map(t => [t.k, t]));
