@@ -1830,7 +1830,25 @@
     ['=sozluk', () => 'Sözlük', 'i-book'],          // gerçek düğmesi yok: doğrudan quickGo
     ['=rehber', () => 'Nasıl kullanılır?', 'i-help'],
     ['=sil', () => 'Taktiği sil', 'i-trash'],       // yalnız kendi taktiğinde (kullanıcı 2026-12-17)
+    ['=kopya', () => 'Taktik olarak düzenle', 'i-pen'],   // yalnız hazır derste: kopyası Taktik oluştur'da açılır (kullanıcı 2026-12-17)
   ];
+  // Hazır senaryoyu taktiğe kopyala (kullanıcı 2026-12-17: "istediğim senaryoyu taktik tarafına taşıyıp kendi taktiğim olarak düzenleyebileyim").
+  // Oynatıcıdaki yollar (filo dahil) SailTaktik.fromScenario ile rotaya çevrilir, taktik.html?t=… kopya olarak açar;
+  // kişi bir şey değiştirince kendiliğinden Taktiklerim'e kaydedilir (taktik.js touched).
+  function copyToTactic() {
+    const scn = state.scn; if (!scn || scn.user || !window.SailTaktik) return;
+    if (dene) deneExit();
+    let d = null;
+    try {
+      d = SailTaktik.fromScenario(scn, {
+        tracks: state.boats.map(b => b.track),
+        extras: state.extras.filter(b => b.track).map(b => ({ track: b.track, name: 'Filo', color: '#b8c7d6' }))
+      });
+    } catch (e) { d = null; }
+    if (!d) return;
+    try { if (window.SailTrack) SailTrack.log('taktik_kopya', { id: scn.id }); } catch (e) { /* yok */ }
+    location.href = 'taktik.html?kopya=1&t=' + SailTaktik.encode(d);
+  }
   // kendi taktiğini sil (Taktiklerim): kartta ve Ayarlar'da iki dokunuşla; sonra listeler yenilenir
   const ownTactic = x => !!(x && window.SailTaktik && x.category === SailTaktik.CAT && x.doc && SailTaktik.get && SailTaktik.get(x.doc.id));
   // Silme onayı ortada pencere (kullanıcı 2026-12-17: "ortada model olarak göster"): Vazgeç / Sil
@@ -1881,6 +1899,13 @@
           const x = state.scn; openSettings(false);
           confirmDel(x, () => { if (!homeOn) { history.replaceState(null, '', location.pathname + location.search); setHome(true); } });
         };
+        grid.appendChild(b); continue;
+      }
+      if (id === '=kopya' && (!state.scn || state.scn.user || !window.SailTaktik)) continue;
+      if (id === '=kopya') {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'scn-act';
+        b.innerHTML = `<svg><use href="#${ico}"/></svg><span>${lbl()}</span>`;
+        b.onclick = e => { e.stopPropagation(); openSettings(false); copyToTactic(); };
         grid.appendChild(b); continue;
       }
       if (id[0] === '=') {

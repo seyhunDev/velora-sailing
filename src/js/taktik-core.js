@@ -727,11 +727,149 @@
         if (+s.stop > 0) q.st = { d: +s.stop, k: 'auto' };
         return (cur = q);
       }).filter(Boolean);
-      return { id: LETTERS[i], name: String(b.name || LETTERS[i]).slice(0, 20), color: COLORS[i], x: b.x, y: b.y, role: b.role || '', ...(b.ignore ? { ignore: true } : {}), route };
+      return { id: ids[i], name: String(b.name || ids[i]).slice(0, 20), color: COLORS[i], x: b.x, y: b.y, role: b.role || '', ...(b.ignore ? { ignore: true } : {}), route };
     });
     const c = clean(d);
     if (base) { c.id = base.id; if (base.pub) c.pub = true; if (base.showName) c.showName = true; c.src = base.src; c.by = base.by; }
     return c;
+  }
+  // ---------- Hazır senaryodan taktik (kullanıcı 2026-12-17: "hazır senaryoyu taktik tarafına taşıyıp kendi taktiğim olarak düzenleyebileyim") ----------
+  // Senaryonun teknelerinin gerçek yolları (track) sadeleştirilip rota noktasına çevrilir: orsadaki bacaklar 'orsa' seyri (rüzgar dönünce
+  // rotası da döner), öbürleri serbest nokta; yolda duran tekneye durma noktası. Rüzgar anahtar kareleri → zamanlı dönüşler.
+  // Hızlar farklı (senaryonun taban hızı ≠ 50): not ve dönüş zamanları ana teknenin yolda aldığı paya göre taktiğin zamanına taşınır.
+  // opts.tracks: senaryo teknelerinin yolları (oynatıcıda hazır; yoksa burada kurulur) · opts.extras: kural motoruyla yüzen filo [{name, color, track}]
+  function rdp(P, tol) {
+    if (P.length < 3) return P.slice();
+    const A = P[0], B = P[P.length - 1], L = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+    let mi = 0, md = -1;
+    for (let i = 1; i < P.length - 1; i++) {
+      const d = L > 1 ? Math.abs((B.x - A.x) * (A.y - P[i].y) - (A.x - P[i].x) * (B.y - A.y)) / L : Math.hypot(P[i].x - A.x, P[i].y - A.y);
+      if (d > md) { md = d; mi = i; }
+    }
+    if (md <= tol) return [A, B];
+    return [...rdp(P.slice(0, mi + 1), tol).slice(0, -1), ...rdp(P.slice(mi), tol)];
+  }
+  let SLOW = 0.45, OVER = 1.5;
+  function arcOf(tr) { let s = 0; return tr.map((p, i) => (i && (s += Math.hypot(p.x - tr[i - 1].x, p.y - tr[i - 1].y)), s)); }
+  function fromScenario(scn, opts) {
+    opts = opts || {};
+    const base = scn.baseSpeed || BASE, wind = scn.wind, wAt = t => E.windAt(wind, t);
+    const tracks = opts.tracks || scn.boats.map(b => E.buildTrack(scn, b.start, b.segs, { v0: b.v0 }));
+    // tekne sırası: ders tekneleri, senaryonun gri filosu, kural motoruyla yüzen filo; sınır kadar
+    const srcs = [];
+    scn.boats.forEach((b, i) => { if (!b.crowd && tracks[i]) srcs.push({ b, tr: tracks[i] }); });
+    scn.boats.forEach((b, i) => { if (b.crowd && tracks[i]) srcs.push({ b, tr: tracks[i] }); });
+    for (const x of opts.extras || []) if (x.track && x.track.length) srcs.push({ b: { name: 'Filo', color: '#b8c7d6', crowd: true, ...x }, tr: x.track });
+    const maxB = lim('boats'), maxP = lim('pts');
+    // filodan yalnız başlangıçta öbürlerine 40 px'den yakın olmayanlar (sıkışık filo taktikte baştan temas sayılır)
+    const use = [];
+    for (const x of srcs) {
+      if (use.length >= maxB) break;
+      if (x.b.crowd && use.some(u => Math.hypot(u.tr[0].x - x.tr[0].x, u.tr[0].y - x.tr[0].y) < 40)) continue;
+      use.push(x);
+    }
+    srcs.splice(0, srcs.length, ...use);
+    // senaryodaki harfler korunur (notlar "D bayrağın yanında" der); harfsiz/yinelenen olana boştaki harf
+    const ids = srcs.map(x => LETTERS.includes(x.b.id) && !x.b.crowd ? x.b.id : null);
+    ids.forEach((v, i) => { if (v && ids.indexOf(v) !== i) ids[i] = null; });
+    for (let i = 0; i < ids.length; i++) if (!ids[i]) ids[i] = [...LETTERS].find(L => !ids.includes(L));
+    const boats = srcs.map(({ b, tr }, i) => {
+      const P = tr.filter((p, k) => k === 0 || k === tr.length - 1 || Math.hypot(p.x - tr[k - 1].x, p.y - tr[k - 1].y) > 0.01);
+      // durmalar: hız tabanın %20'sinin altında ≥ 0,8 sn (yolun başındaki bekleme hariç: taktikte tekneler zaten birlikte kalkar)
+      const stops = []; let s0 = null, loss = 0;
+      tr.forEach((p, k) => {
+        const slow = (p.v || 0) < base * SLOW, dt = k ? p.t - tr[k - 1].t : 0;
+        if (slow) { if (s0 == null) { s0 = p; loss = 0; } loss += dt * (1 - Math.max(0, p.v || 0) / base); }
+        if ((!slow || k === tr.length - 1) && s0 != null) {
+          // kaybedilen zaman (taban hızla gitseydi) taktiğin hızına göre; taktikteki durma kendisi de ≈ OVER sn kaybettirir
+          const dd = loss * base / BASE - OVER;
+          if (dd >= 0.5 && k < tr.length - 1) stops.push({ x: s0.x, y: s0.y, d: dd, first: s0.t < 0.6 });
+          s0 = null;
+        }
+      });
+      // başta bekleyen tekne (start öncesi): ilk durmayı başlangıçtan 12 px ileride bir noktaya koy (taktikte tekne oradan kalkar)
+      const wait0 = stops[0] && stops[0].first ? stops.shift() : null;
+      let pts = null;
+      for (const tol of [6, 9, 13, 18, 25, 35, 50, 70]) { pts = rdp(P, tol); if (pts.length - 1 + stops.length <= maxP) break; }
+      const st = pts[0], route = [];
+      for (let k = 1; k < pts.length; k++) {
+        const a = pts[k - 1], q = pts[k];
+        if (Math.hypot(q.x - a.x, q.y - a.y) < 10) continue;
+        // bacağın ortasındaki andaki rüzgara göre: orsadaysa (±7°) orsa seyri
+        const ia = tr.indexOf(a), iq = tr.indexOf(q), mid = tr[Math.round((ia + iq) / 2)] || q;
+        const brg = bearing(a, q), off = E.norm180(brg - wAt(mid.t));
+        // rüzgara orsadan dar giden serbest bacak (dönüş yayının ortası): taktikte araya tramola girerdi → orsa bacağı say
+        route.push(Math.abs(Math.abs(off) - E.CLOSE_HAULED) < 7 || Math.abs(off) < E.CLOSE_HAULED ? { x: r1(q.x), y: r1(q.y), m: 'orsa', s: off < 0 ? -1 : 1 } : { x: r1(q.x), y: r1(q.y) });
+      }
+      // art arda aynı kontrada orsa bacakları (dönüş yayından kalan parçalar) tek bacak olur
+      for (let k = route.length - 2; k >= 0; k--) {
+        const p = route[k], n = route[k + 1];
+        if (p.m === 'orsa' && n.m === 'orsa' && p.s === n.s) route.splice(k, 1);
+      }
+      // durmayı en yakın rota noktasına bağla (yoksa durduğu yere nokta ekle)
+      for (const s of stops) {
+        if (route.length >= maxP) break;
+        let j = -1, bd = 40;
+        route.forEach((p, k) => { const d = Math.hypot(p.x - s.x, p.y - s.y); if (d < bd) { bd = d; j = k; } });
+        if (j < 0) {
+          // durduğu yerin hangi bacakta olduğunu bul, araya nokta koy
+          const all = [{ x: st.x, y: st.y }, ...route]; let bk = route.length, bb = Infinity;
+          for (let k = 1; k < all.length; k++) {
+            const A = all[k - 1], B = all[k], L = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+            const u = Math.max(0, Math.min(1, ((s.x - A.x) * (B.x - A.x) + (s.y - A.y) * (B.y - A.y)) / (L * L)));
+            const d = Math.hypot(A.x + (B.x - A.x) * u - s.x, A.y + (B.y - A.y) * u - s.y);
+            if (d < bb) { bb = d; bk = k - 1; }
+          }
+          const nb = route[bk];
+          route.splice(bk, 0, nb && nb.m ? { x: r1(s.x), y: r1(s.y), m: nb.m, s: nb.s } : { x: r1(s.x), y: r1(s.y) });
+          j = bk;
+        }
+        route[j] = { ...route[j], st: { d: Math.max(1, Math.min(10, Math.round(s.d * 2) / 2)), k: 'auto' } };
+      }
+      if (wait0 && route.length && wait0.d >= 0.5) {
+        const q = route[0], L = Math.hypot(q.x - st.x, q.y - st.y);
+        if (L > 30) route.unshift({ x: r1(st.x + (q.x - st.x) * 12 / L), y: r1(st.y + (q.y - st.y) * 12 / L), ...(q.m ? { m: q.m, s: q.s } : {}), st: { d: Math.min(10, Math.round(wait0.d * 2) / 2), k: 'auto' } });
+      }
+      return { id: ids[i], name: String(b.name || ids[i]).slice(0, 20), color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : COLORS[i % COLORS.length],
+        x: r1(st.x), y: r1(st.y), role: ROLES.includes(b.role) ? b.role : '', route: route.slice(0, maxP) };
+    });
+    // rüzgar: ilk yön genel; sonraki anahtar karelerdeki değişimler 5°'lik adımlarla zamanlı dönüş
+    const w0 = E.norm360(wAt(0)), keys = Array.isArray(wind) ? wind : [], shifts = [];
+    let acc = w0;
+    for (let k = 1; k < keys.length; k++) {
+      const to = E.norm360(keys[k].from), d = Math.round(E.norm180(to - acc) / 5) * 5;
+      if (Math.abs(d) < 5) continue;
+      shifts.push({ t: keys[k - 1].t, d: Math.max(-40, Math.min(40, d)) }); acc = E.norm360(acc + d);
+    }
+    const name = scn.name || String(scn.title || '').replace(/^\S+\s*·\s*/, '');
+    const steps = (scn.steps || []).filter(s => s.t > 0.2).slice(0, lim('notes'));
+    const d = Object.assign(blank(), {
+      title: (name + ' (kopya)').slice(0, 60), text: String(scn.summary || '').slice(0, 600), wind: r1(w0), kn: scn.windKn || 8,
+      cls: scn.boatClass || prefCls(),
+      marks: (scn.marks || []).slice(0, lim('marks')).map(m => ({ x: m.x, y: m.y, zone: m.zone !== false })),
+      line: scn.line && scn.line.pin && scn.line.boat ? { pin: scn.line.pin, boat: scn.line.boat, ...(scn.line.pinBoat ? { pinBoat: true } : {}) } : null,
+      zones: (scn.zones || []).slice(0, lim('zones')), boats, ref: false,   // hakem kapalı: senaryonun kendi notları kuralı anlatıyor (düzenleyicide açılabilir)
+      notes: steps.map(s => ({ t: s.t, text: (s.title ? s.title + ': ' : '') + s.text }))
+    });
+    // zamanları taşı: senaryodaki t anında ana teknenin yolda aldığı pay → taktikte aynı paya vardığı an
+    const main = srcs.findIndex(x => x.b.role === 'dogru'), mi = main >= 0 && main < boats.length ? main : 0;
+    let mapT = t => t * base / BASE;
+    if (boats.length && srcs[mi]) {
+      try {
+        const sTr = srcs[mi].tr, sS = arcOf(sTr), c = compile({ ...d, shifts: [], notes: [] }, { raw: true }), tTr = c.tracks[mi], tS = arcOf(tTr);
+        const sEnd = sS[sS.length - 1] || 1, tEnd = tS[tS.length - 1] || 1;
+        if (sEnd > 20 && tEnd > 20) mapT = t => {
+          const p = E.sampleTrack(sTr, t); let k = sTr.findIndex(q => q.t >= p.t); if (k < 0) k = sTr.length - 1;
+          const f = Math.min(1, sS[k] / sEnd) * tEnd, j = tS.findIndex(s => s >= f);
+          return j < 0 ? tTr[tTr.length - 1].t + Math.max(0, t - sTr[sTr.length - 1].t) : tTr[j].t;
+        };
+      } catch (e) { /* kaba ölçek */ }
+    }
+    d.notes = d.notes.map(n => ({ ...n, t: Math.round(mapT(n.t) * 2) / 2 }));
+    // dönüşler arası en az 3 sn
+    let lastT = -SHIFT_SECS;
+    d.shifts = shifts.slice(0, lim('shifts')).map(x => { const t = Math.max(lastT + SHIFT_SECS, Math.round(mapT(x.t) * 2) / 2); lastT = t; return { t, d: x.d }; });
+    return clean(d);
   }
   // Sesli kayıt → yazı (Velora /api/transcribe, kullanıcı 2026-12-17). Döner: metin; olmazsa Türkçe hata fırlatır.
   const STT_URL = 'https://sesliasistan.netlify.app/api/transcribe';
@@ -768,7 +906,7 @@
     return { doc: fromPlan(p, current), say: p.say || '' };
   }
 
-  const api = { CAM_VIEWS, camOf, CLASSES, CLASS_NAMES, clsOf, prefCls, watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, fromPlan, aiBuild, aiTranscribe, AI_URL, isOwner, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
+  const api = { _fs: (a, b) => { SLOW = a; OVER = b; }, fromScenario, CAM_VIEWS, camOf, CLASSES, CLASS_NAMES, clsOf, prefCls, watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, fromPlan, aiBuild, aiTranscribe, AI_URL, isOwner, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };
   // ekleme düğmeleri bu değerlere bakar: role göre (sahip için HARD)
   for (const [k, f] of Object.entries({ MAX_BOATS: 'boats', MAX_MARKS: 'marks', MAX_PTS: 'pts', MAX_NOTES: 'notes', MAX_GUSTS: 'gusts', MAX_ZONES: 'zones', MAX_TACTICS: 'tactics' }))
     Object.defineProperty(api, k, { get: () => lim(f), enumerable: true });

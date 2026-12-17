@@ -1537,6 +1537,8 @@
   if (window.SailReport) SailReport.source('taktik', () => ({ ozet: `taktik ${doc.id} · ${doc.boats.length} tekne · rüzgar ${doc.wind}°`, doc: T.clean(doc) }));
   if (window.SailTrack) SailTrack.log('taktik', { id: doc.id });
   render();
+  // hazır senaryodan kopya (app.js copyToTactic): bir şey değiştirince Taktiklerim'e kendi taktiği olarak girer
+  if (qs.get('kopya') && fresh) setTimeout(() => toast('Senaryonun kopyası açıldı. Bir şey değiştirdiğinde Taktiklerim’e kendi taktiğin olarak kaydedilir.', 6500), 500);
   saveState();
   fitAll();
   liveStart();
