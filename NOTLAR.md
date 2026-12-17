@@ -467,6 +467,11 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-17 · Ayarlar yeni tasarım + taktik silme
+- Senaryo ayarları ızgarasından "Velora'ya dön" kalktı (Velora içindeki üst ‹ Velora düğmesi duruyor).
+- Ayarlar pencereleri (oynatıcı, ana sayfa, Taktik oluştur) kagit.css sonunda yeni görünüm: 26px köşeli panel, beyaz kart döşemeli hızlı işlemler (yeşil simge kutusu), iOS gibi gruplu beyaz kartlar.
+- Taktik silme: ana sayfa Taktiklerim kartında sağda çöp (ilk dokunuş "Sil?", ikincisi siler; app.js ownTactic/deleteTactic + sail-userdata olayı), oynatıcı Ayarlar'da "Taktiği sil" (iki dokunuş, sonra ana sayfa), Taktik oluştur ⋯ menüsünde "Taktiği sil" (onay penceresi, sonra Yeni taktik seçimi).
+
 ### 2026-12-17 · Taktik oluştur: rota çizme kipi
 - Kullanıcı: tekne seçiliyken nereye dokunsa rota noktası oluyordu (ad değiştirdikten sonra çıkamıyordu). Artık rota yalnız çizim kipinde eklenir (drawBoat / drawing()).
 - Kip açılır: şeritteki "Rota çiz" (açıkken yeşil "Bitti"), rotaya dokunmak (görünmez geniş dokunma alanı data-k 'route'), rotası olmayan yeni ya da seçilen tekne. Kip kapalıyken suya dokunmak seçimi kapatır.

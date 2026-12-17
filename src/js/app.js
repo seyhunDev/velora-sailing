@@ -1560,6 +1560,18 @@
     c.insertAdjacentHTML('beforeend', `<b>${esc(ttl)}</b><small>${esc(x.topic || x.category)}${havaTxt(x) ? ' · ' + esc(havaTxt(x)) : ''}</small>`);
     c.title = x.short || firstSentence(x.summary);
     c.onclick = () => openScn(x);
+    if (ownTactic(x)) {   // Taktiklerim kartında sil (kullanıcı 2026-12-17): ilk dokunuş sorar, ikincisi siler
+      const del = document.createElement('span'); del.className = 'nx-del'; del.setAttribute('role', 'button'); del.tabIndex = 0;
+      del.title = 'Taktiği sil'; del.setAttribute('aria-label', 'Taktiği sil'); del.innerHTML = '<svg><use href="#i-trash"/></svg><em>Sil?</em>';
+      let t = 0;
+      const go = e => {
+        e.stopPropagation(); e.preventDefault();
+        if (!del.classList.contains('armed')) { del.classList.add('armed'); clearTimeout(t); t = setTimeout(() => del.classList.remove('armed'), 3500); return; }
+        deleteTactic(x);
+      };
+      del.addEventListener('click', go); del.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); });
+      c.appendChild(del); c.classList.add('nx-own');
+    }
     return c;
   }
   function nxRow(title, items, allCat, extra, tool) {
@@ -1781,12 +1793,19 @@
     ['btnShare', () => 'Paylaş'],
     ['btnEdit', () => 'Düzenle'],
     ['btnFull', b => b.classList.contains('fs-exit') ? 'Tam ekrandan çık' : 'Tam ekran'],
-    ['btnVelora', () => "Velora'ya dön"],
     ['btnReport', () => 'Bildir'],
     ['btnAccount', () => 'Hesap'],
     ['=sozluk', () => 'Sözlük', 'i-book'],          // gerçek düğmesi yok: doğrudan quickGo
     ['=rehber', () => 'Nasıl kullanılır?', 'i-help'],
+    ['=sil', () => 'Taktiği sil', 'i-trash'],       // yalnız kendi taktiğinde (kullanıcı 2026-12-17)
   ];
+  // kendi taktiğini sil (Taktiklerim): kartta ve Ayarlar'da iki dokunuşla; sonra listeler yenilenir
+  const ownTactic = x => !!(x && window.SailTaktik && x.category === SailTaktik.CAT && x.doc && SailTaktik.get && SailTaktik.get(x.doc.id));
+  function deleteTactic(x) {
+    SailTaktik.remove(x.doc.id);
+    try { if (window.SailTrack) SailTrack.log('taktik_sil', { yer: homeOn ? 'liste' : 'oynatici' }); } catch (e) { /* yok */ }
+    document.dispatchEvent(new CustomEvent('sail-userdata', { detail: { kind: 'tactics' } }));
+  }
   function buildScnActs() {
     // ana sayfada da Ayarlar'ın başında Bildir (yalnız sahip; 2026-12-07 üst çubuktan buraya taşındı)
     const owner = document.documentElement.dataset.role === 'sahip';
@@ -1795,6 +1814,18 @@
     if (!on) return;
     const grid = document.createElement('div'); grid.className = 'scn-acts-grid';
     for (const [id, lbl, ico] of (homeOn ? SCN_ACTS.filter(a => a[0] === 'btnReport') : SCN_ACTS)) {
+      if (id === '=sil') {
+        if (!ownTactic(state.scn)) continue;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'scn-act scn-act-del';
+        b.innerHTML = `<svg><use href="#${ico}"/></svg><span>${lbl()}</span>`;
+        b.onclick = e => {
+          e.stopPropagation();
+          if (!b.classList.contains('armed')) { b.classList.add('armed'); b.querySelector('span').textContent = 'Silinsin mi? Dokun'; return; }
+          const x = state.scn; openSettings(false); deleteTactic(x);
+          if (!homeOn) { history.replaceState(null, '', location.pathname + location.search); setHome(true); }
+        };
+        grid.appendChild(b); continue;
+      }
       if (id[0] === '=') {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'scn-act';
         b.innerHTML = `<svg><use href="#${ico}"/></svg><span>${lbl()}</span>`;

@@ -1370,6 +1370,22 @@
       };
     });
   };
+  // Taktiği sil (kullanıcı 2026-12-17: "taktiğe girince oradan silebilmeliyim"): onay penceresi, sonra yeni taktik seçimi
+  $('tkDelT').onclick = () => {
+    menuOpen(false);
+    const saved = !!T.get(doc.id);
+    openDlg('Taktiği sil', `<p class="tk-p"><b>${esc(doc.title || 'Adsız taktik')}</b> ${saved ? 'Taktiklerim’den kalıcı olarak silinsin mi? Bu geri alınamaz.' : 'henüz kaydedilmedi. Sahne temizlensin mi?'}</p>
+      <div class="tk-del-a"><button class="tb" data-a="no">Vazgeç</button><button class="tb danger tk-del-ok" data-a="yes"><svg><use href="#i-trash"/></svg>Sil</button></div>`, b => {
+      b.onclick = e => {
+        const a = e.target.closest('[data-a]'); if (!a) return;
+        if (a.dataset.a === 'no') { closeDlg(); return; }
+        clearTimeout(saveTimer); if (saved) T.remove(doc.id);
+        if (window.SailTrack) SailTrack.log('taktik_sil', { yer: 'duzenle' });
+        setDoc(T.blank()); history.replaceState(null, '', location.pathname); closeDlg();
+        toast(saved ? 'Taktik silindi.' : 'Sahne temizlendi.'); setTimeout(() => newDlg(false), 0);
+      };
+    });
+  };
   $('tkMine').onclick = () => {
     const all = T.list();
     const rows = all.length ? all.map(d => `<div class="tk-row${d.id === doc.id ? ' cur' : ''}" data-id="${esc(d.id)}">
