@@ -2533,6 +2533,68 @@
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
   });
 
+  // ---------- Start 26: start öncesi kurallar (yeni ders, 2026-12-17) ----------
+  S.push({
+    id: 'st26-prestart-rules',
+    category: 'Kurallar', topic: 'Start',
+    title: 'Start öncesi kurallar: alttaki, yavaş orsa, yeni hak',
+    summary: 'Start\'tan önce de yarış kuralları geçerlidir. Aynı kontrada yan yana iki tekneden yukarıdaki yol verir, bu Kural 11. Hakkı olan tekne rotasını değiştirirse öbürüne kaçacak yer bırakır, bu Kural 16. Arkadan gelip altında yan yana gelen tekne hakkı yeni kazanır ve ilk anda yer bırakır, bu Kural 15. Yeşil L yavaşça orsalar, turuncu W yol verir. Mor A arkadan gelip L\'nin altına girer ve L\'ye yer bırakır.',
+    duration: 36,
+    baseSpeed: 40, tau: 1.0,
+    goBefore: 4.0,
+    wind: 0,
+    line: { pin: { x: 220, y: 440 }, boat: { x: 820, y: 440 } },
+    startAt: 30,
+    committeeLabel: 'upright',
+    rungs: { boat: 'L', from: 30.5 },
+    boats: [
+      { id: 'L', name: 'Alttaki, hakkı olan', role: 'hak', color: '#2a9d8f',
+        start: { x: 620, y: 492, h: 345 }, v0: 0,
+        segs: [
+          { mode: 'hold', h: 345, dur: 6, speed: 0.004, turn: 0, note: 'W\'nin altında, yan yana' },
+          { mode: 'heading', h: 8, dur: 3.5, speed: 0.12, turn: 3.0, note: 'Yavaşça orsalıyor: K16' },
+          { mode: 'hold', h: 0, dur: 18.2, speed: 0.004, turn: 1.0, note: 'Burnu rüzgarda bekliyor' },
+          { mode: 'closehauled', tack: 'starboard', dur: 8.3, turn: 0.8 }
+        ] },
+      { id: 'W', name: 'Yukarıdaki, yol veren', role: 'hata', color: '#e76f51',
+        start: { x: 666, y: 488, h: 345 }, v0: 0,
+        segs: [
+          { mode: 'hold', h: 345, dur: 6.6, speed: 0.004, turn: 0 },
+          { mode: 'heading', h: 15, dur: 3.2, speed: 0.12, turn: 2.0, note: 'Orsalayıp yol veriyor: K11' },
+          { mode: 'hold', h: 5, dur: 18.05, speed: 0.004, turn: 1.0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 8.3, turn: 0.8 }
+        ] },
+      { id: 'A', name: 'Arkadan gelip altına giren', role: 'dogru', color: '#c77dff',
+        start: { x: 520, y: 610, h: 20 }, v0: 0,
+        segs: [
+          { mode: 'hold', h: 20, dur: 12, speed: 0.004, turn: 0, note: 'Arkada bekliyor' },
+          { mode: 'goto', x: 574, y: 500, speed: 0.45, rate: 60, dur: 7, note: 'Arkadan gelip L\'nin altına giriyor' },
+          { mode: 'hold', h: 350, dur: 8.6, speed: 0.004, turn: 1.0, note: 'Yeni hak: önce yer bırak, K15' },
+          { mode: 'closehauled', tack: 'starboard', dur: 8.4, turn: 0.8 }
+        ] }
+    ],
+    crowdLife: { gap: 38 },
+    leeway: { from: 0, rate: 0.4, ang: 75 },
+    crowd: [
+      { slot: 0.08, back: 22 }, { slot: 0.16, back: 20 }, { slot: 0.24, back: 22 }, { slot: 0.32, back: 20 },
+      { slot: 0.86, back: 22 }, { slot: 0.94, back: 18 }
+    ],
+    steps: [
+      { t: 0, title: 'Start\'a 30 saniye: kurallar geçerli', text: 'Start\'tan önce de yarış kuralları geçerlidir. Yeşil L ile turuncu W aynı kontrada ve yan yana. L altta, W yukarıda.' },
+      { t: 3, title: 'Yukarıdaki yol verir', text: 'Aynı kontrada yan yana iki tekneden yukarıdaki yol verir, bu Kural 11. W, L\'den uzak durmak zorunda.' },
+      { t: 6, title: 'L orsalıyor ama yavaşça', text: 'L burnunu rüzgara doğru çeviriyor. Hakkı olan tekne de rotasını değiştirirken öbürüne kaçacak yer bırakır, bu Kural 16. L yavaş döndüğü için W\'nin kaçacak vakti var.' },
+      { t: 7.5, title: 'W yol veriyor', text: 'W de orsalayıp L\'den uzaklaşıyor. L hızlı dönseydi W kaçamazdı ve kural ihlali L\'nin olurdu.' },
+      { t: 12, title: 'A arkadan geliyor', text: 'Mor A arkada bekliyordu. Şimdi yavaşça gelip L\'nin altına giriyor. Arkadan gelen tekne yan yana gelene kadar öndekine yol verir, bu Kural 12.' },
+      { t: 17.5, title: 'Yeni hak: önce yer bırak', text: 'A, L\'nin altında yan yana geldi ve hak artık onun. Ama hakkı yeni kazanan tekne, öbürüne kaçacak yer bırakmalıdır, bu Kural 15. A orsalayıp L\'yi sıkıştırmıyor.' },
+      { t: 21, title: 'Artık L yol verir', text: 'A altta olduğu için şimdi L yukarıdaki tekne. L de A\'dan uzak duruyor. Her tekne kendi altındakine yer bırakıyor.' },
+      { t: 26, title: '4 saniye kala doldur', text: 'Üçü de yelkenini dolduruyor ve hızlanıyor. Yan yana hızlanırken de aynı kurallar geçerli.' },
+      { t: 30, title: 'START', text: 'Üç tekne de temiz çıkıyor. Kimse kimseye çarpmadı ve protesto yok.' },
+      { t: 33, title: 'Özet', text: 'Yan yana iki tekneden yukarıdaki yol verir. Hakkı olan tekne yavaş döner ve yer bırakır. Hakkı yeni kazanan tekne de ilk anda yer bırakır.' }
+    ],
+    addBoat: { pin: { x: 300, y: 600 }, middle: { x: 520, y: 620 }, committee: { x: 720, y: 600 } },
+    startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
+  });
+
   // ---------- İA13: genel geri çağırmadan sonra siyah bayrak ----------
   S.push({
     id: 'ia13-black-flag',
@@ -2761,6 +2823,7 @@
     ['ia2c-pick-gap', 'Start', 'Boşluk seçme', 'Boşluk seç: dar mı, geniş mi?', '2 dakika kala bak, geniş ve avantajlı boşluğu seç.'],
     ['ia11-plan-b', 'Start', 'Boşluk seçme', 'B planı: ikinci boşluğu aklında tut', 'Seçtiğin boşluk dolarsa yoldaki ikinci boşluğa gir.'],
     ['ia12-late-port-tack', 'Start', 'Boşluk seçme', 'Son saniyede tramola: boşluk yeter mi?', 'İskele kontradan geliyorsan yalnız geniş boşluğa tramola at.'],
+    ['st26-prestart-rules', 'Start', 'Yer tutma ve zamanlama', 'Start öncesi kurallar', 'Yukarıdaki yol verir, hakkı olan yavaş döner, yeni hak yer bırakır.'],
     ['a2-timing', 'Start', 'Yer tutma ve zamanlama', 'Zamanlama: bekle, doğru anda doldur', 'Hattın gerisinde bekle; ne zaman dolduracağını hattan uzaklığına göre seç.'],
     ['st7-accel', 'Start', 'Yer tutma ve zamanlama', 'Hızlanma: bir boyu kaç saniyede alırsın?', 'Ne kadar gerideysen o kadar erken doldur; kendi tekneni ölç.'],
     ['ia4-leeward-of-windward', 'Start', 'Yer tutma ve zamanlama', 'Sıkıştıysan boş yere geç', 'Kalabalıktan çık, bir teknenin hemen rüzgaraltına yanaş.'],
@@ -2817,7 +2880,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
@@ -2831,6 +2894,7 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-12-17', id: 'st26-prestart-rules' },
     { t: '2026-12-17', id: 'st14-pin-touch' },
     { t: '2026-12-17', id: 'st7-accel' },
     { t: '2026-12-17', id: 'st5-transit' },
