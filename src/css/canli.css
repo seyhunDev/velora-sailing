@@ -1,0 +1,91 @@
+/* Canlı yarış görünümü (kullanıcı 2026-12-17: "canlı yarış, taktik tasarımdaki yeni tasarım anlayışına geçsin").
+   sim.html yalnız html.canli iken (?online / ?oda / ?tk ya da süren online oturum): Taktik oluştur'daki gibi açık mavi deniz,
+   kâğıt tekneler (app-shell.js SailPaper, sim.js el()), yüzen cam paneller ve düğmeler (css/cam.css ile aynı dil).
+   kagit.css'ten SONRA yüklenir. Simülatörün kendisi (antrenman yarışı, antrenör yarışları) koyu kalır. */
+html.canli {
+  --cam-bg: linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.5) 100%);
+  --cam-brd: rgba(255,255,255,.8);
+  --cam-sh: 0 8px 28px rgba(18,42,56,.16), 0 1px 3px rgba(18,42,56,.10), inset 0 1px 1px rgba(255,255,255,.95), inset 0 -1px 2px rgba(18,42,56,.06);
+  --cam-blur: blur(18px) saturate(1.8);
+  --cam-ink: #17171a; --cam-muted: #5d5b55; --cam-acc: #2f6f5e; --cam-red: #c2473f;
+}
+html.canli, html.canli body { background: #d8ebf3; }
+html.canli .stage { background: linear-gradient(180deg, #d8ebf3 0%, #c9e2ee 100%) !important; }
+
+/* ---- ortak cam yüzey: sahnenin üstündeki bütün kutular ---- */
+html.canli :is(.zoom-ctl, .cr-cats, .rh-chip, .hp-mid, .net-chip, .hp-grp, .ocs-ban, .toast, .consent-bar, .mode-strip, .sim-panel) {
+  background: var(--cam-bg) !important; border: 1px solid var(--cam-brd) !important; box-shadow: var(--cam-sh) !important;
+  -webkit-backdrop-filter: var(--cam-blur); backdrop-filter: var(--cam-blur); color: var(--cam-ink) !important;
+}
+html.canli :is(.zoom-ctl, .cr-cats, .rh-chip, .hp-mid, .net-chip, .hp-grp, .mode-strip) :is(span, b, small, div, label, svg):not(.hp-sheeticon) { color: inherit; }
+html.canli .rh-chip :is(small, span) { color: var(--cam-muted) !important; }
+html.canli .rh-chip b, html.canli .rh-time :is(b, span:last-child) { color: var(--cam-ink) !important; }
+html.canli .rh-time.pre :is(b, strong, .v) { color: var(--cam-acc) !important; }
+html.canli :is(.hp-grp, .hp-mid) { border-radius: 26px !important; }
+html.canli .rh-chip, html.canli .net-chip { border-radius: 999px !important; }
+
+/* ---- düğmeler: cam kapsülün içinde yarı saydam beyaz, basınca küçülür ---- */
+html.canli :is(.hp-rud, .hp-vmg, .hp-back, .hp-sbtn, .nc-btn, .zoom-ctl button, .cr-cats button) {
+  background: rgba(255,255,255,.55) !important; border: 0 !important; box-shadow: none !important; color: var(--cam-ink) !important;
+}
+html.canli :is(.hp-rud, .hp-vmg, .hp-back, .hp-sbtn) { border-radius: 20px !important; }
+html.canli :is(.hp-rud, .hp-vmg, .hp-back, .hp-sbtn, .nc-btn) :is(span, small, b, svg) { color: inherit !important; }
+html.canli :is(.hp-rud, .hp-vmg, .hp-back, .hp-sbtn, .nc-btn):active { transform: scale(.95); }
+html.canli .hp-rud .hp-arrow { color: var(--cam-acc) !important; }
+html.canli .hp-back { color: var(--cam-red) !important; }
+html.canli .nc-btn { border-radius: 999px !important; }
+html.canli .nc-leave { color: var(--cam-red) !important; }
+/* ana iş (Tramola) ve dolu yelken (Sal/Çek seçili): taktikteki Oynat gibi koyu yeşil hap */
+html.canli .helm-pad .hp-tack, html.canli .hp-sbtn.on, html.canli .hp-sbtn[aria-pressed="true"] {
+  background: var(--cam-acc) !important; color: #fff !important; border: 0 !important; box-shadow: 0 6px 18px rgba(47,111,94,.35) !important;
+}
+html.canli .helm-pad .hp-tack :is(span, small, b) { color: #fff !important; }
+html.canli .helm-pad .hp-tack:hover { background: #285f50 !important; }
+html.canli .helm-pad .hp-tack.jibe { background: #4a6fa5 !important; }
+/* grup başlıkları (DÜMEN, YELKEN): taktikteki gibi gizli değil ama soluk, küçük */
+html.canli .hp-grp :is(.hp-cap, .hp-h, h4, .hp-title) { color: var(--cam-muted) !important; letter-spacing: .04em; }
+html.canli .net-chip .nc-dot, html.canli .net-chip i { background: var(--cam-acc) !important; }
+
+/* ---- online yarış penceresi (oda aç / katıl / bekleme odası): açık cam ---- */
+html.canli .net-dlg .picker-panel, html.canli .picker .picker-panel {
+  background: rgba(250,250,248,.94) !important; color: var(--cam-ink) !important; border: 1px solid var(--cam-brd) !important;
+  -webkit-backdrop-filter: var(--cam-blur); backdrop-filter: var(--cam-blur); box-shadow: 0 24px 60px rgba(18,42,56,.25) !important;
+}
+html.canli .picker { background: rgba(16,33,49,.28) !important; }
+html.canli .picker-panel :is(h2, b, label, .net-ol, .net-h, p, li, span) { color: var(--cam-ink); }
+html.canli .picker-panel :is(.picker-sub, small, .dlg-note, .net-empty, .dlg-lbl) { color: var(--cam-muted) !important; }
+html.canli .picker-panel .net-h { color: var(--cam-muted) !important; }
+html.canli .picker-panel :is(input, .dlg-in) { background: #fff !important; color: var(--cam-ink) !important; border: 1px solid #dcd9d0 !important; }
+html.canli .picker-panel .seg { background: #efeee9 !important; border: 0 !important; }
+html.canli .picker-panel .seg button { color: var(--cam-ink) !important; background: transparent !important; }
+html.canli .picker-panel .seg button.on { background: #fff !important; color: var(--cam-acc) !important; box-shadow: 0 1px 3px rgba(0,0,0,.12) !important; font-weight: 600 !important; }
+html.canli .picker-panel .tb { background: #fff !important; color: var(--cam-ink) !important; border: 1px solid #dcd9d0 !important; }
+html.canli .picker-panel .tb.primary { background: var(--cam-acc) !important; color: #fff !important; border-color: var(--cam-acc) !important; }
+html.canli .picker-panel .tb.primary :is(svg, span) { color: #fff !important; }
+html.canli .picker-panel .rc { background: #eef3f1 !important; color: var(--cam-acc) !important; border: 0 !important; }
+html.canli .picker-panel :is(.net-rooms button, .net-players li) { background: #fff !important; border: 1px solid #e3e0d8 !important; color: var(--cam-ink) !important; }
+html.canli .picker-panel .net-rooms button.on { border-color: var(--cam-acc) !important; }
+html.canli .picker-panel :is(.icon, .btn-round) { color: var(--cam-ink) !important; background: transparent !important; }
+html.canli .picker-panel .net-err { color: var(--cam-red) !important; }
+
+/* Taktik oluştur'dan parkur seçimi (js/online.js tkPickHtml) — her iki görünümde de */
+.net-tk { margin: 2px 0 12px; }
+.net-tk-p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; opacity: .85; }
+.net-tk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.net-tk-b { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 14px;
+  border: 1px solid rgba(127,127,127,.35); background: rgba(127,127,127,.08); color: inherit; font: inherit; cursor: pointer; }
+.net-tk-b b { font-size: 14.5px; font-weight: 600; }
+.net-tk-b small { font-size: 12px; opacity: .75; }
+.net-tk-b.on { border: 2px solid #2f6f5e; padding: 9px 11px; background: rgba(47,111,94,.08); }
+.net-tk-new { display: inline-flex; align-items: center; text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 14px; }
+html.canli .picker-panel .net-tk-b { background: #fff !important; border-color: #e3e0d8; }
+html.canli .picker-panel .net-tk-b.on { border-color: var(--cam-acc); background: #f3f8f6 !important; }
+html.canli .picker-panel .net-tk-b small { color: var(--cam-muted) !important; }
+html.canli .picker-panel .net-tk-new { color: var(--cam-acc) !important; }
+
+/* başlık: canlı yarışta "Canlı yarış · Beta" */
+.sim-h1-c { display: none; }
+html.canli .sim-h1-t { display: none; }
+html.canli .sim-h1-c { display: inline; }
+html.canli .picker-panel .net-chat { background: #fff !important; border: 1px solid #e3e0d8 !important; color: var(--cam-ink) !important; }
+html.canli .picker-panel .net-chat .me { color: var(--cam-acc) !important; }

@@ -120,38 +120,68 @@
   const newCode = () => { const A = 'ABCDEFGHJKLMNPRSTUVYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
 
   // ---------- Oda ayarları ----------
-  const CFG0 = { max: 8, cls: 'optimist', windKn: 8, pre: 180, flag: 'P', line: 500, mark: 1500, course: 'trapez', bias: 0,
+  // src: parkur nereden. 'taktik' (kullanıcı 2026-12-17, varsayılan): Taktik oluştur'da kurulan parkur (tk: taktiğin parkur kısmı, tkK: büyütme);
+  // start hattı, şamandıralar, rüzgar yönü ve hızı, bölgesel rüzgar, zamanlı dönüşler ve sınıf taktikten gelir. 'hazir': eski trapez / yalnız orsa formu.
+  const CFG0 = { max: 8, src: 'taktik', tk: null, tkId: '', tkK: 1.5, cls: 'optimist', windKn: 8, pre: 180, flag: 'P', line: 500, mark: 1500, course: 'trapez', bias: 0,
     shiftDir: 0, shiftDeg: 10, shiftAt: 2, shiftRamp: 40, osc: 0, oscPer: 2, gust: 'yok', cur: 0 };
+  const isTk = c => !!(c && c.src === 'taktik' && c.tk && c.tk.line && c.tk.marks && c.tk.marks.length);
+  const hz = c => !(c && c.src === 'taktik');                 // hazır parkur satırları yalnız 'hazir'da
+  // taktikten yalnız parkur kısmı (tekneler, rotalar, notlar odaya gitmez)
+  function tkSlim(d) {
+    if (!d || !d.line || !d.marks || !d.marks.length) return null;
+    const T = window.SailTaktik, c = T ? T.clean(d) : d;
+    const o = { title: (c.title || 'Taktik parkuru').slice(0, 40), wind: Math.round(+c.wind || 0), kn: +c.kn || 8, cls: c.cls || 'optimist',
+      line: { pin: { x: c.line.pin.x, y: c.line.pin.y }, boat: { x: c.line.boat.x, y: c.line.boat.y } }, marks: c.marks.map(m => ({ x: m.x, y: m.y })) };
+    if (c.zones && c.zones.length) o.zones = c.zones.map(z => JSON.parse(JSON.stringify(z)));
+    const sh = T && T.shiftsOf ? T.shiftsOf(c) : (c.shifts || []);
+    if (sh.length) o.shifts = sh.map(x => ({ t: +x.t, d: +x.d }));
+    return o;
+  }
+  // Taktiklerim'de parkur olarak kullanılabilenler (start hattı + en az bir şamandıra)
+  const tkList = () => { try { return (window.SailTaktik ? SailTaktik.list() : []).filter(d => d.line && d.marks && d.marks.length).sort((a, b) => (b.updated || 0) - (a.updated || 0)); } catch (e) { return []; } };
   // seçenekler: [anahtar, başlık, [[değer, yazı], …]]
   const FORM = [
     ['Yarış', [
       ['max', 'Katılımcı sınırı', [2, 4, 6, 8, 10, 12, 16].map(v => [v, String(v)])],
-      ['cls', 'Tekne sınıfı', Object.keys(S.CLASSES).map(k => [k, S.CLASSES[k].name])],
+      ['cls', 'Tekne sınıfı', Object.keys(S.CLASSES).map(k => [k, S.CLASSES[k].name]), hz],
       ['pre', 'Start geri sayımı', [[60, '1 dk'], [120, '2 dk'], [180, '3 dk'], [300, '5 dk']]],
       ['flag', 'Hazırlık bayrağı', [['P', 'P'], ['I', 'I'], ['Z', 'Z'], ['U', 'U'], ['Siyah', 'Siyah']]]
     ]],
     ['Parkur', [
-      ['course', 'Parkur', [['trapez', 'Trapez (1-2-kapı-finiş)'], ['orsa', 'Yalnız orsa']]],
-      ['line', 'Start hattı boyu', [[300, '6 boy'], [400, '8 boy'], [500, '10 boy'], [600, '12 boy']]],
-      ['mark', 'Orsa şamandırası uzaklığı', [[700, '14 boy'], [950, '19 boy'], [1200, '24 boy'], [1500, '30 boy'], [1800, '36 boy'], [2000, '40 boy']]]
+      ['src', 'Parkur', [['taktik', 'Taktik oluştur\'dan'], ['hazir', 'Hazır parkur']]],
+      ['tkK', 'Parkur büyüklüğü', [[1, 'Taktikteki gibi'], [1.5, '1,5 kat'], [2, '2 kat'], [3, '3 kat']], c => !hz(c)],
+      ['course', 'Hazır parkur', [['trapez', 'Trapez (1-2-kapı-finiş)'], ['orsa', 'Yalnız orsa']], hz],
+      ['line', 'Start hattı boyu', [[300, '6 boy'], [400, '8 boy'], [500, '10 boy'], [600, '12 boy']], hz],
+      ['mark', 'Orsa şamandırası uzaklığı', [[700, '14 boy'], [950, '19 boy'], [1200, '24 boy'], [1500, '30 boy'], [1800, '36 boy'], [2000, '40 boy']], hz]
     ]],
     ['Rüzgar', [
-      ['windKn', 'Rüzgar hızı', S.WIND_KN.map(v => [v, v + ' kn'])],
-      ['bias', 'Start hattına göre rüzgar', [[-15, 'Pin 15°'], [-8, 'Pin 8°'], [0, 'Hatta dik'], [8, 'Hakem botu 8°'], [15, 'Hakem botu 15°']]],
-      ['shiftDir', 'Rüzgar dönüşü', [[0, 'Yok'], [-1, 'Sola döner'], [1, 'Sağa döner']]],
-      ['shiftDeg', 'Ne kadar', [[5, '5°'], [10, '10°'], [15, '15°'], [20, '20°'], [30, '30°']], c => c.shiftDir],
-      ['shiftAt', 'Ne zaman', [[0, 'Start\'ta'], [1, '1 dk sonra'], [2, '2 dk sonra'], [3, '3 dk sonra'], [5, '5 dk sonra']], c => c.shiftDir],
-      ['shiftRamp', 'Dönüş hızı', [[40, 'Birden (40 sn)'], [180, 'Yavaş (3 dk)']], c => c.shiftDir],
+      ['windKn', 'Rüzgar hızı', S.WIND_KN.map(v => [v, v + ' kn']), hz],
+      ['bias', 'Start hattına göre rüzgar', [[-15, 'Pin 15°'], [-8, 'Pin 8°'], [0, 'Hatta dik'], [8, 'Hakem botu 8°'], [15, 'Hakem botu 15°']], hz],
+      ['shiftDir', 'Rüzgar dönüşü', [[0, 'Yok'], [-1, 'Sola döner'], [1, 'Sağa döner']], hz],
+      ['shiftDeg', 'Ne kadar', [[5, '5°'], [10, '10°'], [15, '15°'], [20, '20°'], [30, '30°']], c => hz(c) && c.shiftDir],
+      ['shiftAt', 'Ne zaman', [[0, 'Start\'ta'], [1, '1 dk sonra'], [2, '2 dk sonra'], [3, '3 dk sonra'], [5, '5 dk sonra']], c => hz(c) && c.shiftDir],
+      ['shiftRamp', 'Dönüş hızı', [[40, 'Birden (40 sn)'], [180, 'Yavaş (3 dk)']], c => hz(c) && c.shiftDir],
       ['osc', 'Salınım (sağa sola)', [[0, 'Yok'], [5, '±5°'], [10, '±10°']]],
       ['oscPer', 'Salınım aralığı', [[1, '1 dk'], [2, '2 dk'], [4, '4 dk']], c => c.osc]
     ]],
     ['Deniz', [
-      ['gust', 'Sağanak', [['yok', 'Yok'], ['sol', 'Sol tarafta'], ['sag', 'Sağ tarafta'], ['iki', 'İki yanda']]],
+      ['gust', 'Sağanak', [['yok', 'Yok'], ['sol', 'Sol tarafta'], ['sag', 'Sağ tarafta'], ['iki', 'İki yanda']], hz],
       ['cur', 'Akıntı (rüzgarla aynı yönden)', [[0, 'Yok'], [1, 'Hafif'], [2, 'Orta'], [3, 'Güçlü']]]
     ]]
   ];
   const optTxt = (k, v) => { for (const [, rows] of FORM) for (const r of rows) if (r[0] === k) { const o = r[2].find(x => x[0] === v); return o ? o[1] : String(v); } return String(v); };
   function cfgSummary(c) {
+    if (!hz(c)) {
+      const t = c.tk;
+      if (!isTk(c)) return ['Parkur seçilmedi: Taktiklerim\'den bir taktik seç'];
+      const C = (window.SailTaktik && SailTaktik.CLASS_NAMES) || {};
+      const out = [`parkur: ${t.title}`, `${C[t.cls] || 'Optimist'}`, `${t.kn} kn`, `${t.marks.length} şamandıra, sonra finiş`, `${optTxt('tkK', c.tkK)}`.toLowerCase(), `geri sayım ${optTxt('pre', c.pre)}`, `${c.flag === 'Siyah' ? 'siyah' : c.flag} bayrağı`];
+      if (t.zones && t.zones.length) out.push(`${t.zones.length} rüzgar bölgesi`);
+      if (t.shifts && t.shifts.length) out.push(`start'tan sonra ${t.shifts.map(x => `${Math.round(x.t)}. sn ${Math.abs(x.d)}° ${x.d > 0 ? 'sağa' : 'sola'}`).join(', ')}`);
+      if (c.osc) out.push(`±${c.osc}° salınım (${c.oscPer} dk)`);
+      if (c.cur) out.push(`akıntı: ${optTxt('cur', c.cur).toLowerCase()}`);
+      return out;
+    }
     const out = [`${optTxt('cls', c.cls)}`, `${c.windKn} kn`, optTxt('bias', c.bias), `geri sayım ${optTxt('pre', c.pre)}`, `${c.flag === 'Siyah' ? 'siyah' : c.flag} bayrağı`, `${optTxt('course', c.course || 'trapez').replace(/ \(.*\)/, '').toLowerCase()} parkur`, `hat ${optTxt('line', c.line)}`, `şamandıra ${optTxt('mark', c.mark)}`];
     if (c.shiftDir) out.push(`start'tan ${c.shiftAt ? c.shiftAt + ' dk sonra' : 'hemen sonra'} ${c.shiftDeg}° ${c.shiftDir > 0 ? 'sağa' : 'sola'} döner${c.shiftRamp > 60 ? ' (yavaş)' : ''}`);
     if (c.osc) out.push(`±${c.osc}° salınım (${c.oscPer} dk)`);
@@ -162,6 +192,11 @@
   // Rüzgar senaryosu: herkesin cihazında aynı (yarış saatine bağlı). Pozitif = sağa (saat yönü).
   function windAt(c, s) {
     const real = s.t * S.CLOCK_SCALE, after = (s.t - s.startAt) * S.CLOCK_SCALE;
+    if (isTk(c)) {                                          // taktik: parkur rüzgar üstte olacak biçimde döndü (0°); dönüşler start'tan sonra, 3 sn'de
+      let w = 0; for (const x of c.tk.shifts || []) w += x.d * clamp((after - x.t) / 3, 0, 1);
+      if (c.osc) w += c.osc * Math.sin(2 * Math.PI * real / (c.oscPer * 60));
+      return w;
+    }
     let w = c.bias;
     if (c.shiftDir) w += c.shiftDir * c.shiftDeg * clamp((after - c.shiftAt * 60) / c.shiftRamp, 0, 1);
     if (c.osc) w += c.osc * Math.sin(2 * Math.PI * real / (c.oscPer * 60));
@@ -169,7 +204,8 @@
   }
   // Oyuncular → tekneler (herkeste aynı sıra: meta.order). Yerler simülatörün varsayılan start kalabalığı.
   function buildSetup(c, order, myPid) {
-    const course = { lineLen: c.line, markDist: c.mark, flag: c.flag, type: c.course === 'orsa' ? 'orsa' : 'trapez' };
+    const tk = isTk(c);
+    const course = tk ? { ...S.courseFromTaktik(c.tk, c.tkK), flag: c.flag } : { lineLen: c.line, markDist: c.mark, flag: c.flag, type: c.course === 'orsa' ? 'orsa' : 'trapez' };
     S.setCourse(course);
     const pos = S.defaultFleet(order.length);
     const fleet = order.map((o, i) => {
@@ -180,8 +216,9 @@
       return b;
     });
     const gx = d => ({ x: S.MARK.x + d * 270, y: (S.MARK.y + S.LINE.pin.y) / 2, rx: 120, ry: 190 });
-    const gusts = c.gust === 'sol' ? [gx(-1)] : c.gust === 'sag' ? [gx(1)] : c.gust === 'iki' ? [gx(-1), gx(1)] : [];
-    return { fleet, wind: c.bias, gusts, course, sea: { current: c.cur || 0, waves: 0 }, boat: { cls: c.cls, windKn: c.windKn, accelAt: 30, pre: c.pre, vis: 'normal' } };
+    const gusts = tk ? [] : c.gust === 'sol' ? [gx(-1)] : c.gust === 'sag' ? [gx(1)] : c.gust === 'iki' ? [gx(-1), gx(1)] : [];
+    const cls = tk ? (S.CLASSES[c.tk.cls] ? c.tk.cls : 'optimist') : c.cls, kn = tk ? clamp(Math.round(+c.tk.kn || 8), 2, 30) : c.windKn;
+    return { fleet, wind: tk ? 0 : c.bias, gusts, course, sea: { current: c.cur || 0, waves: 0 }, boat: { cls, windKn: kn, accelAt: 30, pre: c.pre, vis: 'normal' } };
   }
 
   // ---------- Durum ----------
@@ -217,7 +254,7 @@
   fab.addEventListener('click', () => openDlg());
   const dlg = html(`<div id="netDlg" class="picker dlg hidden net-dlg" role="dialog" aria-modal="true" aria-labelledby="netTitle">
     <div class="picker-panel dlg-panel wide">
-      <div class="picker-head"><div><h2 id="netTitle">Online yarış</h2><div class="picker-sub" id="netSub"></div></div>
+      <div class="picker-head"><div><h2 id="netTitle">Canlı yarış</h2><div class="picker-sub" id="netSub"></div></div>
         <button class="icon" id="netClose" title="Kapat (Esc)"><svg><use href="#i-close"/></svg></button></div>
       <div class="net-body" id="netBody"></div>
     </div></div>`);
@@ -230,7 +267,7 @@
   function render() {
     if (!dlgOpen()) return;
     const v = N.view;
-    $('netTitle').textContent = v === 'room' ? `Oda ${N.code}` : v === 'res' ? 'Sonuçlar' : v === 'setup' ? 'Online yarışı aç' : 'Online yarış';
+    $('netTitle').textContent = v === 'room' ? `Oda ${N.code}` : v === 'res' ? 'Sonuçlar' : v === 'setup' ? 'Canlı yarışı aç' : 'Canlı yarış';
     $('netSub').textContent = v === 'room' ? (N.meta ? N.meta.name : '') : v === 'res' ? (N.meta ? `${N.meta.name} · oda ${N.code}` : '') : v === 'setup' ? 'Firebase Realtime Database · tek seferlik kurulum' : 'Şifreli odada başka cihazlardaki sporcularla yarış';
     body.innerHTML = v === 'room' ? roomHtml() : v === 'res' ? resHtml() : v === 'setup' ? setupHtml() : v === 'wait' ? `<p class="net-wait">${esc(N.err || 'Bağlanıyor…')}</p>` : homeHtml();
     if (v === 'home' && N.tab === 'host') formSync();
@@ -267,7 +304,7 @@
           <div><label class="dlg-lbl" for="nfCode">Oda kodu</label><input id="nfCode" class="name-in dlg-in net-code" maxlength="6" value="${esc(c.code)}"></div>
           <div><label class="dlg-lbl" for="nfPass">Şifre</label><input id="nfPass" class="name-in dlg-in" maxlength="30" value="${esc(c.pass)}" placeholder="en az 3 harf"></div>
         </div>
-        ${FORM.map(([title, rows]) => `<div class="net-h">${title}</div>${rows.map(([k, lbl, opts, dep]) => `<div class="net-opt" data-row="${k}"${dep ? ' data-dep="1"' : ''}><span class="net-ol">${lbl}</span><div class="seg" data-k="${k}">${opts.map(([v, t]) => `<button data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div></div>`).join('')}`).join('')}
+        ${FORM.map(([title, rows]) => `<div class="net-h">${title}</div>${rows.map(([k, lbl, opts, dep]) => `<div class="net-opt" data-row="${k}"${dep ? ' data-dep="1"' : ''}><span class="net-ol">${lbl}</span><div class="seg" data-k="${k}">${opts.map(([v, t]) => `<button data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div></div>${k === 'src' ? '<div class="net-tk" id="nfTk"></div>' : ''}`).join('')}`).join('')}
         <div class="net-sum" id="nfSum"></div>
         <label class="dlg-lbl" for="netName">Adın (teknende görünür)</label>
         <input id="netName" class="name-in dlg-in" maxlength="18" autocomplete="off" value="${esc(nm)}">
@@ -283,6 +320,18 @@
     });
     FORM.forEach(([, rows]) => rows.forEach(([k, , , dep]) => { const r = body.querySelector(`[data-row="${k}"]`); if (r && dep) r.classList.toggle('hidden', !dep(c)); }));
     const sm = $('nfSum'); if (sm) sm.innerHTML = cfgSummary(c).map(x => `<span class="rc">${esc(x)}</span>`).join('');
+    const tb = $('nfTk'); if (tb) { tb.classList.toggle('hidden', hz(c)); if (!hz(c)) tb.innerHTML = tkPickHtml(c); }
+  }
+  // Taktik oluştur'dan parkur seçimi: Taktiklerim'de start hattı + şamandırası olanlar; yenisini kurmak için Taktik oluştur
+  function tkPickHtml(c) {
+    const ls = tkList(), T = window.SailTaktik, C = (T && T.CLASS_NAMES) || {};
+    const net = mode === 'yerel' ? '&net=yerel' : '';
+    const row = (id, t, sub) => `<button class="net-tk-b${c.tkId === id ? ' on' : ''}" data-tk="${esc(id)}"><b>${esc(t)}</b><small>${esc(sub)}</small></button>`;
+    const sub = d => `${d.marks.length} şamandıra · ${C[d.cls] || 'Optimist'} · ${d.kn || 8} kn${d.zones && d.zones.length ? ` · ${d.zones.length} bölge` : ''}${(d.shifts || []).length ? ' · rüzgar dönüyor' : ''}`;
+    const extra = c.tk && c.tkId && !ls.some(d => d.id === c.tkId) ? row(c.tkId, c.tk.title, sub(c.tk)) : '';
+    return `<p class="net-tk-p">Parkuru <b>Taktik oluştur</b>'da kur: start hattı, şamandıralar (sırayla, iskeleden dönülür), rüzgar, bölgeler ve zamanlı dönüşler oradan gelir. Son şamandıradan sonra finiş start hattıdır.</p>
+      <div class="net-tk-list">${extra}${ls.map(d => row(d.id, d.title || 'Adsız taktik', sub(d))).join('')}${!extra && !ls.length ? '<p class="net-empty">Taktiklerim\'de start hattı ve şamandırası olan taktik yok.</p>' : ''}</div>
+      <a class="tb net-tk-new" href="taktik.html?sablon=parkur${net}">+ Taktik oluştur'da yeni parkur kur</a>`;
   }
   // bekleme odası
   function roomHtml() {
@@ -412,6 +461,11 @@
     if (t.dataset.kick) { kick(t.dataset.kick); return; }
     if (t.dataset.say) { say(t.dataset.say); return; }
     if (t.dataset.coach) { coach(t.dataset.coach); return; }
+    if (t.dataset.tk) {
+      const d = window.SailTaktik && SailTaktik.get(t.dataset.tk), sl = d ? tkSlim(d) : null;
+      if (sl) { N.form.tk = sl; N.form.tkId = d.id; } else if (N.form.tkId !== t.dataset.tk) return;
+      store.set(CFGK, pick(N.form)); formSync(); return;
+    }
     const sg = t.closest('.seg[data-k]');
     if (sg) { const k = sg.dataset.k, v = t.dataset.v; N.form[k] = typeof CFG0[k] === 'number' ? +v : v; store.set(CFGK, pick(N.form)); formSync(); return; }
     const a = t.dataset.act; if (!a) return;
@@ -464,6 +518,14 @@
     if (!b) { N.view = 'setup'; render(); return; }
     await checkHost();
     if (!N.form) N.form = { ...CFG0, ...store.get(CFGK, {}), name: `${(acc() && acc().name) || 'Antrenman'} yarışı`, code: newCode(), pass: '' };
+    // seçili taktik sonradan değiştiyse parkur yenilenir; Taktik oluştur → "Bu parkurla canlı yarış" adreste taktiği getirir (?tk=)
+    { const d = N.form.tkId && window.SailTaktik && SailTaktik.get(N.form.tkId); if (d) N.form.tk = tkSlim(d) || N.form.tk; }
+    const qtk = new URLSearchParams(location.search).get('tk');
+    if (qtk && window.SailTaktik) {
+      const d = SailTaktik.decode(qtk), sl = d && tkSlim(d);
+      if (sl) { Object.assign(N.form, { src: 'taktik', tk: sl, tkId: d.id || 'url' }); N.tab = 'host'; store.set(CFGK, pick(N.form)); }
+      const u = new URL(location.href); u.searchParams.delete('tk'); history.replaceState(null, '', u.pathname + u.search);
+    }
     if (!N.lobbyOff) N.lobbyOff = be.on('sailLobby', v => { N.lobby = v || {}; if (N.view === 'home' && N.tab === 'join' && !body.contains(document.activeElement)) render(); });
     N.view = 'home'; render();
   }
@@ -505,6 +567,7 @@
     if (!/^[A-Z0-9ÇĞİÖŞÜ]{3,6}$/.test(code)) return setErr('Oda kodu 3-6 harf ya da rakam olmalı.');
     if (pass.length < 3) return setErr('Şifre en az 3 karakter olmalı.');
     if (!name) return setErr('Adını yaz: teknende görünecek.');
+    if (!hz(c) && !isTk(c)) return setErr('Parkur seç: Taktiklerim\'den bir taktik ya da Hazır parkur.');
     busy(true); setErr('');
     try {
       const uid = be.uid(), key = await roomKey(code, pass), lob = await be.get('sailLobby/' + code);
@@ -631,7 +694,7 @@
   function startRace() {
     const m = N.meta; if (!m || !m.order) return;
     const setup = buildSetup(m.cfg, m.order, N.pid), mineB = N.boats[N.pid];
-    N.t0 = m.go + LEAD; N.shiftSaid = false; N.resAuto = false; N.pubPh = '';
+    N.t0 = m.go + LEAD; N.shiftSaid = false; N.shiftN = 0; N.resAuto = false; N.pubPh = '';
     if (mineB && mineB.t > 0) setup.patch = s => {          // sayfa yenilendi: teknen kaldığı yerden
       const b = s.boats.find(o => o.pid === N.pid); if (!b) return;
       Object.assign(b, { x: mineB.x, y: mineB.y, h: mineB.h, v: mineB.v, tack: mineB.tk ? 'port' : 'starboard', phase: mineB.ph, started: !!mineB.st, penalties: mineB.pn || 0, finishT: mineB.fT, doneAt: mineB.dA, dsq: mineB.dq || undefined, drv: true });
@@ -656,7 +719,7 @@
   function startWatch() {
     const m = N.meta; if (!m || !m.order || !api.netWatch) return;
     const setup = buildSetup(m.cfg, m.order, null);
-    N.t0 = m.go + LEAD; N.shiftSaid = false; N.resAuto = true;
+    N.t0 = m.go + LEAD; N.shiftSaid = false; N.shiftN = 0; N.resAuto = true;
     const s = api.netWatch(setup, WATCH); if (!s) return;
     N.s = s; N.watching = true;
     toast('İzliyorsun · bütün tekneler canlı. + − ile yakınlaş, sürükleyerek kaydır');
@@ -699,6 +762,14 @@
   }
   function applyWind(s) {
     const c = N.meta.cfg, w = windAt(c, s);
+    if (isTk(c)) {
+      const after = (s.t - s.startAt) * S.CLOCK_SCALE, sh = c.tk.shifts || [];
+      while ((N.shiftN || 0) < sh.length && after >= sh[N.shiftN || 0].t) {
+        const x = sh[N.shiftN || 0]; N.shiftN = (N.shiftN || 0) + 1;
+        s.events.push({ t: s.t, text: `Rüzgar ${x.d > 0 ? 'sağa' : 'sola'} dönüyor (${Math.abs(x.d)}°)`, kind: 'wind' });
+        toast(`Rüzgar ${x.d > 0 ? 'sağa' : 'sola'} dönüyor: ${Math.abs(x.d)}°`);
+      }
+    }
     if (c.shiftDir && !N.shiftSaid && (s.t - s.startAt) * S.CLOCK_SCALE >= c.shiftAt * 60) {
       N.shiftSaid = true;
       s.events.push({ t: s.t, text: `Rüzgar ${c.shiftDir > 0 ? 'sağa' : 'sola'} dönüyor (${c.shiftDeg}°)`, kind: 'wind' });

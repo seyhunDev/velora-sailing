@@ -84,7 +84,10 @@
   const MARK_OBS = [{ x: MARK.x, y: MARK.y, r: 14 }];
   const AVOID_OBS = [...LINE_OBS, MARK_OBS[0]];             // kaçınma listesi (sıra sabit: pin, hakem botu, şamandıra)
   let courseKey = '';
+  const multi = () => CRS.type !== 'orsa';       // birden çok ayak + finiş (trapez, taktik parkuru)
   function setCourse(c) {
+    if (c && c.type === 'taktik' && c.line && c.marks && c.marks.length) return setTaktik(c);
+    MARK.no = '1'; MARK.label = 'Orsa şamandırası';
     const L = Math.round((c && c.lineLen) || COURSE_DEFAULT.lineLen), D = Math.round((c && c.markDist) || COURSE_DEFAULT.markDist);
     const type = c && c.type === 'trapez' ? 'trapez' : 'orsa';
     const key = L + 'x' + D + type; if (key === courseKey) return; courseKey = key;
@@ -112,6 +115,59 @@
     refill(MARK_OBS, CRS.marks.map(m => ({ x: m.x, y: m.y, r: 14, isMark: true, mk: m })));
     refill(AVOID_OBS, [...LINE_OBS, ...MARK_OBS, ...finObs]);
   }
+  // ---------- Taktik oluştur'da kurulan parkur (canlı yarış, kullanıcı 2026-12-17) ----------
+  // "Canlı yarış, taktik tasarımdaki parkur oluşturma ve kurallar mantığıyla çalışsın": oda sahibi parkuru Taktik oluştur'da kurar
+  // (start hattı, şamandıralar, rüzgar, bölgesel rüzgar, zamanlı dönüşler, sınıf). courseFromTaktik taktiği simülatör dünyasına
+  // çevirir: rüzgar ekranın üstünden gelecek biçimde döndürülür (simülatörün yerleşimi, kamerası ve start kalabalığı buna göre),
+  // k kat büyütülür (taktik sahneleri animasyon için kısa), kenarlara pay bırakılır.
+  // Şamandıralar taktikteki sırayla 1, 2, 3 … ve hepsi iskeleden (saat yönünün tersine) dönülür; son şamandıradan sonra
+  // finiş start hattıdır: son şamandıranın bulunduğu yandan öbür yana, uçların arasından geçilir.
+  // Bölgeler course.zones (E.windHere: tekne bulunduğu yerin rüzgarıyla gider). Zamanlı dönüşler online.js'te (start'tan sonra).
+  function courseFromTaktik(d, k) {
+    k = clamp(+k || 1, 0.5, 3);
+    const W0 = +d.wind || 0, c = Math.cos(-W0 * E.DEG), sn = Math.sin(-W0 * E.DEG), C = { x: 500, y: 340 };
+    const rot = p => { const ux = (p.x - C.x) * k, uy = (p.y - C.y) * k; return { x: ux * c - uy * sn, y: ux * sn + uy * c }; };
+    let pin = rot(d.line.pin), boat = rot(d.line.boat);
+    if (pin.x > boat.x) { const t = pin; pin = boat; boat = t; }          // pin solda, hakem botu sağda (start tarafı altta kalsın)
+    const marks = (d.marks || []).map(rot);
+    const pts = [pin, boat, ...marks];
+    const x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+    const PX = 260, TOP = 90, BOT = 200, w = Math.max(1000, Math.round(x1 - x0 + 2 * PX)), h = Math.round(y1 - y0 + TOP + BOT);
+    const ox = (w - (x1 - x0)) / 2 - x0, oy = TOP - y0, mv = p => ({ x: Math.round(p.x + ox), y: Math.round(p.y + oy) });
+    const base = +d.kn || 8, cls = E.BOAT_CLASSES[d.cls] ? d.cls : 'optimist';
+    const zones = (d.zones || []).map(z => {
+      const m = mv(rot(z)), o = { sh: z.sh === 'r' ? 'r' : 'c', x: m.x, y: m.y, d: Math.round(E.norm360((+z.d || 0) - W0)) };
+      if (o.sh === 'r') { o.w = Math.round(z.w * k); o.h = Math.round(z.h * k); if (E.norm180(-W0)) o.a = Math.round(E.norm180(-W0)); } else o.r = Math.round(z.r * k);
+      if (+z.kn) { o.kn = +z.kn; o.k = clamp(E.upwindKn(cls, +z.kn) / E.upwindKn(cls, base), 0.4, 1.8); } else o.k = 1;
+      return o;
+    });
+    return { type: 'taktik', line: { pin: mv(pin), boat: mv(boat) }, marks: marks.map(mv), zones, W: { w, h }, lineLen: Math.round(Math.hypot(boat.x - pin.x, boat.y - pin.y)), markDist: Math.round(Math.max(...marks.map(m => Math.hypot(m.x - (pin.x + boat.x) / 2, m.y - (pin.y + boat.y) / 2)), 300)) };
+  }
+  function setTaktik(c) {
+    const key = 'tk' + JSON.stringify([c.line, c.marks, c.W]); if (key === courseKey) return; courseKey = key;
+    WORLD.w = c.W.w; WORLD.h = c.W.h;
+    Object.assign(LINE.pin, c.line.pin); Object.assign(LINE.boat, c.line.boat);
+    const n = c.marks.length;
+    const ms = c.marks.map((p, i) => Object.assign(i === 0 ? MARK : {}, { x: p.x, y: p.y, no: String(i + 1), dir: 1, label: n > 1 ? `${i + 1} numaralı şamandıra` : 'Şamandıra' }));
+    const mid = { x: (LINE.pin.x + LINE.boat.x) / 2, y: (LINE.pin.y + LINE.boat.y) / 2 };
+    const upLeg = (a, b2) => Math.abs(E.norm180(bearing(a, b2))) < 60;     // rüzgar üstten (0°): bacak rüzgara karşı mı
+    let prev = mid;
+    CRS.type = 'taktik';
+    CRS.legs = ms.map(m => { const lg = { k: 'mark', m, dir: 1, from: prev, up: upLeg(prev, m) }; prev = m; return lg; });
+    CRS.legs.push({ k: 'fin', up: upLeg(prev, mid) });
+    CRS.marks = ms;
+    // finiş = start hattı; son şamandıranın olduğu yandan geçilir. step(): FIN'in +1 yanından −1 yanına geçen bitirir.
+    const last = ms[n - 1], fromCourse = R.lineSide(LINE, last) === -1;
+    Object.assign(FIN.pin, fromCourse ? LINE.boat : LINE.pin); Object.assign(FIN.boat, fromCourse ? LINE.pin : LINE.boat);
+    const refill = (a, b2) => { a.length = 0; a.push(...b2); };
+    refill(OBSTACLES, E.obstaclesOf({ marks: ms, line: LINE }));
+    refill(LINE_OBS, E.obstaclesOf({ line: LINE }));
+    refill(MARK_OBS, ms.map(m => ({ x: m.x, y: m.y, r: 14, isMark: true, mk: m })));
+    refill(AVOID_OBS, [...LINE_OBS, ...MARK_OBS]);
+  }
+  // teknenin bulunduğu yerdeki rüzgar (taktik parkurunun bölgeleri): { from, k }
+  const zonesOf = s => (s && s.course && s.course.type === 'taktik' && s.course.zones && s.course.zones.length ? s.course.zones : null);
+  function windAtBoat(s, b) { const z = zonesOf(s); return z ? E.windHere({ wind: s.wind, zones: z }, b.x, b.y, 0) : { from: s.wind, k: 1 }; }
   setCourse(COURSE_DEFAULT);
   // hakem botu engeli (gövde biçimi) rüzgarla döner: çizimdeki gibi başı rüzgara
   function orientObs(w) { for (const o of OBSTACLES) if (o.hull) E.orientObstacle(o, w); for (const o of LINE_OBS) if (o.hull) E.orientObstacle(o, w); for (const o of AVOID_OBS) if (o.hull) E.orientObstacle(o, w); }
@@ -158,7 +214,7 @@
   // teknenin şu ayakta yöneldiği nokta (orsa ayağında layline'lar buna göre)
   function aimOf(b, w) {
     const i = b.leg || 0, lg = legOf(b);
-    if (i === 0 || CRS.type !== 'trapez') return waypoint(w);
+    if (i === 0 || !multi()) return waypoint(w);
     if (lg.k === 'mark') return entryOf(lg.m, lg.dir, legIn(lg));
     if (lg.k === 'gate') { const m = gateMark(b); return entryOf(m, m.dir, legIn(lg)); }
     const f = finMid(); return { x: f.x, y: f.y - 12 };
@@ -174,7 +230,7 @@
   // en yakın şamandıra / finiş ucu (ceza turu bunlardan uzakta atılır)
   function markNear(b) {
     let d = 1e9; for (const m of CRS.marks) d = Math.min(d, Math.hypot(b.x - m.x, b.y - m.y));
-    if (CRS.type === 'trapez') for (const p of [FIN.pin, FIN.boat]) d = Math.min(d, Math.hypot(b.x - p.x, b.y - p.y));
+    if (multi()) for (const p of [FIN.pin, FIN.boat]) d = Math.min(d, Math.hypot(b.x - p.x, b.y - p.y));
     return d;
   }
   // Kaçınmada şamandıranın hangi yanda bırakılacağı: +1 solda (iskele), −1 sağda; 0 = serbest
@@ -200,7 +256,7 @@
   }
   function startRound(b, m, w, t) {
     b.phase = 'round'; b.roundAt = t;
-    if (CRS.type !== 'trapez') return;
+    if (!multi()) return;
     const out = exitHeading(b, m, w), dir = m.dir || 1;
     let need = dir > 0 ? E.norm360(b.h - out) : E.norm360(out - b.h); if (need > 300) need = 0;
     b.rMk = m.no; b.rDir = dir; b.rTurn = 0; b.rNeed = need;
@@ -223,7 +279,7 @@
       if (b.penaltyAt != null) { note(b, s, 'Önce cezanı at: iki tur (720°), sonra finişi yeniden geç', 'bad', 3.5); log(s, `${b.id} finişi geçti ama cezası atılmadı: sayılmaz, önce iki tur`, 'bad', 'fpen' + b.id); return false; }
       b.phase = 'done'; b.finish = finishNo(b, s); b.finishT = t - s.startAt; b.doneAt = t;
       note(b, s, finNote(b), b.dsq ? 'bad' : 'good', 4);
-      log(s, b.dsq ? `${b.id} ${CRS.type === 'trapez' ? 'finişi geçti' : 'şamandırayı döndü'} ama ${b.dsq} (diskalifiye), sıraya girmez` : `${b.id} ${CRS.type === 'trapez' ? 'finişi' : 'şamandırayı'} ${b.finish}. sırada ${CRS.type === 'trapez' ? 'geçti' : 'döndü'}`, b.dsq ? '' : 'good');
+      log(s, b.dsq ? `${b.id} ${multi() ? 'finişi geçti' : 'şamandırayı döndü'} ama ${b.dsq} (diskalifiye), sıraya girmez` : `${b.id} ${multi() ? 'finişi' : 'şamandırayı'} ${b.finish}. sırada ${multi() ? 'geçti' : 'döndü'}`, b.dsq ? '' : 'good');
       return true;
     }
     if (b.penaltyAt != null) {                                // cezası bekliyorsa önce cezasını atar, sonra bitirir
@@ -611,8 +667,8 @@
     if (s.course) setCourse(s.course);
     setBoat(s.boat || BOAT_DEFAULT);
     inp = inp || {};
-    const w = s.wind, out = [];
-    orientObs(w);
+    const wz = windAtBoat(s, b), w = wz.from, out = [];   // taktik parkurunda bölgesel rüzgar: teknenin yerindeki yön ve hız
+    orientObs(s.wind);
     const others = s.boats.filter(o => o !== b && !o.gone && o.phase !== 'done');
     // elle sürülen tekne start öncesi de bekleyen teknelerin gölgesine girer (kullanıcı 2026-11-14: pis rüzgarda aynı hızla gidiyordu).
     // Yelkeni boş bekleyen tekne zayıf gölge yapar (shadowStrength), doldurmuş olan tam.
@@ -642,7 +698,7 @@
       let vt, tau;
       if (b.back) { vt = -BASE * 0.2 * (abs < 100 ? 1 : 0.35); tau = TAU * 0.9; }
       else {
-        vt = (abs < 30 ? 0 : E.speedFor(abs, BASE)) * eff * (1 + GUST_GAIN * b.inGust) * (1 - SHADOW_LOSS * b.shadow) * (b.speedK || 1) *
+        vt = (abs < 30 ? 0 : E.speedFor(abs, BASE)) * eff * (1 + GUST_GAIN * b.inGust) * (1 - SHADOW_LOSS * b.shadow) * (b.speedK || 1) * wz.k *
           (1 - upw * ((SEA.waveLoss[sea.waves] || 0) + (SEA.boatLoss[b.drift || 0] || 0)));
         tau = vt > b.v ? TAU : TAU * 1.4;                                   // yelkeni boşaltınca tekne kısa süre süzülür
       }
@@ -849,7 +905,7 @@
         : b.phase === 'race' || b.phase === 'round' || b.phase === 'ocs' ? shadowAt(b, snap, w) : { k: 0, by: null };   // pis rüzgar seyreden tekneyi hep yavaşlatır (OCS dönüşü dahil; start öncesi bekleme ve ceza turu hariç)
       if (b.mine && sh.k > 0.25 && !(b.shadow > 0.25) && t > s.startAt) log(s, `${b.id} pis rüzgarda kaldı (${sh.by.id} numaranın rüzgar gölgesi), yavaşladı`, 'bad', 'golge' + b.id);
       b.shadow = sh.k; b.shadowBy = sh.by ? sh.by.id : null;
-      if (CRS.type === 'trapez') zoneUpd(b, t);
+      if (multi()) zoneUpd(b, t);
       if (b.hand) { handPhase(b, s, t, w, remain); continue; }   // elle sürülen tekne: dümen/iskota kullanıcıda (drive), yalnız evre geçişleri
       // start etmiş ama (ceza turu, kaçınma) hattın altına geri düşmüş otomatik tekne: hattı yeniden arar (yoksa hakem botunun dibinde dönüp duruyordu)
       if (b.phase === 'race' && b.started && !(b.leg > 0) && t > s.startAt + 1 && lineSide(b) === 1 && distToLine(b, w) > 12) b.started = false;
@@ -944,7 +1000,7 @@
           if (dWp < 22 || (al > -15 && dMk < R_ROUND + 30) || (dMk < 160 && al > 30)) startRound(b, m, w, t);
         }
       }
-      if (b.phase === 'round' && CRS.type === 'trapez') {
+      if (b.phase === 'round' && multi()) {
         // çember teğeti (iskeleden dönüşte şamandıra solda, sancaktan sağda) + yarıçap düzeltmesi
         const m = markByNo(b.rMk), dir = b.rDir || 1, dM = Math.hypot(b.x - m.x, b.y - m.y), th = bearing(m, b);
         target = th - dir * 90 - dir * clamp((dM - R_ROUND) * 1.4, -45, 45);
@@ -1232,7 +1288,7 @@
       }
     }
     // finiş (trapez): son ayakta hattı uçların arasından rüzgaraltından rüzgarüstüne geçen bitirir
-    if (CRS.type === 'trapez') for (const b of active) {
+    if (multi()) for (const b of active) {
       if ((b.leg || 0) < CRS.legs.length - 1 || b.phase !== 'race') { b.prevFin = null; continue; }
       const sd = R.lineSide(FIN, b), was = b.prevFin == null ? sd : b.prevFin; b.prevFin = sd;
       if (was === 1 && sd === -1) { const u = R.lineParam(FIN, b); if (u >= -0.05 && u <= 1.05) finishBoat(b, s, t); }
@@ -1375,11 +1431,11 @@
       if (b.finish && b.dsq) { key = 10000 + b.finish; status = `${b.dsq} · diskalifiye (bitirdi, sayılmaz)`; }
       else if (b.finish) { key = -1000 + b.finish; status = `${b.finish}. · ${fmt(b.finishT)}${b.penalties ? ' · ' + b.penalties + ' ceza' : ''}${b.zPen ? ` · Z: ${b.finish}+${zp} = ${b.finish + zp} puan` : ''}`; }
       else {
-        const tz = CRS.type === 'trapez', i = tz ? Math.min(b.leg || 0, CRS.legs.length - 1) : 0, ap = tz ? aimOf(b, w) : wp;
+        const tz = multi(), i = tz ? Math.min(b.leg || 0, CRS.legs.length - 1) : 0, ap = tz ? aimOf(b, w) : wp;
         const along = Math.max(0, dot({ x: ap.x - b.x, y: ap.y - b.y }, up)), lat = Math.abs(dot({ x: b.x - ap.x, y: b.y - ap.y }, right));
         const cur = !tz || CRS.legs[i].up ? along + Math.max(0, lat - along) : Math.hypot(ap.x - b.x, ap.y - b.y);   // orsada rüzgar ekseninde
         key = cur + (tz ? restOf(i, w) : 0) + (b.phase === 'ocs' ? 400 : 0) + (b.dsq ? 10000 : 0);
-        const to = tz ? ['1', '2', 'kapı', 'finiş'][i] + ' · ' : '';
+        const to = tz ? (CRS.type === 'trapez' ? ['1', '2', 'kapı', 'finiş'][i] : CRS.legs[i].k === 'fin' ? 'finiş' : CRS.legs[i].m.no) + ' · ' : '';
         status = b.phase === 'wait' ? (s.t < s.startAt ? 'Bekliyor' : 'Yarışta') : b.phase === 'ocs' ? (b.iFlag ? 'I · uçlardan dolaşıyor' : 'OCS · geri dönüyor') : b.phase === 'round' ? (tz && b.rMk ? `${b.rMk} dönüyor` : 'Şamandırayı dönüyor') : b.phase === 'penalty' ? 'Ceza turu' : `${to}${(key % 10000 / HULL).toFixed(1)} boy kaldı`;
         if (b.dsq) status = `${b.dsq} · diskalifiye · ${status}`; else if (b.zPen) status += ' · Z %20 ceza';
       }
@@ -1388,7 +1444,8 @@
   }
   // trapez: i. ayaktan sonraki ayakların boyu (sıralamada kalan yol)
   function restOf(i, w) {
-    const pts = [waypoint(w), entryOf(M2, 1, legIn(CRS.legs[1])), gateC(), finMid()];
+    const pts = CRS.type === 'taktik' ? [waypoint(w), ...CRS.legs.slice(1).map(lg => (lg.k === 'mark' ? entryOf(lg.m, lg.dir, legIn(lg)) : finMid()))]
+      : [waypoint(w), entryOf(M2, 1, legIn(CRS.legs[1])), gateC(), finMid()];
     let d = 0; for (let j = i + 1; j < pts.length; j++) d += Math.hypot(pts[j].x - pts[j - 1].x, pts[j].y - pts[j - 1].y);
     return d;
   }
@@ -1406,7 +1463,7 @@
     const s = clone(s0), frames = [clone(s)];
     // sınır start'a göre: gerçek zamanlı 5 dk geri sayımda (ILCA, sert rüzgar) start ~200 sim. sn'ye düşer; eski sabit 200
     // sınırı yarışı start'ta / ortasında kesiyordu (ayar kombinasyonu testi buldu, 2026-11-13)
-    maxT = maxT || (s.startAt || 0) + (s.course && s.course.type === 'trapez' ? RACE_MAX * 3 : RACE_MAX) * Math.max(1, ((s.course && s.course.markDist) || 950) / 1200);   // uzun parkur (40 boy) da sığsın   // trapez ~4 ayak
+    maxT = maxT || (s.startAt || 0) + (s.course && (s.course.type === 'trapez' || s.course.type === 'taktik') ? RACE_MAX * 3 : RACE_MAX) * Math.max(1, ((s.course && s.course.markDist) || 950) / 1200);   // uzun parkur (40 boy) da sığsın   // trapez ~4 ayak
     while (s.t < maxT && !s.boats.every(b => b.finish || b.gone)) {
       step(s);
       if (Math.round(s.t / DT) % 2 === 0) frames.push(clone(s));
@@ -1462,7 +1519,7 @@
   global.SailSim = {
     OPS, GUST_FX, GUST_BASE, SEA_TXT, CURRENT_FROM, currentFromTxt, driftVec, replayRecord, spliceHand,
     runToEnd,
-    DT, HULL, WORLD, LINE, MARK, M2, G3S, G3P, FIN, CRS, aimOf, legOf, BASE, CLASSES, BOAT_DEFAULT, WIND_KN, ACCEL_AT, PRE_SEC, VIS, setBoat, upwindKn, BOAT,
+    courseFromTaktik, windAtBoat, DT, HULL, WORLD, LINE, MARK, M2, G3S, G3P, FIN, CRS, aimOf, legOf, BASE, CLASSES, BOAT_DEFAULT, WIND_KN, ACCEL_AT, PRE_SEC, VIS, setBoat, upwindKn, BOAT,
     get START_AT() { return START_AT; }, get CLOCK_SCALE() { return CLOCK_SCALE; }, MAN_MARGIN, bounds, PERSONAS, MINE_COLOR, OBSTACLES,
     hullGap, FLAG_RULE, normPlan, signalState, inTriangle, zPoints, SHADOW_LEN, SEA, SEA_DEFAULT, knots, drive, steer, helmTurn, idealSheet, trimEff, SHEET_MAX, SHEET_OFF_MAX, defaultFleet, frontU, handStep, runHand, handRow, setCourse, COURSE_DEFAULT, makeBoat, newRace, step, command, standings, clone, waypoint, gustAt, fmt, lineSide
   };

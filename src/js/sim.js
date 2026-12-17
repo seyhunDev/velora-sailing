@@ -3,7 +3,10 @@
   const E = SailEngine, S = SailSim, Rec = SailRecords, jcopy = Rec.jcopy;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const $ = id => document.getElementById(id);
+  // Canlı yarış (html.canli, kullanıcı 2026-12-17): sahne Taktik oluştur gibi: renkler kâğıda çevrilir (SailPaper.fix), tekneler kâğıt çizim
+  const CANLI = document.documentElement.classList.contains('canli') && !!window.SailPaper;
   const el = (tag, attrs, parent) => {
+    if (CANLI) attrs = SailPaper.fix(tag, attrs);
     const n = document.createElementNS(SVG_NS, tag);
     for (const k in attrs) n.setAttribute(k, attrs[k]);
     if (parent) parent.appendChild(n);
@@ -302,19 +305,22 @@
   }
   function drawCourse(v) {
     const g = $('courseLayer'); g.innerHTML = '';
-    const { pin, boat } = S.LINE, M = S.MARK, w = v.wind, tz = S.CRS.type === 'trapez';
+    const { pin, boat } = S.LINE, M = S.MARK, w = v.wind, tz = S.CRS.type === 'trapez', tk = S.CRS.type === 'taktik';
     // layline'lar: geçiş noktasından geriye, iki kontranın orsa rotası (trapez: teknen finiş ayağındaysa finişe)
     const me = v.boats && v.boats.find(b => b.mine), finLeg = tz && me && (me.leg || 0) === S.CRS.legs.length - 1 && st.mode !== 'setup';
-    const wp = finLeg ? S.aimOf(me, w) : S.waypoint(w);
+    // taktik parkuru: layline'lar teknenin gittiği şamandıraya, yalnız orsa ayağında
+    const legNow = me && st.mode !== 'setup' ? Math.min(me.leg || 0, S.CRS.legs.length - 1) : 0;
+    const wp = finLeg || (tk && legNow > 0) ? S.aimOf(me, w) : S.waypoint(w), layOn = !tk || S.CRS.legs[legNow].up;
     if (tz) drawTrapez(g, v, me);
-    for (const tack of ['starboard', 'port']) {
+    if (tk) drawTk(g, v, me);
+    if (layOn) for (const tack of ['starboard', 'port']) {
       const f = E.fwd(E.tackHeading(w, tack));
       el('line', { x1: wp.x, y1: wp.y, x2: wp.x - f.x * 900, y2: wp.y - f.y * 900, stroke: tack === 'starboard' ? 'rgba(34,197,94,.45)' : 'rgba(239,68,68,.45)', 'stroke-width': 1.5, 'stroke-dasharray': '4 8' }, g);
     }
     const lf = E.fwd(E.tackHeading(w, 'port'));
-    el('text', { x: wp.x - lf.x * 230 - 8, y: wp.y - lf.y * 230, 'text-anchor': 'end', fill: 'rgba(252,165,165,.8)', 'font-size': 11 }, g).textContent = 'iskele layline';
+    if (layOn) el('text', { x: wp.x - lf.x * 230 - 8, y: wp.y - lf.y * 230, 'text-anchor': 'end', fill: 'rgba(252,165,165,.8)', 'font-size': 11 }, g).textContent = 'iskele layline';
     const rf = E.fwd(E.tackHeading(w, 'starboard'));
-    el('text', { x: wp.x - rf.x * 230 + 8, y: wp.y - rf.y * 230, fill: 'rgba(134,239,172,.8)', 'font-size': 11 }, g).textContent = 'sancak layline';
+    if (layOn) el('text', { x: wp.x - rf.x * 230 + 8, y: wp.y - rf.y * 230, fill: 'rgba(134,239,172,.8)', 'font-size': 11 }, g).textContent = 'sancak layline';
     // ayarlardaki anahtar: pin ve hakem botu layline'ları
     if (st.show.startLay) E.drawStartLaylines(el, g, S.LINE, w);
     drawZone(g, v);                                     // hazırlık bayrağının yasaklı bölgesi (son dakika)
@@ -328,9 +334,10 @@
     el('text', { x: boat.x + 14, y: boat.y + 60, 'text-anchor': 'middle', fill: '#ffd166', 'font-size': 12, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.45)', 'stroke-width': 3 }, g).textContent = 'Hakem botu';
     drawSignalMast(g, v);
     // hat avantajı (bias)
-    const bias = E.norm180(w);                          // hat yatay: rüzgar sağa döndükçe hakem botu ucu avantajlı
+    const bias = E.norm180(w - (Math.atan2(boat.x - pin.x, -(boat.y - pin.y)) / E.DEG - 90));   // hattın dikine göre (taktik parkurunda hat eğik olabilir): rüzgar sağa döndükçe hakem botu ucu avantajlı
     const bt = Math.abs(bias) < 3 ? 'Hat dik: iki uç eşit' : (bias > 0 ? `Hakem botu ucu avantajlı (${Math.round(bias)}°)` : `Pin ucu avantajlı (${Math.round(-bias)}°)`);
-    el('text', { x: (pin.x + boat.x) / 2, y: pin.y - 12, 'text-anchor': 'middle', fill: 'rgba(255,209,102,.85)', 'font-size': 12, 'font-weight': 600, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.5)', 'stroke-width': 3 }, g).textContent = bt;
+    el('text', { x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 - 12, 'text-anchor': 'middle', fill: 'rgba(255,209,102,.85)', 'font-size': 12, 'font-weight': 600, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.5)', 'stroke-width': 3 }, g).textContent = bt;
+    if (tk) return;                                     // taktik parkurunun şamandıraları drawTk'de
     // orsa şamandırası
     el('circle', { cx: M.x, cy: M.y, r: 9, fill: '#ff8c42', stroke: '#fff', 'stroke-width': 1.5 }, g);
     el('line', { x1: M.x, y1: M.y - 9, x2: M.x, y2: M.y - 28, stroke: '#fff', 'stroke-width': 1.5 }, g);
@@ -380,6 +387,39 @@
     finCb.setAttribute('transform', E.committeeBoatTransform(F.pin.x, F.pin.y, w) + ' scale(-1,1)');
     el('circle', { cx: F.boat.x, cy: F.boat.y, r: 7, fill: '#60a5fa', stroke: '#fff', 'stroke-width': 1.5 }, g);
     lbl(fc.x, fc.y - 14, 'Finiş', 'middle', leg === 3);
+  }
+
+  // Taktik oluştur'da kurulan parkur (canlı yarış, kullanıcı 2026-12-17): rüzgar bölgeleri, start → 1 → 2 … → finiş (start hattı) rotası,
+  // numaralı şamandıralar (hepsi iskeleden: dönüş oku), teknenin gittiği şamandıra parlak. Finiş ayağında start hattı mavi + "Finiş".
+  function drawTk(g, v, me) {
+    const w = v.wind, c = st.course || {}, zs = c.zones || [], kn = (st.boat && st.boat.windKn) || 8;
+    const zg = el('g', { class: 'tk-zones', 'pointer-events': 'none' }, g);
+    for (const z of zs) E.drawZone(el, zg, z, { base: { d: w, kn }, bg: 'rgba(255,255,255,.10)', ui: 1.4 });
+    const L = S.LINE, mid = { x: (L.pin.x + L.boat.x) / 2, y: (L.pin.y + L.boat.y) / 2 };
+    const legs = S.CRS.legs, n = legs.length, leg = me && st.mode !== 'setup' ? Math.min(me.leg || 0, n - 1) : -1, rt = el('g', { 'pointer-events': 'none' }, g);
+    const pts = [mid, ...legs.filter(l => l.k === 'mark').map(l => l.m), mid];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], on = i === leg;
+      el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: on ? 'rgba(125,211,252,.6)' : 'rgba(255,255,255,.18)', 'stroke-width': on ? 2.5 : 1.6, 'stroke-dasharray': '3 9', 'stroke-linecap': 'round' }, rt);
+      const k = 0.55, x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k, ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+      el('path', { d: 'M7 0 L-6 -5.5 L-6 5.5 Z', fill: on ? 'rgba(125,211,252,.85)' : 'rgba(255,255,255,.3)', transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})` }, rt);
+    }
+    const brg = (a, b) => (Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI + 360) % 360;
+    legs.forEach((lg, i) => {
+      if (lg.k !== 'mark') return;
+      const m = lg.m, hot = i === leg, inB = brg(lg.from || mid, m);
+      if (hot) el('circle', { cx: m.x, cy: m.y, r: 18, fill: 'none', stroke: 'rgba(125,211,252,.8)', 'stroke-width': 2, 'stroke-dasharray': '4 4' }, g);
+      el('circle', { cx: m.x, cy: m.y, r: 9, fill: '#ff8c42', stroke: '#fff', 'stroke-width': 1.5 }, g);
+      // dönüş oku: iskeleden (saat yönünün tersine), geliş yönüne göre
+      const r = 26, a0 = inB + 130, a1 = a0 - 100, P = a => ({ x: m.x + Math.sin(a * Math.PI / 180) * r, y: m.y - Math.cos(a * Math.PI / 180) * r }), p0 = P(a0), p1 = P(a1);
+      el('path', { d: `M${p0.x.toFixed(1)},${p0.y.toFixed(1)} A ${r} ${r} 0 0 0 ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`, fill: 'none', stroke: hot ? 'rgba(125,211,252,.9)' : 'rgba(255,209,102,.7)', 'stroke-width': 1.5, 'marker-end': 'url(#arrowHead)' }, g);
+      const lp = E.fwd(inB - 90);                         // numara şamandıranın sağında değil, gelişe göre solunda (dönüş okundan uzak)
+      el('text', { x: m.x - lp.x * -30, y: m.y - lp.y * -30 + 5, 'text-anchor': 'middle', fill: hot ? '#7dd3fc' : '#ffd166', 'font-size': 15, 'font-weight': 800, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.5)', 'stroke-width': 3 }, g).textContent = m.no;
+    });
+    if (leg === n - 1) {
+      el('line', { x1: L.pin.x, y1: L.pin.y, x2: L.boat.x, y2: L.boat.y, stroke: '#7dd3fc', 'stroke-width': 3, 'stroke-dasharray': '10 8', 'pointer-events': 'none' }, g);
+      el('text', { x: mid.x, y: mid.y + 26, 'text-anchor': 'middle', fill: '#7dd3fc', 'font-size': 14, 'font-weight': 800, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.5)', 'stroke-width': 3 }, g).textContent = 'Finiş: hattı geç';
+    }
   }
 
   const boomSm = { beta: null, ts: 0, k: 0.45 };          // derece / ms
@@ -437,7 +477,7 @@
       p.beta = pose.beta; p.ts = now;
     }
     poses3d[b.id] = pose;
-    BoatDraw.draw(g, cls || st.boat.cls, { color: b.color, pose, t: tt, seed, heading: b.h, speed: b.phase === 'wait' || b.phase === 'done' ? 0 : Math.max(0, b.v) / 55 });   // sınıfa göre gövde ve donanım (boat-draw.js)
+    BoatDraw.draw(g, cls || st.boat.cls, { color: CANLI ? (b.mine ? '#2f6f5e' : '#26262a') : b.color, pose, t: tt, seed, heading: b.h, speed: b.phase === 'wait' || b.phase === 'done' ? 0 : Math.max(0, b.v) / 55 });   // sınıfa göre gövde ve donanım (boat-draw.js)
     // etiket
     const tk = sail.tack === 'starboard' ? 'S' : 'İ';
     const lab = el('g', { transform: `translate(${b.x.toFixed(1)},${(b.y + 36).toFixed(1)})` }, wrap);
@@ -545,7 +585,7 @@
   function publish3d(v) {
     if (!document.body.classList.contains('view3d')) return;
     window.SimScene = { boats: v.boats, wind: v.wind, cls: (v.boat || st.boat).cls, poses: poses3d, line: S.LINE,
-      marks: S.CRS.marks || [S.MARK], fin: S.CRS.type === 'trapez' ? S.FIN : null, seaK: Math.min(1, ((st.sea && st.sea.waves) || 0) / 2) };
+      marks: S.CRS.marks || [S.MARK], fin: S.CRS.type === 'trapez' ? S.FIN : null, zones: (st.course && st.course.type === 'taktik' && st.course.zones) || null, seaK: Math.min(1, ((st.sea && st.sea.waves) || 0) / 2) };
   }
   function toggle3d() {
     const b = $('btn3d');
@@ -565,7 +605,8 @@
     const order = st.ghosts && !st.ghostFleet ? [] : v.boats.filter(b => !b.gone).sort((a, b) => (a.mine ? 1 : 0) - (b.mine ? 1 : 0));
     if (st.show.shadow && st.mode !== 'setup') drawShadows(bl, order, w);
     drawRoute(bl, v);
-    for (const b of order) drawBoat(bl, b, w, v.t, st.sel === b.id, (v.boat || st.boat).cls);
+    const wB = st.course && st.course.type === 'taktik' && st.course.zones && st.course.zones.length ? b => S.windAtBoat({ wind: w, course: st.course }, b).from : () => w;   // bölgede yelken yerel rüzgarla
+    for (const b of order) drawBoat(bl, b, wB(b), v.t, st.sel === b.id, (v.boat || st.boat).cls);
     if (st.ghosts) for (const g of st.ghosts) drawBoat(bl, ghostAt(g, v.t), w, v.t, false, (v.boat || st.boat).cls);
     drawNotes(bl, order, v.t);
     ocsBanner(v);
@@ -1102,7 +1143,7 @@
         handNotes(m);
         if (!m.hand) {      // (eski) dümen elden çıktıysa; kullanıcı 2026-11-16'dan beri dönüş, ceza, finiş hep elle: dümen elden alınmaz
           if (d.n % 2) d.frames.push(S.clone(d.s));
-          const lastLeg = S.CRS.type !== 'trapez' || (m.leg || 0) >= S.CRS.legs.length - 1;
+          const lastLeg = S.CRS.type === 'orsa' || (m.leg || 0) >= S.CRS.legs.length - 1;
           const why = m.phase === 'round' ? `${m.rMk || 'Şamandıra'} dönüşü otomatik` : m.phase === 'penalty' || m.penaltyAt != null ? 'Ceza turunu otomatik atıyor' : m.finish ? `Bitirdin · ${finTxt(m)}` : 'Elle sürme bitti';
           if (m.phase === 'penalty' || m.penaltyAt != null) st.reHand = true;   // ceza bitince dümen yine sende
           else if (m.phase === 'round' && !lastLeg) st.reHand = `${m.rMk} döndün · dümen yine sende`;   // trapez: dönüş bitince sonraki ayakta sürmeye devam

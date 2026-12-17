@@ -149,7 +149,7 @@
   // yeşil/mavi → #2f6f5e, kırmızı → #c2473f, sarı/mor → soluk #8a877e, turuncu (şamandıra) → koyu yazı rengi,
   // beyaz yazı/çizgi → koyu, koyu yarı saydam kutu → kâğıt, yazı çevresi (paint-order) → kâğıt.
   const SailPaper = (() => {
-    const on = !H.hasAttribute('data-koyu');
+    const on = !H.hasAttribute('data-koyu') || H.classList.contains('canli');   // canlı yarış (sim.html, html.canli) kâğıt çizer
     const memo = new Map();
     const parse = v => {
       let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);

@@ -34,6 +34,8 @@
   const ZONE_EDGE = 60;
   function zoneDepth(z, x, y) {             // kenara uzaklık: içeride +, dışarıda −
     if (z.sh === 'r') {
+      // z.a: dikdörtgenin dönüklüğü (derece, saat yönü). Canlı yarışta taktik parkuru rüzgar üstte olacak biçimde döndürülür (sim-core courseFromTaktik)
+      if (z.a) { const c = Math.cos(-z.a * DEG), s = Math.sin(-z.a * DEG), ux = x - z.x, uy = y - z.y; x = z.x + ux * c - uy * s; y = z.y + ux * s + uy * c; }
       const dx = Math.abs(x - z.x) - z.w / 2, dy = Math.abs(y - z.y) - z.h / 2;
       if (dx <= 0 && dy <= 0) return -Math.max(dx, dy);
       return -Math.hypot(Math.max(dx, 0), Math.max(dy, 0));
@@ -417,7 +419,12 @@
     return `M${P(-18, 0)}Q${P(-13.5, -3.5)} ${P(-9, 0)}T${P(0, 0)}T${P(9, 0)}T${P(18, 0)}`;
   }
   function drawZone(el, g, z, o) {
-    o = o || {}; const C = '#2f6f5e', u = Math.min(o.ui || 1, 1.6);
+    o = o || {};
+    if (z.sh === 'r' && z.a) {                // dönük dikdörtgen: dönük bir grubun içine düz çiz (oklar ve etiket bölgenin içinde kalır)
+      const gr = el('g', { transform: `rotate(${(+z.a).toFixed(1)} ${z.x} ${z.y})` }, g);
+      return drawZone(el, gr, { ...z, a: 0, d: z.d - z.a }, o.base ? { ...o, base: { ...o.base, d: o.base.d - z.a } } : o);
+    }
+    const C = '#2f6f5e', u = Math.min(o.ui || 1, 1.6);
     const shape = attrs => z.sh === 'r'
       ? el('rect', { x: z.x - z.w / 2, y: z.y - z.h / 2, width: z.w, height: z.h, rx: 10, ...attrs }, g)
       : el('circle', { cx: z.x, cy: z.y, r: z.r, ...attrs }, g);

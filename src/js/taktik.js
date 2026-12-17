@@ -23,6 +23,7 @@
   let doc = null, fresh = false;
   if (qs.get('id')) doc = T.get(qs.get('id'));
   if (!doc && qs.get('t')) { doc = T.decode(qs.get('t')); if (doc) { doc.id = T.blank().id; fresh = true; } }   // paylaşılan: kendi kopyan
+  if (!doc && qs.get('sablon')) { doc = T.fromTemplate(qs.get('sablon')); fresh = true; }   // canlı yarış formundan: "yeni parkur kur"
   if (!doc) { doc = T.blank(); fresh = true; }
   // Kaydetmek yalnız Kaydet ile (kullanıcı 2026-11-28: "Ön izleme taktiği kaydetmesin"). Kaydedilmemiş hâl kaybolmasın diye
   // cihazda hesaba göre taslak olarak durur; sayfa yeniden açılınca (aynı taktik ya da boş sayfa) kaldığı yerden sürer.
@@ -30,7 +31,7 @@
   const sig = d => JSON.stringify({ ...T.clean(d), updated: 0 });
   {
     let dr = null; try { dr = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { /* yok */ }
-    const same = dr && dr.id && (qs.get('id') ? dr.id === qs.get('id') : !qs.get('t') && !qs.get('kod'));
+    const same = dr && dr.id && (qs.get('id') ? dr.id === qs.get('id') : !qs.get('t') && !qs.get('kod') && !qs.get('sablon'));
     if (same && Array.isArray(dr.boats)) { doc = { ...T.blank(), ...dr }; fresh = !T.get(doc.id); }
   }
   doc.shifts = T.shiftsOf(doc); delete doc.shift;   // eski tek dönüş → liste
@@ -1295,7 +1296,7 @@
   // ⋯ menüsü: Notlar, Taktiklerim, Paylaş (seçince kapanır; dışarı dokununca ya da Esc ile kapanır)
   const menu = $('tkMenu'), menuBtn = $('tkMoreBtn');
   const menuOpen = o => {
-    if (o) { $('tkAi').classList.toggle('hidden', !aiOn() || !aiP.classList.contains('hidden')); const r = menuBtn.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.right = `${Math.max(8, innerWidth - r.right)}px`; }
+    if (o) { $('tkAi').classList.toggle('hidden', !aiOn() || !aiP.classList.contains('hidden')); $('tkLive').classList.toggle('hidden', !T.isOwner()); const r = menuBtn.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.right = `${Math.max(8, innerWidth - r.right)}px`; }
     menu.classList.toggle('hidden', !o); menuBtn.setAttribute('aria-expanded', o); };
   menuBtn.onclick = e => { e.stopPropagation(); menuOpen(menu.classList.contains('hidden')); };
   menu.addEventListener('click', () => menuOpen(false));
@@ -1370,6 +1371,14 @@
     });
   };
   // ⋯ → Ayarlar: bu bölümü ilgilendiren sahne ayarları. Senaryolarla ortak; Oynat (ön izleme çerçevesi) de aynısını okur.
+  // Canlı yarış (kullanıcı 2026-12-17): odayı bu taktiğin parkuruyla aç (start hattı, şamandıralar, rüzgar, bölgeler, zamanlı dönüşler, sınıf).
+  // Oda açma yetkisi canlı yarış penceresinde de denetlenir; burada yalnız site sahibine görünür.
+  $('tkLive').onclick = () => {
+    if (!doc.line) { toast('Önce Ekle → Start ile start hattını koy.'); return; }
+    if (!doc.marks.length) { toast('Önce en az bir şamandıra koy.'); return; }
+    const net = qs.get('net') ? '&net=' + encodeURIComponent(qs.get('net')) : '';
+    guard(() => { location.href = `sim.html?online&tk=${T.encode(doc)}${net}`; });
+  };
   $('tkSet').onclick = () => {
     const o = showOpt();
     const sw = (k, ad, alt) => `<label class="switch row-sw tk-sw"><span class="sw-lbl">${ad}${alt ? `<small>${alt}</small>` : ''}</span><input type="checkbox" data-k="${k}"${o[k] ? ' checked' : ''}><span class="track"><span class="knob"></span></span></label>`;
@@ -1473,7 +1482,7 @@
   };
   // ana sayfadaki Taktiklerim düğmesi (henüz taktik yoksa) ?liste=1 ile gelir: liste penceresi açık başlar
   if (qs.get('liste')) { history.replaceState(null, '', location.pathname); setTimeout(() => $('tkMine').onclick(), 0); }
-  else if (!qs.get('id') && !qs.get('t') && !qs.get('kod') && !qs.get('izle')) setTimeout(() => newDlg(true), 0);   // yeni taktik: önce başlangıcı sor
+  else if (!qs.get('id') && !qs.get('t') && !qs.get('kod') && !qs.get('izle') && !qs.get('sablon')) setTimeout(() => newDlg(true), 0);   // yeni taktik: önce başlangıcı sor
 
   // ---------- Kodla açma (bulut) ----------
   const CODE_ERR = { 'bad-code': 'Kod 6 harf ya da rakam olmalı.', 'not-found': 'Bu kodla bir taktik yok.', 'is-race': 'Bu bir yarış kodu. Ana sayfada Yarışlar’dan aç.', limit: 'Taktik sınırına ulaştın. Yenisini açmak için Taktiklerim’den birini sil.' };

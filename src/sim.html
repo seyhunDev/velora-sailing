@@ -17,6 +17,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..600&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Canlı yarış (kullanıcı 2026-12-17): Taktik oluştur'un görünümü (mavi deniz, kâğıt tekneler, cam düğmeler). ?online / ?oda / ?tk ya da
+       süren online oturum → html.canli (app-shell.js SailPaper açılır, css/canli.css). Simülatörün kendisi (antrenman) koyu kalır. -->
+  <script>try { if (/[?&](online|oda|tk)\b/.test(location.search) || sessionStorage.getItem('ps.net.sess')) document.documentElement.classList.add('canli'); } catch (e) { /* yok */ }</script>
   <script src="js/app-shell.js"></script>
   <script type="importmap">{ "imports": { "three": "./js/vendor/three.module.min.js", "sea3d": "./js/sea3d.js", "sim3d": "./js/sim3d.js", "optimist3d": "./js/optimist3d.js" } }</script>
   <script src="js/datause.js"></script>
@@ -24,6 +27,7 @@
   <link rel="stylesheet" href="css/online.css">
   <link rel="stylesheet" href="css/gorev.css">
   <link rel="stylesheet" href="css/kagit.css">
+  <link rel="stylesheet" href="css/canli.css">
 </head>
 <body class="sim">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -61,7 +65,7 @@
 
   <header class="topbar sim-top acik">
     <a class="tool back-btn" href="./" title="Ana sayfa"><svg><use href="#i-back"/></svg><span class="lbl">Ana sayfa</span></a>
-    <h1 class="sim-h1">Simülatör<span class="beta" title="Deneme sürümü: hata görürsen haber ver">Beta</span></h1>
+    <h1 class="sim-h1"><span class="sim-h1-t">Simülatör</span><span class="sim-h1-c">Canlı yarış</span><span class="beta" title="Deneme sürümü: hata görürsen haber ver">Beta</span></h1>
     <div class="spacer"></div>
     <!-- Yarış göstergesi (2026-11-14): rüzgar + start saati üst çubukta; yatay telefonda elle sürerken sahnenin sol üstüne taşınır -->
     <div id="raceHud" class="race-hud" aria-live="off">
@@ -488,6 +492,7 @@
   <script src="js/boat-draw.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/sim-core.js"></script>
+  <script src="js/taktik-core.js"></script>
   <script src="js/sim-records.js"></script>
   <script src="js/sim.js"></script>
   <script src="js/online.js"></script>

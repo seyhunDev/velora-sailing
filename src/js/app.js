@@ -1778,7 +1778,6 @@
       ['i-pen', 'Taktik oluştur', 'Tekneleri koy, rotayı çiz, Kaydet ve izle. Kaydettiklerin ana sayfada Taktiklerim satırında.', 'taktik.html'],
     ]],
     ['Yarış', [
-      ['i-flag', 'Antrenman yarışı', 'Tek başına, bilgisayarın teknelerine karşı.', 'sim.html'],
       ['i-boat', 'Canlı yarış', 'Arkadaşlarınla açık bir odaya katıl.', 'canli'],
       ['i-cup', 'Antrenör yarışları', 'Antrenör yarışı kurar ve kodu verir. Sporcu kodu yazar, yarışır, sıralamayı görür.', 'havuz.html'],
     ]],

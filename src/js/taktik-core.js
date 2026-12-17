@@ -91,6 +91,12 @@
   // node /tmp denetimi: tekne alan dışına çıkmaz, birbirine 30 px'den çok yaklaşmaz.
   const stopAt = (route, j, d, k) => { route[j] = { ...route[j], st: { d, k: k || 'ruzgar' } }; return route; };
   const TEMPLATES = [
+    // Canlı yarış parkuru (kullanıcı 2026-12-17: canlı yarış taktik tasarımındaki parkur kurma mantığıyla): start hattı, 1 orsa şamandırası,
+    // 2 rüzgaraltı şamandırası; finiş start hattı. ⋯ → "Bu parkurla canlı yarış" odayı bu parkurla açar.
+    { id: 'parkur', label: 'Canlı yarış parkuru', desc: 'Start hattı, orsa ve rüzgaraltı şamandırası. Canlı yarışı bu parkurla açarsın.', make: () => ({
+      title: 'Canlı yarış parkuru', text: 'Start, 1 numaralı orsa şamandırası, 2 numaralı rüzgaraltı şamandırası, sonra start hattından finiş. Şamandıralar iskeleden dönülür.',
+      marks: [{ x: 500, y: 70, zone: false }, { x: 470, y: 420, zone: false }], line: { pin: { x: 260, y: 520 }, boat: { x: 740, y: 520 } },
+      boats: [B(0, 380, 585, [['orsa', -1, 260]]), B(1, 560, 585, [['orsa', -1, 260]])] }) },
     { id: 'bos', label: 'Boş sahne', desc: 'Yalnız orsa şamandırası. Her şeyi sen kur.', make: () => ({}) },
     { id: 'start', label: 'Start', desc: 'Start hattının altında beş tekne. Hepsi sancak kontra orsada hattı geçer.', make: () => {
       const boats = [0, 1, 2, 3, 4].map(i => B(i, 400 + i * 90, 520 - (i % 2) * 18, [['orsa', -1, 300]]));
