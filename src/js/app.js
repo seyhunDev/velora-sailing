@@ -1587,7 +1587,9 @@
     const old = box.querySelector('.nx-slide:not(.out)');
     const s = heroSlide(list[heroIdx], list.length, heroIdx); box.appendChild(s);
     fitTitle(s); heroHold(box, s);
-    requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('in')));
+    // ilk slayt doğrudan görünür (kullanıcı 2026-12-17: "parlıyor, geliyor gibi… direkt gösterilmeli"); geçiş yalnız slayt değişince
+    if (!old) { s.classList.add('in', 'now'); requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove('now'))); }
+    else requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('in')));
     if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 700); }
     clearTimeout(heroTimer);
     heroTimer = setTimeout(function tick() {

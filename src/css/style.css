@@ -1168,6 +1168,7 @@ body.tek-bad .scn-group, body.tek-bad #btnInfo { visibility: hidden; }
   background: radial-gradient(120% 120% at 75% 40%, #123a63 0%, #0b2140 45%, #0b1a33 100%); box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 12px 30px -18px rgba(11,26,51,.55); }
 .nx-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; }
 .nx-slide.in { opacity: 1; }
+.nx-slide.now, .nx-slide.now * { transition: none !important; }
 .nx-slide.out { opacity: 0; }
 .nx-art { position: absolute; top: 0; bottom: 0; right: 0; width: 48%; cursor: pointer; background: none !important; border: 0 !important;
   transform: scale(1.04); transition: transform 9.5s linear; }

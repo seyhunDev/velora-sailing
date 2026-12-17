@@ -223,7 +223,7 @@
   let veloraMsg = '';
   let signDone = () => {};   // Velora anahtarıyla giriş bitti: açılış ekranı bunu bekler
   function veloraLogin(u, how) {
-    if (window.VeloraBoot && VeloraBoot.signed) VeloraBoot.signed(`Giriş yapıldı${u.name ? ' · ' + u.name.split(' ')[0] : ''}`);
+    if (window.VeloraBoot && VeloraBoot.signed) VeloraBoot.signed(u.name ? `Hoş geldin, ${u.name.split(' ')[0]}` : 'Giriş yapıldı');
     signDone();
     applyConsent();
     const prev = acc || {};

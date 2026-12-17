@@ -220,7 +220,7 @@
     const doneFns = [];
     let finished = false;
     const finish = () => { if (finished) return; finished = true; doneFns.splice(0).forEach(f => { try { f(); } catch (e) { /* yok */ } }); };
-    const api = { need: p => p, sound: u => Promise.resolve(u), progress: () => 1, hide: () => {}, step: () => {}, signed: () => {}, login: false, done: f => { if (finished) f(); else doneFns.push(f); } };
+    const api = { need: p => p, sound: u => Promise.resolve(u), progress: () => 1, hide: () => {}, signed: () => {}, login: false, done: f => { if (finished) f(); else doneFns.push(f); } };
     window.VeloraBoot = api;
     const tellParent = () => { try { window.parent.postMessage({ type: 'velora-sailing', event: 'boot' }, '*'); } catch (e) { /* yok */ } };
     if (H.classList.contains('no-boot')) { addEventListener('DOMContentLoaded', finish); if (embedded) addEventListener('DOMContentLoaded', tellParent); return; }
@@ -259,11 +259,10 @@
     css.textContent = `
 html{background:#f4f3ef}
 .vboot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#f4f3ef;color:#26262a;
-  font-family:Inter,system-ui,-apple-system,sans-serif;transition:opacity .45s cubic-bezier(.4,0,.2,1)}
-.vboot.warm{animation:vbwarm .3s ease-out .35s both}
+  font-family:Inter,system-ui,-apple-system,sans-serif;transition:opacity .28s ease-out}
+.vboot.warm{animation:vbwarm .3s ease-out .8s both}
 .vboot.out{opacity:0;pointer-events:none}
 .vb-mark{display:flex;flex-direction:column;align-items:center;gap:20px;margin-top:-8vh;transition:transform .45s cubic-bezier(.4,0,.2,1)}
-.vboot.out .vb-mark{transform:scale(1.04)}
 .vb-logo{width:64px;height:64px;overflow:visible}
 .vb-ring{stroke-dasharray:189;stroke-dashoffset:189;animation:vbdraw 1s cubic-bezier(.6,0,.3,1) forwards}
 .vb-disc{stroke-dasharray:60;stroke-dashoffset:60;animation:vbdraw .5s .75s cubic-bezier(.4,0,.2,1) forwards}
@@ -272,26 +271,30 @@ html{background:#f4f3ef}
 .vb-wave{display:flex;align-items:center;gap:5px;height:34px}
 .vb-wave i{display:block;width:2px;height:18%;border-radius:1px;background:#e3e0d8;transition:background-color .2s}
 .vb-pct{margin:0;min-height:1.2em;font:300 .8rem/1.2 Inter,system-ui,sans-serif;color:#8a877e;font-variant-numeric:tabular-nums}
-.vb-steps{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:10px;width:236px;font:300 .86rem/1.25 Inter,system-ui,sans-serif;color:#8a877e}
-.vb-steps li{display:flex;align-items:center;gap:10px;opacity:.5;transition:opacity .3s,color .3s}
-.vb-steps li.run,.vb-steps li.done{opacity:1;color:#26262a}
-.vb-steps svg{width:16px;height:16px;flex:none;overflow:visible}
-.vb-steps .c{fill:none;stroke:#d9d6cc;stroke-width:1.4;transform-origin:8px 8px;transition:fill .25s,stroke .25s}
-.vb-steps .run .c{stroke:#2f6f5e;stroke-dasharray:12 30;animation:vbspin .9s linear infinite}
-.vb-steps .done .c{fill:#2f6f5e;stroke:#2f6f5e}
-.vb-steps .k{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12;stroke-dashoffset:12}
-.vb-steps .done .k{transition:stroke-dashoffset .35s .12s ease-out;stroke-dashoffset:0}
-.vboot.adim .vb-pct{display:none}
+.vboot.adim .vb-wave,.vboot.adim .vb-pct{display:none}
+.vboot.adim .vb-logo{width:88px;height:88px}
+.vboot.adim .vb-ring{stroke:#e3e0d8}
+.vb-arc{fill:none;stroke:#2f6f5e;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:189;stroke-dashoffset:189}
+.vb-orb{fill:none;stroke:#2f6f5e;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:10 179;opacity:.35;transform-origin:50px 52px;animation:vbspin 1.15s linear infinite;transition:opacity .3s}
+.vboot.bitti .vb-orb{opacity:0}
+.vb-say{margin:0;min-height:1.3em;font:300 .95rem/1.3 Inter,system-ui,sans-serif;color:#5d5a52;white-space:nowrap;transition:opacity .16s,transform .16s}
+.vb-say.git{opacity:0;transform:translateY(-4px)}
+.vb-say i{display:inline-block;width:1px;height:1em;margin-left:2px;vertical-align:-.15em;background:#2f6f5e;animation:vbcaret 1s steps(1) infinite}
+@keyframes vbcaret{50%{opacity:0}}
 @keyframes vbspin{to{transform:rotate(360deg)}}
 .vb-up{opacity:0;animation:vbup .5s forwards}
-.vboot.warm .vb-ring,.vboot.warm .vb-disc,.vboot.warm .vb-up,.vboot.devam .vb-ring,.vboot.devam .vb-disc,.vboot.devam .vb-up{animation-duration:.01s;animation-delay:0s!important}
+.vboot.warm .vb-ring,.vboot.warm .vb-disc,.vboot.warm .vb-up{animation-duration:.01s;animation-delay:0s!important}
+.vboot.devam .vb-ring,.vboot.devam .vb-disc,.vboot.devam .vb-up{animation:none;stroke-dashoffset:0;opacity:1}
 @keyframes vbdraw{to{stroke-dashoffset:0}}
 @keyframes vbpop{to{opacity:1;transform:scale(1)}}
 @keyframes vbup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes vbwarm{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.vb-ring,.vb-disc,.vb-up{animation-duration:.01s;animation-delay:0s!important}.vb-steps .run .c{animation:none}}`;
-    // adımlar: Velora'daki kopyayla (sesliasistan sailing/page.jsx STEPS) aynı yazı ve sıra
-    const STEPS = ['Velora hesabın doğrulanıyor', 'Velora Sailing açılıyor', 'Giriş yapılıyor'];
+@media (prefers-reduced-motion:reduce){.vb-ring,.vb-disc,.vb-up{animation-duration:.01s;animation-delay:0s!important}.vb-orb,.vb-say i{animation:none}}`;
+    // Velora'dan girişte (kullanıcı 2026-12-17 ikinci tur: "yuvarlak bir şey etrafını dönerken, bir şey dolarken, yazarak gösteriyor"):
+    // logonun halkası ilerleme olur (soluk iz + dolan yeşil yay + etrafında dönen kısa parıltı), altında ne yapıldığı harf harf yazılır.
+    // Velora /sailing (sesliasistan sailing/page.jsx SailingBoot) ilk iki yazıyı aynı tasarımla gösterir, yayı %30'a kadar doldurur;
+    // çerçevede burası "Velora Sailing açılıyor" yazısı ve %30'dan devam eder. Yazılar, ölçüler iki kopyada aynı kalmalı.
+    const SAY = { open: 'Velora Sailing açılıyor', sign: 'Giriş yapılıyor' };
     const N = 28, SHAPE = Array.from({ length: N }, (_, i) => 0.35 + 0.65 * Math.abs(Math.sin(i * 1.9) * Math.cos(i * 0.7)));
     const d = document.createElement('div');
     // Velora uygulamasının içinde (/sailing çerçevesi) aynı açılış ekranını Velora zaten çizdi (logo, yazı, boş dalga):
@@ -303,35 +306,46 @@ html{background:#f4f3ef}
     d.innerHTML = `<div class="vb-mark">
       <svg class="vb-logo" viewBox="18 20 64 64" aria-hidden="true">
         <circle class="vb-ring" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" fill="none" stroke="#2f6f5e" stroke-width="1.6"/>
+        ${login ? '<circle class="vb-arc" cx="50" cy="52" r="30" transform="rotate(-90 50 52)"/><circle class="vb-orb" cx="50" cy="52" r="30"/>' : ''}
         <path class="vb-disc" d="M38.5 40 L50 63 L61.5 40" fill="none" stroke="#2f6f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <p class="vb-word vb-up" lang="en" style="animation-delay:1s">Velora <em>Sailing</em></p>
       <div class="vb-wave vb-up" role="progressbar" aria-label="Sesler hazırlanıyor" aria-valuemin="0" aria-valuemax="100" style="animation-delay:1.2s">${'<i></i>'.repeat(N)}</div>
       <p class="vb-pct vb-up" style="animation-delay:1.3s">%0</p>
-      ${login ? `<ol class="vb-steps vb-up" style="animation-delay:1.3s">${STEPS.map(t => `<li><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="c" cx="8" cy="8" r="7"/><path class="k" d="M4.9 8.2l2.1 2.1 4.1-4.4"/></svg><span>${t}</span></li>`).join('')}</ol>` : ''}</div>`;
+      ${login ? `<p class="vb-say vb-up" aria-live="polite" style="animation-delay:1.1s"><span>${devam ? SAY.open : ''}</span><i></i></p>` : ''}</div>`;
     (document.head || H).appendChild(css);
     H.appendChild(d);
     // gövde gelince açılış ekranını onun içine al (kendi başına <html> altında da çizilir; bu yalnız düzen için)
     document.addEventListener('DOMContentLoaded', () => { if (d.parentNode === H) document.body.appendChild(d); });
     const wave = d.querySelector('.vb-wave'), bars = wave.children, pct = d.querySelector('.vb-pct');
-    const rows = d.querySelectorAll('.vb-steps li');
-    // adım i: 'run' | 'done' (yazı verilirse değişir)
-    const step = (i, st, text) => {
-      const r = rows[i]; if (!r) return;
-      r.className = st || '';
-      if (text) r.querySelector('span').textContent = text;
+    const arc = d.querySelector('.vb-arc'), sayEl = d.querySelector('.vb-say'), sayTx = sayEl && sayEl.querySelector('span');
+    // yazı: eskisi kısa bir solmayla gider, yenisi harf harf yazılır (sırayla; arka arkaya gelenler kuyruğa girer)
+    let sayQ = Promise.resolve(), sayNow = sayTx ? sayTx.textContent : '';
+    const say = t => {
+      if (!sayEl) return Promise.resolve();
+      sayQ = sayQ.then(() => new Promise(ok => {
+        if (t === sayNow) { ok(); return; }
+        sayNow = t;
+        const type = () => {
+          sayEl.classList.remove('git'); sayTx.textContent = '';
+          let i = 0;
+          const iv = setInterval(() => { sayTx.textContent = t.slice(0, ++i); if (i >= t.length) { clearInterval(iv); setTimeout(ok, 120); } }, 26);
+        };
+        if (sayTx.textContent) { sayEl.classList.add('git'); setTimeout(type, 170); } else type();
+      }));
+      return sayQ;
     };
-    // giriş (access.js → VeloraBoot.signed) sayfa yüklemesinden önce bitebilir: adımlar yine sırayla işaretlenir
-    let pageIn = false, signedText = null;
+    // giriş (access.js → VeloraBoot.signed) sayfa yüklemesinden önce bitebilir: yazılar yine sırayla gelir
+    let pageIn = false, signedText = null, welcomed = null;
     const signed = t => {
       signedText = t || 'Giriş yapıldı';
-      if (pageIn) setTimeout(() => step(2, 'done', signedText), 200);
+      if (pageIn) welcomed = say(signedText);
     };
     if (login) {
-      step(0, 'done', 'Velora hesabın doğrulandı'); step(1, 'run');
+      if (!devam) say(SAY.open);
       need(new Promise(ok => { if (loaded) ok(); else addEventListener('load', ok); })).then(() => {
         pageIn = true;
-        step(1, 'done', 'Velora Sailing açıldı'); step(2, 'run');
-        if (signedText) setTimeout(() => step(2, 'done', signedText), 250);
+        if (!signedText) say(SAY.sign);
+        else welcomed = say(signedText);
       });
     }
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -339,14 +353,14 @@ html{background:#f4f3ef}
     const close = () => {
       if (gone) return; gone = true;
       d.classList.add('out'); finish();
-      setTimeout(() => d.remove(), 500);
+      setTimeout(() => d.remove(), 320);
     };
     const tick = now => {
       if (gone && !d.isConnected) return;   // ekran kalktı: döngü biter
       // hepsi bitti ve logo çizimi bitti (ya da 8 sn doldu) → %100
       const ready = forced || (loaded && n >= all && now - t0 >= MIN) || now - t0 >= MAX;
       // sayfa geçişi: ekran daha görünmeden (0,35 sn) her şey hazırsa beklemeden açılır
-      if (!first && ready && !doneAt && now - t0 < 350) { doneAt = now; close(); }
+      if (!first && ready && !doneAt && now - t0 < 800) { doneAt = now; close(); }
       const want = ready ? 1 : Math.min(progress(), 0.99);
       if (want > p) p += (want - p) * 0.12;
       if (want === 1 && p > 0.99) p = 1;
@@ -359,16 +373,18 @@ html{background:#f4f3ef}
         bars[i].style.backgroundColor = lit ? '#2f6f5e' : '#e3e0d8';
       }
       pct.textContent = doneAt ? 'Hazır' : '%' + Math.round(p * 100);
+      if (arc) arc.style.strokeDashoffset = String(189 * (1 - p));
       wave.setAttribute('aria-valuenow', String(Math.round(p * 100)));
       if (!doneAt && p === 1) {
         doneAt = now;
-        setTimeout(close, 450);   // "Hazır" 0,45 sn görünür, dalga kabarır (Velora English)
+        if (login) { d.classList.add('bitti'); Promise.race([welcomed || say(signedText || 'Hazır'), new Promise(ok => setTimeout(ok, 1500))]).then(() => setTimeout(close, 380)); }
+        else setTimeout(close, 450);   // "Hazır" 0,45 sn görünür, dalga kabarır (Velora English)
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     if (embedded) requestAnimationFrame(() => setTimeout(tellParent, 0));
-    Object.assign(api, { need, sound, progress, hide: () => { forced = true; }, step, signed, login });
+    Object.assign(api, { need, sound, progress, hide: () => { forced = true; }, signed, login });
     // geri tuşuyla önbellekten dönülünce (bfcache) açılış ekranı kalmasın
     addEventListener('pageshow', e => { if (e.persisted) { d.remove(); finish(); } });
   })();
