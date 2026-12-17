@@ -1420,8 +1420,10 @@
 
   window.addEventListener('resize', () => { render(); placeSel(); });
   // uygulamadan çıkarken / sekme gizlenirken bekleyen kayıt hemen yazılsın
-  document.addEventListener('visibilitychange', () => { if (document.hidden) keepDraft(); });
-  window.addEventListener('pagehide', keepDraft);
+  // çıkarken: taslak cihaza, bekleyen bulut yazımları (taktik + herkese açık kopya) hemen
+  const leave = () => { keepDraft(); if (window.SailUserData) SailUserData.flushNow(); if (T.pub && T.pub.flushNow) T.pub.flushNow(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
+  window.addEventListener('pagehide', leave);
   if (window.SailReport) SailReport.source('taktik', () => ({ ozet: `taktik ${doc.id} · ${doc.boats.length} tekne · rüzgar ${doc.wind}°`, doc: T.clean(doc) }));
   if (window.SailTrack) SailTrack.log('taktik', { id: doc.id });
   render();

@@ -140,7 +140,7 @@
     doc.updated = Date.now();
     if (UD()) {
       try { UD().put('tactics', clean(doc)); } catch (e) { return false; }
-      if (doc.pub) pub.publish(doc).catch(() => {});        // herkese açıksa kopyası da güncellenir
+      if (doc.pub) pub.later(doc);                          // herkese açıksa kopyası da güncellenir (8 sn bekleyip, toplu)
       return true;
     }
     const a = list().filter(d => d.id !== doc.id);
@@ -149,7 +149,7 @@
   }
   function remove(id) {
     const was = get(id);
-    if (was && was.pub) pub.unpublish(id).catch(() => {});  // silinen taktik herkese açık listeden de kalkar
+    if (was && was.pub) { pub.cancel(id); pub.unpublish(id).catch(() => {}); }  // silinen taktik herkese açık listeden de kalkar
     if (UD()) { UD().remove('tactics', id); return; }
     try { localStorage.setItem(KEY, JSON.stringify(list().filter(d => d.id !== id))); } catch (e) { /* yok */ }
   }
@@ -637,26 +637,46 @@
   // = { v, owner, tid, by (ad ya da null), t, title, data (JSON) }; giriş yapan herkes okur, yalnız sahibi yazar / kaldırır,
   // site sahibi kaldırabilir. Kural: tid sahibin duran taktiklerinde (tac) olmalı. Ana sayfada "Herkesin taktikleri".
   const PUBCAT = 'Herkesin taktikleri';
+  // Az okuma / yazma (2026-12-17): otomatik kayıtta kopya her dokunuşta değil 8 sn sonra bir kez yazılır;
+  // ana sayfadaki liste 10 dk cihazda saklanır (her açılışta 60 belge okunmaz), yayınlayınca / kaldırınca yenilenir.
+  const PUB_WAIT = 8000, PUB_TTL = 10 * 60e3, PUB_CACHE = 'ps.pub.cache.v1';
+  const pubTimers = {};
+  const pubDrop = () => { try { localStorage.removeItem(PUB_CACHE); } catch (e) { /* yok */ } };
   const pub = {
+    later(doc) {
+      const id = doc.id; clearTimeout(pubTimers[id] && pubTimers[id].h);
+      pubTimers[id] = { doc, h: setTimeout(() => { delete pubTimers[id]; pub.publish(doc).catch(() => {}); }, PUB_WAIT) };
+    },
+    cancel(id) { if (pubTimers[id]) { clearTimeout(pubTimers[id].h); delete pubTimers[id]; } },
+    flushNow() { for (const id of Object.keys(pubTimers)) { const p = pubTimers[id]; pub.cancel(id); pub.publish(p.doc).catch(() => {}); } },
     ready: () => !!(UD() && UD().fire && UD().fire()),
     async publish(doc) {
+      pub.cancel(doc.id);
       const F = UD() && UD().fire && UD().fire(); if (!F) throw Object.assign(new Error('giriş'), { code: 'no-cloud' });
       await UD().flush('tactics');                              // önce taktik ve tac listesi buluta (kural buna bakar)
       const a = (global.SailAccess && SailAccess.account()) || {};
       const d = publess(clean(doc)); delete d.updated; delete d.src;
       const by = doc.showName ? String(a.name || '').trim().slice(0, 40) || null : null;
       await F.fs.setDoc(F.fs.doc(F.db, 'sailPublic', F.u + '_' + d.id), { v: 1, owner: F.u, tid: d.id, by, t: Date.now(), title: d.title.slice(0, 60), data: JSON.stringify(d) });
+      pubDrop();
     },
     async unpublish(id) {
       const F = UD() && UD().fire && UD().fire(); if (!F) return;
       await F.fs.deleteDoc(F.fs.doc(F.db, 'sailPublic', F.u + '_' + id));
+      pubDrop();
     },
     // en yeni max taktik: [{ key, owner, by, t, doc }]
     async list(max = 60) {
       const F = UD() && UD().fire && UD().fire(); if (!F) return [];
-      const q = await F.fs.getDocs(F.fs.query(F.fs.collection(F.db, 'sailPublic'), F.fs.orderBy('t', 'desc'), F.fs.limit(max)));
+      let rows = null;
+      try { const c = JSON.parse(localStorage.getItem(PUB_CACHE) || 'null'); if (c && c.max === max && Date.now() - c.at < PUB_TTL && Array.isArray(c.rows)) rows = c.rows; } catch (e) { /* yok */ }
+      if (!rows) {
+        const q = await F.fs.getDocs(F.fs.query(F.fs.collection(F.db, 'sailPublic'), F.fs.orderBy('t', 'desc'), F.fs.limit(max)));
+        rows = []; q.forEach(x => rows.push({ id: x.id, v: x.data() }));
+        try { localStorage.setItem(PUB_CACHE, JSON.stringify({ at: Date.now(), max, rows })); } catch (e) { pubDrop(); }
+      }
       const out = [];
-      q.forEach(x => { const v = x.data(); try { const d = publess(clean(JSON.parse(v.data))); out.push({ key: x.id, owner: v.owner, by: v.by || null, t: v.t, doc: d }); } catch (e) { /* bozuk */ } });
+      rows.forEach(({ id, v }) => { try { const d = publess(clean(JSON.parse(v.data))); out.push({ key: id, owner: v.owner, by: v.by || null, t: v.t, doc: d }); } catch (e) { /* bozuk */ } });
       return out;
     },
     // senaryo listesine: başkalarının açık taktikleri (kendininkiler zaten Taktiklerim'de)
