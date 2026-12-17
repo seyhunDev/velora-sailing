@@ -328,54 +328,52 @@
     ]
   });
 
-  // ---------- A12: Start bayrakları ve fodepar ----------
+  // ---------- Start 27: start bayrakları (2026-12-17 gerçek zamanla yeniden) ----------
   S.push({
     id: 'a12-flags',
     category: 'Taktik', topic: 'Start',
-    title: 'A12 · Start bayrakları: P, I, U, siyah — son 1 dakikada burun',
-    summary: 'Hazırlık bayrağı hangi fodepar (OCS) kuralının geçerli olduğunu söyler. P: geri dön, yeniden geç. I: uçlardan dolaş. U: son 1 dakikada hattın üstündeysen yarıştan çıkarsın (genel geri çağırma olursa affedilir). Siyah: çıkarsın ve tekrar startta da yarışamazsın.',
-    duration: 36,
-    baseSpeed: 40,
-    clockScale: 4,            // 1 animasyon saniyesi = 4 gerçek saniye (son 2 dakika); ivme Optimist tablosundan
+    title: 'Start bayrakları: P, I, U, siyah',
+    summary: 'Hazırlık bayrağı, erken çıkarsan ne olacağını söyler. P bayrağında geri dönüp hattı yeniden geçersin. I bayrağında hattın bir ucunun dışından dolaşıp dönersin. U bayrağında son dakikada hattı geçen tekne yarıştan çıkar. Siyah bayrakta da çıkar, start tekrarlansa bile o yarışa giremez. Turuncu F son dakikada burnunu hattın önüne çıkarır. Yeşil T yarım boy geride bekler ve temiz çıkar.',
+    duration: 75,
+    baseSpeed: 40, tau: 1.0,
     prepFlag: 'U',
-    flagDownAt: 15,           // 1 dk kala bayrak iner (t=15 → 60 s)
+    flagDownAt: 6,            // start'a 1 dakika kala bayrak iner
     wind: 0,
     line: { pin: { x: 250, y: 440 }, boat: { x: 750, y: 440 } },
-    startAt: 30,
+    startAt: 66,
     committeeLabel: 'right',
     boats: [
-      { id: 'F', name: 'Burnu çizgide', role: 'hata', color: '#e76f51',
-        start: { x: 520, y: 520, h: 340 }, v0: 2,
+      { id: 'F', name: 'Burnu hattı geçen', role: 'hata', color: '#e76f51',
+        start: { x: 520, y: 498, h: 345 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 340, dur: 12, speed: 0.05, turn: 0 },
-          { mode: 'hold', h: 350, dur: 6, speed: 0.2, turn: 0.8 },                        // hattın dibine fazla sokuldu (burun t≈17.5'te çizgiyi geçer)
-          { mode: 'hold', h: 350, dur: 2, speed: 0.1, turn: 0, note: 'Burun çizgide!' },
-          { mode: 'heading', h: 170, dur: 3, turn: 1.2, speed: 0.6, note: 'Geri çekiliyor' }, // geri in
-          { mode: 'hold', h: 340, dur: 4.5, speed: 0.05, turn: 1.0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 8.5, turn: 0.8 }
+          { mode: 'hold', h: 345, dur: 18, speed: 0.004, turn: 0 },
+          { mode: 'hold', h: 350, dur: 9, speed: 0.12, turn: 1.0, note: 'Start hattına fazla yaklaşıyor' },
+          { mode: 'hold', h: 350, dur: 3, speed: 0.004, turn: 0, note: 'Burun hattın önünde!' },
+          { mode: 'back', h: 350, dur: 5, speed: 0.12, note: 'Yelken ters: geri gidiyor' },
+          { mode: 'hold', h: 345, dur: 29.2, speed: 0.004, turn: 1.0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 10.8, turn: 0.8 }
         ] },
-      { id: 'T', name: 'Hattın dibinde, altında', role: 'dogru', color: '#2a9d8f',
-        start: { x: 440, y: 524, h: 340 }, v0: 2,
+      { id: 'T', name: 'Yarım boy geride', role: 'dogru', color: '#2a9d8f',
+        start: { x: 430, y: 509, h: 345 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 340, dur: 27.5, speed: 0.05, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 8.5, turn: 0.8 }
+          { mode: 'hold', h: 345, dur: 63.3, speed: 0.004, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 11.7, turn: 0.8 }
         ] }
     ],
     crowdLife: { gap: 38 },
-    leeway: { from: 0, rate: 1.0, ang: 75 },   // gerçekçi
-    crowd: [{ slot: 0.1, drift: 0.3 }, { slot: 0.68, back: 6 }, { slot: 0.8, back: -4 }, { slot: 0.1, row: 1, drift: 0.3 }, { slot: 0.68, row: 1 },
-      // hakem botunun dibi baştan boş: iki tekne dışarıda bekler, açılan boşluğa süzülür
-      { slot: 0.905, wait: { x: 872, y: 450, h: 0, until: 18, speed: 0.45 } },
-      { slot: 0.86, row: 1, wait: { x: 905, y: 500, h: 355, until: 19, speed: 0.5 } }],
+    leeway: { from: 0, rate: 0.3, ang: 75 },
+    crowd: [{ slot: 0.08, back: 22 }, { slot: 0.18, back: 22 }, { slot: 0.66, back: 22 }, { slot: 0.76, back: 22 }, { slot: 0.86, back: 22 },
+      { slot: 0.12, row: 1, back: 10 }, { slot: 0.72, row: 1, back: 10 }],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: U bayrağı', text: 'Hakem botunda hazırlık bayrağı olarak U bayrağı var ve bu bayrak, erken çıkarsan ne olacağını söyler. Sağ üstteki saat gerçek zamanı gösteriyor, animasyon ise dört kat hızlı.' },
-      { t: 6, title: 'Bayrak türleri', text: 'Mavi beyaz P bayrağında erken çıkarsan geri dönüp hattı yeniden geçersin ve ceza yoktur. Sarı siyah I bayrağında son dakikada hattın önündeysen uçlardan dolaşarak dönersin. Kırmızı beyaz kareli U bayrağında son dakikada hattın önündeysen yarıştan çıkarsın; siyah bayrakta da öyle, üstelik start tekrarlansa bile o yarışa giremezsin.' },
-      { t: 12, title: 'Turuncu start hattına fazla yaklaştı', text: 'Turuncu hattın tam dibinde bekliyor, ama rüzgar ve dalga tekneyi öne iter ve Optimist yarım boyu iki üç saniyede gider.' },
-      { t: 15, title: '1 dakika: bayrak indi', text: 'Hazırlık bayrağı indi ve U bayrağı kuralı şimdi başladı. Bu andan start\'a kadar burnun çizgiyi geçerse yarıştan çıkarsın, yani dikkat etmen gereken sadece son saniye değil, son dakikanın tamamı.' },
-      { t: 18, title: 'Burun çizgide', text: 'Turuncunun burnu çizginin önüne geçti ve U bayrağında bu tekne yarıştan çıktı, hakem de not aldı. Geri çekilmesi onu kurtarmaz, sadece start tekrarlanırsa kurtulur; P bayrağı olsaydı geri dönmesi yeterdi.' },
-      { t: 20, title: 'Geri çekiliyor', text: 'Turuncu yelkenini ters basıp geri gidiyor ve geri giden tekne herkese yol verir. P bayrağında bu doğru bir hamle olurdu ama U ve siyah bayrakta artık çok geç.' },
-      { t: 24, title: 'Yeşil: dipte ama geride', text: 'Yeşil de hattın dibinde bekliyor ama burnu çizginin yarım boy gerisinde. Hattı görmek için pin ile hakem botunu bir hizaya getir ve emin değilsen yarım boy geride dur; U ve siyah bayrakta hep geride kalma tarafında hata yap.' },
-      { t: 30, title: 'START', text: 'Filo çıkıyor ve turuncu da çıkıyor ama yarıştan çıkarılmış sayılacak. Bayrağa bak, kuralı bil, U ve siyah bayrakta son dakikada burnunu çizgiden uzak tut.' }
+      { t: 0, title: 'Start\'a 66 saniye: U bayrağı', text: 'Hakem botunda hazırlık bayrağı olarak U bayrağı var. Bu bayrak, erken çıkarsan ne olacağını söyler. Sağ üstteki saat gerçek zamanı gösteriyor.' },
+      { t: 6, title: '1 dakika: bayrak indi', text: 'Hazırlık bayrağı indi. U bayrağı kuralı şimdi başladı. Bundan sonra teknen start hattını geçerse yarıştan çıkarsın. Yani sadece son saniye değil, son dakikanın tamamı önemli.' },
+      { t: 12, title: 'Dört bayrak', text: 'P bayrağında erken çıkarsan geri dönüp hattı yeniden geçersin, ceza yok. I bayrağında son dakikada hattı geçersen, hattın bir ucunun dışından dolaşıp dönersin. U bayrağında yarıştan çıkarsın. Siyah bayrakta da çıkarsın, start tekrarlansa bile o yarışa giremezsin.' },
+      { t: 19, title: 'Turuncu start hattına yaklaşıyor', text: 'Turuncu F start hattına fazla yaklaşıyor. Rüzgar ve dalga tekneyi öne iter. Yarım boy birkaç saniyede gider.' },
+      { t: 25.5, title: 'Burun hattın önünde', text: 'F\'nin burnu hattın önüne geçti. U bayrağında bu tekne yarıştan çıktı, hakem not aldı. Geri dönmek onu kurtarmaz. Sadece start tekrarlanırsa kurtulur.' },
+      { t: 30, title: 'Geri gidiyor', text: 'F yelkenini ters basıp geri gidiyor. Geri giden tekne herkese yol verir, bu Kural 21. P bayrağı olsaydı bu hamle yeterdi. U ve siyah bayrakta artık çok geç.' },
+      { t: 40, title: 'Yeşil: yarım boy geride', text: 'Yeşil T de hattın dibinde ama burnu hattın yarım boy gerisinde. Hattı görmek için pin ile hakem botunu bir hizaya getir. Emin değilsen yarım boy geride dur.' },
+      { t: 63, title: '3 saniye kala doldur', text: 'T yelkenini dolduruyor. Yarım boy geride olduğu için 3 saniyede hattına varır.' },
+      { t: 66, title: 'START', text: 'T temiz çıkıyor. F de çıkıyor ama yarıştan çıkarılmış sayılacak. Bayrağa bak, kuralı bil. U ve siyah bayrakta son dakika boyunca burnunu hattan uzak tut.' }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.4], middle: [0.5], committee: [0.9] },
@@ -2880,7 +2878,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
