@@ -845,3 +845,5 @@ html:is([data-koyu],:not([data-koyu])) body .gate { background: rgba(5,12,24,.6)
 html:is([data-koyu],:not([data-koyu])) body .gate-card :is(.gate-toggle, .du-tile) { background-color: rgba(255,255,255,.07) !important; border-color: rgba(255,255,255,.1) !important; }
 html:is([data-koyu],:not([data-koyu])) body .gate-card .tb:not(.primary) { background-color: rgba(255,255,255,.08) !important; color: #f4f6fb !important; border-color: rgba(255,255,255,.12) !important; }
 html:is([data-koyu],:not([data-koyu])) body .gate-card .tb.primary { background-color: #ff6b4a !important; border-color: #ff6b4a !important; color: #fff !important; }
+/* ana sayfa satırları sessizce yenilenince giriş animasyonu yeniden oynamaz (kullanıcı 2026-12-17 "gidiyor geliyor") */
+.nx-sakin .nx-row, .nx-sakin .nx-card { animation: none !important; }

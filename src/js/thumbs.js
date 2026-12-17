@@ -129,6 +129,11 @@
       return box;
     },
     // seçici yeniden kurulurken / kapanınca: eski küçük resimleri bırak
-    reset() { if (io) io.disconnect(); live.clear(); queue.length = 0; }
+    reset() { if (io) io.disconnect(); live.clear(); queue.length = 0; },
+    // sayfadan kalkan küçük resimleri bırak, kalanlar oynamayı sürdürsün (ana sayfa satırları sessizce yenilenirken)
+    prune() {
+      for (const th of [...live]) if (!th.box.isConnected) { live.delete(th); if (io) io.unobserve(th.box); }
+      for (let i = queue.length - 1; i >= 0; i--) if (!queue[i].box.isConnected) { if (io) io.unobserve(queue[i].box); queue.splice(i, 1); }
+    }
   };
 })();

@@ -484,6 +484,10 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-17 (gece, 3) – Ana sayfa satırları sakin
+- Kullanıcı: "Senin için kısmı yenileniyor, gidiyor geliyor". Sebep: açılışta giriş onayı, buluttan taktikler, herkesin taktikleri ve hesap olayları buildHome'u arka arkaya çağırıyor; her seferinde bütün satırlar silinip küçük resimler ve giriş animasyonu baştan oynuyordu.
+- Çözüm (app.js buildHome): içerik imzası (homeSigOf) aynıysa hiç dokunulmaz; değiştiyse öne çıkan ve Taktik kutusu yerinde kalır, satırlar animasyonsuz (.nx-sakin) yenilenir, yana kaydırma yeri korunur, kalkan küçük resimler SailThumbs.prune ile bırakılır. Ana sayfaya girişte (setHome) tam çizim.
+
 ### 2026-12-17 (gece, 2) – Deniz ince ayarlar
 - Velora çerçevesi tam ekran olacak (sesliasistan PR): Velora çentik/alt çubuk paylarını {type:'velora-sailing',event:'insets',t,b,l,r} ile gönderir, app-shell bunları --sat/--sab/--sal/--sar yapar (sessionStorage velora.insets). Eski Velora göndermezse pay 0.
 - theme-color #0a1322, html zemini koyu. Taktik oluştur: rüzgar kutusu üst çubuktan 12 px aşağı, alt düğmelerde yanlarda boşluk, düğmeler 11-16 px köşeli dikdörtgen (hap/daire yok; hesap resmi yuvarlak kalır).

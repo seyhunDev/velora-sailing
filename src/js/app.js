@@ -1640,9 +1640,22 @@
     } catch (e) { return; }
     const th = SailThumbs.make(scn, { meet: true, trails: true }); th.classList.add('nx-make-thumb'); box.appendChild(th);
   }
+  // Ana sayfa açılışta arka arkaya birkaç kez yenilenmek istenir (giriş onayı, buluttan taktikler, herkesin taktikleri, hesap).
+  // Her seferinde bütün satırlar silinip baştan çiziliyor, giriş animasyonu yeniden oynuyordu (kullanıcı 2026-12-17: "Senin için
+  // kısmı bir yenileniyor, gidiyor geliyor, düzensizlik var"). Artık içerik değişmediyse dokunulmaz; değiştiyse sessizce yenilenir.
+  let homeSig = '', homeBuilt = false;
+  const homeSigOf = () => JSON.stringify([
+    SCENARIOS.map(x => [x.id, x.title, x.category, lockedScn(x) ? 1 : 0, isSeen(x.id) ? 1 : 0, Math.round(watchP(x.id) * 10)]),
+    CATS, yeniList().map(y => y.id || y.t || y.title || ''), recentIds(), homeHava, window.BoatDraw ? BoatDraw.pref() : ''
+  ]);
   function buildHome() {
-    if (window.SailThumbs) SailThumbs.reset();
     const listMode = !!(homeAll || homeQuery.trim());
+    const calm = !listMode && homeBuilt && !$('nxMain').classList.contains('hidden') && $('nxRows').children.length > 0;
+    if (calm) {
+      if (homeSigOf() === homeSig) return;               // aynı içerik: hiçbir şey yeniden çizilmez
+      $('nxRows').classList.add('nx-sakin');             // değişti: satırlar giriş animasyonu olmadan yerine gelir
+    } else $('nxRows').classList.remove('nx-sakin');
+    if (window.SailThumbs) { if (calm) setTimeout(() => SailThumbs.prune(), 0); else SailThumbs.reset(); }
     $('nxMain').classList.toggle('hidden', listMode); $('nxAll').classList.toggle('hidden', !listMode);
     if (listMode) {
       clearTimeout(heroTimer);
@@ -1651,8 +1664,9 @@
       tabMark();
       return;
     }
-    $('nxHero').innerHTML = ''; showHero(heroIdx); makeArt();
-    const rows = $('nxRows'); rows.innerHTML = '';
+    // sessiz yenilemede öne çıkan ve Taktik kutusu yerinde kalır
+    if (!calm) { $('nxHero').innerHTML = ''; showHero(heroIdx); makeArt(); }
+    const rows = $('nxRows'); const keepX = [...rows.querySelectorAll('.nx-track')].map(t => t.scrollLeft); rows.innerHTML = '';
     // Yeni eklenenler: en üstte; Tamam ✕ → görüldü, satır kalkar, sonra her şey eski düzeninde (izlenmeyenler başta)
     const yeni = yeniList();
     if (yeni.length) {
@@ -1694,6 +1708,8 @@
     const rec = recentIds().map(id => SCENARIOS.find(x => x.id === id)).filter(x => x && !x.user);
     if (rec.length) rows.appendChild(nxRow('İzlenenler', rec, null, null, ['Sıfırla', () => { clearRecent(); buildHome(); }]));
     rows.querySelectorAll('.nx-row').forEach((r, i) => r.style.setProperty('--d', `${Math.min(i, 6) * 60}ms`));
+    rows.querySelectorAll('.nx-track').forEach((t, i) => { if (keepX[i]) t.scrollLeft = keepX[i]; });   // yana kaydırma yerinde kalsın
+    homeSig = homeSigOf(); homeBuilt = true;
     tabMark();
   }
   $('nxHero').addEventListener('pointerenter', () => { heroPaused = true; });
@@ -1726,7 +1742,7 @@
     if (on) {
       state.playing = false; narrStop(); updatePlayButton(); openPicker(false);
       if (state.scn) homeCat = state.scn.category;
-      buildHome(); mineSub();
+      homeBuilt = false; buildHome(); mineSub();
     } else { seenScn = true; clearTimeout(heroTimer); if (window.SailThumbs) SailThumbs.reset(); }
     document.title = on ? 'Velora Sailing' : `${state.scn ? state.scn.title + ' · ' : ''}Velora Sailing`;
   }
