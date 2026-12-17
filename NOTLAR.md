@@ -491,6 +491,11 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-17 (gece, 4) – Start dersleri 26-35 (v1.360-v1.369)
+- Yapılanlar: listedeki 35 start dersinin hepsi yayında (YAYINDA). Yeni: Start öncesi kurallar, Genel geri çağırma, Hafif havada start, Akıntıda start. Bayrak dersleri gerçek zamanlı son 1 dakika. `clockScale` / yavaş `baseSpeed` kalktı, her derste baş çizgiye varış ve filo OCS ölçüldü.
+- Yeni alanlar: `genelGeri`, `current` (bkz. Kararlar).
+- Sonraki sohbete: start dışındaki yedek dersler (`?yedek=1`) aynı tarifle sırayla yenilenebilir; kullanıcı yeni liste isterse NOTLAR'a eklenir.
+
 ### 2026-12-17 (gece, 3) – Ana sayfa satırları sakin
 - Kullanıcı: "Senin için kısmı yenileniyor, gidiyor geliyor". Sebep: açılışta giriş onayı, buluttan taktikler, herkesin taktikleri ve hesap olayları buildHome'u arka arkaya çağırıyor; her seferinde bütün satırlar silinip küçük resimler ve giriş animasyonu baştan oynuyordu.
 - Çözüm (app.js buildHome): içerik imzası (homeSigOf) aynıysa hiç dokunulmaz; değiştiyse öne çıkan ve Taktik kutusu yerinde kalır, satırlar animasyonsuz (.nx-sakin) yenilenir, yana kaydırma yeri korunur, kalkan küçük resimler SailThumbs.prune ile bırakılır. Ana sayfaya girişte (setHome) tam çizim.
