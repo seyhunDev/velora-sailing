@@ -475,6 +475,7 @@
 - 3 Rüzgar okları seyrek (sp 170, step 220) ve soluk (.2) hem oynatıcıda hem düzenleyicide. 4 Pis rüzgar alanı soluk (.16/.22), kapatma zaten ⚙'da.
 - 5 Kendi taktikte kamera geçişi daha yavaş (üs 1.8). 6 Dokunmatikte oynatma en çok 30 kare/sn (FPS_CAP, tick).
 - 7 Gece görünümü: SailShow.gece → html.gece, kagit.css ::after çarpan katman. Senaryo ⚙, ana sayfa Genel ayarlar (chkGece2), Taktik oluştur ⋯ Ayarlar.
+
 ### 2026-12-17 – Hazır senaryoyu taktik olarak düzenle
 - Senaryo ayarlarına "Taktik olarak düzenle"; `SailTaktik.fromScenario` senaryoyu taktik taslağına çevirir, kopya Taktik oluştur'da açılır, değişince Taktiklerim'e kaydedilir.
 - Yarım: kopyalarda zamanlama birebir değil (taktik motoru sabit hızla gider); hakem kapalı geliyor. Gerekirse taktiğe tekne başına hız (yavaş bacak) eklenebilir.
