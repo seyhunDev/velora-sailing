@@ -2466,11 +2466,10 @@
   S.push({
     id: 'ia12-late-port-tack',
     category: 'İleri Taktik', topic: 'Start · Orta',
-    title: 'İA12 · Son saniyede iskele kontradan tramola: boşluk yeterli mi?',
-    summary: 'Son 30-40 saniyede filonun altından iskele kontrada gelip bir boşluğa tramola atmak hızlı ve etkili bir start olabilir; ama boşluk tramolayı bitirip hızlanacak kadar geniş olmalı. Yeşil X geniş boşluğu seçer, tramolasını komşularından 1,5 boy uzakta bitirir ve hızlanarak çıkar. Turuncu P dar boşluğa, bir sancak teknenin dibine tramola atar: tramola atarken yol vermesi gerekir (Kural 13), sancağa geçince de karşı tarafa kaçınma yeri vermelidir (Kural 15). Sancak tekne kaçmak zorunda kalır, P protesto edilir ve iki tur ceza döner.',
-    duration: 42,
-    baseSpeed: 40,
-    clockScale: 4,
+    title: 'Son saniyelerde iskele kontradan tramola: boşluk yeterli mi?',
+    summary: 'Son saniyelerde filonun altından iskele kontrada gelip bir boşluğa tramola atmak hızlı bir start olabilir. Ama boşluk tramolayı bitirip hızlanacak kadar geniş olmalı. Yeşil X geniş boşluğu seçer, tramolasını komşularından uzakta bitirir ve hızlanarak çıkar. Turuncu P dar boşluğa, bir sancak teknenin dibine tramola atar. Tramola atarken yol vermesi gerekir, bu Kural 13. Sancak kontraya geçince de öbür tekneye kaçacak yer bırakmalıdır, bu Kural 15. Sancak tekne kaçmak zorunda kalır, P protesto edilir ve iki tur ceza atar.',
+    duration: 46,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 0,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 32,
@@ -2484,50 +2483,51 @@
       { id: 'X', name: 'Geniş boşluğa tramola', role: 'dogru', color: '#2a9d8f',
         start: { x: 100, y: 545, h: 90 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 90, dur: 14.6, speed: 0.03, turn: 0, note: 'İskele kontrada, filonun altında' },
-          { mode: 'heading', h: 92, dur: 8.6, turn: 1.0, speed: 0.8, note: 'Son 70 sn: filonun altından' },
+          { mode: 'hold', h: 90, dur: 15.1, speed: 0.03, turn: 0, note: 'İskele kontrada, filonun altında' },
+          { mode: 'heading', h: 92, dur: 8.6, turn: 1.0, speed: 0.8, note: '17 saniye kala: filonun altından' },
           { mode: 'heading', h: 40, dur: 2.2, turn: 0.8, speed: 0.8, note: 'Geniş boşluğa yöneliyor' },
           { mode: 'heading', h: 340, dur: 2.0, turn: 1.0, speed: 0.25, note: 'Tramola: komşulardan 1,5 boy uzakta' },
           { mode: 'hold', h: 345, dur: 2.4, speed: 0.01, turn: 0.6, note: 'Tramola bitti, yer benim' },
-          { mode: 'closehauled', tack: 'starboard', dur: 14.2, turn: 0.8 }
+          { mode: 'closehauled', tack: 'starboard', dur: 21.7, turn: 0.8 }
         ] },
       { id: 'P', name: 'Dar boşluğa, dibine tramola', role: 'hata', color: '#e76f51',
-        start: { x: 222, y: 580, h: 90 }, v0: 2,
+        start: { x: 192, y: 606, h: 90 }, v0: 2,
         segs: [
           { mode: 'hold', h: 90, dur: 17, speed: 0.03, turn: 0 },
-          { mode: 'heading', h: 90, dur: 8.2, turn: 1.0, speed: 0.85, note: 'Son 60 sn: filonun altından' },
+          { mode: 'heading', h: 90, dur: 8.2, turn: 1.0, speed: 0.85, note: '15 saniye kala: filonun altından' },
           { mode: 'heading', h: 50, dur: 3.3, turn: 0.8, speed: 0.85, note: 'Dar boşluğa' },
           { mode: 'heading', h: 330, dur: 1.4, turn: 0.8, speed: 0.5, note: 'HATA: sancak teknenin dibine tramola (K13, K15)' },
           { mode: 'hold', h: 335, dur: 1.6, turn: 0.6, speed: 0.04, note: 'Protesto!' },
-          { mode: 'heading', h: 90, dur: 0.9, turn: 0.9, speed: 0.4, note: 'İki tur ceza (720°)' },
-          { mode: 'heading', h: 180, dur: 0.9, turn: 0.9, speed: 0.4, note: 'İki tur ceza (720°)' },
-          { mode: 'heading', h: 270, dur: 0.9, turn: 0.9, speed: 0.4, note: 'İki tur ceza (720°)' },
-          { mode: 'heading', h: 360, dur: 0.9, turn: 0.9, speed: 0.4, note: 'İki tur ceza (720°)' },
-          { mode: 'heading', h: 450, dur: 0.9, turn: 0.9, speed: 0.4, note: 'İki tur ceza (720°)' },
-          { mode: 'heading', h: 540, dur: 0.9, turn: 0.9, speed: 0.4, note: 'İki tur ceza (720°)' },
-          { mode: 'heading', h: 630, dur: 0.9, turn: 0.9, speed: 0.4, note: 'İki tur ceza (720°)' },
-          { mode: 'closehauled', tack: 'starboard', dur: 3.0, turn: 0.9, note: 'Herkesin arkasında' }
+          { mode: 'heading', h: 90, dur: 1.6, turn: 0.9, speed: 0.4, note: 'İki tur ceza: 1. tur' },
+          { mode: 'heading', h: 180, dur: 1.6, turn: 0.9, speed: 0.4 },
+          { mode: 'heading', h: 270, dur: 1.6, turn: 0.9, speed: 0.4 },
+          { mode: 'heading', h: 360, dur: 1.6, turn: 0.9, speed: 0.4 },
+          { mode: 'heading', h: 450, dur: 1.6, turn: 0.9, speed: 0.4, note: 'İki tur ceza: 2. tur' },
+          { mode: 'heading', h: 540, dur: 1.6, turn: 0.9, speed: 0.4 },
+          { mode: 'heading', h: 630, dur: 1.6, turn: 0.9, speed: 0.4 },
+          { mode: 'heading', h: 720, dur: 1.6, turn: 0.9, speed: 0.4 },
+          { mode: 'closehauled', tack: 'starboard', dur: 6.0, turn: 0.9, note: 'Herkesin arkasında' }
         ] }
     ],
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 1.0, ang: 75 },   // gerçekçi
     crowd: [
-      { slot: 0.06, drift: 0.2 }, { slot: 0.13, back: 6, drift: 0.5 }, { slot: 0.20, back: -4 }, { slot: 0.27, back: 6 }, { slot: 0.48 }, { slot: 0.55, back: 6 }, { slot: 0.62, drift: 0 },
-      { slot: 0.725, drift: 0 }, { slot: 0.785, back: -4 },
+      { slot: 0.06, back: 22, drift: 0.2 }, { slot: 0.13, back: 24, drift: 0.5 }, { slot: 0.20, back: 20 }, { slot: 0.27, back: 24 }, { slot: 0.48, back: 22 }, { slot: 0.55, back: 24 }, { slot: 0.62, back: 30, drift: 0 },
+      { slot: 0.725, back: 28, drift: 0 }, { slot: 0.785, back: 34 },
       // hakem botunun dibi baştan boş: tekneler dışarıda bekler, filo kaydıkça açılan boşluğa süzülür
       { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.86, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: filo hattın dibinde', text: 'Filo hattın dibinde bekliyor ve iki boşluk var: ortada yeşil renkli geniş bir boşluk, hakem botu tarafında da kırmızı renkli dar bir boşluk. Yeşil X ve turuncu P kalabalığın dışında, iskele kontrada bekliyor.' },
-      { t: 6, title: 'Neden iskele kontradan gelinir?', text: 'İskele kontrada filonun altından gelen tekne bütün boşlukları görüp en iyisini seçer, sonra boşluğun altında tramola atıp hemen hızlanır. Ama hem iskele kontradayken hem de tramola atarken herkese yol vermek zorundadır.' },
-      { t: 14.6, title: 'Son 70 saniye: X geliyor', text: 'X filonun altından apaz giderek geniş boşluğa geliyor, komşularıyla arasında iki boydan fazla boş su var.' },
-      { t: 23.1, title: 'Boşluk yeterli mi?', text: 'Boşluk en az üç boy olmalı: bir boy tramola için, bir boy yukarıdaki komşudan uzak durmak için, bir boy da altında hızlanmak için.' },
+      { t: 0, title: 'Start\'a 32 saniye: filo start hattında', text: 'Filo start hattının dibinde bekliyor ve iki boşluk var. Ortada yeşil renkli geniş bir boşluk, hakem botu tarafında kırmızı renkli dar bir boşluk. Yeşil X ve turuncu P kalabalığın dışında, iskele kontrada bekliyor.' },
+      { t: 6, title: 'Neden iskele kontradan gelinir?', text: 'İskele kontrada filonun altından gelen tekne bütün boşlukları görüp en iyisini seçer. Sonra boşluğun altında tramola atıp hızlanır. Ama iskele kontradayken herkese yol verir, bu Kural 10. Tramola atarken de yol verir, bu Kural 13.' },
+      { t: 15.1, title: '17 saniye kala: X geliyor', text: 'X filonun altından apaz giderek geniş boşluğa geliyor. Komşularıyla arasında iki boydan fazla boş su var.' },
+      { t: 23.1, title: 'Boşluk yeterli mi?', text: 'Boşluk en az üç boy olmalı. Bir boy tramola için, bir boy yukarıdaki komşudan uzak durmak için, bir boy da altında hızlanmak için.' },
       { t: 25.2, title: 'P dar boşluğa gidiyor', text: 'Turuncu P daha geç geldi ve bir tekneden biraz daha geniş olan dar boşluğa yöneldi.' },
-      { t: 25.4, title: 'X tramola atıyor', text: 'X boşluğun ortasında, komşularından uzakta tramola atıp sancağa geçiyor ve kimse kaçmak zorunda kalmıyor. Bir an bekleyip sonra hızlanacak.' },
-      { t: 28.5, title: 'P çok yakına tramola atıyor', text: 'P tramolayı yukarıdaki teknenin hemen altında atıyor, oysa tramola atarken herkese yol vermeli ve sancağa geçince karşısındakine kaçacak yer bırakmalıydı. Yanındaki tekneler P\'ye çarpmamak için beklemek zorunda kalıyor, bu da kural ihlali.' },
-      { t: 29.9, title: 'Protesto ve iki tur ceza', text: 'Sancak tekne protesto diye bağırıyor ve P iki tramola ile iki kavançadan oluşan iki tur ceza atıyor, bu yüzden start\'ta herkesin arkasında kalacak.' },
-      { t: 32, title: 'START', text: 'X geniş boşluktan hızla ve temiz havada çıkarken P hâlâ ceza turlarını atıyor.' },
-      { t: 38, title: 'Özet', text: 'Son saniyede iskele kontradan gelip tramola atacaksan boşluk en az üç boy olsun ve tramolayı komşularından uzakta bitir. Kimseyi kaçmaya zorlama, çünkü dar bir boşluğa birinin dibine atılan tramola ceza turuyla biter.' }
+      { t: 25.9, title: 'X tramola atıyor', text: 'X boşluğun ortasında, komşularından uzakta tramola atıp sancak kontraya geçiyor. Kimse kaçmak zorunda kalmıyor. Bir an bekleyip sonra hızlanacak.' },
+      { t: 28.5, title: 'P çok yakına tramola atıyor', text: 'P tramolayı yukarıdaki teknenin hemen altında atıyor. Oysa tramola atarken herkese yol vermeli ve sancak kontraya geçince öbür tekneye kaçacak yer bırakmalıydı. Yukarıdaki tekne birden P\'nin üstünde kaldı ve kaçacak yeri yok. Bu kural ihlali.' },
+      { t: 29.9, title: 'Protesto ve iki tur ceza', text: 'Sancak tekne protesto diye bağırıyor. P hemen iki tur ceza atıyor. Her turda bir tramola ve bir kavança var, bu Kural 44. Ceza atarken herkese yol verir. Start\'ta herkesin arkasında kalacak.' },
+      { t: 32, title: 'START', text: 'X geniş boşluktan hızla ve temiz havada çıkıyor. P ise hâlâ ceza turlarını atıyor.' },
+      { t: 44, title: 'Özet', text: 'Son saniyelerde iskele kontradan gelip tramola atacaksan boşluk en az üç boy olsun. Tramolayı komşularından uzakta bitir. Kimseyi kaçmaya zorlama. Dar bir boşlukta birinin dibine atılan tramola ceza turuyla biter.' }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2817,7 +2817,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
