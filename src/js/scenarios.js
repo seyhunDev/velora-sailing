@@ -1840,11 +1840,10 @@
   S.push({
     id: 'ia5-committee-crowd',
     category: 'İleri Taktik', topic: 'Start · Hakem botu',
-    title: 'İA5 · Hakem botu kalabalık: erken gir, yerini tut',
-    summary: 'Hakem botu ucu avantajlı ve herkes oraya yığılıyor. Yeşil D erken gelir, kalabalığın içine girip turuncu bayrağın dibinde yerini alır ve start\'a kadar orada bekler. Turuncu Y ise kalabalığın dışında, açıkta bekler: "son dakika girerim" der. 1 dk kala geldiğinde ön sıra dolmuştur; giremez, D\'nin altında (arkasında) ikinci sırada kalır ve start\'ı D\'nin pis rüzgarında alır.',
-    duration: 38,
-    baseSpeed: 40,
-    clockScale: 4,
+    title: 'Hakem botu kalabalık: erken gir, yerini tut',
+    summary: 'Hakem botu ucu avantajlı ve herkes oraya yığılıyor. Yeşil D erken gelir, kalabalığın içine girip turuncu bayrağın dibinde yerini alır ve start\'a kadar orada bekler. Turuncu Y ise kalabalığın dışında, açıkta bekler ve son anda girerim der. 16 saniye kala geldiğinde ön sıra dolmuştur. Giremez, D\'nin arkasında ikinci sırada kalır ve start\'ı D\'nin pis havasında alır.',
+    duration: 35.8,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 5,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 30,
@@ -1856,13 +1855,13 @@
         start: { x: 893, y: 660, h: 320 }, v0: 30,
         segs: [
           { mode: 'closehauled', tack: 'starboard', dur: 4.9, turn: 0, note: 'Erken: layline\'dan kalabalığa gir' },
-          { mode: 'hold', h: 5, dur: 22.5, speed: 0.008, turn: 1.4, note: 'Bayrağın dibinde: yer benim' },
-          { mode: 'closehauled', tack: 'starboard', dur: 11.1, turn: 0.8 }
+          { mode: 'hold', h: 5, dur: 23.4, speed: 0.008, turn: 1.4, note: 'Bayrağın dibinde: yer benim' },
+          { mode: 'closehauled', tack: 'starboard', dur: 10.2, turn: 0.8 }
         ] },
       { id: 'Y', name: 'Dışarıda bekleyip giremeyen', role: 'hata', color: '#e76f51',
         start: { x: 950, y: 610, h: 0 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 0, dur: 14, speed: 0.03, turn: 0, note: 'Dışarıda: "son dakika girerim"' },
+          { mode: 'hold', h: 0, dur: 14, speed: 0.03, turn: 0, note: 'Dışarıda: son anda girerim' },
           { mode: 'heading', h: 277, dur: 5.05, turn: 1.0, note: 'Geç: hakem botuna doğru' },
           { mode: 'hold', h: 359, dur: 8.35, speed: 0.015, turn: 1.4, note: 'Yer yok! D\'nin altında kaldı' },
           { mode: 'closehauled', tack: 'starboard', dur: 4, turn: 0.8, speed: 0.8 },
@@ -1879,15 +1878,15 @@
       { slot: 0.82, row: 2, wait: { x: 990, y: 525, h: 355, until: 16, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: hakem botu kalabalık', text: 'Hakem botu ucu avantajlı ve filonun yarısı oraya toplanmış. En değerli yer turuncu bayrağın hemen yanı ama orada tek kişilik yer var, yani önce gelen alıyor.' },
-      { t: 1.5, title: 'D erken geliyor', text: 'Yeşil D, iki dakika kala layline\'dan, aşağıdan gelip kalabalığa giriyor. Aşağıdan gelen teknenin hakkı olduğu için bekleyenler ona yer açıyor ve kimse onun üstüne sokulamıyor.' },
-      { t: 5.5, title: 'Bayrağın dibinde yerini al', text: 'D bayrağın hemen yanında, hattın yarım boy gerisinde duruyor ve altında bir boy hızlanma yeri var. Bu yer artık onun, o yüzden bir buçuk dakika burnunu rüzgarda tutup orada bekleyecek.' },
-      { t: 9, title: 'Y dışarıda bekliyor', text: 'Turuncu Y kalabalığa girmemiş, hakem botunun sağında açıkta rahatça bekliyor ve son dakikada araya girerim diye düşünüyor. Açıkta beklemek kolaydır ama yer tutmaz; kalabalık uçta yer, erken girip orada durarak alınır.' },
-      { t: 14, title: '1 dakika kala: Y geç geliyor', text: 'Y şimdi hakem botuna geliyor ama ön sıra dolu: bayrağın dibinde D, altında filo var ve aralarda hiç boşluk yok. Yukarıdan D ile hakem botunun arasına girmek de kurala aykırı.' },
-      { t: 20.5, title: 'Yer yok: Y arkada kaldı', text: 'Y giremedi ve D\'nin arkasında, ikinci sırada kaldı. Arkadaki tekne öndekine yol verir, buna Kural 12 diyoruz. Dışarıda bekleyen iki tekne daha aynı planla geldi ve onlar da arkada, pis havada kaldı.' },
-      { t: 27.4, title: '10 saniye kala doldur', text: 'D burnunu altındaki boşluğa düşürüp yelkenini dolduruyor ve hızlanıyor. Y ancak D gittikten sonra hareket edebiliyor, üstelik D\'nin pis havasında hızlanmaya çalışıyor.' },
-      { t: 30, title: 'START: erken giren önde', text: 'D avantajlı uçtan, hakem botunun hemen yanından, temiz havada ve tam hızda çıkıyor. Y ise ikinci sırada, pis havada ve her saniye biraz daha geride kalıyor.' },
-      { t: 34, title: 'Özet', text: 'Hakem botu ucu kalabalıksa erken gel, layline\'dan aşağıdan gir ve bayrağın dibinde yerini alıp start\'a kadar orada kal. Son dakikada girmeyi planlarsan ön sıra dolar ve arkada kalırsın; geç kaldıysan inat etmeden aşağıda boş bir yer seç.' }
+      { t: 0, title: 'Start\'a 30 saniye: hakem botu kalabalık', text: 'Hakem botu ucu avantajlı ve filonun yarısı oraya toplanmış. En değerli yer turuncu bayrağın hemen yanı. Orada tek kişilik yer var, önce gelen alıyor.' },
+      { t: 1.5, title: 'D erken geliyor', text: 'Yeşil D erkenden, layline\'dan, aşağıdan gelip kalabalığa giriyor. Aynı kontrada yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. Bekleyenler ona yer açıyor.' },
+      { t: 5.5, title: 'Bayrağın dibinde yerini al', text: 'D bayrağın hemen yanında duruyor ve altında hızlanma yeri var. Bu yer artık onun. Start\'a kadar burnunu rüzgarda tutup orada bekleyecek.' },
+      { t: 9, title: 'Y dışarıda bekliyor', text: 'Turuncu Y kalabalığa girmemiş, hakem botunun sağında açıkta bekliyor. Son anda araya girerim diye düşünüyor. Açıkta beklemek kolaydır ama yer tutmaz. Kalabalık uçta yer, erken girip orada durarak alınır.' },
+      { t: 14, title: '16 saniye kala: Y geç geliyor', text: 'Y şimdi hakem botuna geliyor ama ön sıra dolu. Bayrağın dibinde D, altında filo var ve aralarda boşluk yok. Yukarıdan D ile hakem botunun arasına da giremez, çünkü yukarıdaki yol verir.' },
+      { t: 20.5, title: 'Yer yok: Y arkada kaldı', text: 'Y giremedi ve D\'nin arkasında, ikinci sırada kaldı. Arkadaki tekne öndekine yol verir, bu Kural 12. Dışarıda bekleyen iki tekne daha aynı planla geldi, onlar da arkada kaldı.' },
+      { t: 28.2, title: '2 saniye kala doldur', text: 'D start hattına çok yakın, bu yüzden geç dolduruyor. Burnunu altındaki boşluğa düşürüp hızlanıyor. Y ancak D gittikten sonra hareket edebiliyor, üstelik D\'nin pis havasında.' },
+      { t: 30, title: 'START: erken giren önde', text: 'D avantajlı uçtan, hakem botunun hemen yanından ve temiz havada çıkıyor. Y ise ikinci sırada, pis havada ve her saniye biraz daha geride kalıyor.' },
+      { t: 34, title: 'Özet', text: 'Hakem botu ucu kalabalıksa erken gel, layline\'dan aşağıdan gir ve bayrağın dibinde yerini al. Start\'a kadar orada kal. Son anda girmeyi planlarsan ön sıra dolar ve arkada kalırsın. Geç kaldıysan inat etme, aşağıda boş bir yer seç.' }
     ],
     addBoat: { pin: { x: 290, y: 580 }, middle: { x: 500, y: 580 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.8] }
@@ -2825,7 +2824,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
