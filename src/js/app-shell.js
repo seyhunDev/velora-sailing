@@ -274,8 +274,8 @@
     };
     const css = document.createElement('style');
     css.textContent = `
-html{background:#f4f3ef}
-.vboot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#f4f3ef;color:#26262a;
+html{background:#0b1424}
+.vboot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#0b1424 linear-gradient(180deg,#1c3463 0,#0d3552 45%,#0b1424 100%);color:#f4f6fb;
   font-family:Inter,system-ui,-apple-system,sans-serif;transition:opacity .28s ease-out}
 .vboot.warm{animation:vbwarm .3s ease-out .8s both}
 .vboot.out{opacity:0;pointer-events:none}
@@ -286,17 +286,17 @@ html{background:#f4f3ef}
 .vb-word{margin:0;font-size:1.6rem;font-weight:300;letter-spacing:.01em;line-height:1}
 .vb-word em{font-style:normal}
 .vb-wave{display:flex;align-items:center;gap:5px;height:34px}
-.vb-wave i{display:block;width:2px;height:18%;border-radius:1px;background:#e3e0d8;transition:background-color .2s}
-.vb-pct{margin:0;min-height:1.2em;font:300 .8rem/1.2 Inter,system-ui,sans-serif;color:#8a877e;font-variant-numeric:tabular-nums}
+.vb-wave i{display:block;width:2px;height:18%;border-radius:1px;background:rgba(255,255,255,.14);transition:background-color .2s}
+.vb-pct{margin:0;min-height:1.2em;font:300 .8rem/1.2 Inter,system-ui,sans-serif;color:rgba(225,234,246,.6);font-variant-numeric:tabular-nums}
 .vboot.adim .vb-wave,.vboot.adim .vb-pct{display:none}
 .vboot.adim .vb-logo{width:88px;height:88px}
-.vboot.adim .vb-ring{stroke:#e3e0d8}
-.vb-arc{fill:none;stroke:#2f6f5e;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:189;stroke-dashoffset:189}
-.vb-orb{fill:none;stroke:#2f6f5e;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:10 179;opacity:.35;transform-origin:50px 52px;animation:vbspin 1.15s linear infinite;transition:opacity .3s}
+.vboot.adim .vb-ring{stroke:rgba(255,255,255,.16)}
+.vb-arc{fill:none;stroke:#ff6b4a;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:189;stroke-dashoffset:189}
+.vb-orb{fill:none;stroke:#ff6b4a;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:10 179;opacity:.35;transform-origin:50px 52px;animation:vbspin 1.15s linear infinite;transition:opacity .3s}
 .vboot.bitti .vb-orb{opacity:0}
-.vb-say{margin:0;min-height:1.3em;font:300 .95rem/1.3 Inter,system-ui,sans-serif;color:#5d5a52;white-space:nowrap;transition:opacity .16s,transform .16s}
+.vb-say{margin:0;min-height:1.3em;font:300 .95rem/1.3 Inter,system-ui,sans-serif;color:rgba(225,234,246,.72);white-space:nowrap;transition:opacity .16s,transform .16s}
 .vb-say.git{opacity:0;transform:translateY(-4px)}
-.vb-say i{display:inline-block;width:1px;height:1em;margin-left:2px;vertical-align:-.15em;background:#2f6f5e;animation:vbcaret 1s steps(1) infinite}
+.vb-say i{display:inline-block;width:1px;height:1em;margin-left:2px;vertical-align:-.15em;background:#ff6b4a;animation:vbcaret 1s steps(1) infinite}
 @keyframes vbcaret{50%{opacity:0}}
 @keyframes vbspin{to{transform:rotate(360deg)}}
 .vb-up{opacity:0;animation:vbup .5s forwards}
@@ -322,9 +322,9 @@ html{background:#f4f3ef}
     d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Velora Sailing hazırlanıyor');
     d.innerHTML = `<div class="vb-mark">
       <svg class="vb-logo" viewBox="18 20 64 64" aria-hidden="true">
-        <circle class="vb-ring" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" fill="none" stroke="#2f6f5e" stroke-width="1.6"/>
+        <circle class="vb-ring" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" fill="none" stroke="#ff6b4a" stroke-width="1.6"/>
         ${login ? '<circle class="vb-arc" cx="50" cy="52" r="30" transform="rotate(-90 50 52)"/><circle class="vb-orb" cx="50" cy="52" r="30"/>' : ''}
-        <path class="vb-disc" d="M38.5 40 L50 63 L61.5 40" fill="none" stroke="#2f6f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <path class="vb-disc" d="M38.5 40 L50 63 L61.5 40" fill="none" stroke="#f4f6fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <p class="vb-word vb-up" lang="en" style="animation-delay:1s">Velora <em>Sailing</em></p>
       <div class="vb-wave vb-up" role="progressbar" aria-label="Sesler hazırlanıyor" aria-valuemin="0" aria-valuemax="100" style="animation-delay:1.2s">${'<i></i>'.repeat(N)}</div>
       <p class="vb-pct vb-up" style="animation-delay:1.3s">%0</p>
@@ -387,7 +387,7 @@ html{background:#f4f3ef}
         let h = lit ? SHAPE[i] * (reduce ? 1 : 0.6 + 0.4 * Math.sin(s * 6 + i * 0.8)) : 0.18;
         if (doneAt) h = Math.min(1, SHAPE[i] * (1 + Math.max(0, 1 - (now - doneAt) / 400) * 0.8));
         bars[i].style.height = Math.max(14, h * 100) + '%';
-        bars[i].style.backgroundColor = lit ? '#2f6f5e' : '#e3e0d8';
+        bars[i].style.backgroundColor = lit ? '#ff6b4a' : 'rgba(255,255,255,.14)';
       }
       pct.textContent = doneAt ? 'Hazır' : '%' + Math.round(p * 100);
       if (arc) arc.style.strokeDashoffset = String(189 * (1 - p));
