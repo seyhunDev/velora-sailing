@@ -719,3 +719,98 @@ body.home-on #nxAll .thumb svg [stroke="#26262a"] { stroke: #e9eef5; }
 body.home-on #nxAll .thumb svg [fill="#26262a"] { fill: #fff; }
 body.home-on #nxAll .thumb svg rect[fill="#f4f3ef"]:not([stroke]) { fill: transparent; }
 body.home-on #nxAll .nx-dots { background: rgba(255,255,255,.12) !important; color: #fff; }
+/* ==========================================================================
+   DENİZ her sayfada (kullanıcı 2026-12-17: "bütün sayfalar aynı renk düzenine geçmeli; üst taraf koyu,
+   koyudan açığa geçiş, yazılar açık renk"). Ana sayfa DENİZ katmanının devamı.
+   - Üst çubuk her sayfada aynı: koyu lacivertten açığa yatay geçiş, beyaz yazı/simge, turuncu hesap.
+   - Pencereler (Ayarlar, Sözlük, ders seçici, Taktik pencereleri), ders yan kartı, alt oynatıcı: koyu lacivert.
+   - Deniz (sahne) açık mavi kalır: dersler de Taktik oluştur gibi açık mavi denizde.
+   - Tek vurgu turuncu #ff6b4a. Simülatör sahnesi zaten koyu.
+   ========================================================================== */
+html:is([data-koyu],:not([data-koyu])) body :is(.topbar.acik, .topbar, .home-top, .set-panel, .picker, .gl-pop, .info-card, .bottombar, .tac-menu, .tk-menu, .dz) {
+  color-scheme: dark;
+  --bg: #0e1f36; --water: #d8ebf3; --panel: rgba(255,255,255,.06); --panel-solid: #172b48;
+  --raised: rgba(255,255,255,.08); --raised2: rgba(255,255,255,.13); --hover: rgba(255,255,255,.07);
+  --border: rgba(255,255,255,.1); --border-strong: rgba(255,255,255,.22);
+  --text: #f4f6fb; --text2: rgba(244,246,251,.84); --muted: rgba(225,234,246,.6);
+  --accent: #ff8a6a; --accent-ink: #fff; --accent-soft: rgba(255,107,74,.18); --lime: #ff8a6a;
+  --hak: #7fdcb4; --dogru: #7fdcb4; --hata: #ff8a80; --uyari: #ff8a80; --yol: rgba(225,234,246,.6);
+  color: var(--text);
+}
+/* üst çubuk: koyudan açığa */
+html:is([data-koyu],:not([data-koyu])) body .topbar, html:is([data-koyu],:not([data-koyu])) body.home-on .home header.home-top {
+  background: #12284a linear-gradient(100deg, #0a1322 0%, #12284a 45%, #1f4778 100%) !important;
+  border-bottom: 1px solid rgba(255,255,255,.08) !important; color: #f4f6fb;
+}
+html:is([data-koyu],:not([data-koyu])) body :is(.topbar, .home-top) :is(.tool, .tool svg, a, button, h1, h2, b, span, .scn-btn, .scn-btn *):not(.acc-chip):not(.acc-chip *):not(.beta) { color: #f4f6fb; }
+html:is([data-koyu],:not([data-koyu])) body :is(.topbar, .home-top) :is(small, .muted, .scn-code) { color: rgba(225,234,246,.6) !important; }
+html:is([data-koyu],:not([data-koyu])) body :is(.topbar, .home-top) .acc-chip { background: linear-gradient(135deg, #ffb38a, #ff6b4a) !important; color: #fff !important; border: 0 !important; }
+html:is([data-koyu],:not([data-koyu])) body :is(.topbar, .home-top) .acc-chip * { color: #fff !important; }
+html:is([data-koyu],:not([data-koyu])) body .topbar .beta { color: #ffb38a !important; border-color: rgba(255,179,138,.4) !important; }
+html:is([data-koyu],:not([data-koyu])) body .topbar .tool:hover { background: rgba(255,255,255,.08) !important; }
+html:is([data-koyu],:not([data-koyu])) body .topbar :is(.nav-cap, .scn-nav, .ders-nav) { background: rgba(255,255,255,.08) !important; }
+html:is([data-koyu],:not([data-koyu])) body .topbar :disabled, html:is([data-koyu],:not([data-koyu])) body .topbar [aria-disabled="true"] { opacity: .4; }
+
+/* pencereler */
+html:is([data-koyu],:not([data-koyu])) body :is(.set-panel, .picker, .gl-pop, .tac-menu, .tk-menu) {
+  background: #11233d linear-gradient(180deg, #1b3157 0%, #11233d 55%, #0d1b30 100%) !important;
+  border: 1px solid rgba(255,255,255,.1) !important; color: var(--text);
+}
+html:is([data-koyu],:not([data-koyu])) body .set-dlg { background: rgba(5,12,24,.55); }
+html:is([data-koyu],:not([data-koyu])) body .set-panel :is(input, select, textarea), html:is([data-koyu],:not([data-koyu])) body .picker input, html:is([data-koyu],:not([data-koyu])) body .gl-search input {
+  background: rgba(255,255,255,.07) !important; border-color: rgba(255,255,255,.12) !important; color: #f4f6fb !important; }
+html:is([data-koyu],:not([data-koyu])) body :is(.set-panel, .picker) ::placeholder { color: rgba(225,234,246,.5); }
+html:is([data-koyu],:not([data-koyu])) body .gl-row { background: rgba(255,255,255,.06) !important; }
+html:is([data-koyu],:not([data-koyu])) body .gl-art, html:is([data-koyu],:not([data-koyu])) body .gl-row .gl-art { background: #d8ebf3 !important; }
+
+/* ders: açık mavi deniz, koyu yan kart ve alt oynatıcı */
+html:not([data-koyu]) body .stage { background: linear-gradient(180deg, #d8ebf3 0%, #c9e2ee 100%); }
+html:is([data-koyu],:not([data-koyu])) body .info-card { background: #13263f linear-gradient(180deg, #172b48 0%, #0f2038 100%) !important; border-color: rgba(255,255,255,.08) !important; }
+html:is([data-koyu],:not([data-koyu])) body .bottombar { background: #12284a linear-gradient(100deg, #0a1322 0%, #12284a 55%, #183a64 100%) !important; border-top: 1px solid rgba(255,255,255,.08) !important; }
+html:is([data-koyu],:not([data-koyu])) body .bottombar #btnPlay, html:is([data-koyu],:not([data-koyu])) body .bottombar .play { background: #ff6b4a !important; color: #fff !important; border-color: transparent !important; }
+/* ders sahnesi üstündeki küçük rüzgar kadranı ve marka: cam */
+html:not([data-koyu]) body .stage .wind-dial, html:not([data-koyu]) body .stage .wdial { background: rgba(255,255,255,.55) !important; }
+html:is([data-koyu],:not([data-koyu])) body .info-card :is(.who, .ltr, dt, td:first-child) { color: rgba(225,234,246,.6); }
+
+/* pencere içi: beyaz kartlar → cam satırlar, yeşil → turuncu */
+html:is([data-koyu],:not([data-koyu])) body .set-body :is(.scn-act, .row-sw) { background-color: rgba(255,255,255,.07) !important; color: var(--text); box-shadow: none !important; }
+html:is([data-koyu],:not([data-koyu])) body .set-body .row-sw + .row-sw::before { background: rgba(255,255,255,.08); }
+html:is([data-koyu],:not([data-koyu])) body .set-body .scn-act > svg { background: rgba(255,107,74,.16); color: #ffb38a; }
+html:is([data-koyu],:not([data-koyu])) body .set-body .scn-act.on > svg { background: #ff6b4a; color: #fff; }
+html:is([data-koyu],:not([data-koyu])) body .set-head .btn-round { background: rgba(255,255,255,.08) !important; color: #f4f6fb; }
+html:is([data-koyu],:not([data-koyu])) body .set-panel { box-shadow: 0 24px 70px rgba(0,0,0,.45) !important; }
+html:is([data-koyu],:not([data-koyu])) body .tk-tpl-b { background-color: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.1) !important; }
+html:is([data-koyu],:not([data-koyu])) body .tk-tpl-b:hover { border-color: #ff8a6a !important; }
+html:is([data-koyu],:not([data-koyu])) body .tk-tpl-b svg { background: #d8ebf3; }
+html:is([data-koyu],:not([data-koyu])) body :is(.set-panel, .picker) .thumb { background-color: #d8ebf3 !important; }
+html:is([data-koyu],:not([data-koyu])) body .set-panel :is(.tb, .btn):not(.danger):not(.del-ok) { background-color: rgba(255,255,255,.08) !important; color: #f4f6fb !important; border-color: rgba(255,255,255,.12) !important; }
+html:is([data-koyu],:not([data-koyu])) body .set-panel :is(.tb.primary, .btn.primary, .tb.on) { background-color: #ff6b4a !important; border-color: #ff6b4a !important; color: #fff !important; }
+
+/* Taktik oluştur: üstte koyu cam çubuk, yüzen düğmeler koyu cam, beyaz simge */
+html body.taktik { --cam-bg: linear-gradient(180deg, rgba(27,49,87,.86) 0%, rgba(14,31,54,.84) 100%);
+  --cam-brd: rgba(255,255,255,.12); --cam-sh: 0 8px 24px rgba(5,12,24,.28); --cam-on: rgba(255,107,74,.95); }
+html body.taktik .tk-top.tk-top { background: linear-gradient(100deg, rgba(10,19,34,.92) 0%, rgba(18,40,74,.9) 45%, rgba(31,71,120,.86) 100%) !important;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.08) !important; padding-bottom: 10px; }
+html body.taktik .tk-top :is(.tool, .tk-ref, .tk-title) { background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.1) !important; box-shadow: none !important; color: #f4f6fb !important; }
+html body.taktik .tk-top .tk-title::placeholder { color: rgba(225,234,246,.6); }
+html body.taktik .tk-top .tk-title:focus { box-shadow: 0 0 0 2px #ff8a6a !important; }
+html body.taktik .tk-top .acc-chip { background: linear-gradient(135deg, #ffb38a, #ff6b4a) !important; border: 0 !important; color: #fff !important; }
+html body.taktik .tk-top .acc-chip * { color: #fff !important; }
+html body.taktik :is(.tk-wc, .tk-side .tk-gb, .tk-menu, .tk-aip) { color: #f4f6fb; }
+html body.taktik .tk-side .tk-b, html body.taktik .tk-wc { color: #f4f6fb !important; }
+html body.taktik .tk-side .tk-b:hover:not(:disabled) { background: rgba(255,255,255,.08) !important; }
+html body.taktik .tk-side :is(.tk-b.on, .tk-b[aria-pressed="true"]) { color: #fff !important; }
+html body.taktik .tk-wc .tk-b { background: rgba(255,255,255,.1) !important; color: #f4f6fb !important; }
+html body.taktik .tk-wc :is(.tk-wv, .tk-wv *, small, span) { color: #f4f6fb; }
+html body.taktik .tk-hint { color: #0e1f36; }
+html body.taktik .tk-body { background-color: transparent !important; }
+
+/* Yarışlar (havuz) ve diğer düz sayfalar: ana sayfa gibi koyu deniz zemin */
+html:has(body.havuz), html body.havuz { background: #0b1424 linear-gradient(180deg, #1c3463 0, #0d3552 22rem, #0e1f36 44rem, #0b1424 64rem) no-repeat fixed !important; }
+html:is([data-koyu],:not([data-koyu])) body.havuz.havuz { color-scheme: dark; --bg: #0e1f36; --panel: rgba(255,255,255,.06); --panel-solid: #172b48; --raised: rgba(255,255,255,.08); --raised2: rgba(255,255,255,.13);
+  --hover: rgba(255,255,255,.07); --border: rgba(255,255,255,.1); --border-strong: rgba(255,255,255,.22); --text: #f4f6fb; --text2: rgba(244,246,251,.84);
+  --muted: rgba(225,234,246,.6); --accent: #ff8a6a; --accent-ink: #fff; --accent-soft: rgba(255,107,74,.18); color: #f4f6fb; }
+html body.havuz :is(input, select, textarea) { background: rgba(255,255,255,.07) !important; border-color: rgba(255,255,255,.12) !important; color: #f4f6fb !important; }
+html body.havuz :is(.btn.primary, .tb.primary, .hv-code button, .hv-open) { background: #ff6b4a !important; border-color: #ff6b4a !important; color: #fff !important; }
+html:is([data-koyu],:not([data-koyu])) body :is(.set-panel, .picker) .thumb :is(.code-badge, .now) { color: #0e1f36 !important; }
+html:is([data-koyu],:not([data-koyu])) body :is(.set-panel, .picker) .thumb .now { color: #c2473f !important; }
