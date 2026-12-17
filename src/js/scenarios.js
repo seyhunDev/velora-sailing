@@ -2325,11 +2325,10 @@
   S.push({
     id: 'ia10-defend-gap',
     category: 'İleri Taktik', topic: 'Start · Yer tutma',
-    title: 'İA10 · Boşluğunu savun: rüzgaraltını kapat, kimse sokulmasın',
-    summary: 'Yer tutmanın ikinci yarısı: hızlanma boşluğunu korumak. Yeşil S, rüzgarüstü komşusu W\'nin hemen altına yerleşmiştir; rüzgaraltında bir tekne sığacak boşluk var. Geç gelen G bu boşluğa sokulmak ister; S burnunu hafif düşürüp yelken boş yanlamasına rüzgaraltına kayar ve boşluğu kapatır: G yer bulamaz, arkadan dolaşır. Turuncu H ise boşluğunun ortasında bekler; geç gelen K onun rüzgaraltına sokulur ve H iki teknenin arasında, hızlanacak yeri olmadan kalır.',
+    title: 'Boşluğunu savun: altını kapat, kimse sokulmasın',
+    summary: 'Yer tutmanın ikinci yarısı, hızlanma boşluğunu korumaktır. Yeşil S yukarıdaki komşusu W\'nin hemen altına yerleşmiş. Altında bir tekne sığacak boşluk var. Geç gelen G bu boşluğa sokulmak ister. S burnunu biraz düşürür, yelken boşken yana kayar ve boşluğu kapatır. G yer bulamaz, arkadan dolaşır. Turuncu H ise boşluğunun ortasında bekler. Geç gelen K onun altına sokulur ve H hızlanacak yeri olmadan kalır.',
     duration: 40,
-    baseSpeed: 40,
-    clockScale: 4,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 0,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 32,
@@ -2341,53 +2340,53 @@
         segs: [
           { mode: 'hold', h: 345, dur: 17, speed: 0.004, turn: 0, note: 'W\'nin altında, rüzgaraltı boş' },
           { mode: 'hold', h: 325, dur: 3.2, speed: 0.004, turn: 0.8, drift: 7, driftH: 265, note: 'Burnu düşür, yanlamasına kay' },
-          { mode: 'hold', h: 345, dur: 9.4, speed: 0.004, turn: 0.8, note: 'Boşluk benim: kimse sığmaz' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.4, turn: 0.8 }
+          { mode: 'hold', h: 345, dur: 9.9, speed: 0.004, turn: 0.8, note: 'Boşluk benim: kimse sığmaz' },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.9, turn: 0.8 }
         ] },
       { id: 'G', name: 'Sokulmak isteyen, yer bulamayan', role: 'hata', color: '#c77dff',
         start: { x: 650, y: 628, h: 315 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 330, dur: 14, speed: 0.02, turn: 0, note: '"Son dakika sokulurum"' },
+          { mode: 'hold', h: 330, dur: 14, speed: 0.02, turn: 0, note: 'Son anda sokulurum' },
           { mode: 'closehauled', tack: 'starboard', dur: 5.2, turn: 0.8, speed: 0.7, note: 'S\'nin rüzgaraltına sokulmak istiyor' },
           { mode: 'hold', h: 330, dur: 2.0, speed: 0.02, turn: 0.8, note: 'Yer yok!' },
           { mode: 'heading', h: 215, dur: 1.8, turn: 1.0, speed: 0.4, note: 'Arkadan dolaşıyor' },
           { mode: 'hold', h: 345, dur: 7.8, speed: 0.01, turn: 1.0, note: 'İkinci sırada' },
-          { mode: 'closehauled', tack: 'starboard', dur: 9.2, turn: 0.8, note: 'Kirli havada' }
+          { mode: 'closehauled', tack: 'starboard', dur: 9.2, turn: 0.8, note: 'Pis havada' }
         ] },
       { id: 'H', name: 'Boşluğun ortasında bekleyen', role: 'hata', color: '#e76f51',
         start: { x: 422, y: 478, h: 345 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 345, dur: 29.6, speed: 0.004, turn: 0, note: 'Boşluğun ortasında' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.4, turn: 0.8, speed: 0.85, note: 'Altı dolu: hızlanamıyor' }
+          { mode: 'hold', h: 345, dur: 30.2, speed: 0.004, turn: 0, note: 'Boşluğun ortasında' },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.8, turn: 0.8, speed: 0.85, note: 'Altı dolu: hızlanamıyor' }
         ] },
       { id: 'K', name: 'Geç gelip sokulan', color: '#8d99ae',
         start: { x: 485, y: 592, h: 315 }, v0: 0,
         segs: [
           { mode: 'hold', h: 330, dur: 14.5, speed: 0.02, turn: 0 },
           { mode: 'closehauled', tack: 'starboard', dur: 5.4, turn: 0.8, speed: 0.7, note: 'H\'nin rüzgaraltına sokuluyor' },
-          { mode: 'hold', h: 345, dur: 9.7, speed: 0.004, turn: 0.9, note: 'H\'nin altında' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.4, turn: 0.8 }
+          { mode: 'hold', h: 345, dur: 10.45, speed: 0.004, turn: 0.9, note: 'H\'nin altında' },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.65, turn: 0.8 }
         ] }
     ],
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 1.0, ang: 75 },   // gerçekçi
     crowd: [
-      { slot: 0.05, drift: 0 }, { slot: 0.115, drift: 0.2 }, { slot: 0.175, drift: 0.3 }, { slot: 0.43, drift: 0 }, { slot: 0.495 },
-      { slot: 0.67, drift: 0, id: 'W', name: 'S\'nin rüzgarüstü komşusu' }, { slot: 0.745, back: 6 },
-      { slot: 0.12, row: 1, drift: 0.2 },
+      { slot: 0.05, back: 22, drift: 0 }, { slot: 0.12, back: 20, drift: 0.2 }, { slot: 0.185, back: 24, drift: 0.3 }, { slot: 0.43, back: 22, drift: 0 }, { slot: 0.495, back: 18 },
+      { slot: 0.67, back: 24, drift: 0, id: 'W', name: 'S\'nin rüzgarüstü komşusu' }, { slot: 0.745, back: 24 },
+      { slot: 0.14, row: 1, back: 10, drift: 0.2 },
       // hakem botunun dibi baştan boş: tekneler dışarıda bekler, filo kaydıkça açılan boşluğa süzülür
-      { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 6, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
+      { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 20, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: yerini koru', text: 'Yeşil S erken gelip yukarıdaki komşusu W\'nin hemen altına yerleşti ve altında bir tekne sığacak boş su var, bu S\'nin hızlanma yolu. Turuncu H de yerini almış ama boşluğunun tam ortasında duruyor.' },
-      { t: 6, title: 'Boşluğu herkes görüyor', text: 'Son dakikaya doğru geç kalan tekneler boşluk arar ve altında boş su gördükleri yere sokulurlar. Sokulan tekne aşağıda olduğu için hakkı olur, yani boşluğu bir kez kaptırırsan geri alamazsın.' },
-      { t: 14, title: 'G ve K geliyor', text: 'Geç kalan iki tekne geliyor: mor G, S\'nin altındaki boşluğa, gri K de H\'nin altındaki boşluğa bakıyor. Arkadan gelen tekne yan yana gelene kadar öndekine yol verir, buna Kural 12 diyoruz.' },
-      { t: 17, title: 'S boşluğu kapatıyor', text: 'S burnunu biraz düşürüp yelkeni boş bırakıyor ve tekne yana doğru, aşağı kayıyor. Hızlanmıyor, öne de gitmiyor, sadece boşluğu kapatıyor ve artık G\'ye yer kalmıyor.' },
-      { t: 20.2, title: 'G yer bulamadı', text: 'G boşluğa geldiğinde yer yok ve zorlarsa birine çarpacak, arkadan gelen olarak yol vermek de onun işi. Bu yüzden bordalayıp arkadan dolaşıyor ve ikinci sırada kalacak.' },
-      { t: 21, title: 'K, H\'nin altına girdi', text: 'H boşluğun ortasında durduğu için iki yanında da boş yer vardı ve K alttaki yere girdi. Şimdi H iki teknenin arasında sıkıştı, start\'ta hızlanacak yeri kalmadı.' },
-      { t: 29.6, title: '10 saniye kala doldur', text: 'S altındaki boşluğu korudu ve şimdi oraya düşüp yelkenini dolduruyor, hızlanıyor.' },
-      { t: 32, title: 'START', text: 'S temiz havada ve tam hızda çıkıyor. H ise K\'nin üstünde ve yavaş, K hızlanınca H\'nin önü kapanıyor; G de ikinci sırada kaldı.' },
-      { t: 36, title: 'Özet', text: 'Yerini aldıktan sonra altındaki boşluğa sahip çık: biri bakıyorsa burnunu biraz düşür ve yelken boşken yana kayarak boşluğu daralt. Boşluğun ortasında beklersen yarısını kaptırırsın, yukarıdaki komşuna yakın durursan da üstteki boşluğu kapatmış olursun.' }
+      { t: 0, title: 'Start\'a 32 saniye: yerini koru', text: 'Yeşil S erken gelip yukarıdaki komşusu W\'nin hemen altına yerleşti. Altında bir tekne sığacak boş su var, bu S\'nin hızlanma yolu. Turuncu H de yerini almış ama boşluğunun tam ortasında duruyor.' },
+      { t: 6, title: 'Boşluğu herkes görüyor', text: 'Start yaklaştıkça geç kalan tekneler boşluk arar ve boş su gördükleri yere sokulur. Sokulan tekne aşağıda olduğu için hakkı olur. Boşluğu bir kez kaptırırsan geri alamazsın.' },
+      { t: 14, title: 'G ve K geliyor', text: 'Geç kalan iki tekne geliyor. Mor G, S\'nin altındaki boşluğa, gri K de H\'nin altındaki boşluğa bakıyor. Arkadan gelen tekne yan yana gelene kadar öndekine yol verir, bu Kural 12.' },
+      { t: 17, title: 'S boşluğu kapatıyor', text: 'S burnunu biraz düşürüyor ve yelkeni boş bırakıyor. Tekne yana doğru kayıyor. Hızlanmıyor, öne de gitmiyor, sadece boşluğu kapatıyor. Artık G\'ye yer kalmıyor.' },
+      { t: 20.2, title: 'G yer bulamadı', text: 'G boşluğa geldiğinde yer yok. Zorlarsa birine çarpacak ve arkadan gelen olarak yol vermek onun işi. Bu yüzden bordalayıp arkadan dolaşıyor ve ikinci sırada kalacak.' },
+      { t: 21, title: 'K, H\'nin altına girdi', text: 'H boşluğun ortasında durduğu için iki yanında da boş yer vardı ve K alttaki yere girdi. Şimdi H iki teknenin arasında sıkıştı. Start\'ta hızlanacak yeri kalmadı.' },
+      { t: 30, title: '2 saniye kala doldur', text: 'S altındaki boşluğu korudu. Start hattına çok yakın, bu yüzden şimdi oraya düşüp yelkenini dolduruyor ve hızlanıyor.' },
+      { t: 32, title: 'START', text: 'S temiz havada çıkıyor. H ise K\'nin üstünde ve yavaş. K hızlanınca H\'nin önü kapanıyor. G de ikinci sırada kaldı.' },
+      { t: 36, title: 'Özet', text: 'Yerini aldıktan sonra altındaki boşluğa sahip çık. Biri bakıyorsa burnunu biraz düşür ve yelken boşken yana kayarak boşluğu daralt. Boşluğun ortasında beklersen yarısını kaptırırsın. Yukarıdaki komşuna yakın durursan üstteki boşluğu da kapatmış olursun.' }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2819,7 +2818,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
