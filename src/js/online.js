@@ -247,7 +247,7 @@
   const chip = html(`<div id="netChip" class="net-chip hidden" aria-live="polite">
     <span class="nc-dot"></span><span class="nc-txt" id="ncTxt">Online</span>
     <button class="tb nc-btn" id="ncRes" title="Sıralama ve sonuçlar">Sonuçlar</button>
-    <button class="tb nc-btn nc-leave" id="ncLeave" title="Yarıştan ayrıl">Ayrıl</button></div>`);
+    <button class="tb nc-btn nc-leave" id="ncLeave" title="Yarışı bitir, odadan çık ya da odayı kapat"><span>Bitir</span></button></div>`);
   // çip ve telefondaki Online düğmesi sahnenin üstünde ortada (telefonda elle sürerken üst çubuk gizli)
   const fab = html('<button id="netFab" class="net-fab" title="Online yarış"><span class="nc-dot"></span>Online</button>');
   const stage = document.querySelector('.stage'); stage.appendChild(chip); stage.appendChild(fab);
@@ -267,10 +267,23 @@
   function render() {
     if (!dlgOpen()) return;
     const v = N.view;
-    $('netTitle').textContent = v === 'room' ? `Oda ${N.code}` : v === 'res' ? 'Sonuçlar' : v === 'setup' ? 'Canlı yarışı aç' : 'Canlı yarış';
-    $('netSub').textContent = v === 'room' ? (N.meta ? N.meta.name : '') : v === 'res' ? (N.meta ? `${N.meta.name} · oda ${N.code}` : '') : v === 'setup' ? 'Firebase Realtime Database · tek seferlik kurulum' : 'Şifreli odada başka cihazlardaki sporcularla yarış';
-    body.innerHTML = v === 'room' ? roomHtml() : v === 'res' ? resHtml() : v === 'setup' ? setupHtml() : v === 'wait' ? `<p class="net-wait">${esc(N.err || 'Bağlanıyor…')}</p>` : homeHtml();
+    $('netTitle').textContent = v === 'menu' ? 'Yarışı ne yapalım?' : v === 'room' ? `Oda ${N.code}` : v === 'res' ? 'Sonuçlar' : v === 'setup' ? 'Canlı yarışı aç' : 'Canlı yarış';
+    $('netSub').textContent = v === 'menu' ? `Oda ${N.code}${N.meta && N.meta.name ? ' · ' + N.meta.name : ''}` : v === 'room' ? (N.meta ? N.meta.name : '') : v === 'res' ? (N.meta ? `${N.meta.name} · oda ${N.code}` : '') : v === 'setup' ? 'Firebase Realtime Database · tek seferlik kurulum' : 'Şifreli odada başka cihazlardaki sporcularla yarış';
+    body.innerHTML = v === 'menu' ? menuHtml() : v === 'room' ? roomHtml() : v === 'res' ? resHtml() : v === 'setup' ? setupHtml() : v === 'wait' ? `<p class="net-wait">${esc(N.err || 'Bağlanıyor…')}</p>` : homeHtml();
     if (v === 'home' && N.tab === 'host') formSync();
+  }
+  // Yarış menüsü (çipteki Bitir, kullanıcı 2026-12-17: "yarışı bitiremiyorum, kapatamıyorum, silemiyorum"):
+  // tek dokunuşla, açık adlı büyük düğmeler; menünün kendisi onay adımıdır
+  function menuHtml() {
+    const host = isHost(), m = N.meta || {}, racing = m.state === 'racing';
+    const it = (act, ic, t, d, cls) => `<button class="net-mi${cls ? ' ' + cls : ''}" data-act="${act}"><svg class="ci"><use href="#${ic}"/></svg><span><b>${t}</b><small>${d}</small></span></button>`;
+    return `<div class="net-menu">
+      ${host && racing ? it('endNow', 'i-flag', 'Yarışı bitir', 'Saat durur, o ana kadarki sıralama sonuç olarak kaydedilir. Oda açık kalır, yeni yarış başlatabilirsin.') : ''}
+      ${host ? it('closeNow', 'i-trash', 'Odayı kapat ve sil', 'Yarış biter, oda herkes için silinir, açık odalar listesinden kalkar.', 'warn') : ''}
+      ${it('leaveNow', 'i-back', host ? 'Odadan çık' : 'Yarıştan çık', host ? 'Sen çıkarsın, oda ve yarış öbürleri için sürer.' : 'Teknen yarıştan çıkar, ana ekrana dönersin.')}
+      ${it('home', 'i-home', 'Ana sayfaya dön', host ? 'Odayı kapatıp siler ve ana sayfaya gider.' : 'Yarıştan çıkıp ana sayfaya gider.')}
+      </div>
+      <div class="dlg-actions"><button class="tb primary" data-act="hide">Vazgeç, yarışa dön</button></div>`;
   }
   // giriş: katıl / oda aç
   function homeHtml() {
@@ -283,7 +296,7 @@
     if (N.tab === 'join') return `${tabs}
       <div class="net-cols"><div class="net-col">
         <div class="net-h">Açık odalar</div>
-        ${rooms.length ? `<ul class="net-rooms">${rooms.map(r => `<li><button data-room="${esc(r.code)}" class="${N.code === r.code ? 'on' : ''}"><b>${esc(r.code)}</b><span>${esc(r.name || 'Oda')}</span><small>${esc(r.hostName || '')} · ${r.n || 0}/${r.max || '?'} kişi</small></button></li>`).join('')}</ul>`
+        ${rooms.length ? `<ul class="net-rooms">${rooms.map(r => `<li><button data-room="${esc(r.code)}" class="${N.code === r.code ? 'on' : ''}"><b>${esc(r.code)}</b><span>${esc(r.name || 'Oda')}</span><small>${esc(r.hostName || '')} · ${r.n || 0}/${r.max || '?'} kişi</small></button>${be && r.host === be.uid() ? `<button class="icon sm net-rdel" data-rdel="${esc(r.code)}" title="Bu odayı listeden sil" aria-label="Odayı sil"><svg><use href="#i-trash"/></svg></button>` : ''}</li>`).join('')}</ul>`
           : '<p class="net-empty">Şu an açık oda yok. Antrenörün oda açınca burada görünür; kodu ondan da alabilirsin.</p>'}
       </div><div class="net-col">
         <label class="dlg-lbl" for="netCode">Oda kodu</label>
@@ -461,6 +474,7 @@
     if (t.dataset.kick) { kick(t.dataset.kick); return; }
     if (t.dataset.say) { say(t.dataset.say); return; }
     if (t.dataset.coach) { coach(t.dataset.coach); return; }
+    if (t.dataset.rdel) { const c = t.dataset.rdel; be.remove('sailLobby/' + c).then(() => { toast(`Oda ${c} silindi`); if (N.lobby) delete N.lobby[c]; render(); }).catch(() => toast('Oda silinemedi')); return; }
     if (t.dataset.tk) {
       const d = window.SailTaktik && SailTaktik.get(t.dataset.tk), sl = d ? tkSlim(d) : null;
       if (sl) { N.form.tk = sl; N.form.tkId = d.id; } else if (N.form.tkId !== t.dataset.tk) return;
@@ -475,6 +489,10 @@
     else if (a === 'leave') leave(true);
     else if (a === 'close') closeRoom();
     else if (a === 'end') endRace();
+    else if (a === 'endNow') { N.view = 'res'; N.resOpen = true; endRace().then(render); render(); }
+    else if (a === 'closeNow') { show(false); closeRoom(); }
+    else if (a === 'leaveNow') { show(false); leave(true); }
+    else if (a === 'home') { (isHost() ? closeRoom() : leave(true)).finally(() => { location.href = './'; }); }
     else if (a === 'ready') { const me = N.players[N.pid] || {}; be.update(`${base()}/players/${N.pid}`, { ready: !me.ready }).catch(() => {}); }
     else if (a === 'watch') { const me = N.players[N.pid] || {}; be.update(`${base()}/players/${N.pid}`, { watch: !me.watch, ready: false }).catch(() => {}); }
     else if (a === 'watchNow') { show(false); startWatch(); }
@@ -532,15 +550,8 @@
   btn.addEventListener('click', () => openDlg());
   $('netClose').addEventListener('click', () => { N.resOpen = false; show(false); });
   $('ncRes').addEventListener('click', () => { N.view = 'res'; N.resOpen = true; show(true); });
-  $('ncLeave').addEventListener('click', () => { if (!N.s) { N.view = 'room'; show(true); return; } if (confirmLeave()) leave(true); });
+  $('ncLeave').addEventListener('click', () => { N.view = N.s ? 'menu' : 'room'; N.resOpen = false; show(true); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && dlgOpen()) { e.stopImmediatePropagation(); N.resOpen = false; show(false); } }, true);
-  let leaveArm = 0;
-  function confirmLeave() {
-    if (Date.now() - leaveArm < 3000) return true;
-    leaveArm = Date.now(); toast(isHost() ? 'Ayrılmak için yeniden dokun (oda açık kalır; kapatmak için Sonuçlar → oda)' : 'Yarıştan ayrılmak için yeniden dokun');
-    return false;
-  }
-
   async function doJoin() {
     const code = (($('netCode') && $('netCode').value) || '').trim().toUpperCase(), pass = ($('netPass') && $('netPass').value) || '', name = readName();
     if (!code) return setErr('Oda kodunu yaz.');
@@ -837,7 +848,7 @@
       N.s && simNow() < 0 ? `Oda ${N.code} · ${Math.ceil(-simNow() * S.CLOCK_SCALE)} sn sonra geri sayım` : `Oda ${N.code} · ${n} tekne`;
     $('ncTxt').textContent = txt;
     $('ncRes').classList.toggle('hidden', !N.s);
-    $('ncLeave').textContent = N.s ? 'Ayrıl' : 'Oda';
+    $('ncLeave').firstChild.textContent = !N.s ? 'Oda' : N.meta && N.meta.state === 'racing' && isHost() ? 'Bitir' : 'Çık';
     if (N.resOpen && N.view === 'res' && dlgOpen()) render();
   }
 
