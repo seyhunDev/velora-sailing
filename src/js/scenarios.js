@@ -792,11 +792,10 @@
   S.push({
     id: 'ia4-leeward-of-windward',
     category: 'İleri Taktik', topic: 'Start · Yer tutma',
-    title: 'İA4 · Sıkıştıysan çık: boş yerde rüzgarüstü teknenin altına yanaş',
-    summary: 'S pin tarafındaki kalabalıkta ikinci sırada sıkışmış: önü kapalı, havası kirli. Geri çekilip filonun altından daha boş bir yere gider ve bir teknenin hemen RÜZGARALTINA, ona yakın yanaşır; rüzgaraltında açık su kalır, sinyalde oraya doldurup temiz çıkar. Aynı animasyonda hata: H de kalabalıktan çıkar ama bir teknenin RÜZGARÜSTÜNE, ona çok yakın yanaşır; startta rüzgaraltındaki L orsalar, daha hızlıdır ve H\'yi geride bırakır.',
+    title: 'Sıkıştıysan çık: boş yerde yukarıdaki teknenin altına yanaş',
+    summary: 'Yeşil S pin tarafındaki kalabalıkta ikinci sırada sıkışmış. Önü kapalı, havası pis. Geri çekilip filonun altından daha boş bir yere gider ve bir teknenin hemen altına, ona yakın yanaşır. Altında boş su kalır, start\'ta oraya doldurup temiz çıkar. Turuncu H de kalabalıktan çıkar ama bir teknenin hemen üstüne yanaşır. Start\'ta alttaki L orsalar, H yol vermek zorunda kalır ve geride kalır.',
     duration: 36,
-    baseSpeed: 40, tau: 1.0,
-    clockScale: 3,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
     wind: 0,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 27,
@@ -810,14 +809,14 @@
           { mode: 'heading', h: 210, dur: 1.5, turn: 0.9, note: 'Geri çekil, kalabalıktan çık' },
           { mode: 'heading', h: 88, dur: 3.75, turn: 1.0, note: 'Filonun altından boş yere' },
           { mode: 'heading', h: 40, dur: 2.4, turn: 1.0, speed: 1, note: 'W\'nin rüzgaraltına yanaş' },
-          { mode: 'hold', h: 340, dur: 13.85, speed: 0.04, turn: 1.0, note: 'W\'ye yakın, altı boş' },
+          { mode: 'hold', h: 340, dur: 14.35, speed: 0.04, turn: 1.0, note: 'W\'ye yakın, altı boş' },
           { mode: 'heading', h: 290, dur: 1.4, turn: 0.8, note: 'Boşluğa doldur, hızlan' },
           { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8 }
         ] },
       { id: 'L', name: 'Rüzgaraltı · hızlı çıkan', role: 'hak', color: '#1f77b4',
         start: { x: 700, y: 505, h: 340 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 340, dur: 24.5, speed: 0.04, turn: 0 },
+          { mode: 'hold', h: 340, dur: 25.2, speed: 0.04, turn: 0 },
           { mode: 'heading', h: 290, dur: 1.4, turn: 0.8, note: 'Altı boş: doldur, hızlan' },
           { mode: 'closehauled', tack: 'starboard', dur: 1.6, turn: 0.8 },
           { mode: 'heading', h: 330, dur: 1.2, turn: 0.8, note: 'K11: orsalar, H yol verir' },
@@ -830,7 +829,7 @@
           { mode: 'heading', h: 210, dur: 1.0, turn: 0.9, note: 'O da kalabalıktan çıkıyor' },
           { mode: 'heading', h: 90, dur: 5.5, turn: 1.0 },
           { mode: 'heading', h: 40, dur: 3.0, turn: 1.0, speed: 1, note: 'L\'nin rüzgarüstüne yanaştı' },
-          { mode: 'hold', h: 345, dur: 13.0, speed: 0.04, turn: 1.0, note: 'L\'ye çok yakın, üstünde' },
+          { mode: 'hold', h: 345, dur: 13.55, speed: 0.04, turn: 1.0, note: 'L\'ye çok yakın, üstünde' },
           { mode: 'closehauled', tack: 'starboard', dur: 2.9, turn: 0.8, speed: 0.75, note: 'Altı dolu: düşüp hızlanamıyor' },
           { mode: 'heading', h: 355, dur: 1.6, speed: 0.6, turn: 1.0, note: 'L orsaladı: yol ver' },
           { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8, speed: 0.85, note: 'Geride, L\'nin ters rüzgarında' }
@@ -841,19 +840,19 @@
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 1.0, ang: 75 },   // gerçekçi
     crowd: [
-      { slot: 0.05, back: 0, drift: 0.2 }, { slot: 0.13, back: 5, drift: 0.5 }, { slot: 0.21, back: 0 }, { slot: 0.30, back: 5 }, { slot: 0.38, back: 0 }, { slot: 0.08, row: 1 },
-      { slot: 0.615, back: 0, drift: 0, id: 'W', name: 'Rüzgarüstü komşu' },
+      { slot: 0.05, back: 26, drift: 0.2 }, { slot: 0.13, back: 22, drift: 0.5 }, { slot: 0.21, back: 24 }, { slot: 0.30, back: 22 }, { slot: 0.38, back: 22 }, { slot: 0.08, row: 1, back: 20 },
+      { slot: 0.615, back: 30, drift: 0, id: 'W', name: 'Rüzgarüstü komşu' },
       // hakem botunun dibi baştan boş: iki tekne dışarıda bekler, son 10 sn'de süzülür
       { slot: 0.925, wait: { x: 880, y: 462, h: 0, until: 15.5, speed: 0.45 } },
-      { slot: 0.86, row: 1, wait: { x: 905, y: 508, h: 355, until: 16.5, speed: 0.5 } }
+      { slot: 0.84, row: 1, back: 30, wait: { x: 905, y: 508, h: 355, until: 16.5, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 81 saniye: S sıkışmış', text: 'Pin tarafı çok kalabalık ve S ikinci sırada kalmış. Önünde tekneler var, havası pis ve hızlanacak yeri yok, burada beklerse start\'ta geride kalacak.' },
-      { t: 3, title: 'Geri çekil, kalabalıktan çık', text: 'S aşağı dönüp kalabalığın arkasından çıkıyor, sonra kavança atıp filonun altından apaz giderek hattın ortasına gidiyor. Sıkıştığın yerde inat etme, vaktin varken daha boş bir yere geç.' },
-      { t: 12, title: 'Yukarıdakinin altına yanaş', text: 'Ortada boşluk var ve S, yukarıdaki komşusu W\'nin hemen altına, yaklaşık bir boy yakınına yanaşıyor. W yukarıda olduğu için S\'ye yol verir, buna Kural 11 diyoruz; S\'nin altında kalan boş su da start\'ta hızlanacağı yer olacak.' },
-      { t: 15.5, title: 'Hata: aşağıdakinin üstüne yanaşmak', text: 'H de kalabalıktan çıktı ama yanlış tarafa, L\'nin hemen üstüne ve çok yakınına yanaştı. Şimdi hak L\'nin, L orsa ederse H yol vermek zorunda ve H\'nin altında hiç boş su yok.' },
-      { t: 24.5, title: '2.5 saniye kala doldur', text: 'S ve L altlarındaki boşluğa doğru biraz düşüp yelkenlerini dolduruyor, ama H\'nin düşecek yeri yok, çünkü hemen altında L var.' },
-      { t: 27, title: 'START: altı boş olan kazanır', text: 'S temiz havada ve tam hızda çıkıyor. Sağda L biraz orsa edince H yol vermek için yavaşlıyor ve L\'nin pis havasında geride kalıyor. Hep yukarıdaki teknenin altına, ona yakın yanaş, çünkü altındaki boşluk senindir.' }
+      { t: 0, title: 'Start\'a 27 saniye: S sıkışmış', text: 'Pin tarafı çok kalabalık ve S ikinci sırada kalmış. Önünde tekneler var, havası pis ve hızlanacak yeri yok. Burada beklerse start\'ta geride kalacak.' },
+      { t: 3, title: 'Geri çekil, kalabalıktan çık', text: 'S aşağı dönüp kalabalığın arkasından çıkıyor. Sonra kavança atıp filonun altından apaz giderek start hattının ortasına gidiyor. Sıkıştığın yerde inat etme, vaktin varken daha boş bir yere geç.' },
+      { t: 12, title: 'Yukarıdakinin altına yanaş', text: 'Ortada boşluk var. S yukarıdaki komşusu W\'nin hemen altına, yaklaşık bir boy yakınına yanaşıyor. W yukarıda olduğu için S\'ye yol verir, bu Kural 11. S\'nin altında kalan boş su start\'ta hızlanacağı yer olacak.' },
+      { t: 15.5, title: 'Hata: aşağıdakinin üstüne yanaşmak', text: 'H de kalabalıktan çıktı ama yanlış tarafa, L\'nin hemen üstüne ve çok yakınına yanaştı. Şimdi hak L\'nin. L orsalarsa H yol vermek zorunda. H\'nin altında hiç boş su yok.' },
+      { t: 25, title: '2 saniye kala doldur', text: 'S ve L altlarındaki boşluğa doğru biraz düşüp yelkenlerini dolduruyor. H\'nin düşecek yeri yok, çünkü hemen altında L var.' },
+      { t: 27, title: 'START: altı boş olan kazanır', text: 'S temiz havada çıkıyor. Sağda L biraz orsalayınca H yol vermek için yavaşlıyor ve geride kalıyor. Hep yukarıdaki teknenin altına, ona yakın yanaş. Altındaki boşluk senindir.' }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2818,7 +2817,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
