@@ -1785,11 +1785,10 @@
   S.push({
     id: 'ia3-committee-hold',
     category: 'İleri Taktik', topic: 'Start · Hakem botu',
-    title: 'İA3 · Hakem botu ucunda yer tut: bayrağın dibinde bekle, kapıyı kapalı tut',
-    summary: 'Hakem botu ucu avantajlıysa oradaki tek yer erken gelenindir. Yeşil H 2 dk kala layline\'dan, rüzgaraltından gelir ve hakem botunun turuncu bayrağının hemen yanında, hattın yarım boy altında rüzgara baş verip bekler. Hakem botuna yakın durduğu için rüzgarüstünde kimseye yer kalmaz; rüzgaraltında ise hızlanmak için boşluğu korur. Geç gelip araya sokulmak isteyen (barging) B yer bulamaz, arkadan dolaşıp H\'nin pis rüzgarında çıkar.',
+    title: 'Hakem botu ucunda yer tut: bayrağın dibinde bekle, kapıyı kapalı tut',
+    summary: 'Hakem botu ucu avantajlıysa oradaki tek yer erken gelenindir. Yeşil H start\'a 25 saniye kala layline\'dan, aşağıdan gelir. Hakem botunun turuncu bayrağının hemen yanında rüzgara baş verip bekler. Hakem botuna yakın durduğu için yukarısında kimseye yer kalmaz. Altında ise hızlanmak için boşluğu korur. Geç gelip araya sokulmak isteyen B yer bulamaz, buna barging denir. B arkadan dolaşıp H\'nin pis havasında çıkar.',
     duration: 38,
-    baseSpeed: 40, tau: 1.0,
-    clockScale: 4,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
     wind: 5,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 30,
@@ -1801,8 +1800,8 @@
         start: { x: 893, y: 660, h: 320 }, v0: 30,
         segs: [
           { mode: 'closehauled', tack: 'starboard', dur: 4.9, turn: 0, note: 'Erken: layline\'dan, rüzgaraltından' },
-          { mode: 'hold', h: 5, dur: 22.5, speed: 0.008, turn: 1.4, note: 'Bayrağın dibinde: yer benim' },
-          { mode: 'closehauled', tack: 'starboard', dur: 11.1, turn: 0.8 }
+          { mode: 'hold', h: 5, dur: 23.4, speed: 0.008, turn: 1.4, note: 'Bayrağın dibinde: yer benim' },
+          { mode: 'closehauled', tack: 'starboard', dur: 10.2, turn: 0.8 }
         ] },
       { id: 'B', name: 'Geç gelip sokulan (barging)', role: 'hata', color: '#e76f51',
         start: { x: 975, y: 470, h: 358 }, v0: 2,
@@ -1822,16 +1821,16 @@
       { slot: 0.17, row: 1, back: 10 }, { slot: 0.39, row: 1, back: 6 }, { slot: 0.54, row: 1 }, { slot: 0.66, row: 1, back: 10 }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 2 dakika: hakem botu ucu avantajlı', text: 'Rüzgar biraz sağa döndüğü için hakem botu ucu avantajlı ve herkes oradan çıkmak istiyor. Ama turuncu bayrağın hemen yanında tek kişilik yer var ve o yer, erken ve doğru yerden gelenin oluyor.' },
-      { t: 1.5, title: 'Erken gel, aşağıdan gel', text: 'Yeşil H, iki dakika kala layline\'dan, yani aşağıdan geliyor. Aşağıdan gelen teknenin hakkı vardır ve kimse onun üstüne sokulamaz, buna Kural 11 diyoruz.' },
-      { t: 5, title: 'Bayrağın dibinde dur', text: 'H turuncu bayrağın hemen yanında, hattın yarım boy gerisinde rüzgara baş vermiş duruyor. Hakem botuyla arasına tekne sığmadığı için yukarıdaki kapı kapalı, ama hakem botuna değmemeye de dikkat ediyor.' },
-      { t: 9, title: 'Yerini tut, kayma', text: 'Yelken boşken tekne neredeyse duruyor, sen de burnunu rüzgarda tutmaya çalış. Burun düşerse yelken dolar ve start hattına gidersin, çok geri kayarsan da yukarıda boşluk açılır; yer tutmak sürekli küçük düzeltmeler yapmak demektir.' },
-      { t: 12, title: 'Altındaki boşluğu koru', text: 'H\'nin altında, en yakın tekneye kadar iki boy boş su var ve start\'ta oraya doğru hızlanacak. Biri buraya sokulursa H yavaş kalır, o yüzden altındaki boşluk da yukarıdaki kapı kadar önemlidir.' },
-      { t: 14, title: 'B geç geliyor ve sokulmak istiyor', text: 'Turuncu B son dakikada yukarıdan hızla gelip H ile hakem botunun arasına girmek istiyor, ama orada yer yok. B yukarıda olduğu için H\'ye yol vermek zorunda, hakem botuna çarparsa da ceza alır.' },
-      { t: 17, title: 'B arkadan dolaşıyor', text: 'B\'nin tek çaresi sert bordalayıp H\'nin arkasından geçmek, bu yüzden hem hız hem yer kaybedip ikinci sıraya düşüyor.' },
-      { t: 27.4, title: '10 saniye kala doldur', text: 'H burnunu altındaki boşluğa doğru düşürüp yelkenini dolduruyor ve hızlanırken kimseye çarpmadan hakem botundan uzaklaşıyor.' },
-      { t: 30, title: 'START: avantajlı uçta, temiz', text: 'H hakem botunun hemen yanından, tam hızda ve temiz havada çıkıyor, B ise hem geride hem de H\'nin pis havasında kaldı.' },
-      { t: 34, title: 'Özet', text: 'Hakem botu ucunda erken ve aşağıdan gel, bayrağın dibinde dur ve yukarıda boşluk bırakma. Altındaki boşluğu koru ve iki üç saniye kala doldur; geç kaldıysan yukarıdan sokulmak yerine üç dört boy aşağıda temiz bir yer seç.' }
+      { t: 0, title: 'Start\'a 30 saniye: hakem botu ucu avantajlı', text: 'Rüzgar biraz sağa döndüğü için hakem botu ucu avantajlı ve herkes oradan çıkmak istiyor. Ama turuncu bayrağın yanında tek kişilik yer var. O yer, erken ve doğru yerden gelenin oluyor.' },
+      { t: 1.5, title: 'Erken gel, aşağıdan gel', text: 'Yeşil H erkenden, layline\'dan, yani aşağıdan geliyor. Aynı kontrada yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. Yukarıdaki yol verir.' },
+      { t: 5, title: 'Bayrağın dibinde dur', text: 'H turuncu bayrağın hemen yanında, rüzgara baş vermiş duruyor. Hakem botuyla arasına tekne sığmadığı için yukarıdaki kapı kapalı. Ama hakem botuna değmemeye de dikkat ediyor.' },
+      { t: 9, title: 'Yerini tut, kayma', text: 'Yelken boşken tekne neredeyse duruyor. Burnunu rüzgarda tutmaya çalış. Burun düşerse yelken dolar ve start hattına gidersin. Çok geri kayarsan yukarıda boşluk açılır. Yer tutmak sürekli küçük düzeltmeler demektir.' },
+      { t: 12, title: 'Altındaki boşluğu koru', text: 'H\'nin altında, en yakın tekneye kadar boş su var. Start\'ta oraya doğru hızlanacak. Biri buraya sokulursa H yavaş kalır. Altındaki boşluk da yukarıdaki kapı kadar önemlidir.' },
+      { t: 14, title: 'B geç geliyor ve sokulmak istiyor', text: 'Turuncu B, 16 saniye kala yukarıdan hızla gelip H ile hakem botunun arasına girmek istiyor ama orada yer yok. B yukarıda olduğu için H\'ye yol verir, bu Kural 11. Hakem botuna değerse bir tur ceza atar, bu Kural 31.' },
+      { t: 17, title: 'B arkadan dolaşıyor', text: 'B\'nin tek çaresi sert bordalayıp H\'nin arkasından geçmek. Hem hız hem yer kaybediyor ve ikinci sıraya düşüyor.' },
+      { t: 28.2, title: '2 saniye kala doldur', text: 'H start hattına çok yakın, bu yüzden geç dolduruyor. Burnunu altındaki boşluğa doğru düşürüp hızlanıyor ve hakem botundan uzaklaşıyor.' },
+      { t: 30, title: 'START: avantajlı uçta, temiz', text: 'H hakem botunun hemen yanından ve temiz havada çıkıyor. B ise hem geride hem de H\'nin pis havasında kaldı.' },
+      { t: 34, title: 'Özet', text: 'Hakem botu ucunda erken ve aşağıdan gel, bayrağın dibinde dur ve yukarıda boşluk bırakma. Altındaki boşluğu koru. Geç kaldıysan yukarıdan sokulma, birkaç boy aşağıda temiz bir yer seç.' }
     ],
     addBoat: { pin: { x: 290, y: 580 }, middle: { x: 500, y: 580 }, committee: { x: 720, y: 580 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.8] }
@@ -2826,7 +2825,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
