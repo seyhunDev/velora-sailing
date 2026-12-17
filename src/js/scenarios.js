@@ -498,42 +498,43 @@
     id: 'ia1-port-approach-pin',
     category: 'İleri Taktik', topic: 'Start · Pin',
     title: 'İA1 · Pin\'in dışında bekle, apaz gel, grubun en altına tramola',
-    summary: 'Pin avantajlıysa pin grubu erken oluşur. İleri taktik: pin\'in SOLUNDA, kavganın dışında bekle; son 45 sn\'de apaz ile hattın altından gel, rüzgara baş vermiş grubun en alttaki teknesinin rüzgaraltındaki boşluğa tramola at. Tek şart: tramola noktası pin layline\'ının ÜSTÜNDE olmalı; boşluk kapalıysa ya da pin\'i kurtarmıyorsan girmenin anlamı yok.',
-    duration: 36.5,
-    baseSpeed: 40, tau: 1.0,
-    clockScale: 3,
+    summary: 'Pin avantajlıysa pin grubu erken oluşur. Yeşil X kalabalığın dışında, pin\'in solunda bekler. Start\'a 26 saniye kala apaz gelir ve grubun en alttaki teknesinin altındaki boşluğa tramola atar. Tek şart: tramola attığın yer pin layline\'ının üstünde olmalı. Turuncu Z layline\'ın altında tramola atar ve pin\'e yetişemez. Mor Y çok geç gelir ve boşluk bulamaz.',
+    duration: 50.6,
+    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
+    goBefore: 4.0,
     wind: 350,
     line: { pin: { x: 250, y: 440 }, boat: { x: 750, y: 440 } },
-    startAt: 24,
-    rungs: { boat: 'X', from: 25.5 },
+    startAt: 40,
+    rungs: { boat: 'X', from: 41.5 },
     committeeLabel: 'upright',
-    laylines: [{ x: 250, y: 440, tack: 'starboard', len: 330, from: 0, label: 'Pin layline\'ı — tramola bu çizginin ÜSTÜNDE' }],
+    laylines: [{ x: 250, y: 440, tack: 'starboard', len: 330, from: 0, label: 'Pin layline\'ı: tramola bu çizginin üstünde' }],
     boats: [
       { id: 'X', name: 'Apaz gel, layline üstünde tramola', role: 'dogru', color: '#2a9d8f',
-        start: { x: 172, y: 530, h: 15 }, v0: 2,
+        start: { x: 205, y: 594, h: 15 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 15, dur: 9, speed: 0.05, turn: 0, note: 'Pin\'in solunda bekliyor' },
+          { mode: 'hold', h: 15, dur: 14, speed: 0.05, turn: 0, note: 'Pin\'in solunda bekliyor' },
           { mode: 'heading', h: 92, dur: 5.2, turn: 1.0, note: 'Apaz: hattın altından grubun dibine' },
-          { mode: 'hold', h: 325, dur: 7.4, speed: 0.03, turn: 1.3, note: 'Tramola → layline üstü, boşluk benim' },
+          { mode: 'hold', h: 325, dur: 16.8, speed: 0.03, turn: 1.3, note: 'Tramola: layline üstü, boşluk benim' },
           { mode: 'closehauled', tack: 'starboard', dur: 14.9, turn: 0.8 }
         ] },
       { id: 'Z', name: 'Layline altında tramola', role: 'hata', color: '#e76f51',
-        start: { x: 118, y: 585, h: 15 }, v0: 2,
+        start: { x: 140, y: 648, h: 15 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 15, dur: 9.6, speed: 0.05, turn: 0 },
+          { mode: 'hold', h: 15, dur: 14.6, speed: 0.05, turn: 0 },
           { mode: 'heading', h: 92, dur: 4.6, turn: 1.0, note: 'Apaz ile geliyor' },
-          { mode: 'hold', h: 325, dur: 7.3, speed: 0.05, turn: 1.3, note: 'HATA: layline\'ın altında tramola' },
+          { mode: 'hold', h: 325, dur: 18.3, speed: 0.05, turn: 1.3, note: 'HATA: layline\'ın altında tramola' },
           { mode: 'closehauled', tack: 'starboard', dur: 1.8, turn: 0.8, note: 'HATA: pin\'i kurtarmıyor!' },
-          { mode: 'heading', h: 120, dur: 2.2, turn: 1.5, note: 'Bordala → herkesin arkasından' },
-          { mode: 'heading', h: 95, dur: 2.4, turn: 1.0, note: 'Bordala → herkesin arkasından' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.5, turn: 1.2 }
+          { mode: 'heading', h: 230, dur: 1.2, turn: 1.5, speed: 0.7, note: 'Kavança: herkesin arkasından' },
+          { mode: 'heading', h: 140, dur: 1.6, turn: 1.5, speed: 0.8 },
+          { mode: 'heading', h: 95, dur: 2.2, turn: 1.0 },
+          { mode: 'closehauled', tack: 'port', dur: 10, turn: 1.2, note: 'İskele kontrada herkesin arkasından' }
         ] },
       { id: 'Y', name: 'Geç geldi, boşluk kapandı', role: 'hata', color: '#c77dff',
-        start: { x: 70, y: 600, h: 15 }, v0: 2,
+        start: { x: 80, y: 662, h: 15 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 15, dur: 14.5, speed: 0.05, turn: 0 },
-          { mode: 'heading', h: 93, dur: 5.0, turn: 1.0, note: 'Geç: 25 sn kala geliyor' },
-          { mode: 'heading', h: 81, dur: 6.4, turn: 0.8, note: 'HATA: boşluk yok → herkesin altından' },
+          { mode: 'hold', h: 15, dur: 30.5, speed: 0.05, turn: 0 },
+          { mode: 'heading', h: 93, dur: 5.0, turn: 1.0, note: 'Geç: 10 saniye kala geliyor' },
+          { mode: 'heading', h: 81, dur: 6.4, turn: 0.8, note: 'HATA: boşluk yok, herkesin altından' },
           { mode: 'closehauled', tack: 'starboard', dur: 12.1, turn: 1.2 }
         ] }
     ],
@@ -541,25 +542,26 @@
     leeway: { from: 0, rate: 1.6, ang: 75 },
     crowd: [
       { slot: 0.27, drift: 0.5 }, { slot: 0.378, back: 6 }, { slot: 0.485, back: -4 }, { slot: 0.597, back: 8 }, { slot: 0.70, back: 2 },
-      { slot: 0.23, row: 1, back: 4 }, { slot: 0.33, row: 1 }, { slot: 0.44, row: 1, back: 8 }, { slot: 0.565, row: 1 },
+      { slot: 0.37, row: 1 }, { slot: 0.44, row: 1, back: 8 }, { slot: 0.565, row: 1 },
       // hakem botu ucu baştan boş: üç tekne botun sancağında / kıçında bekler, filo pin'e kaydıkça açılan boşluğa süzülür
-      { slot: 0.865, wait: { x: 845, y: 442, h: 5, until: 15.4, speed: 0.45 } },
-      { slot: 0.785, wait: { x: 818, y: 505, h: 350, until: 14.2, speed: 0.45 } },
-      { slot: 0.74, row: 1, wait: { x: 885, y: 492, h: 0, until: 16.6, speed: 0.5 } }
+      { slot: 0.865, wait: { x: 840, y: 478, h: 5, until: 30.4, speed: 0.45 } },
+      { slot: 0.785, wait: { x: 812, y: 535, h: 350, until: 29.2, speed: 0.45 } },
+      { slot: 0.74, row: 1, wait: { x: 885, y: 525, h: 0, until: 31.6, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 72 saniye: pin grubu', text: 'Pin ucu biraz avantajlı ve gri tekneler pin\'e yakın yerleri almış, iki sıra halinde hattın dibinde bekliyor. Hakem botunun dibi ise boş, üç tekne botun yanında dışarıda bekliyor. Mavi kesikli çizgi pin\'in layline\'ı, yeşil X de kalabalığın dışında, pin\'in solunda bekliyor.' },
-      { t: 4, title: 'Neden dışarıda bekliyor?', text: 'Kalabalığın içinde 70 saniye yer tutmak çok zordur, çünkü yelken boşken tekne yavaş yavaş pin\'e doğru kayar ve biri yukarıdan sokulup boşluğunu kapatır. Pin\'in solunda beklersen hattı, layline\'ı ve boşlukları yandan görür, sonra hızlı ve kontrollü girersin.' },
-      { t: 9, title: 'Son 45 saniye: apaz gel', text: 'X yelkenini doldurdu ve apaz giderek hattın, pin\'in hemen altından gruba yaklaşıyor. İskele kontrada olduğu için herkese yol verir, buna Kural 10 diyoruz, o yüzden teknelerin önünü kesmeden altlarından geçiyor.' },
-      { t: 12.5, title: 'Karar anı', text: 'Şimdi kendine iki soru sor: en alttaki teknenin altında bir boy boşluk var mı, ve tramola atacağın yer layline\'ın üstünde mi? İkisi de evetse gir, biri bile hayırsa girme, çünkü pin\'i kurtaramazsın.' },
-      { t: 14.5, title: 'X tramola atıyor', text: 'X layline\'ın üstünde ve en alttaki teknenin hemen altına tramola atıyor. Tramola atarken herkese yol verir, sancağa geçince hak ona geçer ama yukarıdaki tekneye kaçacak yer bırakmalı, bu da Kural 15. Bu yüzden yarım boy açığa tramola atıyor.' },
-      { t: 16.5, title: 'Z\'nin hatası: layline\'ın altında', text: 'Turuncu Z aynı hamleyi layline\'ın altında yaptı, bu yüzden orsa gitse bile burnu pin\'in soluna düşüyor. Boşluk bulsan bile layline\'ın altındaysan girmenin bir anlamı yok.' },
-      { t: 19.5, title: 'Y\'nin hatası: geç geldi', text: 'Mor Y, start\'a 25 saniye kala geldiği için çok geç kaldı; X boşluğu almış, grup da sıkışmış. Y herkesin altından, pis havada, üç dört boy geriden başlayacak. Hafif havada 50 saniye, sert havada 40 saniye kala gelmeye çalış.' },
-      { t: 21.5, title: '2.5 saniye kala doldur', text: 'X yerini korudu, layline\'ın üstünde ve boşluğu da var, şimdi bordalayıp hızlanıyor. Öbür uçta filo pin\'e kaydıkça hakem botunun dibi açıldı ve dışarıda bekleyen üç tekne oraya girdi.' },
-      { t: 24, title: 'START', text: 'X pin\'in hemen yanından, tam hızda ve temiz havada çıkıyor. Z pin\'e yetişemiyor, Y ise hâlâ herkesin altında sağa doğru gidiyor.' },
-      { t: 25.5, title: 'Z dışarıdan çıkamaz', text: 'Pin\'in dışından geçmek start sayılmaz, bu yüzden Z ya tramola atıp geri dönecek ya da bordalayıp herkesin arkasından hattı geçecek. Z bordalamayı seçiyor ve bu ona sekiz on saniyeyle pis hava kaybettiriyor.' },
-      { t: 32, title: 'Y ve Z çok geride', text: 'Y boşluk bulamadığı, Z de pin\'e yetişemediği için ikisi de en sonda ve pis havada start alıyor. Geç gelmenin ve layline\'ın altında tramola atmanın bedeli bu.' },
-      { t: 34.5, title: 'Özet', text: 'Dışarıda bekle, apaz gel, boşluğa ve layline\'a bak, sonra en alttaki teknenin altına tramola atıp yerini koru. Erken gelirsen sürüklenirsin, geç gelirsen yer kalmaz, layline\'ın altında tramola atarsan da pin\'i kaçırırsın.' }
+      { t: 0, title: 'Start\'a 40 saniye: pin grubu', text: 'Pin ucu biraz avantajlı. Gri tekneler pin\'e yakın yerleri almış, iki sıra halinde bekliyor. Hakem botunun dibi boş, üç tekne botun yanında dışarıda bekliyor. Mavi kesikli çizgi pin\'in layline\'ı. Yeşil X kalabalığın dışında, pin\'in solunda bekliyor.' },
+      { t: 4, title: 'Neden dışarıda bekliyor?', text: 'Kalabalığın içinde uzun süre yer tutmak zordur. Yelken boşken tekne kayar ve biri yukarıdan sokulup boşluğunu kapatır. Pin\'in solunda beklersen hattı, layline\'ı ve boşlukları yandan görürsün. Sonra hızlı ve kontrollü girersin.' },
+      { t: 14, title: '26 saniye kala: apaz gel', text: 'X yelkenini doldurdu ve apaz giderek grubun altından yaklaşıyor. İskele kontrada olduğu için herkese yol verir, bu Kural 10. Bu yüzden teknelerin önünü kesmeden altlarından geçiyor.' },
+      { t: 16.5, title: 'Karar anı', text: 'Şimdi kendine iki soru sor. En alttaki teknenin altında bir boy boşluk var mı? Tramola atacağın yer layline\'ın üstünde mi? İkisi de evetse gir. Biri bile hayırsa girme, çünkü pin\'e yetişemezsin.' },
+      { t: 19, title: 'X tramola atıyor', text: 'X layline\'ın üstünde ve en alttaki teknenin altına tramola atıyor. Tramola atarken herkese yol verir, bu Kural 13. Sancak kontraya geçince hak ona geçer ama yukarıdaki tekneye kaçacak yer bırakmalı, bu Kural 15. Bu yüzden yarım boy açığa tramola atıyor.' },
+      { t: 22, title: 'Z\'nin hatası: layline\'ın altında', text: 'Turuncu Z aynı hamleyi layline\'ın altında yaptı. Orsa gitse bile burnu pin\'in soluna düşecek. Boşluk bulsan bile layline\'ın altındaysan girmenin anlamı yok.' },
+      { t: 26, title: 'X yerini tutuyor', text: 'X 20 saniye kala yerine yerleşti. Yelken boş, burun rüzgara yakın bekliyor ve kaydıkça küçük düzeltmeler yapıyor.' },
+      { t: 31.5, title: 'Y\'nin hatası: geç geldi', text: 'Mor Y start\'a 10 saniye kala geliyor. Çok geç, X boşluğu almış ve grup sıkışmış. Y herkesin altından ve pis havada başlayacak.' },
+      { t: 36, title: '4 saniye kala doldur', text: 'X layline\'ın üstünde ve boşluğu da var. Şimdi burnu biraz açıp yelkenini dolduruyor ve hızlanıyor. Öbür uçta filo pin\'e kaydıkça hakem botunun dibi açıldı ve dışarıda bekleyen üç tekne oraya girdi.' },
+      { t: 40, title: 'START', text: 'X pin\'in yakınından, tam hızda ve temiz havada çıkıyor. Z pin\'e yetişemiyor. Y ise hâlâ herkesin altında.' },
+      { t: 41.5, title: 'Z dışarıdan çıkamaz', text: 'Pin\'in dışından geçmek start sayılmaz. Z kavança atıp herkesin arkasından dolaşıyor ve start hattını iskele kontrada geçecek. Bu ona yaklaşık 9 saniye kaybettiriyor.' },
+      { t: 48, title: 'Y ve Z çok geride', text: 'Y boşluk bulamadığı, Z de pin\'e yetişemediği için ikisi de en sonda ve pis havada. Geç gelmenin ve layline\'ın altında tramola atmanın bedeli bu.' },
+      { t: 49.5, title: 'Özet', text: 'Dışarıda bekle, apaz gel, boşluğa ve layline\'a bak. Sonra en alttaki teknenin altına tramola at ve yerini koru. Erken gelirsen kayarsın, geç gelirsen yer kalmaz. Layline\'ın altında tramola atarsan pin\'e yetişemezsin.' }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2776,7 +2778,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
