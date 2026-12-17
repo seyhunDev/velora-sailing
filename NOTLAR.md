@@ -467,6 +467,10 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-17 · Taktik silme: liste + ortada onay
+- Kullanıcı: Taktiklerim sayfasında (ana sayfa → Taktiklerim, buildList satırları) da sil olsun; "Silinsin mi?" yazısı düğmeyi büyütüyordu, ortada pencere olsun.
+- app.js addDel(card, x) → nxCard, scenarioRow, scenarioCard; confirmDel(x, done) ortada #delDlg (Vazgeç / kırmızı Sil). Oynatıcı Ayarlar'daki "Taktiği sil" ve Taktik oluştur Taktiklerim penceresi de aynı onayı kullanır.
+
 ### 2026-12-17 · Ayarlar yeni tasarım + taktik silme
 - Senaryo ayarları ızgarasından "Velora'ya dön" kalktı (Velora içindeki üst ‹ Velora düğmesi duruyor).
 - Ayarlar pencereleri (oynatıcı, ana sayfa, Taktik oluştur) kagit.css sonunda yeni görünüm: 26px köşeli panel, beyaz kart döşemeli hızlı işlemler (yeşil simge kutusu), iOS gibi gruplu beyaz kartlar.

@@ -1406,10 +1406,15 @@
         if (a.dataset.a === 'open') { const d = T.get(id); if (d) guard(() => { setDoc(d); history.replaceState(null, '', location.pathname + '?id=' + id); closeDlg(); changed({ noUndo: true }); }); }
         else if (a.dataset.a === 'play') { const d = T.get(id); if (d) { closeDlg(); preview(d, 'liste'); } }
         else if (a.dataset.a === 'del') {
-          if (a.dataset.sure !== '1') { a.dataset.sure = '1'; a.innerHTML = 'Silinsin mi?'; return; }
-          T.remove(id);
-          if (id === doc.id) { setDoc(T.blank()); history.replaceState(null, '', location.pathname); changed(); }
-          $('tkMine').onclick();
+          const d = T.get(id), wasCur = id === doc.id;   // onay ortada pencerede (kullanıcı 2026-12-17)
+          openDlg('Taktiği sil', `<p class="tk-p"><b>${esc((d && d.title) || 'Adsız taktik')}</b> Taktiklerim’den kalıcı olarak silinsin mi? Bu geri alınamaz.</p>
+            <div class="tk-del-a"><button class="tb" data-a="no">Vazgeç</button><button class="tb danger tk-del-ok" data-a="yes"><svg><use href="#i-trash"/></svg>Sil</button></div>`, bb => {
+            bb.onclick = ev => {
+              const q = ev.target.closest('[data-a]'); if (!q) return;
+              if (q.dataset.a === 'yes') { clearTimeout(saveTimer); T.remove(id); if (wasCur) { setDoc(T.blank()); history.replaceState(null, '', location.pathname); } toast('Taktik silindi.'); }
+              $('tkMine').onclick();
+            };
+          });
         }
       };
     });

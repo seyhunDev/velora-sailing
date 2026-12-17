@@ -447,3 +447,17 @@ html:not([data-koyu]) .set-body .tk-del-a .tb.danger { background: #c2473f !impo
 .nx-card.nx-own { position: relative; padding-right: 52px; }
 .nx-card > .nx-del { top: 50%; right: 10px; transform: translateY(-50%); height: 34px; min-width: 34px; justify-content: center; box-shadow: 0 0 0 1px rgba(194,71,63,.25); background: #fff; }
 .nx-card > .nx-del.armed { background: #c2473f; }
+/* silme onayı: ortada küçük pencere */
+.del-dlg .set-panel { width: min(400px, calc(100% - 32px)) !important; }
+@media (max-width: 640px) { .del-dlg { align-items: center !important; padding: 16px !important; } .del-dlg .set-panel { border-radius: 22px !important; padding-top: 0 !important; } }
+.del-p { margin: 4px 4px 0; font-size: 15px; line-height: 1.45; color: var(--text2, #3f3f46); }
+.del-a { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.del-a .tb { min-height: 42px; padding: 0 18px; border-radius: 99px; }
+html:not([data-koyu]) .set-body .del-a .del-ok { background: #c2473f !important; border-color: #c2473f; color: #fff; display: inline-flex; align-items: center; gap: 6px; }
+.del-a .del-ok svg { width: 16px; height: 16px; }
+.card.nx-own, .scn-row.nx-own { position: relative; }
+.scn-row.nx-own { padding-right: 56px; }
+.scn-row > .nx-del, .card > .nx-del { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); height: 34px; min-width: 34px; justify-content: center; background: #fff; box-shadow: 0 0 0 1px rgba(194,71,63,.25); }
+.card > .nx-del { top: 8px; transform: none; }
+.scn-row.nx-own .row-chev { display: none; }
+.del-dlg { z-index: 300 !important; }

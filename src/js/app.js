@@ -1336,6 +1336,7 @@
       if (lockedScn(x)) { SailAccess.guard('scn.ileri'); return; }
       goHash(x.id); openPicker(false);
     };
+    addDel(c, x);
     return c;
   }
   // Ana sayfa listesi: satır = küçük durağan ön izleme (üstüne gelince oynar) · kod + ad · tek satır özet · durum · ›
@@ -1357,6 +1358,7 @@
       if (lockedScn(x)) { SailAccess.guard('scn.ileri'); return; }
       goHash(x.id); openPicker(false);
     };
+    addDel(r, x);
     return r;
   }
   // Kategori sekmeleri + konu konu kart ızgarası (seçici) ya da satır listesi (ana sayfa, rows: true).
@@ -1560,18 +1562,7 @@
     c.insertAdjacentHTML('beforeend', `<b>${esc(ttl)}</b><small>${esc(x.topic || x.category)}${havaTxt(x) ? ' · ' + esc(havaTxt(x)) : ''}</small>`);
     c.title = x.short || firstSentence(x.summary);
     c.onclick = () => openScn(x);
-    if (ownTactic(x)) {   // Taktiklerim kartında sil (kullanıcı 2026-12-17): ilk dokunuş sorar, ikincisi siler
-      const del = document.createElement('span'); del.className = 'nx-del'; del.setAttribute('role', 'button'); del.tabIndex = 0;
-      del.title = 'Taktiği sil'; del.setAttribute('aria-label', 'Taktiği sil'); del.innerHTML = '<svg><use href="#i-trash"/></svg><em>Sil?</em>';
-      let t = 0;
-      const go = e => {
-        e.stopPropagation(); e.preventDefault();
-        if (!del.classList.contains('armed')) { del.classList.add('armed'); clearTimeout(t); t = setTimeout(() => del.classList.remove('armed'), 3500); return; }
-        deleteTactic(x);
-      };
-      del.addEventListener('click', go); del.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); });
-      c.appendChild(del); c.classList.add('nx-own');
-    }
+    addDel(c, x);
     return c;
   }
   function nxRow(title, items, allCat, extra, tool) {
@@ -1801,6 +1792,32 @@
   ];
   // kendi taktiğini sil (Taktiklerim): kartta ve Ayarlar'da iki dokunuşla; sonra listeler yenilenir
   const ownTactic = x => !!(x && window.SailTaktik && x.category === SailTaktik.CAT && x.doc && SailTaktik.get && SailTaktik.get(x.doc.id));
+  // Silme onayı ortada pencere (kullanıcı 2026-12-17: "ortada model olarak göster"): Vazgeç / Sil
+  function confirmDel(x, done) {
+    let d = $('delDlg');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'delDlg'; d.className = 'set-dlg del-dlg hidden'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+      d.innerHTML = `<div class="set-panel acik"><div class="set-head"><h2>Taktiği sil</h2><button class="btn-round" data-a="no" title="Kapat" aria-label="Kapat"><svg><use href="#i-close"/></svg></button></div>
+        <div class="set-body"><p class="del-p"></p><div class="del-a"><button class="tb" data-a="no">Vazgeç</button><button class="tb del-ok" data-a="yes"><svg><use href="#i-trash"/></svg>Sil</button></div></div></div>`;
+      document.body.appendChild(d);
+    }
+    d.querySelector('.del-p').innerHTML = `<b>${esc(splitTitle(x.title)[1] || x.title || 'Adsız taktik')}</b> Taktiklerim’den kalıcı olarak silinsin mi? Bu geri alınamaz.`;
+    d.onclick = e => {
+      const a = e.target.closest('[data-a]'); if (!a && e.target !== d) return;
+      d.classList.add('hidden');
+      if (a && a.dataset.a === 'yes') { deleteTactic(x); if (done) done(); }
+    };
+    d.classList.remove('hidden');
+  }
+  // kendi taktiğinin kartına / satırına sil düğmesi (ana sayfa satırları, Taktiklerim listesi)
+  function addDel(c, x) {
+    if (!ownTactic(x)) return;
+    const del = document.createElement('span'); del.className = 'nx-del'; del.setAttribute('role', 'button'); del.tabIndex = 0;
+    del.title = 'Taktiği sil'; del.setAttribute('aria-label', 'Taktiği sil'); del.innerHTML = '<svg><use href="#i-trash"/></svg>';
+    const go = e => { e.stopPropagation(); e.preventDefault(); confirmDel(x); };
+    del.addEventListener('click', go); del.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); });
+    c.appendChild(del); c.classList.add('nx-own');
+  }
   function deleteTactic(x) {
     SailTaktik.remove(x.doc.id);
     try { if (window.SailTrack) SailTrack.log('taktik_sil', { yer: homeOn ? 'liste' : 'oynatici' }); } catch (e) { /* yok */ }
@@ -1820,9 +1837,8 @@
         b.innerHTML = `<svg><use href="#${ico}"/></svg><span>${lbl()}</span>`;
         b.onclick = e => {
           e.stopPropagation();
-          if (!b.classList.contains('armed')) { b.classList.add('armed'); b.querySelector('span').textContent = 'Silinsin mi? Dokun'; return; }
-          const x = state.scn; openSettings(false); deleteTactic(x);
-          if (!homeOn) { history.replaceState(null, '', location.pathname + location.search); setHome(true); }
+          const x = state.scn; openSettings(false);
+          confirmDel(x, () => { if (!homeOn) { history.replaceState(null, '', location.pathname + location.search); setHome(true); } });
         };
         grid.appendChild(b); continue;
       }
