@@ -156,6 +156,59 @@
     startSlots: { pin: [0.28], middle: [0.54], committee: [0.86] }
   });
 
+  // ---------- Hızlanma mesafesi: bir boyu kaç saniyede alırsın? (kullanıcı 2026-12-17 start listesi 7) ----------
+  // Süreler motordan ölçüldü (baş, durduğu yerden çizgiye): 1 boy 3,0 sn · 2 boy 4,8 sn · 3 boy 6,6 sn.
+  S.push({
+    id: 'st7-accel',
+    category: 'Taktik', topic: 'Start',
+    title: 'Hızlanma: bir boyu kaç saniyede alırsın?',
+    summary: 'Durduğun yerden yelkeni doldurunca tekne hemen tam hıza çıkmaz. Start hattından ne kadar uzaktaysan o kadar erken doldurman gerekir. Orta rüzgarda bir Optimist bir boyu yaklaşık 3, iki boyu 5, üç boyu 7 saniyede alır. Yanındakine bakıp onunla aynı anda doldurma, kendi mesafeni bil.',
+    duration: 23,
+    baseSpeed: 40, tau: 1.0,
+    wind: 0,
+    line: { pin: { x: 200, y: 420 }, boat: { x: 870, y: 420 } },
+    startAt: 18,
+    committeeLabel: 'upright',
+    rungs: { boat: 'A', from: 18.3 },
+    boats: [
+      { id: 'H', name: '3 boy geride, geç dolduran', role: 'hata',
+        start: { x: 400, y: 610, h: 340 }, v0: 2,
+        segs: [
+          { mode: 'hold', h: 340, dur: 15, speed: 0.03, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 8, turn: 0.8, note: 'Doldur: 3 sn kala' }
+        ] },
+      { id: 'A', name: '1 boy geride', role: 'dogru',
+        start: { x: 530, y: 504, h: 340 }, v0: 2,
+        segs: [
+          { mode: 'hold', h: 340, dur: 15, speed: 0.03, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 8, turn: 0.8, note: 'Doldur: 3 sn kala' }
+        ] },
+      { id: 'B', name: '2 boy geride', role: 'dogru',
+        start: { x: 660, y: 556, h: 340 }, v0: 2,
+        segs: [
+          { mode: 'hold', h: 340, dur: 13.05, speed: 0.03, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8, note: 'Doldur: 5 sn kala' }
+        ] },
+      { id: 'C', name: '3 boy geride', role: 'dogru',
+        start: { x: 790, y: 610, h: 340 }, v0: 2,
+        segs: [
+          { mode: 'hold', h: 340, dur: 11.05, speed: 0.03, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 12, turn: 0.8, note: 'Doldur: 7 sn kala' }
+        ] }
+    ],
+    steps: [
+      { t: 0, title: 'Antrenman: hızlanmayı ölç', text: 'Dört tekne start hattının gerisinde rüzgara baş vermiş bekliyor. A bir boy, B iki boy, C üç boy geride. Kırmızı H de üç boy geride. Hepsi start işaretinde start hattında olmak istiyor.' },
+      { t: 6, title: 'Tekne hemen hızlanmaz', text: 'Yelkeni doldurunca tekne önce yavaş yavaş hızlanır, tam hıza birkaç saniyede çıkar. Bu yüzden start hattından ne kadar uzaktaysan, o kadar erken doldurman gerekir.' },
+      { t: 11, title: 'C: 7 saniye kala', text: 'Saate bak. C üç boy geride, bu yüzden yelkenini start\'a 7 saniye kala dolduruyor.' },
+      { t: 13, title: 'B: 5 saniye kala', text: 'B iki boy geride, o da start\'a 5 saniye kala dolduruyor.' },
+      { t: 15, title: 'A ve H: 3 saniye kala', text: 'A bir boy geride, ona 3 saniye yeter. H ise yanındaki A\'ya bakıp onunla aynı anda dolduruyor. Ama H üç boy geride.' },
+      { t: 18, title: 'Start', text: 'A, B ve C start işaretinde start hattında. H ise iki boy kadar geride ve henüz tam hıza çıkmadı. Yanındakine bakıp doldurmak yerine kendi mesafeni bilmeliydi.' },
+      { t: 20.5, title: 'Kendi tekneni ölç', text: 'Bu sayılar orta rüzgarda bir Optimist için yaklaşık değerler. Hafif havada daha uzun sürer. Antrenmanda bir şamandıranın yanında dur, yelkeni doldur ve bir, iki, üç boyu kaç saniyede aldığını say.' }
+    ],
+    addBoat: { pin: { x: 300, y: 600 }, middle: { x: 500, y: 620 }, committee: { x: 700, y: 610 } },
+    startSlots: { pin: [0.15], middle: [0.5], committee: [0.85] }
+  });
+
   // ---------- A3: Pin ucu avantajlı ----------
   S.push({
     id: 'a3-pin-favored',
@@ -2669,6 +2722,7 @@
     ['ia11-plan-b', 'Start', 'Boşluk seçme', 'B planı: ikinci boşluğu aklında tut', 'Seçtiğin boşluk dolarsa yoldaki ikinci boşluğa gir.'],
     ['ia12-late-port-tack', 'Start', 'Boşluk seçme', 'Son saniyede tramola: boşluk yeter mi?', 'İskele kontradan geliyorsan yalnız geniş boşluğa tramola at.'],
     ['a2-timing', 'Start', 'Yer tutma ve zamanlama', 'Zamanlama: bekle, doğru anda doldur', 'Hattın gerisinde bekle; ne zaman dolduracağını hattan uzaklığına göre seç.'],
+    ['st7-accel', 'Start', 'Yer tutma ve zamanlama', 'Hızlanma: bir boyu kaç saniyede alırsın?', 'Ne kadar gerideysen o kadar erken doldur; kendi tekneni ölç.'],
     ['ia4-leeward-of-windward', 'Start', 'Yer tutma ve zamanlama', 'Sıkıştıysan boş yere geç', 'Kalabalıktan çık, bir teknenin hemen rüzgaraltına yanaş.'],
     ['ia7-hold-climb', 'Start', 'Yer tutma ve zamanlama', 'Kaydıkça yüksel', 'Kaybettiğin yüksekliği kısa iskota ve tramola hamleleriyle geri al.'],
     ['ia9-brake-back', 'Start', 'Yer tutma ve zamanlama', 'Fren yap, geri git', 'Orsala; yetmezse yelkeni ters bas ve kontrollü geri git.'],
@@ -2723,7 +2777,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
@@ -2737,6 +2791,7 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-12-17', id: 'st7-accel' },
     { t: '2026-12-17', id: 'st5-transit' },
     { t: '2026-12-17', k: 'canli-taktik', ad: 'Canlı yarış yeni görünümde', metin: 'Parkur Taktik oluştur’da kurulur: şamandıralar sırayla, rüzgar bölgeleri ve dönüşler yarışta da var.', git: 'sim.html?online' },
     { t: '2026-11-29', k: 'rehber', ad: 'Nasıl kullanılır?', metin: 'Hangi bölüm nerede? Ana sayfadaki kısayollardan ya da Ayarlar → Yardım’dan aç.', git: '#rehber' },
