@@ -42,15 +42,38 @@
   const signedIn = () => !!acc && (GUEST || acc.role !== 'misafir');
   // Çıkış: bu sitedeki hesap + Velora (Firebase) oturumu kapanır. Sonraki "Velora'ya kaydol / gir" Velora'ya &cikis=1 ile gider,
   // Velora da tarayıcıdaki oturumunu kapatır; yoksa Velora eski hesabı tanıyıp kişiyi o hesapla geri gönderirdi (kullanıcı 2026-11-24).
-  const OUT = 'ps.loggedOut';
+  //
+  // Çıkıştan sonra nereye (kullanıcı 2026-12-17: "Velora'dan geldiysem Velora'ya geri dönmeliyim; normal oradan giriş yaptıysam
+  // Velora Sailing giriş ekranına"):
+  // - Velora uygulamasının içinde (çerçeve): Velora'ya dön mesajı ({type:'velora-sailing', event:'close'}); Velora oturumu açık kalır.
+  // - Velora'dan anahtarla bu sekmede açıldıysa (ps.fromVelora, oturum boyunca): Velora'nın ana sayfasına gidilir.
+  // - Doğrudan girildiyse: Sailing ana sayfası yeniden açılır, giriş ekranı gelir (alt sayfada kalınmaz).
+  const OUT = 'ps.loggedOut', FROM = 'ps.fromVelora', WENT = 'ps.wentVelora';
+  const ss = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { /* yok */ } } };
+  const embedded = () => document.documentElement.classList.contains('is-embedded');
+  const fromVelora = () => embedded() || ss.get(FROM) === '1';
   function logout() {
-    T.log('logout', {});
-    if (window.VeloraAuth) window.VeloraAuth.signOut();
-    else try { localStorage.setItem('ps.fbSignOut', '1'); } catch (e) { /* yok */ }   // modül yüklenince kapatır (velora-auth.js)
-    try { localStorage.setItem(OUT, '1'); } catch (e) { /* yok */ }
-    setAccount(null, 'çıkış'); openGate('home');
+    const back = fromVelora();
+    T.log('logout', { to: embedded() ? 'velora-app' : back ? 'velora' : 'giris' });
+    // Firebase oturumu her durumda kapanır; modül o an yoksa ya da çıkış tamamlanmadan sayfa değişirse sonraki açılışta kapanır
+    try { localStorage.setItem('ps.fbSignOut', '1'); } catch (e) { /* yok */ }
+    const off = window.VeloraAuth ? Promise.resolve(window.VeloraAuth.signOut()).then(() => { try { localStorage.removeItem('ps.fbSignOut'); } catch (e) { /* yok */ } }) : Promise.resolve();
+    // Velora'ya dönerken Velora'nın oturumu kapanmasın (&cikis=1 yalnız Sailing'in kendi giriş ekranından Velora'ya gidince)
+    if (!back) try { localStorage.setItem(OUT, '1'); } catch (e) { /* yok */ }
+    setAccount(null, 'çıkış');
+    ss.set(FROM, null);
+    const wait = p => Promise.race([p, new Promise(ok => setTimeout(ok, 1500))]);
+    if (embedded()) {
+      try { window.parent.postMessage({ type: 'velora-sailing', event: 'close' }, '*'); } catch (e) { /* yok */ }
+      return;
+    }
+    if (back) { wait(off).then(() => location.assign(VELORA + '/')); return; }
+    const home = /\/(index\.html)?$/.test(location.pathname) && !location.search;
+    if (home) openGate('home');
+    else wait(off).then(() => location.assign('./'));
   }
   function toVelora(page) {
+    ss.set(WENT, '1');   // Velora'dan anahtarla geri dönünce "Velora'dan geldi" sayılmasın (kayıt / giriş dönüşü)
     const back = location.pathname + location.search + location.hash;
     let out = false; try { out = localStorage.getItem(OUT) === '1'; } catch (e) { /* yok */ }
     T.log('velora', { go: page });
@@ -200,6 +223,7 @@
   let veloraMsg = '';
   let signDone = () => {};   // Velora anahtarıyla giriş bitti: açılış ekranı bunu bekler
   function veloraLogin(u, how) {
+    if (window.VeloraBoot && VeloraBoot.signed) VeloraBoot.signed(`Giriş yapıldı${u.name ? ' · ' + u.name.split(' ')[0] : ''}`);
     signDone();
     applyConsent();
     const prev = acc || {};
@@ -208,7 +232,7 @@
     setAccount({ role, uid: u.uid, name: u.name, email: u.email, via: 'velora', since: same && prev.since ? prev.since : new Date().toISOString() }, how);
     T.log('velora', { ok: true, how, role });
     if (gate) { gate.classList.add('hidden'); document.documentElement.classList.remove('gate-open'); }
-    if (!same) toast(`Velora hesabınla girdin${u.name ? ': ' + u.name.split(' ')[0] : ''}.`);
+    if (!same && !(window.VeloraBoot && VeloraBoot.login)) toast(`Velora hesabınla girdin${u.name ? ': ' + u.name.split(' ')[0] : ''}.`);
   }
   function veloraFail(msg) {
     signDone();
@@ -268,7 +292,7 @@
       ${r === 'sahip' && window.SailReport ? '<button class="acc-item" data-a="report">Bildirim gönder</button>' : ''}
       ${window.VeloraData ? `<button class="acc-item" data-a="data">Veri kullanımı <small>bugün ${VeloraData.fmt(VeloraData.stats().today)}</small></button>` : ''}
       <button class="acc-item" data-a="privacy">Gizlilik ve verilerim <small>${c === false ? 'kayıt kapalı' : 'kayıt açık'}</small></button>
-      ${r !== 'misafir' ? '<button class="acc-item" data-a="logout">Çıkış yap</button>' : ''}`;
+      ${r !== 'misafir' ? `<button class="acc-item" data-a="logout">Çıkış yap <small>${fromVelora() ? "Velora'ya dönersin" : 'giriş ekranına dönersin'}</small></button>` : ''}`;
     // sayfanın kendi ayarları (ör. ana sayfada görünüm anahtarları, #pageSettings) menünün altına
     extra = extra || document.getElementById('pageSettings');      // ilk açılışta bulunur; sonra menüye taşınmış olarak saklanır
     if (extra) { menu.appendChild(extra); extra.hidden = false; }
@@ -338,7 +362,7 @@
     return false;
   }
 
-  window.SailAccess = { FEATURES, role, can, guard, account: () => acc, open: openGate, isOwner: () => role() === 'sahip', OWNER_UID, veloraLogin, veloraFail, ROLE_NAMES, closeMenu: () => menu && toggleMenu(false), logout, settings: null };
+  window.SailAccess = { FEATURES, role, can, guard, account: () => acc, open: openGate, isOwner: () => role() === 'sahip', OWNER_UID, veloraLogin, veloraFail, ROLE_NAMES, closeMenu: () => menu && toggleMenu(false), logout, fromVelora, settings: null };
 
   // ---------- açılış ----------
   if (T.newSession) T.log('visit', T.context());
@@ -352,7 +376,11 @@
     veloraWait = true;
     // ilk girişte açılış ekranı oturum açılana kadar kalır (en çok 7 sn); boş ana sayfa / kilitli kartlar görünmez
     // (kullanıcı 2026-12-16: Velora'dan gelince önce uzun beyaz ekran). Bu cihazda zaten girilmişse beklenmez.
-    if (!signedIn() && window.VeloraBoot) VeloraBoot.need(new Promise(ok => { signDone = ok; setTimeout(ok, 7000); }));
+    // (kullanıcı 2026-12-17: girişi yüklemede adım adım göster → bu cihazda girilmiş olsa da açılış ekranı girişi bekler)
+    if (window.VeloraBoot) VeloraBoot.need(new Promise(ok => { signDone = ok; setTimeout(ok, 7000); }));
+    // Velora'dan açıldı (kendi giriş ekranımızdan Velora'ya gidip dönmedikçe): çıkışta Velora'ya dönülür
+    if (ss.get(WENT) !== '1') ss.set(FROM, '1');
+    ss.set(WENT, null);
     setTimeout(() => { if (veloraWait && !signedIn()) openGate('home'); veloraWait = false; }, 12000);
   } else if (!signedIn() && !document.documentElement.classList.contains('tek')) openGate('home');   // paylaşılan senaryo: girişsiz izlenir
   askConsent();

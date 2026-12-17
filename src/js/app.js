@@ -1884,14 +1884,17 @@
     const emb = document.documentElement.classList.contains('is-embedded');
     const signed = window.SailAccess && SailAccess.role() !== 'misafir';
     r.hidden = !emb && !signed;
-    $('btnExit').querySelector('span').textContent = emb ? "Çıkış" : 'Çıkış yap';
-    $('btnExit').querySelector('small').textContent = emb ? "Velora'ya dön" : 'Hesabından çık';
+    // çıkış hep aynı yoldan (SailAccess.logout): Velora'dan gelindiyse Velora'ya, yoksa giriş ekranına döner (kullanıcı 2026-12-17)
+    const back = window.SailAccess && SailAccess.fromVelora && SailAccess.fromVelora();
+    $('btnExit').querySelector('span').textContent = 'Çıkış yap';
+    $('btnExit').querySelector('small').textContent = back ? "Velora'ya dönersin" : 'Giriş ekranına dönersin';
   }
   $('btnExit').onclick = () => {
     openSettings(false);
-    if (document.documentElement.classList.contains('is-embedded')) {
+    if (window.SailAccess && SailAccess.logout) SailAccess.logout();
+    else if (document.documentElement.classList.contains('is-embedded')) {
       try { window.parent.postMessage({ type: 'velora-sailing', event: 'close' }, '*'); } catch (err) { /* yok */ }
-    } else if (window.SailAccess && SailAccess.logout) SailAccess.logout();
+    }
   };
   $('btnSettingsClose').onclick = () => openSettings(false);
   $('settingsDlg').addEventListener('click', e => { if (e.target === $('settingsDlg')) openSettings(false); });

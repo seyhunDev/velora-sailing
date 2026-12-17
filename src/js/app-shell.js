@@ -217,7 +217,7 @@
     const doneFns = [];
     let finished = false;
     const finish = () => { if (finished) return; finished = true; doneFns.splice(0).forEach(f => { try { f(); } catch (e) { /* yok */ } }); };
-    const api = { need: p => p, sound: u => Promise.resolve(u), progress: () => 1, hide: () => {}, done: f => { if (finished) f(); else doneFns.push(f); } };
+    const api = { need: p => p, sound: u => Promise.resolve(u), progress: () => 1, hide: () => {}, step: () => {}, signed: () => {}, login: false, done: f => { if (finished) f(); else doneFns.push(f); } };
     window.VeloraBoot = api;
     const tellParent = () => { try { window.parent.postMessage({ type: 'velora-sailing', event: 'boot' }, '*'); } catch (e) { /* yok */ } };
     if (H.classList.contains('no-boot')) { addEventListener('DOMContentLoaded', finish); if (embedded) addEventListener('DOMContentLoaded', tellParent); return; }
@@ -225,10 +225,11 @@
     try { first = !sessionStorage.getItem('velora.boot'); sessionStorage.setItem('velora.boot', '1'); } catch (e) { /* gizli sekme */ }
     const t0 = performance.now(), MIN = first ? (embedded ? 700 : 1300) : 0, MAX = 8000;
     // ilerleme: beklenen işlerin kaçı bitti (Velora English prepareEn ile aynı: n / hepsi)
-    let all = 0, n = 0, forced = false;
+    // Bekleyen iş sürerken dalga durmaz: sıradaki işin payına doğru yavaşça ilerler (kullanıcı 2026-12-17: "sıfırda kalıyor")
+    let all = 0, n = 0, forced = false, nAt = performance.now();
     const need = p => {
       all++;
-      Promise.resolve(p).catch(() => {}).then(() => { n++; });
+      Promise.resolve(p).catch(() => {}).then(() => { n++; nAt = performance.now(); });
       return p;
     };
     // ses dosyasını gerçekten indirir (tarayıcı önbelleğine; daha önce indiyse anında biter). Sonuç: oynatılacak adres.
@@ -239,7 +240,18 @@
     };
     let loaded = document.readyState === 'complete';
     need(new Promise(ok => { if (loaded) ok(); else addEventListener('load', () => { loaded = true; ok(); }); }));
-    const progress = () => forced ? 1 : all ? n / all : 0;
+    // Velora'dan anahtarla gelince (#t=…) açılış ekranı adım adım ne yapıldığını gösterir; Velora /sailing sayfası ilk iki adımı
+    // kendi kopyasında (SailingBoot) başlatır, burada aynı satırlarla devam edilir (kullanıcı 2026-12-17: "giriş yapılıyor gibi
+    // yüklemede göstermeliyiz… ne yapıldığını güzelce gösterelim bir animasyon şeklinde")
+    const login = /^#t=/.test(location.hash);
+    // Velora'nın kopyası dalgayı en çok BASE'e kadar doldurur; çerçevede burası oradan devam eder
+    const BASE = embedded && login ? 0.3 : 0;
+    const progress = () => {
+      if (forced) return 1;
+      if (!all) return BASE;
+      const creep = n < all ? 0.85 * (1 - Math.exp(-(performance.now() - nAt) / 1400)) : 0;
+      return BASE + (1 - BASE) * Math.min(1, (n + creep) / all);
+    };
     const css = document.createElement('style');
     css.textContent = `
 html{background:#f4f3ef}
@@ -257,20 +269,33 @@ html{background:#f4f3ef}
 .vb-wave{display:flex;align-items:center;gap:5px;height:34px}
 .vb-wave i{display:block;width:2px;height:18%;border-radius:1px;background:#e3e0d8;transition:background-color .2s}
 .vb-pct{margin:0;min-height:1.2em;font:300 .8rem/1.2 Inter,system-ui,sans-serif;color:#8a877e;font-variant-numeric:tabular-nums}
+.vb-steps{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:10px;width:236px;font:300 .86rem/1.25 Inter,system-ui,sans-serif;color:#8a877e}
+.vb-steps li{display:flex;align-items:center;gap:10px;opacity:.5;transition:opacity .3s,color .3s}
+.vb-steps li.run,.vb-steps li.done{opacity:1;color:#26262a}
+.vb-steps svg{width:16px;height:16px;flex:none;overflow:visible}
+.vb-steps .c{fill:none;stroke:#d9d6cc;stroke-width:1.4;transform-origin:8px 8px;transition:fill .25s,stroke .25s}
+.vb-steps .run .c{stroke:#2f6f5e;stroke-dasharray:12 30;animation:vbspin .9s linear infinite}
+.vb-steps .done .c{fill:#2f6f5e;stroke:#2f6f5e}
+.vb-steps .k{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12;stroke-dashoffset:12}
+.vb-steps .done .k{transition:stroke-dashoffset .35s .12s ease-out;stroke-dashoffset:0}
+.vboot.adim .vb-pct{display:none}
+@keyframes vbspin{to{transform:rotate(360deg)}}
 .vb-up{opacity:0;animation:vbup .5s forwards}
 .vboot.warm .vb-ring,.vboot.warm .vb-disc,.vboot.warm .vb-up,.vboot.devam .vb-ring,.vboot.devam .vb-disc,.vboot.devam .vb-up{animation-duration:.01s;animation-delay:0s!important}
 @keyframes vbdraw{to{stroke-dashoffset:0}}
 @keyframes vbpop{to{opacity:1;transform:scale(1)}}
 @keyframes vbup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes vbwarm{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.vb-ring,.vb-disc,.vb-up{animation-duration:.01s;animation-delay:0s!important}}`;
+@media (prefers-reduced-motion:reduce){.vb-ring,.vb-disc,.vb-up{animation-duration:.01s;animation-delay:0s!important}.vb-steps .run .c{animation:none}}`;
+    // adımlar: Velora'daki kopyayla (sesliasistan sailing/page.jsx STEPS) aynı yazı ve sıra
+    const STEPS = ['Velora hesabın doğrulanıyor', 'Velora Sailing açılıyor', 'Giriş yapılıyor'];
     const N = 28, SHAPE = Array.from({ length: N }, (_, i) => 0.35 + 0.65 * Math.abs(Math.sin(i * 1.9) * Math.cos(i * 0.7)));
     const d = document.createElement('div');
     // Velora uygulamasının içinde (/sailing çerçevesi) aynı açılış ekranını Velora zaten çizdi (logo, yazı, boş dalga):
     // burada çizim baştan oynamaz, ekran olduğu gibi devam eder; ilk boyamadan sonra Velora'ya "boot" denir, çerçeve o an görünür
     // (kullanıcı 2026-12-16: "önce uzun bir beyaz ekran… o geçişi iyi yapalım").
     const devam = embedded && first;
-    d.className = 'vboot' + (devam ? ' devam' : first ? '' : ' warm');
+    d.className = 'vboot' + (devam ? ' devam' : first ? '' : ' warm') + (login ? ' adim' : '');
     d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Velora Sailing hazırlanıyor');
     d.innerHTML = `<div class="vb-mark">
       <svg class="vb-logo" viewBox="18 20 64 64" aria-hidden="true">
@@ -278,14 +303,36 @@ html{background:#f4f3ef}
         <path class="vb-disc" d="M38.5 40 L50 63 L61.5 40" fill="none" stroke="#2f6f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <p class="vb-word vb-up" lang="en" style="animation-delay:1s">Velora <em>Sailing</em></p>
       <div class="vb-wave vb-up" role="progressbar" aria-label="Sesler hazırlanıyor" aria-valuemin="0" aria-valuemax="100" style="animation-delay:1.2s">${'<i></i>'.repeat(N)}</div>
-      <p class="vb-pct vb-up" style="animation-delay:1.3s">%0</p></div>`;
+      <p class="vb-pct vb-up" style="animation-delay:1.3s">%0</p>
+      ${login ? `<ol class="vb-steps vb-up" style="animation-delay:1.3s">${STEPS.map(t => `<li><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="c" cx="8" cy="8" r="7"/><path class="k" d="M4.9 8.2l2.1 2.1 4.1-4.4"/></svg><span>${t}</span></li>`).join('')}</ol>` : ''}</div>`;
     (document.head || H).appendChild(css);
     H.appendChild(d);
     // gövde gelince açılış ekranını onun içine al (kendi başına <html> altında da çizilir; bu yalnız düzen için)
     document.addEventListener('DOMContentLoaded', () => { if (d.parentNode === H) document.body.appendChild(d); });
     const wave = d.querySelector('.vb-wave'), bars = wave.children, pct = d.querySelector('.vb-pct');
+    const rows = d.querySelectorAll('.vb-steps li');
+    // adım i: 'run' | 'done' (yazı verilirse değişir)
+    const step = (i, st, text) => {
+      const r = rows[i]; if (!r) return;
+      r.className = st || '';
+      if (text) r.querySelector('span').textContent = text;
+    };
+    // giriş (access.js → VeloraBoot.signed) sayfa yüklemesinden önce bitebilir: adımlar yine sırayla işaretlenir
+    let pageIn = false, signedText = null;
+    const signed = t => {
+      signedText = t || 'Giriş yapıldı';
+      if (pageIn) setTimeout(() => step(2, 'done', signedText), 200);
+    };
+    if (login) {
+      step(0, 'done', 'Velora hesabın doğrulandı'); step(1, 'run');
+      need(new Promise(ok => { if (loaded) ok(); else addEventListener('load', ok); })).then(() => {
+        pageIn = true;
+        step(1, 'done', 'Velora Sailing açıldı'); step(2, 'run');
+        if (signedText) setTimeout(() => step(2, 'done', signedText), 250);
+      });
+    }
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let p = 0, doneAt = 0, raf = 0, gone = false;
+    let p = BASE, doneAt = 0, raf = 0, gone = false;
     const close = () => {
       if (gone) return; gone = true;
       d.classList.add('out'); finish();
@@ -318,7 +365,7 @@ html{background:#f4f3ef}
     };
     raf = requestAnimationFrame(tick);
     if (embedded) requestAnimationFrame(() => setTimeout(tellParent, 0));
-    Object.assign(api, { need, sound, progress, hide: () => { forced = true; } });
+    Object.assign(api, { need, sound, progress, hide: () => { forced = true; }, step, signed, login });
     // geri tuşuyla önbellekten dönülünce (bfcache) açılış ekranı kalmasın
     addEventListener('pageshow', e => { if (e.persisted) { d.remove(); finish(); } });
   })();

@@ -442,8 +442,6 @@ html.is-fs.is-ios.is-tablet .fs-btn { display: none; }
   .fs-steps { margin-top: 10px; gap: 6px; }
 }
 
-  font: 600 10px/1 system-ui, -apple-system, sans-serif; color: rgba(226,232,240,.55); background: rgba(7,18,30,.7); padding: 2px 5px; border-radius: 6px; letter-spacing: .2px; font-variant-numeric: tabular-nums; }
-
 /* ---------- Giriş ara ekranı, hesap menüsü (js/access.js) ---------- */
 .gate { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px;
   padding-top: calc(16px + var(--sat)); padding-bottom: calc(16px + var(--sab));
