@@ -1580,49 +1580,51 @@
     addBoat: { pin: { x: 520, y: 650 }, middle: { x: 700, y: 650 }, committee: { x: 900, y: 640 } }
   });
 
-  // ---------- A13: Erken çıktın, geri dön ----------
+  // ---------- Start 29: erken çıktın, geri dön (2026-12-17 yeniden) ----------
   S.push({
     id: 'a13-ocs-return',
     category: 'Kurallar', topic: 'Ceza ve geri dönüş',
-    title: 'A13 · Erken çıktın: geri dön, yeniden start al',
-    summary: 'Start işaretinde burnun start hattının önündeyse erken çıkmışsındır. Hakem botu X bayrağını çeker. Geri dönüp tamamen hattın gerisine geçer, sonra yeniden start alırsın. Geri dönerken start alan herkese yol verirsin (Kural 22).',
-    duration: 26,
-    baseSpeed: 32,
+    title: 'Erken çıktın: geri dön, yeniden start al',
+    summary: 'Start işaretinde teknenin bir parçası start hattının önündeyse erken çıkmışsındır. Hakem botu X bayrağını çeker ve bir ses verir. Geri dönüp tamamen hattın gerisine geçersin, sonra yeniden start alırsın. Geri dönerken start alan herkese yol verirsin, bu Kural 21. Turuncu E yelkenini erken doldurur ve erken çıkar. Yeşil D doğru anda doldurur ve tam start\'ta hatta olur.',
+    duration: 34,
+    baseSpeed: 40, tau: 1.0,
+    goBefore: 4.0,
     wind: 0,
-    line: { pin: { x: 230, y: 440 }, boat: { x: 750, y: 440 } },
-    startAt: 10,
-    recall: { from: 10, to: 14.2 },
+    line: { pin: { x: 120, y: 440 }, boat: { x: 820, y: 440 } },
+    startAt: 20,
+    recall: { from: 20, to: 25 },
     committeeLabel: 'right',
     boats: [
       { id: 'E', name: 'Erken çıkan', role: 'hata', color: '#e76f51',
-        start: { x: 410, y: 466, h: 330 }, v0: 2,
+        start: { x: 500, y: 500, h: 345 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 330, dur: 6.6, speed: 0.05, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 4.2, turn: 0.8, note: 'Erken çıktı' },
-          { mode: 'heading', h: 170, dur: 3.0, turn: 1.6, note: 'Geri dönüyor' },
-          { mode: 'heading', h: 320, dur: 1.8, turn: 1.6 },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.4, turn: 0.6, note: 'Yeniden start' }
+          { mode: 'hold', h: 345, dur: 16, speed: 0.004, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 5, turn: 0.8, note: 'Erken doldurdu' },
+          { mode: 'heading', h: 200, dur: 4.5, turn: 2.0, speed: 0.8, note: 'Geri dönüyor' },
+          { mode: 'closehauled', tack: 'starboard', dur: 8.5, turn: 2.0, note: 'Yeniden start' }
         ] },
       { id: 'D', name: 'Zamanında', role: 'dogru', color: '#2a9d8f',
-        start: { x: 490, y: 476, h: 330 }, v0: 2,
+        start: { x: 580, y: 500, h: 345 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 330, dur: 8.0, speed: 0.05, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 18.0, turn: 0.8 }
+          { mode: 'hold', h: 345, dur: 17, speed: 0.004, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 17, turn: 0.8 }
         ] }
     ],
     crowdLife: { gap: 40 },
-    crowd: [{ slot: 0.6 }, { slot: 0.7 }, { slot: 0.8 }, { slot: 0.9 }, { slot: 0.65, row: 1 }, { slot: 0.85, row: 1 }],
+    leeway: { from: 0, rate: 0.3, ang: 75 },
+    crowd: [{ slot: 0.70, back: 26 }, { slot: 0.77, back: 26 }, { slot: 0.84, back: 26 }, { slot: 0.91, back: 30 }, { slot: 0.74, row: 1, back: 10 }, { slot: 0.85, row: 1, back: 20 }],
     steps: [
-      { t: 0, title: 'Starta 10 saniye', text: 'Filo start hattının gerisinde bekliyor. Hazırlık bayrağı P bayrağı: erken çıkan geri dönüp yeniden geçer. Turuncu E pin tarafında, yeşil D ortada.' },
-      { t: 6.6, title: 'E erken doldurdu', text: 'E yelkenini erken doldurdu ve çok hızlandı. D ise biraz daha bekliyor.' },
-      { t: 10, title: 'Start: X bayrağı', text: 'Start işareti verildiğinde E\'nin burnu start hattının önündeydi. Hakem botu X bayrağını çekip bir kez daha düdük çaldı. Bu bayrak, erken çıkan tekne var demek.' },
-      { t: 11.5, title: 'E geri dönüyor', text: 'Erken çıktığını anlayan tekne hemen geri döner ve tamamen start hattının gerisine geçer. E yanında boş yer olduğu için pin tarafından geri dönüyor.' },
-      { t: 12.6, title: 'Herkese yol ver', text: 'Geri dönen tekne, start alan bütün teknelere yol verir. Buna Kural 22 diyoruz. Filonun içinden geri dönmeye çalışma, boş tarafa git.' },
-      { t: 14.2, title: 'Tamamen geride', text: 'E artık tamamen start hattının gerisinde, hakem botu da X bayrağını indirdi. Şimdi E yeniden start alabilir.' },
-      { t: 17.2, title: 'Yeniden start', text: 'E start hattını yeniden geçti ve artık yarışta. Ama bu arada filo çok uzaklaştı.' },
-      { t: 21, title: 'Özet', text: 'E birkaç saniye önce çıktı, ama sonunda herkesin gerisinde kaldı. Emin değilsen yarım boy geride bekle. Erken çıktıysan beklemeden hemen dön.' }
+      { t: 0, title: 'Start\'a 20 saniye', text: 'Filo start hattının gerisinde bekliyor. Hazırlık bayrağı P bayrağı. Erken çıkan geri dönüp hattı yeniden geçer. Turuncu E pin tarafında, yeşil D ortada.' },
+      { t: 16, title: 'E erken doldurdu', text: 'E yelkenini 4 saniye kala doldurdu. Bu çok erken. D ise biraz daha bekliyor.' },
+      { t: 17, title: 'D doğru anda', text: 'D yelkenini 3 saniye kala dolduruyor. Tam start\'ta start hattına varır.' },
+      { t: 20, title: 'Start: X bayrağı', text: 'Start işaretinde E\'nin burnu start hattının önündeydi. Hakem botu X bayrağını çekti ve bir ses verdi. Bu bayrak, erken çıkan tekne var demek.' },
+      { t: 21, title: 'E geri dönüyor', text: 'Erken çıktığını anlayan tekne hemen geri döner. Tamamen start hattının gerisine geçmesi gerekir. E pin tarafından dönüyor, çünkü orası boş.' },
+      { t: 23, title: 'Herkese yol ver', text: 'Geri dönen tekne, start alan bütün teknelere yol verir. Bu Kural 21. Filonun içinden geri dönmeye çalışma, boş tarafa git.' },
+      { t: 25, title: 'Tamamen geride', text: 'E artık tamamen start hattının gerisinde. Hakem botu da X bayrağını indirdi. Şimdi E yeniden start alabilir.' },
+      { t: 29, title: 'Yeniden start', text: 'E start hattını yeniden geçti ve artık yarışta. Ama bu arada filo çok uzaklaştı.' },
+      { t: 30.5, title: 'Özet', text: 'E birkaç saniye önce çıktı, ama sonunda herkesin gerisinde kaldı. Emin değilsen yarım boy geride bekle. Erken çıktıysan beklemeden hemen dön.' }
     ],
-    addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
+    addBoat: { pin: { x: 220, y: 560 }, middle: { x: 470, y: 560 }, committee: { x: 740, y: 560 } },
     startSlots: { pin: [0.35], middle: [0.5], committee: [0.9] },
     expectEarly: ['E']
   });
@@ -2876,7 +2878,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
