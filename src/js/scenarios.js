@@ -934,7 +934,7 @@
   S.push({
     id: 'a9c-lift-hold',
     category: 'Taktik', topic: 'Start',
-    title: 'A9c · Rüzgar çekiyorsa devam et, açınca tramola at',
+    title: 'Rüzgar çekiyorsa devam et, açınca tramola at',
     summary: 'Pin avantajlı diye pin\'den çıktın. Start\'tan sonra rüzgar çekti, yani seni şamandıraya yaklaştırıyor. O zaman tramola atma, devam et. Rüzgar açınca, yani seni şamandıradan uzaklaştırınca ilk fırsatta tramola at. Rüzgar çekerken tramola atan tekne şamandıradan uzaklaşır ve geride kalır.',
     duration: 34,
     baseSpeed: 18,
@@ -949,20 +949,21 @@
     boats: (() => {
       const D =
       { id: 'D', name: 'Çekerken devam, açınca tramola', role: 'dogru', color: '#2a9d8f',
-        start: { x: 470, y: 632, h: 305 }, v0: 18,
+        start: { x: 470, y: 636, h: 305 }, v0: 18,
         segs: [
           { mode: 'closehauled', tack: 'starboard', dur: 24, turn: 0, note: 'Rüzgar çekti: devam' },
           { mode: 'closehauled', tack: 'port', dur: 10, turn: 1.4, note: 'Rüzgar açtı: tramola' }
         ] };
       const H =
       { id: 'H', name: 'Rüzgar çekerken tramola atan', role: 'hata', color: '#e76f51',
-        start: { x: 760, y: 632, h: 305 }, v0: 18,
+        start: { x: 760, y: 636, h: 305 }, v0: 18,
         segs: [
           { mode: 'closehauled', tack: 'starboard', dur: 8.5, turn: 0 },
-          { mode: 'closehauled', tack: 'port', dur: 25.5, turn: 1.4, note: 'HATA: şamandıradan uzaklaşıyor' }
+          { mode: 'closehauled', tack: 'port', dur: 15.5, turn: 1.4, note: 'HATA: şamandıradan uzaklaşıyor' },
+          { mode: 'closehauled', tack: 'port', dur: 10, turn: 0, note: 'Geride kaldı' }
         ] };
-      return [D, H, ...fleetCopies(D, [{ dx: 52, dy: 3 }, { dx: 104, dy: -2 }, { dx: 156, dy: 4 }], 1),
-        ...fleetCopies(H, [{ dx: -50, dy: 4 }], 4)];
+      return [D, H, ...fleetCopies(D, [{ dx: 66, dy: 2 }, { dx: 128, dy: 8 }, { dx: 190, dy: 12 }], 1),
+        ...fleetCopies(H, [{ dx: -64, dy: 2 }], 4)];
     })(),
     steps: [
       { t: 0, title: 'Pin\'den start', text: 'Pin biraz avantajlıydı ve yeşil D pin\'den çıktı. Gri filonun çoğu da onun yanında, sancak kontrada orsa gidiyor. Turuncu H ise hakem botu tarafından çıktı.' },
@@ -971,7 +972,7 @@
       { t: 15, title: 'Kim şamandıraya gidiyor?', text: 'İki tekne de aynı hızla rüzgara karşı gidiyor. Ama D\'nin burnu şamandıraya doğru, H\'nin burnu ise şamandıradan uzağa bakıyor. Fark, rüzgar geri dönünce ortaya çıkacak.' },
       { t: 22, title: 'Rüzgar sola döndü: rüzgar açtı', text: 'Şimdi rüzgar sola döndü ve D\'nin burnu şamandıradan uzaklaşmaya başladı. Rüzgar açtı, işte tramola zamanı.' },
       { t: 24.5, title: 'İlk fırsatta tramola', text: 'D ve yanındaki filo hemen tramola atıyor. İskele kontrada rüzgar artık onları şamandıraya yaklaştırıyor, yani yine çeken kontradalar.' },
-      { t: 28, title: 'Merdivene bak', text: 'Rüzgar geri dönünce fark ortaya çıktı. Kesikli çizgi D\'nin H\'den dört beş boy önde olduğunu gösteriyor.' },
+      { t: 28, title: 'Merdivene bak', text: 'Rüzgar geri dönünce fark ortaya çıktı. Kesikli çizgi D\'nin H\'den yaklaşık beş boy önde olduğunu gösteriyor.' },
       { t: 31, title: 'Özet', text: 'Rüzgar çekiyorsa tramola atma, devam et. Rüzgar açınca ilk fırsatta tramola at. Her zaman seni şamandıraya yaklaştıran kontrada kal.' }
     ],
     addBoat: { pin: { x: 480, y: 670 }, middle: { x: 620, y: 670 }, committee: { x: 760, y: 670 } }
@@ -2897,7 +2898,7 @@
     ['st30-general-recall', 'Start', 'Bayraklar', 'Genel geri çağırma', 'Filonun çoğu erken çıkarsa start tekrarlanır. İki ses duyunca herkes geri döner.'],
     ['a9-clear-air-tack', 'Start', 'Start sonrası', 'Pis havadan tramolayla çık', 'Öndekinin pis rüzgarındaysan omzuna bak, yol boşsa tramola at.'],
     ['a9b-foot-out', 'Start', 'Start sonrası', 'Tramola yolu kapalı: bordala, hızlan', 'Burnu biraz düşür, hızlan, rüzgaraltındaki boşluğa kay.'],
-    ['a9c-lift-hold', 'Start', 'Start sonrası', 'Rüzgar çekiyorsa devam et', 'Rüzgar çekerken tramola atma; rüzgar açınca ilk fırsatta at.'],
+    ['a9c-lift-hold', 'Start', 'Start sonrası', 'Rüzgar çekiyorsa devam et', 'Rüzgar çekerken tramola atma. Rüzgar açınca ilk fırsatta at.'],
     // Parkur
     ['c1-header-tack', 'Parkur', 'Orsa ayağı', 'Rüzgar açınca tramola at', 'Rüzgar seni şamandıradan uzaklaştırırsa tramola at, çeken kontrada kal.'],
     ['c3-layline', 'Parkur', 'Orsa ayağı', 'Layline: tam zamanında tramola at', 'Şamandıraya tek kontrada gidebileceğin yerde tramola at; fazla gitme.'],
@@ -2943,7 +2944,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack','a9b-foot-out']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack','a9b-foot-out','a9c-lift-hold']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
