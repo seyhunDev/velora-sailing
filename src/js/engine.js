@@ -368,6 +368,8 @@
           const dh = w + 180 + (norm180(h - w) <= 0 ? 30 : -30), fd = fwd(dh);
           x += fd.x * seg.slip * DT; y += fd.y * seg.slip * DT;
         }
+        // akıntı (scn.current {to, rate}): su her tekneyi aynı yöne taşır (to: akıntının aktığı yön, rate px/sn)
+        if (scn.current) { const fc = fwd(scn.current.to); x += fc.x * scn.current.rate * DT; y += fc.y * scn.current.rate * DT; }
         t += DT;
         samples.push(seg.mode === 'back' ? { t, x, y, h: hUsed, v, note: seg.note || '', back: true }
           : seg.mode === 'stop' ? { t, x, y, h: hUsed, v, note: seg.note || '', stop: seg.kind } : { t, x, y, h: hUsed, v, note: seg.note || '' });

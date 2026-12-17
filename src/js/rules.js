@@ -335,6 +335,7 @@
           const fd = E.fwd(E.windAt(scn.wind, t) + 180 + (b.tack === 'starboard' ? a : -a));
           b.x += fd.x * lw.rate * k * own * DT; b.y += fd.y * lw.rate * k * own * DT;
         }
+        if (scn.current) { const fc = E.fwd(scn.current.to); b.x += fc.x * scn.current.rate * DT; b.y += fc.y * scn.current.rate * DT; }   // akıntı
         // start hattı geçiş kontrolü
         if (scn.line && !b.crossed) {
           const side = lineSide(scn.line, b);

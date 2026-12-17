@@ -823,6 +823,16 @@
         el('path', { d: `M${bx + 3},${by - 3} L${bx + 27},${by + 11} M${bx + 27},${by - 3} L${bx + 3},${by + 11}`, stroke: '#1f4fa0', 'stroke-width': 4, 'data-keep': 1 }, g);
         el('text', { x: bx + 36, y: by + 8, fill: '#ffd166', 'font-size': 11, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.6)', 'stroke-width': 3 }, g).textContent = 'X bayrağı: erken çıkan var';
       }
+      // akıntı oku (scn.current {to, rate, label}): hattın altında birkaç ok, akıntının yönünü gösterir
+      if (scn.current && scn.line) {
+        const { pin, boat: cb } = scn.line, cy = Math.max(pin.y, cb.y) + (scn.current.dy || 150), f = E.fwd(scn.current.to);
+        for (let k = 0; k < 4; k++) {
+          const cx = pin.x + (cb.x - pin.x) * (0.12 + k * 0.25), L = 26;
+          const x2 = cx + f.x * L, y2 = cy + f.y * L, l = E.fwd(scn.current.to + 150), r = E.fwd(scn.current.to - 150);
+          el('path', { d: `M${cx - f.x * L},${cy - f.y * L} L${x2},${y2} M${x2},${y2} L${x2 + l.x * 9},${y2 + l.y * 9} M${x2},${y2} L${x2 + r.x * 9},${y2 + r.y * 9}`, stroke: '#1f6fb2', 'stroke-width': 2.4, fill: 'none', 'stroke-linecap': 'round', 'data-keep': 1 }, g);
+        }
+        el('text', { x: pin.x + (cb.x - pin.x) * 0.12 + 34, y: cy + 5, fill: '#1f6fb2', 'font-size': 12, 'font-weight': 600, 'data-keep': 1 }, g).textContent = scn.current.label || 'Akıntı';
+      }
       // genel geri çağırma bayrağı (üçgen flama, mavi kenar sarı iç; iki ses): scn.genelGeri = {from, to}
       if (scn.genelGeri && scn.line && state.t >= scn.genelGeri.from && state.t < scn.genelGeri.to) {
         const bx = scn.line.boat.x + 34, by = scn.line.boat.y - 40;

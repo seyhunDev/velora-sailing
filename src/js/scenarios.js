@@ -1742,6 +1742,65 @@
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
   });
 
+  // ---------- Start 35: akıntıda start (yeni ders, 2026-12-17) ----------
+  S.push({
+    id: 'st35-current',
+    category: 'Taktik', topic: 'Start',
+    title: 'Akıntıda start: akıntı seni start hattına iter',
+    summary: 'Akıntı bütün tekneleri aynı yöne taşır. Akıntı start hattına doğru akıyorsa, beklerken bile start hattına yaklaşırsın. O zaman hattın daha gerisinde bekle ve yelkeni daha geç doldur. Turuncu C her zamanki gibi yarım boy geride bekler, akıntı onu hattın önüne iter ve geri dönemez. Yeşil A üç boy geride bekler, akıntıyla start hattına yaklaşır, 3 saniye kala doldurur ve tam start\'ta start hattındadır.',
+    duration: 40,
+    baseSpeed: 40, tau: 1.0,
+    windKn: 8,
+    goBefore: 2,
+    wind: 0,
+    current: { to: 0, rate: 4, label: 'Akıntı', dy: -170 },
+    line: { pin: { x: 220, y: 440 }, boat: { x: 820, y: 440 } },
+    startAt: 30,
+    recall: { from: 30, to: 37.5 },
+    committeeLabel: 'right',
+    expectEarly: ['C'],
+    boats: [
+      { id: 'A', name: 'Geride bekleyen', role: 'dogru', color: '#2a9d8f',
+        start: { x: 590, y: 612, h: 345 }, v0: 0,
+        segs: [
+          { mode: 'hold', h: 345, dur: 27.7, speed: 0.004, turn: 0, note: 'Üç boy geride, akıntı yaklaştırıyor' },
+          { mode: 'closehauled', tack: 'starboard', dur: 12.3, turn: 0.8 }
+        ] },
+      { id: 'C', name: 'Akıntıya kapılan', role: 'hata', color: '#e76f51',
+        start: { x: 720, y: 500, h: 345 }, v0: 0,
+        segs: [
+          { mode: 'hold', h: 345, dur: 10, speed: 0.004, turn: 0, note: 'Yarım boy geride' },
+          { mode: 'back', h: 345, dur: 14, speed: 0.1, note: 'Geri gitmeye çalışıyor' },
+          { mode: 'hold', h: 345, dur: 6, speed: 0.004, turn: 0, note: 'Hâlâ hattın önünde' },
+          { mode: 'closehauled', tack: 'starboard', dur: 2, turn: 0.8 },
+          { mode: 'heading', h: 180, dur: 8, turn: 2.2, speed: 0.7, note: 'Erken çıktı: geri dönüyor' }
+        ] },
+      { id: '1', name: 'Filo', crowd: true, color: '#b8c7d6', start: { x: 300, y: 614, h: 345 }, v0: 0,
+        segs: [{ mode: 'hold', h: 345, dur: 27.7, speed: 0.004, turn: 0 }, { mode: 'closehauled', tack: 'starboard', dur: 12.3, turn: 0.8 }] },
+      { id: '2', name: 'Filo', crowd: true, color: '#b8c7d6', start: { x: 360, y: 608, h: 345 }, v0: 0,
+        segs: [{ mode: 'hold', h: 345, dur: 28.0, speed: 0.004, turn: 0 }, { mode: 'closehauled', tack: 'starboard', dur: 12.0, turn: 0.8 }] },
+      { id: '3', name: 'Filo', crowd: true, color: '#b8c7d6', start: { x: 420, y: 616, h: 345 }, v0: 0,
+        segs: [{ mode: 'hold', h: 345, dur: 27.6, speed: 0.004, turn: 0 }, { mode: 'closehauled', tack: 'starboard', dur: 12.4, turn: 0.8 }] },
+      { id: '4', name: 'Filo', crowd: true, color: '#b8c7d6', start: { x: 480, y: 610, h: 345 }, v0: 0,
+        segs: [{ mode: 'hold', h: 345, dur: 27.9, speed: 0.004, turn: 0 }, { mode: 'closehauled', tack: 'starboard', dur: 12.1, turn: 0.8 }] },
+      { id: '5', name: 'Filo', crowd: true, color: '#b8c7d6', start: { x: 660, y: 612, h: 345 }, v0: 0,
+        segs: [{ mode: 'hold', h: 345, dur: 27.8, speed: 0.004, turn: 0 }, { mode: 'closehauled', tack: 'starboard', dur: 12.2, turn: 0.8 }] }
+    ],
+    steps: [
+      { t: 0, title: 'Start\'a 30 saniye: akıntı var', text: 'Mavi oklar akıntıyı gösteriyor. Su, start hattına doğru akıyor ve bütün tekneleri start hattına doğru taşıyor. Yelkenin boşken bile ilerlersin.' },
+      { t: 5, title: 'Akıntıyı nasıl anlarsın?', text: 'Start\'tan önce pin şamandırasına ya da hakem botunun zincirine bak. Su şamandıranın yanından akıyorsa akıntı vardır. Demirli tekne de akıntıya göre döner.' },
+      { t: 10, title: 'C hattın önüne sürüklendi', text: 'Turuncu C her zamanki gibi yarım boy geride bekledi. Ama akıntı onu itti ve burnu hattın önüne geçti.' },
+      { t: 13, title: 'Geri gitmek zor', text: 'C yelkenini ters basıp geri gitmeye çalışıyor. Ama akıntı onu yeniden itiyor. Geri giden tekne herkese yol verir, bu Kural 21.' },
+      { t: 18, title: 'A geride ve rahat', text: 'Yeşil A üç boy geride bekledi. Akıntı onu da yaklaştırdı. Şimdi bir boy geride ve tam doğru yerde.' },
+      { t: 27, title: '3 saniye kala doldur', text: 'A yelkenini dolduruyor. Akıntı da onu ittiği için 3 saniye yeter.' },
+      { t: 30, title: 'START', text: 'A tam start\'ta start hattında. C start işaretinde hattın önündeydi, erken çıktı. Hakem botu X bayrağını çekti.' },
+      { t: 32, title: 'C geri dönüyor', text: 'C geri dönüp hattın gerisine geçmek zorunda. Akıntıya karşı bu çok uzun sürer.' },
+      { t: 37, title: 'Özet', text: 'Akıntı start hattına doğru akıyorsa daha geride bekle ve yelkeni daha geç doldur. Start\'tan önce akıntıya bak.' }
+    ],
+    addBoat: { pin: { x: 300, y: 620 }, middle: { x: 520, y: 620 }, committee: { x: 740, y: 620 } },
+    startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
+  });
+
   // ---------- E4: Bitiş hattı ----------
   S.push({
     id: 'e4-finish-line',
@@ -2947,6 +3006,7 @@
     ['a9-clear-air-tack', 'Start', 'Start sonrası', 'Pis havadan tramolayla çık', 'Öndekinin pis rüzgarındaysan omzuna bak, yol boşsa tramola at.'],
     ['a9b-foot-out', 'Start', 'Start sonrası', 'Tramola yolu kapalı: bordala, hızlan', 'Burnu biraz düşür, hızlan, rüzgaraltındaki boşluğa kay.'],
     ['st34-light-air', 'Start', 'Yer tutma ve zamanlama', 'Hafif havada start', 'Hafif havada hiç durma, yelkeni erken doldur.'],
+    ['st35-current', 'Start', 'Yer tutma ve zamanlama', 'Akıntıda start', 'Akıntı start hattına doğruysa daha geride bekle.'],
     ['a9c-lift-hold', 'Start', 'Start sonrası', 'Rüzgar çekiyorsa devam et', 'Rüzgar çekerken tramola atma. Rüzgar açınca ilk fırsatta at.'],
     // Parkur
     ['c1-header-tack', 'Parkur', 'Orsa ayağı', 'Rüzgar açınca tramola at', 'Rüzgar seni şamandıradan uzaklaştırırsa tramola at, çeken kontrada kal.'],
@@ -2993,7 +3053,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack','a9b-foot-out','a9c-lift-hold','st34-light-air']);
+  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack','a9b-foot-out','a9c-lift-hold','st34-light-air','st35-current']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
@@ -3007,6 +3067,7 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-12-17', id: 'st35-current' },
     { t: '2026-12-17', id: 'st34-light-air' },
     { t: '2026-12-17', id: 'st30-general-recall' },
     { t: '2026-12-17', id: 'st26-prestart-rules' },
