@@ -548,9 +548,9 @@ html:not([data-koyu]) .nx-hero .nx-art { max-height: 340px; }
 /* ---------- Senaryo üst çubuğu: geri ile önceki/sonraki ders ayrı (kullanıcı 2026-12-17: "bu oklar birbirine karışıyor") ----------
    Solda uzun ok + "Ana sayfa" (geri). Ortada ders adı ⌄. Sağda ⚙'un yanında "⏮ Önceki ders · Sonraki ders ⏭" (çizgili simge, yazılı).
    Bilgi kartındaki ‹ › yalnız adımlar arasında gezer. Dar ekranda yazılar gizlenir, simgeler farklı kalır. */
-header.topbar.acik.scn-top .home-back.home-back-lbl { width: auto; height: 40px; border-radius: 20px; padding: 0 14px 0 10px; gap: 6px;
+header.topbar.acik:is(.scn-top, .hv-top) .home-back.home-back-lbl { width: auto; height: 40px; border-radius: 20px; padding: 0 14px 0 10px; gap: 6px;
   display: inline-flex; align-items: center; font: inherit; font-size: 15px; font-weight: 500; color: var(--text); margin-right: 4px; }
-.scn-top .home-back-lbl svg { width: 22px !important; height: 22px !important; }
+:is(.scn-top, .hv-top) .home-back-lbl svg { width: 22px !important; height: 22px !important; }
 .scn-top .scn-jump { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-right: 6px; padding: 3px; border-radius: 22px; background: var(--hover); }
 html:not(.tek) .scn-top .scn-jump .scn-step { width: auto; height: 38px; border-radius: 19px !important; padding: 0 12px; gap: 6px; border: 0 !important;
   font: inherit; font-size: 14px; font-weight: 500; color: var(--text); display: inline-flex !important; }
@@ -562,8 +562,8 @@ html.tek .scn-top .scn-jump { display: none !important; }
   html:not(.tek) .scn-top .scn-jump .scn-step { width: 40px; padding: 0; justify-content: center; }
 }
 @media (max-width: 560px) {
-  .scn-top .home-back-lbl .hb-t { display: none; }
-  header.topbar.acik.scn-top .home-back.home-back-lbl { width: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+  :is(.scn-top, .hv-top) .home-back-lbl .hb-t { display: none; }
+  header.topbar.acik:is(.scn-top, .hv-top) .home-back.home-back-lbl { width: 40px; padding: 0; justify-content: center; border-radius: 50%; }
 }
 
 /* ==========================================================================

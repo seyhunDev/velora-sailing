@@ -108,8 +108,8 @@
   // ---------- Durum ----------
   const K = { f: null, busy: false, err: '', made: null, host: null, onMade: null, be: null, open: null, hi: null };
   const save = () => store.set(DRAFT, K.f);
-  function open(host, be, onMade, onDenied) {
-    K.onDenied = onDenied; K.host = host; K.be = be; K.onMade = onMade; K.made = null; K.err = '';
+  function open(host, be, onMade, onDenied, onClose) {
+    K.onDenied = onDenied; K.onClose = onClose; K.host = host; K.be = be; K.onMade = onMade; K.made = null; K.err = '';
     const d = store.get(DRAFT, null);
     K.f = d && typeof d === 'object' ? { ...blank(), ...d } : blank();
     if (d && typeof d === 'object' && !d.v) { K.f.mark = blank().mark; K.f.v = 2; }   // eski taslak: yeni varsayılan uzunluk
@@ -117,7 +117,7 @@
     host.classList.remove('hidden'); render();
     host.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
-  function close() { if (K.host) { K.host.classList.add('hidden'); K.host.innerHTML = ''; } }
+  function close() { if (K.host) { K.host.classList.add('hidden'); K.host.innerHTML = ''; } if (K.onClose) K.onClose(); }
 
   // Bölümler açılır-kapanır, başlıkta seçilenlerin özeti (kullanıcı 2026-11-16: "o alanın tasarımını daha kullanışlı yap")
   const OPEN = 'ps.task.formOpen';
@@ -306,5 +306,11 @@
   });
   document.addEventListener('input', e => { if (K.host && K.host.contains(e.target) && (e.target.id === 'kfName' || e.target.id === 'kfNote')) read(); });
 
-  window.SailRaceForm = { open, close, buildSetup, blank };
+  // kayıtlı yarışın parkur çizimi (Yarışlar sayfasındaki kartlar): kurulumdan parkuru yeniden kurar
+  function mapOf(su) {
+    try { if (!su || !su.course || !su.fleet) return ''; S.setCourse(su.course); return mapSvg({ bias: su.wind || 0, plan: su.plan || [] }, { gusts: [], ...su }); }
+    catch (e) { return ''; }
+  }
+  const isOpenNow = () => !!(K.host && !K.host.classList.contains('hidden'));
+  window.SailRaceForm = { open, close, buildSetup, blank, mapOf, isOpen: isOpenNow };
 })();
