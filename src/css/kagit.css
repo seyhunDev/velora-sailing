@@ -942,3 +942,19 @@ html body.taktik .tk-side .tk-sel[data-kind="zone"]:not(.hidden) { padding-right
   .tk-side .tk-body:has(.tk-sel[data-kind="zone"]:not(.hidden)) { max-height: 60vh; }
 }
 html body.taktik .tk-side .tk-sel .tk-zi { border-color: #9be3c8; width: 16px; height: 16px; }
+
+/* ---- Genel tarama düzeltmeleri (2026-12-18) ----
+   1) İzin çubuğu: ana sayfada beyaz zemin + açık renk yazı okunmuyordu → her sayfada koyu lacivert kart, beyaz yazı, turuncu "İzin ver".
+      Canlı yarışta (html.canli, açık cam) yalnız eski limon "İzin ver" düğmesi turuncu oldu.
+   2) Ders bilgi kartında tekne harfi (A, B…) teknenin rengiyle yazılıyordu; koyu kartta beyaz/siyah tekne harfi görünmüyordu
+      → harf beyaz, solunda teknenin renginde küçük nokta. */
+html:not(.canli) body .consent-bar { background: #172b48 !important; border-color: rgba(255,255,255,.12) !important; color: rgba(244,246,251,.86) !important;
+  box-shadow: 0 18px 50px rgba(0,0,0,.4) !important; }
+html:not(.canli) body .consent-bar > span { color: inherit; }
+html:not(.canli) body .consent-bar .gate-link { color: #fff; }
+html:not(.canli) body .consent-bar .tb:not(.primary) { background: rgba(255,255,255,.08) !important; color: #f4f6fb !important; border-color: rgba(255,255,255,.14) !important; }
+body .consent-bar .tb.primary { background: #ff6b4a !important; border-color: #ff6b4a !important; color: #fff !important; }
+html.canli body .consent-bar .tb:not(.primary) { background: #fff !important; color: #17171a !important; border-color: rgba(23,23,26,.14) !important; }
+html:is([data-koyu],:not([data-koyu])) body .info-card .boat-row:not(.crowd-row) .boat-id { color: #f4f6fb !important; gap: 7px; }
+html:is([data-koyu],:not([data-koyu])) body .info-card .boat-row:not(.crowd-row) .boat-id::before { content: ''; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--c); box-shadow: 0 0 0 1.5px rgba(255,255,255,.55); flex: 0 0 auto; }
