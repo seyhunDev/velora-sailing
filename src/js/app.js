@@ -1695,6 +1695,136 @@
     } catch (e) { return; }
     const th = SailThumbs.make(scn, { meet: true, trails: true }); th.classList.add('nx-make-thumb'); box.appendChild(th);
   }
+  // ---------- Rota haritası (kullanıcı 2026-12-18: "ana sayfa karmakarışık, sıkıcı; farklı bir yaklaşım", örneklerden Rota'yı seçti) ----------
+  // Dersler katalog sırasıyla denizde kıvrılan bir rotanın durakları. İzlenenler yeşil tik, sıradaki turuncu ve nabız gibi atar,
+  // tekne oraya doğru gider; konu değişince durağın üstünde "Bölüm" etiketi. Durağa dokun → baloncukta ders (canlı ön izleme + Başla);
+  // seçili durağa yeniden dokunmak dersi açar. Yatay ekranda rota yana kayar, dikeyde aşağı iner. Sonunda kupa.
+  let rotaSelId = '', rotaMoved = false;
+  function rotaStreak() {
+    const me = watchMine(), days = new Set(Object.values(me).map(w => w && w.at ? new Date(w.at).toDateString() : ''));
+    const d = new Date(); if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
+    let n = 0; while (days.has(d.toDateString())) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  // noktalardan yumuşak eğri (Catmull-Rom → kübik Bézier)
+  const rotaPath = p => p.length < 2 ? '' : p.reduce((s, q, i) => {
+    if (!i) return `M${q[0]},${q[1]}`;
+    const a = p[i - 2] || p[i - 1], b = p[i - 1], c = q, d = p[i + 1] || q;
+    return s + ` C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (d[0] - b[0]) / 6},${c[1] - (d[1] - b[1]) / 6} ${c[0]},${c[1]}`;
+  }, '');
+  const ROTA_IC = {
+    ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0zM9 20h6M12 13v7M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+    boat: '<svg viewBox="-14 -26 28 52"><path d="M0,-24 C8,-20 11,-6 11,10 L10,22 L-10,22 L-11,10 C-11,-6 -8,-20 0,-24Z" fill="#ff8a6a" stroke="#fff" stroke-width="1.6"/><path d="M0,-12 L7,14" stroke="#0e1f36" stroke-width="2" stroke-linecap="round"/></svg>',
+  };
+  function buildRota() {
+    const box = $('nxRota'); if (!box || !homeOn) return;
+    const xs = SCENARIOS.filter(x => !x.user), n = xs.length;
+    const curI = xs.findIndex(x => !isSeen(x.id) && !lockedScn(x));
+    if (!xs.some(x => x.id === rotaSelId)) rotaSelId = (xs[curI] || xs[n - 1] || {}).id || '';
+    const keepX = box.querySelector('.rota-sc') ? box.querySelector('.rota-sc').scrollLeft : null;
+    const page = $('homePage'), bar = $('kgTabbar');
+    const land = innerWidth > innerHeight * 1.05, phone = innerHeight < 520;
+    // yatayda rota ekranın kalan yüksekliğini doldurur (alt çubuk hariç)
+    const top = box.getBoundingClientRect().top - (page ? page.getBoundingClientRect().top - page.scrollTop : 0);
+    const H = land ? Math.max(240, (page ? page.clientHeight : innerHeight) - top - (bar ? bar.offsetHeight : 0) - 6) : 0;
+    const W = box.clientWidth || innerWidth;
+    // durakların yeri
+    const pts = [], chap = []; let pos = 0, lastTopic = null;
+    const room = land && !phone && H > 520 ? 170 : 0;   // geniş ekranda rota aşağıda, baloncuk durağın üstünde
+    const step = land ? Math.max(104, Math.min(150, H * 0.36)) : Math.max(96, Math.min(128, W * 0.17));
+    const nodeR = phone ? 26 : 30;
+    for (let i = 0; i <= n; i++) {
+      const tp = i < n ? (xs[i].topic || xs[i].category) : null;
+      if (i < n && tp !== lastTopic) { if (i) pos += land ? 56 : 70; chap.push([i, tp]); lastTopic = tp; }
+      const w = Math.sin(i * 0.8);
+      if (land) { const t0 = (phone ? 86 : 108) + room, b0 = phone ? 40 : 56, mid = (t0 + H - b0) / 2, amp = Math.max(20, Math.min((H - b0 - t0) / 2, step * 1.05)); pts.push([90 + pos, mid + w * amp]); }
+      else pts.push([W / 2 + w * Math.min(W * 0.3, 260), 150 + pos]);
+      pos += step;
+    }
+    const total = land ? pts[n][0] + 260 : pts[n][1] + 140;
+    const cur = curI < 0 ? n : curI;
+    box.classList.toggle('land', land); box.classList.toggle('port', !land); box.classList.toggle('phone', phone);
+    box.style.height = land ? H + 'px' : total + 'px';
+    // üst şerit: bölüm + ilerleme, seri, Taktiklerim
+    const selI = Math.max(0, xs.findIndex(x => x.id === rotaSelId));
+    const tpSel = xs[selI] ? (xs[selI].topic || xs[selI].category) : '';
+    const chN = chap.findIndex(c => c[1] === tpSel) + 1;
+    const inCh = xs.filter(x => (x.topic || x.category) === tpSel), doneCh = inCh.filter(x => isSeen(x.id)).length;
+    const streak = rotaStreak(), mine = window.SailTaktik ? SCENARIOS.filter(x => x.category === SailTaktik.CAT).length : 0;
+    const hud = `<div class="rota-hud">
+      <span class="rota-chip">Bölüm ${chN} · ${esc(tpSel)}</span>
+      <span class="rota-prog" aria-label="${doneCh} / ${inCh.length} ders izlendi"><i style="width:${inCh.length ? Math.round(doneCh / inCh.length * 100) : 0}%"></i></span><span class="rota-cnt">${doneCh} / ${inCh.length}</span>
+      <span class="rota-sp"></span>
+      ${streak >= 2 ? `<span class="rota-chip rota-seri"><i></i>${streak} gün üst üste</span>` : ''}
+      ${mine ? `<button class="rota-chip rota-mine" type="button">Taktiklerim<b>${mine}</b></button>` : ''}
+    </div>`;
+    // rota çizgisi + dalgalar
+    const sw = land ? total : W, sh = land ? H : total;
+    let waves = ''; for (let y = 30; y < sh; y += 54) for (let x = ((y / 54) % 2) * 70; x < sw; x += 150) waves += `<path d="M${x},${y} q11,-8 22,0 t22,0"/>`;
+    const svg = `<svg class="rota-sea" width="${sw}" height="${sh}" viewBox="0 0 ${sw} ${sh}" aria-hidden="true"><g class="rota-wave">${waves}</g>
+      <path class="rota-line" d="${rotaPath(pts)}"/><path class="rota-line done" d="${rotaPath(pts.slice(0, cur + 1))}"/></svg>`;
+    let nodes = '';
+    chap.forEach(([i, tp], k) => { const [x, y] = pts[i]; nodes += `<span class="rota-ch" style="left:${x}px;top:${room ? y + nodeR + 12 : y - nodeR - (land ? 30 : 34)}px">${k + 1} · ${esc(tp)}</span>`; });
+    xs.forEach((x, i) => {
+      const [px, py] = pts[i], seen = isSeen(x.id), lock = lockedScn(x), isCur = i === curI;
+      const k = isCur ? 'c' : seen ? 'd' : lock ? 'l' : 'n';
+      nodes += `<button type="button" class="rota-n ${k}${x.id === rotaSelId ? ' sel' : ''}" data-i="${i}" style="left:${px}px;top:${py}px" aria-label="${esc(splitTitle(x.title)[1])}">${isCur ? ROTA_IC.play : seen ? ROTA_IC.ok : lock ? ROTA_IC.lock : i + 1}${isYeni(x) ? '<em>Yeni</em>' : ''}</button>`;
+    });
+    nodes += `<span class="rota-n t${curI < 0 ? ' won' : ''}" style="left:${pts[n][0]}px;top:${pts[n][1]}px" aria-hidden="true">${ROTA_IC.cup}</span>`;
+    // tekne: son izlenenle sıradaki arasında, sıradakine dönük
+    if (cur > 0 && cur < n) {
+      const a = pts[cur - 1], b = pts[cur], bx = a[0] + (b[0] - a[0]) * 0.55, by = a[1] + (b[1] - a[1]) * 0.55;
+      const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90;
+      nodes += `<span class="rota-boat" style="left:${bx}px;top:${by}px;--r:${ang}deg">${ROTA_IC.boat}</span>`;
+    }
+    box.innerHTML = hud + `<div class="rota-sc"><div class="rota-in" style="${land ? `width:${total}px;height:${H}px` : `height:${total}px`}">${svg}${nodes}</div></div>`;
+    // baloncuk
+    const x = xs[selI];
+    if (x) {
+      const seen = isSeen(x.id), lock = lockedScn(x);
+      const kick = lock ? 'Kaydolunca açılır' : seen ? 'İzlendi · ' + durTxt(x) : selI === curI ? 'Sıradaki ders · ' + durTxt(x) : 'Ders ' + (selI + 1) + ' · ' + durTxt(x);
+      const b = document.createElement('div'); b.className = 'rota-bub';
+      b.innerHTML = `<div class="rota-bt"><small>${esc(kick)}</small><b>${esc(splitTitle(x.title)[1])}</b>
+        <button class="rota-go" type="button">${lock ? 'Kaydol' : `${ROTA_IC.play}${seen ? 'Tekrar izle' : 'Başla'}`}</button></div>`;
+      if (window.SailThumbs && !phone) { const th = SailThumbs.make(x, { meet: true }); th.classList.add('rota-art'); b.prepend(th); th.onclick = () => openScn(x); }
+      b.querySelector('.rota-go').onclick = () => openScn(x);
+      const inn = box.querySelector('.rota-in'); inn.appendChild(b);
+      const [px, py] = pts[selI], bw = b.offsetWidth, bh = b.offsetHeight, gap = nodeR + 18;
+      let bl, bt;
+      if (land && !phone && H > 520) {
+        // geniş ekran: baloncuk durağın üstünde (yandaki durakları örtmesin)
+        bl = Math.max(10, Math.min(px - bw / 2, total - bw - 10));
+        bt = Math.max(56, py - gap - bh);
+      } else if (land) {
+        bl = px + gap; if (bl + bw > total - 10) bl = px - gap - bw;
+        bt = Math.min(Math.max(py - bh / 2, phone ? 50 : 62), H - bh - 8);
+      } else {
+        bl = px < W / 2 ? px + gap : px - gap - bw; bl = Math.min(Math.max(bl, 12), W - bw - 12);
+        bt = py - bh / 2;
+      }
+      b.style.left = bl + 'px'; b.style.top = bt + 'px';
+    }
+    // olaylar
+    box.querySelectorAll('.rota-n[data-i]').forEach(btn => btn.onclick = () => {
+      const x = xs[+btn.dataset.i]; if (!x) return;
+      if (x.id === rotaSelId) { openScn(x); return; }
+      rotaSelId = x.id; rotaMoved = true; buildRota();
+    });
+    const mb = box.querySelector('.rota-mine'); if (mb) mb.onclick = () => $('btnMine').click();
+    // kaydırma: ilk açılışta seçili durak görünür yerde; sonra kullanıcının yeri korunur
+    const sc = box.querySelector('.rota-sc');
+    if (land) {
+      if (keepX != null && rotaMoved) sc.scrollLeft = keepX;
+      else sc.scrollLeft = Math.max(0, pts[selI][0] - W * 0.3);
+      sc.onwheel = e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { sc.scrollLeft += e.deltaY; e.preventDefault(); } };
+    } else if (page && !rotaMoved) page.scrollTop = Math.max(0, pts[selI][1] - page.clientHeight * 0.4);
+    rotaMoved = false;
+  }
+  let rotaRz = 0;
+  addEventListener('resize', () => { clearTimeout(rotaRz); rotaRz = setTimeout(() => { if (homeOn && !homeAll && !homeQuery.trim()) buildRota(); }, 150); });
   // Ana sayfa açılışta arka arkaya birkaç kez yenilenmek istenir (giriş onayı, buluttan taktikler, herkesin taktikleri, hesap).
   // Her seferinde bütün satırlar silinip baştan çiziliyor, giriş animasyonu yeniden oynuyordu (kullanıcı 2026-12-17: "Senin için
   // kısmı bir yenileniyor, gidiyor geliyor, düzensizlik var"). Artık içerik değişmediyse dokunulmaz; değiştiyse sessizce yenilenir.
@@ -1719,6 +1849,8 @@
       tabMark();
       return;
     }
+    // 2026-12-18: ana sayfa = Rota haritası (öne çıkan, kutular ve satırlar gizli; liste görünümü aynı)
+    if ($('nxRota')) { clearTimeout(heroTimer); buildRota(); homeSig = homeSigOf(); homeBuilt = true; tabMark(); return; }
     // sessiz yenilemede öne çıkan ve Taktik kutusu yerinde kalır
     if (!calm) { $('nxHero').innerHTML = ''; showHero(heroIdx); makeArt(); }
     const rows = $('nxRows'); const keepX = [...rows.querySelectorAll('.nx-track')].map(t => t.scrollLeft); rows.innerHTML = '';
@@ -1843,13 +1975,13 @@
   });
   const REHBER = [
     ['Öğren', [
-      ['i-play', 'Dersleri izle', 'Ana sayfada bir karta dokun. Hepsi için: Tüm dersler.', 'dersler'],
+      ['i-play', 'Dersleri izle', 'Ana sayfadaki rotada sıradaki durağa dokun. Hepsi liste hâlinde: Dersler.', 'dersler'],
       ['i-boat', 'Şimdi sen dene', 'Ders bitince çıkan kartta bir tekne seç ve kendin sür. Ders açıkken ⚙ Ayarlar → Şimdi sen dene.'],
       ['i-book', 'Sözlük', 'Yazıda altı noktalı bir kelimeye dokun: kısa açıklama ve çizim. Hepsi Sözlük’te.', 'sozluk'],
       ['i-next', 'Sonraki ders', 'Ders açıkken başlığın iki yanındaki ‹ › ile öncekine ya da sonrakine geç.'],
     ]],
     ['Kur', [
-      ['i-pen', 'Taktik oluştur', 'Tekneleri koy, rotayı çiz, Kaydet ve izle. Kaydettiklerin ana sayfada Taktiklerim satırında.', 'taktik.html'],
+      ['i-pen', 'Taktik oluştur', 'Tekneleri koy, rotayı çiz, Kaydet ve izle. Kaydettiklerin ana sayfada Taktiklerim düğmesinde.', 'taktik.html'],
     ]],
     ['Yarış', [
       ['i-boat', 'Canlı yarış', 'Arkadaşlarınla açık bir odaya katıl.', 'canli'],

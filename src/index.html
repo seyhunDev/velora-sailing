@@ -78,6 +78,9 @@
         </div>
       </header>
       <div class="nx" id="nxMain">
+        <!-- Rota haritası (kullanıcı 2026-12-18 seçti): dersler denizde bir rotanın durakları. app.js → buildRota.
+             Aşağıdaki öne çıkan / kutular / satırlar artık gizli (kod duruyor; Canlı yarış düğmesi ve Taktiklerim buradan tetiklenir). -->
+        <div class="rota" id="nxRota" aria-label="Ders rotası"></div>
         <section class="nx-hero" id="nxHero" aria-label="Öne çıkan senaryo"></section>
         <!-- üç iş: Taktik oluştur önde ve büyük (kullanıcı 2026-11-24 "ilk sıraya koy, önemli olsun, ince uzun"); yatayda alan ikiye bölünür:
              solda Taktik oluştur, sağda Antrenman yarışı ve Canlı yarış alt alta. Dikeyde Taktik oluştur tam genişlik üstte. -->
@@ -115,12 +118,13 @@
         <div class="home-list" id="homeList"></div>
       </div>
     </div>
-    <!-- Alt çubuk (kâğıt tasarım, kullanıcı 2026-12-07): yalnız simgeler, açık olanın altında yeşil çizgi -->
+    <!-- Alt çubuk: 2026-12-18 Rota ile simge + ad, ortada yüzen cam şerit (kagit.css → ROTA) -->
     <nav class="kg-tabbar" id="kgTabbar" aria-label="Bölümler">
-      <button type="button" class="kg-tb on" data-t="home" aria-label="Ana sayfa" title="Ana sayfa"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg></button>
-      <button type="button" class="kg-tb" data-t="dersler" aria-label="Tüm dersler" title="Tüm dersler"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5M8 7.5h7"/></svg></button>
-      <a class="kg-tb" href="taktik.html" aria-label="Taktik oluştur" title="Taktik oluştur"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg></a>
-      <button type="button" class="kg-tb" data-t="sozluk" aria-label="Sözlük" title="Sözlük"><svg viewBox="0 0 24 24"><path d="M4 4.5h7v15H4zM13 4.5h7v15h-7z"/></svg></button>
+      <button type="button" class="kg-tb on" data-t="home" title="Rota"><svg viewBox="0 0 24 24"><path d="M3 18c3-2 6-2 9 0s6 2 9 0M12 3v11M12 3l6 9h-6"/></svg><span>Rota</span></button>
+      <button type="button" class="kg-tb" data-t="dersler" title="Tüm dersler"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5M8 7.5h7"/></svg><span>Dersler</span></button>
+      <a class="kg-tb" href="taktik.html" title="Taktik oluştur"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg><span>Taktik kur</span></a>
+      <button type="button" class="kg-tb" data-t="canli" title="Canlı yarış ve antrenör yarışları"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-3 4 3 4H5"/></svg><span>Yarış</span></button>
+      <button type="button" class="kg-tb" data-t="sozluk" title="Sözlük"><svg viewBox="0 0 24 24"><path d="M4 4.5h7v15H4zM13 4.5h7v15h-7z"/></svg><span>Sözlük</span></button>
     </nav>
   </section>
 
