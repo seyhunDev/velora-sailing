@@ -401,7 +401,29 @@ html{background:#0b1424}
     };
     raf = requestAnimationFrame(tick);
     if (embedded) requestAnimationFrame(() => setTimeout(tellParent, 0));
-    Object.assign(api, { need, sound, progress, hide: () => { forced = true; }, signed, login });
+    // Çıkış ekranı (kullanıcı 2026-12-18: "çıkış yapınca önce kaydol / giriş ekranı çıkıyor, sonra Velora'ya gidiyor… önce kontrol edip
+    // sonra göstersek, arada loading"): Velora'ya dönerken ya da sayfa değişirken ekranı açılışla aynı tasarımda örter (halka döner,
+    // yazı harf harf), arkada değişen ana sayfa / giriş ekranı görünmez. Sayfa gidene kadar kalır.
+    const leave = text => {
+      const o = document.createElement('div');
+      o.className = 'vboot adim devam';
+      o.setAttribute('role', 'status');
+      o.innerHTML = `<div class="vb-mark">
+      <svg class="vb-logo" viewBox="18 20 64 64" aria-hidden="true">
+        <circle class="vb-ring" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" fill="none" stroke="#ff6b4a" stroke-width="1.6"/>
+        <circle class="vb-arc" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" style="stroke-dashoffset:0;opacity:.25"/><circle class="vb-orb" cx="50" cy="52" r="30" style="opacity:.9"/>
+        <path class="vb-disc" d="M38.5 40 L50 63 L61.5 40" fill="none" stroke="#f4f6fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p class="vb-word" lang="en">Velora <em>Sailing</em></p>
+      <p class="vb-say"><span></span><i></i></p></div>`;
+      o.style.animation = 'vbwarm .18s ease-out both';
+      document.body.appendChild(o);
+      const tx = o.querySelector('.vb-say span');
+      let i = 0;
+      const iv = setInterval(() => { tx.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(iv); }, 26);
+      addEventListener('pageshow', e => { if (e.persisted) o.remove(); }, { once: true });
+      return o;
+    };
+    Object.assign(api, { need, sound, progress, hide: () => { forced = true; }, signed, login, leave });
     // geri tuşuyla önbellekten dönülünce (bfcache) açılış ekranı kalmasın
     addEventListener('pageshow', e => { if (e.persisted) { d.remove(); finish(); } });
   })();

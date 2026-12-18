@@ -54,6 +54,9 @@
   const fromVelora = () => embedded() || ss.get(FROM) === '1';
   function logout() {
     const back = fromVelora();
+    const home = /\/(index\.html)?$/.test(location.pathname) && !location.search;
+    // önce ekran örtülür: arkada hesap düşerken ana sayfa / giriş ekranı bir an görünmesin (kullanıcı 2026-12-18)
+    const cover = (back || !home) && window.VeloraBoot && VeloraBoot.leave ? VeloraBoot.leave(back ? "Velora'ya dönülüyor" : 'Çıkış yapılıyor') : null;
     T.log('logout', { to: embedded() ? 'velora-app' : back ? 'velora' : 'giris' });
     // Firebase oturumu her durumda kapanır; modül o an yoksa ya da çıkış tamamlanmadan sayfa değişirse sonraki açılışta kapanır
     try { localStorage.setItem('ps.fbSignOut', '1'); } catch (e) { /* yok */ }
@@ -65,10 +68,11 @@
     const wait = p => Promise.race([p, new Promise(ok => setTimeout(ok, 1500))]);
     if (embedded()) {
       try { window.parent.postMessage({ type: 'velora-sailing', event: 'close' }, '*'); } catch (e) { /* yok */ }
+      // Velora 4 sn'de çerçeveyi kapatmadıysa (eski sürüm, bağlantı) örtü kalkar, giriş ekranı açılır
+      setTimeout(() => { if (cover) cover.remove(); openGate('home'); }, 4000);
       return;
     }
     if (back) { wait(off).then(() => location.assign(VELORA + '/')); return; }
-    const home = /\/(index\.html)?$/.test(location.pathname) && !location.search;
     if (home) openGate('home');
     else wait(off).then(() => location.assign('./'));
   }

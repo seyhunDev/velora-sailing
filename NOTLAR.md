@@ -492,6 +492,11 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-18 · Çıkışta arada giriş ekranı görünmesi
+- Kullanıcı: Velora'dan girip çıkış yapınca önce kaydol/giriş ekranı çıkıyor, sonra Velora'ya gidiyor.
+- Sebep: Velora /sailing `goBack` = router.back; çerçevedeki gezinmeler (senaryo #) tarayıcı geçmişinde olduğu için geri önce çerçeveyi eski Sailing sayfasına döndürüyordu (çıkış yapılmış → giriş ekranı), 0,6 sn sonra Velora ana sayfaya gidiyordu.
+- Yapıldı: Sailing `logout` önce `VeloraBoot.leave("Velora'ya dönülüyor" / "Çıkış yapılıyor")` örtüsünü açar (çerçevede 4 sn'de Velora kapatmazsa örtü kalkar, giriş ekranı). Velora: `navTrail.leaveTo` izdeki önceki sayfaya replace ile gider (sesliasistan PR #1916).
+
 ### 2026-12-18 – Taktik oluştur bölge paneli
 - Yapılanlar: ayar şeridine koyu cam zemin (tekne şeridi dahil), bölge için pusula + yön/hız çubukları + büyük düğmeler (bkz. Güncel durum).
 - Yarım: yatay telefonda kart + iki sıra alt çubuk haritanın çoğunu kaplıyor (önceden de böyleydi). Genel rüzgar kartına (sağ üst) aynı pusula/çubuk istenirse `dial()` yeniden kullanılabilir.
