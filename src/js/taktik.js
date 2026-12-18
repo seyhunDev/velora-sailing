@@ -552,22 +552,37 @@
       return;
     }
     if (sel.kind === 'zone') {
+      // Bölge ayar paneli (kullanıcı 2026-12-18: "daha büyük düğmeler, rüzgar yönü ve şiddeti bir çubukla, daha profesyonel"):
+      // solda pusula (oku parmakla çevir), yanında yön çubuğu (genel rüzgara göre ±90°) ve hız çubuğu + Hafif / Genel / Sert.
       const z = (doc.zones || [])[sel.i]; if (!z) { sel = null; return drawSel(); }
-      const df = Math.round(E.norm180(z.d - doc.wind));
-      c.innerHTML = `<div class="tk-sel-h"><span class="tk-zi ${(zoneMode ? zShape : (doc.zones[sel.i] || {}).sh) || 'c'}"></span><b class="tk-sel-t">Bölge ${sel.i + 1}</b>
+      c.innerHTML = `<div class="tk-sel-h"><span class="tk-zi ${z.sh || 'c'}"></span><b class="tk-sel-t">Bölge ${sel.i + 1}</b>
+          ${pick('zsh', 'Şekil', z.sh === 'r' ? 'Dikdörtgen' : 'Daire', [['c', 'Daire'], ['r', 'Dikdörtgen']].map(([k, l]) => ['data-zsh', k, l, '', z.sh === k]))}
+          <button class="tb danger" data-a="del" title="Bölgeyi sil" aria-label="Bölgeyi sil"><svg><use href="#i-trash"/></svg><span>Sil</span></button>
           <button class="tk-ic sm" data-a="close" title="Bitti" aria-label="Bitti"><svg><use href="#i-close"/></svg></button></div>
-        ${pick('zsh', 'Şekil', z.sh === 'r' ? 'Dikdörtgen' : 'Daire', [['c', 'Daire'], ['r', 'Dikdörtgen']].map(([k, l]) => ['data-zsh', k, l, '', z.sh === k]))}
-        <div class="tk-lbl">Rüzgar yönü</div>
-        <div class="tk-step"><button class="tk-ic" data-zd="-5" title="5° sola" aria-label="5° sola"><svg><use href="#i-rot-l"/></svg></button>
-          <b>${Math.round(E.norm360(z.d))}°</b>
-          <button class="tk-ic" data-zd="5" title="5° sağa" aria-label="5° sağa"><svg><use href="#i-rot-r"/></svg></button>
-          <small class="tk-muted">${df ? `${Math.abs(df)}° ${df > 0 ? 'sağa' : 'sola'}` : 'genelle aynı'}</small></div>
-        <div class="tk-lbl">Rüzgar hızı</div>
-        <div class="tk-step"><button class="tk-ic" data-zkn="-1" title="Azalt" aria-label="Azalt"><svg><use href="#i-minus"/></svg></button>
-          <b>${z.kn || doc.kn} kn</b>
-          <button class="tk-ic" data-zkn="1" title="Artır" aria-label="Artır"><svg><use href="#i-plus"/></svg></button>
-          ${z.kn ? '<button class="tb" data-zkn="g">Genel</button>' : '<small class="tk-muted">genel</small>'}</div>
-        <div class="tk-sel-a"><button class="tb danger" data-a="del" title="Sil" aria-label="Sil"><svg><use href="#i-trash"/></svg><span>Sil</span></button></div>`;
+        <div class="tk-zp">
+          <div class="tk-zp-dir">
+            <svg class="tk-dial" viewBox="-60 -60 120 120" role="slider" aria-label="Bölgedeki rüzgarın yönü" tabindex="0"></svg>
+            <div class="tk-zp-col">
+              <div class="tk-zp-h"><span>Rüzgar yönü</span><b data-zv="d"></b></div>
+              <div class="tk-zp-row">
+                <button class="tk-zb" data-zd="-5" title="5° sola" aria-label="5° sola"><svg><use href="#i-rot-l"/></svg></button>
+                <input type="range" class="tk-rng" data-zr="d" min="-90" max="90" step="5" aria-label="Genel rüzgara göre yön farkı">
+                <button class="tk-zb" data-zd="5" title="5° sağa" aria-label="5° sağa"><svg><use href="#i-rot-r"/></svg></button>
+              </div>
+              <div class="tk-zp-sc"><span>90° sola</span><button data-zd="g">Genel</button><span>90° sağa</span></div>
+            </div>
+          </div>
+          <div class="tk-zp-kn">
+            <div class="tk-zp-h"><span>Rüzgar hızı</span><b data-zv="kn"></b></div>
+            <div class="tk-zp-row">
+              <button class="tk-zb" data-zkn="-1" title="Azalt" aria-label="Azalt"><svg><use href="#i-minus"/></svg></button>
+              <input type="range" class="tk-rng" data-zr="kn" min="3" max="25" step="1" aria-label="Bölgedeki rüzgar hızı (knot)">
+              <button class="tk-zb" data-zkn="1" title="Artır" aria-label="Artır"><svg><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="tk-zp-q"><button data-zkn="h">Hafif</button><button data-zkn="g">Genel</button><button data-zkn="s">Sert</button></div>
+          </div>
+        </div>`;
+      zoneUi(c, z);
       return;
     }
     if (sel.kind === 'pt') {
@@ -632,6 +647,58 @@
   }
   // (2026-12-13) kart artık sağdaki / alttaki tek panelin içinde: yüzen kart ve sürükleme kalktı
   function placeSel() { /* panel içinde: yer hesaplamak gerekmez */ }
+  // ---------- Bölge paneli: çubuklar ve pusula (kart yeniden kurulmadan, sürüklerken canlı) ----------
+  const ZQ = 4;   // Hafif / Sert: genelden 4 kn
+  function zoneUi(c, z) {
+    const df = () => Math.round(E.norm180(z.d - doc.wind));
+    const put = () => {
+      const d = df(), kn = z.kn || doc.kn, dk = kn - doc.kn;
+      c.querySelector('[data-zv="d"]').innerHTML = `${Math.round(E.norm360(z.d))}° <small>${d ? `${Math.abs(d)}° ${d > 0 ? 'sağa' : 'sola'}` : 'genelle aynı'}</small>`;
+      c.querySelector('[data-zv="kn"]').innerHTML = `${kn} kn <small>${dk ? `genelden ${Math.abs(dk)} kn ${dk > 0 ? 'sert' : 'hafif'}` : 'genelle aynı'}</small>`;
+      const rd = c.querySelector('[data-zr="d"]'), rk = c.querySelector('[data-zr="kn"]');
+      rd.value = Math.max(-90, Math.min(90, d)); rk.value = kn;
+      rd.style.setProperty('--p', ((+rd.value + 90) / 180 * 100) + '%');
+      rk.style.setProperty('--p', ((+rk.value - 3) / 22 * 100) + '%');
+      c.querySelectorAll('[data-zkn="h"],[data-zkn="g"],[data-zkn="s"]').forEach(q => q.classList.toggle('on', q.dataset.zkn === (dk < 0 ? 'h' : dk > 0 ? 's' : 'g')));
+      c.querySelector('[data-zd="g"]').classList.toggle('on', !d);
+      dial(c.querySelector('.tk-dial'), z.d, doc.wind);
+    };
+    let raf = 0;
+    const live = () => {   // harita: yalnız çizim (geri al ve kayıt bırakınca)
+      put(); if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; prev = T.preview(doc); drawWind(); drawCourse(); drawRoutes(); drawBoats(); drawZoneList(); });
+    };
+    c.querySelectorAll('.tk-rng').forEach(r => {
+      r.oninput = () => {
+        if (r.dataset.zr === 'd') z.d = E.norm360(doc.wind + +r.value);
+        else { const v = +r.value; if (v === doc.kn) delete z.kn; else z.kn = v; }
+        live();
+      };
+      r.onchange = () => changed();
+    });
+    const sv = c.querySelector('.tk-dial');
+    const ang = e => { const b = sv.getBoundingClientRect(); return Math.atan2(e.clientX - (b.left + b.width / 2), -(e.clientY - (b.top + b.height / 2))) * 180 / Math.PI; };
+    sv.onpointerdown = e => {
+      e.preventDefault(); sv.setPointerCapture(e.pointerId); sv.classList.add('on');
+      const set = ev => { z.d = E.norm360(Math.round((ang(ev) + 180) / 5) * 5); live(); };   // ok rüzgarın gittiği yönü gösterir: rüzgar tersinden gelir
+      set(e);
+      sv.onpointermove = set;
+      sv.onpointerup = sv.onpointercancel = () => { sv.onpointermove = sv.onpointerup = sv.onpointercancel = null; sv.classList.remove('on'); changed(); };
+    };
+    sv.onkeydown = e => { const k = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key]; if (k) { e.preventDefault(); z.d = E.norm360(z.d + k); changed(); } };
+    put();
+  }
+  // pusula: genel rüzgar soluk, bölge rüzgarı kalın ok; ok rüzgarın estiği yöne bakar (haritadaki oklar gibi)
+  function dial(sv, d, w) {
+    const P = (a, r) => { const t = (a - 180) * Math.PI / 180; return [Math.sin(t) * r, -Math.cos(t) * r]; };
+    const arrow = (a, r, cls) => { const [x1, y1] = P(a + 180, r), [x2, y2] = P(a, r), [hx, hy] = P(a, r - 12), t = (a - 180 + 90) * Math.PI / 180, ox = Math.sin(t) * 8, oy = -Math.cos(t) * 8;
+      return `<g class="${cls}"><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}"/><path d="M${x2.toFixed(1)} ${y2.toFixed(1)} L${(hx + ox).toFixed(1)} ${(hy + oy).toFixed(1)} L${(hx - ox).toFixed(1)} ${(hy - oy).toFixed(1)}Z"/></g>`; };
+    let t = '';
+    for (let a = 0; a < 360; a += 15) { const [x1, y1] = P(a + 180, a % 90 ? 50 : 46), [x2, y2] = P(a + 180, 54); t += `<line class="tk-dt${a % 90 ? '' : ' big'}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`; }
+    const [kx, ky] = P(d, 36);
+    sv.innerHTML = `<circle class="tk-dr" r="56"/>${t}${Math.round(E.norm180(d - w)) ? arrow(w, 30, 'tk-dg') : ''}${arrow(d, 36, 'tk-da')}<circle class="tk-dk" cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="9"/>`;
+    sv.setAttribute('aria-valuenow', Math.round(E.norm360(d)));
+  }
   function selClick(e) {
     // yalnız kartın içindeki öğeler (sayfa kökünde data-role gibi öznitelikler var: html[data-role="sahip"])
     const box = e.currentTarget, near = q => { const n = e.target.closest(q); return n && box.contains(n) ? n : null; };
@@ -661,11 +728,12 @@
       return;
     }
     const zd = near('[data-zd]');
-    if (zd && sel && sel.kind === 'zone') { const z = doc.zones[sel.i]; z.d = E.norm360(z.d + +zd.dataset.zd); changed(); return; }
+    if (zd && sel && sel.kind === 'zone') { const z = doc.zones[sel.i]; z.d = zd.dataset.zd === 'g' ? doc.wind : E.norm360(z.d + +zd.dataset.zd); changed(); return; }
     const zk = near('[data-zkn]');
     if (zk && sel && sel.kind === 'zone') {
       const z = doc.zones[sel.i];
       if (zk.dataset.zkn === 'g') delete z.kn;
+      else if (zk.dataset.zkn === 'h' || zk.dataset.zkn === 's') { const v = Math.max(3, Math.min(25, doc.kn + (zk.dataset.zkn === 's' ? ZQ : -ZQ))); if (v === doc.kn) delete z.kn; else z.kn = v; }
       else { const v = Math.max(3, Math.min(25, (z.kn || doc.kn) + +zk.dataset.zkn)); if (v === doc.kn) delete z.kn; else z.kn = v; }
       changed(); return;
     }

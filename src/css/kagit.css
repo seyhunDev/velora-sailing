@@ -847,3 +847,98 @@ html:is([data-koyu],:not([data-koyu])) body .gate-card .tb:not(.primary) { backg
 html:is([data-koyu],:not([data-koyu])) body .gate-card .tb.primary { background-color: #ff6b4a !important; border-color: #ff6b4a !important; color: #fff !important; }
 /* ana sayfa satırları sessizce yenilenince giriş animasyonu yeniden oynamaz (kullanıcı 2026-12-17 "gidiyor geliyor") */
 .nx-sakin .nx-row, .nx-sakin .nx-card { animation: none !important; }
+
+/* ---------- Taktik: seçili nesne şeridi koyu cam kart (kullanıcı 2026-12-18: "arka plan olmadığı için karışıklık oluyor") ---------- */
+html body.taktik .tk-side .tk-sel:not(.hidden) { background: var(--cam-bg) !important; border: 1px solid var(--cam-brd) !important; border-radius: 18px !important;
+  box-shadow: var(--cam-sh) !important; -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  padding: 12px 54px 12px 14px !important; color: #f4f6fb; --text: #f4f6fb; --text2: rgba(244,246,251,.84); --muted: rgba(225,234,246,.66);
+  --border: rgba(255,255,255,.14); --hover: rgba(255,255,255,.1); --raised: rgba(255,255,255,.1); --bg: rgba(255,255,255,.07); --accent: #ff8a6a; }
+html body.taktik .tk-side .tk-sel :is(.tk-sel-t, .tk-step b) { color: #fff !important; }
+html body.taktik .tk-side .tk-sel :is(.tk-lbl, .tk-muted, .tk-sel-p, .tk-pick-l, .tk-pick-c) { color: rgba(225,234,246,.72) !important; }
+html body.taktik .tk-side .tk-sel :is(.tk-pick, .tk-ic, .tb:not(.danger):not(.on), .tk-name) { background: rgba(255,255,255,.1) !important; border: 1px solid rgba(255,255,255,.14) !important; color: #f4f6fb !important; }
+html body.taktik .tk-side .tk-sel .tb.danger { background: rgba(255,120,110,.12) !important; border: 1px solid rgba(255,140,130,.28) !important; color: #ffa59b !important; }
+html body.taktik .tk-side .tk-sel .tb:disabled { opacity: .4; }
+html body.taktik .tk-side .tk-sel .tk-name::placeholder { color: rgba(225,234,246,.5); }
+html body.taktik .tk-side .tk-sel .tk-sel-x { background: rgba(255,255,255,.12) !important; color: #fff !important; border: 0 !important; top: 10px; right: 10px; border-radius: 12px; }
+html body.taktik .tk-side .tk-sel .tk-sw { color: #f4f6fb; }
+
+/* Bölge paneli: pusula + iki çubuk, büyük düğmeler */
+.tk-sel[data-kind="zone"] { grid-template-columns: minmax(0, 1fr) !important; }
+.tk-sel[data-kind="zone"] .tk-sel-ctl { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 10px; }
+.tk-sel[data-kind="zone"] .tk-sel-h { flex-wrap: wrap; gap: 10px; }
+.tk-sel[data-kind="zone"] .tk-sel-h .tk-sel-t { flex: 0 0 auto; margin-right: 4px; }
+.tk-sel[data-kind="zone"] .tk-sel-h :is(.tb, .tk-pick) { height: 38px; }
+.tk-side .tk-body:has(.tk-sel[data-kind="zone"]:not(.hidden)) { max-height: min(64vh, 400px); }
+.tk-zp { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px 22px; align-items: stretch; }
+.tk-zp-dir { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.tk-zp-col, .tk-zp-kn { display: grid; gap: 8px; min-width: 0; flex: 1; align-content: center; }
+.tk-zp-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; color: rgba(225,234,246,.72); }
+.tk-zp-h b { font-size: 20px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-zp-h b small { font-size: 12.5px; font-weight: 500; color: #ffb59f; margin-left: 4px; }
+.tk-zp-row { display: flex; align-items: center; gap: 10px; }
+.tk-zb { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.1); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
+.tk-zb:active { transform: scale(.94); background: rgba(255,255,255,.2); }
+.tk-zb svg { width: 22px; height: 22px; }
+.tk-zp-sc, .tk-zp-q { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: rgba(225,234,246,.55); padding: 0 58px; }
+.tk-zp-q { padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+:is(.tk-zp-sc, .tk-zp-q) button { height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #f4f6fb; font: inherit; font-size: 13.5px; cursor: pointer; }
+.tk-zp-sc button { height: 30px; font-size: 12.5px; }
+:is(.tk-zp-sc, .tk-zp-q) button.on { background: #ff6b4a; border-color: #ff6b4a; color: #fff; }
+/* çubuk: kalın iz, dolan kısım turuncu, büyük tutamak */
+.tk-rng { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; --p: 50%; }
+.tk-rng::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, #ff6b4a 0 var(--p), rgba(255,255,255,.18) var(--p) 100%); }
+.tk-rng::-moz-range-track { height: 10px; border-radius: 99px; background: rgba(255,255,255,.18); }
+.tk-rng::-moz-range-progress { height: 10px; border-radius: 99px; background: #ff6b4a; }
+.tk-rng::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.35), 0 0 0 4px rgba(255,107,74,.35); }
+.tk-rng::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.35), 0 0 0 4px rgba(255,107,74,.35); }
+.tk-rng[data-zr="d"]::-webkit-slider-runnable-track { background: linear-gradient(90deg, rgba(255,255,255,.18) 0 calc(50% - 1px), rgba(255,255,255,.6) calc(50% - 1px) calc(50% + 1px), rgba(255,255,255,.18) calc(50% + 1px)); }
+/* pusula */
+.tk-dial { flex: 0 0 auto; width: 112px; height: 112px; touch-action: none; cursor: grab; outline: none; }
+.tk-dial.on { cursor: grabbing; }
+.tk-dial .tk-dr { fill: rgba(255,255,255,.07); stroke: rgba(255,255,255,.22); stroke-width: 1.5; }
+.tk-dial .tk-dt { stroke: rgba(255,255,255,.3); stroke-width: 1.5; stroke-linecap: round; }
+.tk-dial .tk-dt.big { stroke: rgba(255,255,255,.7); stroke-width: 2.5; }
+.tk-dial .tk-dg line { stroke: rgba(225,234,246,.45); stroke-width: 3; stroke-dasharray: 4 4; } .tk-dial .tk-dg path { fill: rgba(225,234,246,.45); }
+.tk-dial .tk-da line { stroke: #fff; stroke-width: 5; stroke-linecap: round; } .tk-dial .tk-da path { fill: #fff; }
+.tk-dial .tk-dk { fill: #ff6b4a; stroke: #fff; stroke-width: 3; }
+.tk-dial:focus-visible .tk-dr, .tk-dial.on .tk-dr { stroke: #ff8a6a; }
+@media (max-width: 760px) {
+  .tk-zp { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tk-dial { width: 92px; height: 92px; }
+  .tk-zp-dir { gap: 10px; }
+  .tk-zp-row { gap: 8px; }
+  .tk-zb { width: 44px; height: 44px; }
+  .tk-zp-sc { padding: 0; justify-content: center; }
+  .tk-zp-sc span { display: none; }
+  .tk-zp-h { flex-wrap: wrap; }
+  .tk-zp-h b { font-size: 18px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  html body.taktik .tk-side .tk-sel:not(.hidden) { padding: 8px 48px 8px 12px !important; }
+  .tk-zp { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px 16px; }
+  .tk-dial { width: 76px; height: 76px; }
+  .tk-zb { width: 40px; height: 40px; border-radius: 12px; }
+  .tk-zp-h b { font-size: 16px; }
+  .tk-zp-sc { display: none; }
+  .tk-rng { height: 36px; }
+  :is(.tk-zp-sc, .tk-zp-q) button { height: 30px; }
+}
+html body.taktik .tk-side .tk-sel[data-kind="zone"]:not(.hidden) { padding-right: 14px !important; }
+.tk-sel[data-kind="zone"] .tk-sel-info { padding-right: 46px; }
+.tk-zp-h b small { white-space: nowrap; }
+.tk-zp-h b { white-space: normal; text-align: right; }
+@media (max-height: 460px) and (orientation: landscape) {
+  .tk-sel[data-kind="zone"] .tk-sel-h :is(.tb, .tk-pick) { height: 32px; }
+  .tk-sel[data-kind="zone"] .tk-sel-h .tk-sel-t { font-size: 14px; }
+  .tk-sel[data-kind="zone"] .tk-sel-ctl { gap: 4px; }
+  .tk-zp-col, .tk-zp-kn { gap: 4px; }
+  .tk-zp-h { font-size: 12px; }
+  .tk-zp-h b { font-size: 15px; } .tk-zp-h b small { font-size: 11px; }
+  .tk-dial { width: 64px; height: 64px; }
+  .tk-zb { width: 36px; height: 36px; }
+  .tk-rng { height: 32px; }
+  .tk-zp-q button { height: 28px; font-size: 12.5px; }
+  .tk-side .tk-body:has(.tk-sel[data-kind="zone"]:not(.hidden)) { max-height: 60vh; }
+}
+html body.taktik .tk-side .tk-sel .tk-zi { border-color: #9be3c8; width: 16px; height: 16px; }
