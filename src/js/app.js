@@ -1695,134 +1695,184 @@
     } catch (e) { return; }
     const th = SailThumbs.make(scn, { meet: true, trails: true }); th.classList.add('nx-make-thumb'); box.appendChild(th);
   }
-  // ---------- Rota haritası (kullanıcı 2026-12-18: "ana sayfa karmakarışık, sıkıcı; farklı bir yaklaşım", örneklerden Rota'yı seçti) ----------
-  // Dersler katalog sırasıyla denizde kıvrılan bir rotanın durakları. İzlenenler yeşil tik, sıradaki turuncu ve nabız gibi atar,
-  // tekne oraya doğru gider; konu değişince durağın üstünde "Bölüm" etiketi. Durağa dokun → baloncukta ders (canlı ön izleme + Başla);
-  // seçili durağa yeniden dokunmak dersi açar. Yatay ekranda rota yana kayar, dikeyde aşağı iner. Sonunda kupa.
-  let rotaSelId = '', rotaMoved = false;
+  // ---------- Parkur haritası (kullanıcı 2026-12-18: rota "amaçsız aşağı gidiyor"; gerçek parkur olsun: start hattı, orsa şamandırası,
+  // apaz, kapı… Örnekleri görüp "Yap" dedi: açılışta bütün parkur, Start'a dokununca start bölgesi yakından, dersler denizde geçtikleri yerde).
+  // Bölgeler: Start · Orsa seyri · Orsa şamandırası · Pupa/apaz · Kapı · Finiş · Kurallar. Dersi olmayan bölge "yakında".
+  // Yakın görünüm yalnız Start'ta (konu = topic başına bir yer: pin ucu pinin yanında, bayraklar hakem botunun direğinde…).
+  // Sağda (dikeyde altta) panel: parkurda bölgenin konuları + Devam et; yakında seçili ders (canlı ön izleme + Başla).
+  // Durağa dokun → seçilir; seçili durağa yeniden dokun → ders açılır. Görünüm (parkur / start) oturum boyunca hatırlanır.
+  const PK_VIEW = 'ps.pk.view';
+  let pkSelId = '', pkAnim = '';
+  const pkView = v => { try { if (v !== undefined) sessionStorage.setItem(PK_VIEW, v); return sessionStorage.getItem(PK_VIEW) || 'parkur'; } catch (e) { return v || 'parkur'; } };
   function rotaStreak() {
     const me = watchMine(), days = new Set(Object.values(me).map(w => w && w.at ? new Date(w.at).toDateString() : ''));
     const d = new Date(); if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
     let n = 0; while (days.has(d.toDateString())) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
-  // noktalardan yumuşak eğri (Catmull-Rom → kübik Bézier)
-  const rotaPath = p => p.length < 2 ? '' : p.reduce((s, q, i) => {
-    if (!i) return `M${q[0]},${q[1]}`;
-    const a = p[i - 2] || p[i - 1], b = p[i - 1], c = q, d = p[i + 1] || q;
-    return s + ` C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (d[0] - b[0]) / 6},${c[1] - (d[1] - b[1]) / 6} ${c[0]},${c[1]}`;
-  }, '');
-  const ROTA_IC = {
-    ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
-    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-    cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0zM9 20h6M12 13v7M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
-    boat: '<svg viewBox="-14 -26 28 52"><path d="M0,-24 C8,-20 11,-6 11,10 L10,22 L-10,22 L-11,10 C-11,-6 -8,-20 0,-24Z" fill="#ff8a6a" stroke="#fff" stroke-width="1.6"/><path d="M0,-12 L7,14" stroke="#0e1f36" stroke-width="2" stroke-linecap="round"/></svg>',
+  const tp = x => (x.topic || x.category || '').toLocaleLowerCase('tr');
+  const PK_ZONES = [
+    { k: 'start', ad: 'Start', f: x => x.category === 'Start', x: 440, y: 645 },
+    { k: 'orsa', ad: 'Orsa seyri', f: x => (x.category === 'Parkur' || x.category === 'Teknik') && !/pupa|apaz|finiş|kapı/.test(tp(x)), x: 455, y: 390, sol: 1 },
+    { k: 'samandira', ad: 'Orsa şamandırası', f: x => x.category === 'Şamandıra' && !/kapı/.test(tp(x)), x: 560, y: 62, sol: 1 },
+    { k: 'pupa', ad: 'Pupa ve apaz', f: x => /pupa|apaz/.test(tp(x)), x: 700, y: 285 },
+    { k: 'kapi', ad: 'Kapı', f: x => /kapı/.test(tp(x)), x: 730, y: 470 },
+    { k: 'finis', ad: 'Finiş', f: x => /finiş/.test(tp(x)), x: 345, y: 150, sol: 1 },
+    { k: 'kural', ad: 'Kurallar', f: x => x.category === 'Kurallar', x: 300, y: 520, sol: 1 },
+  ];
+  // start bölgesi: her konunun denizde yeri (1200×700 alanında), n ders bu çizgiye / yaya eşit dağılır
+  const pkArc = (cx, cy, r, a0, a1) => t => { const a = (a0 + (a1 - a0) * t) * Math.PI / 180; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  const pkLine = (x0, y0, x1, y1, zig) => (t, i) => [x0 + (x1 - x0) * t + (zig ? (i % 2 ? zig : -zig) : 0), y0 + (y1 - y0) * t];
+  const PK_TOPICS = [
+    { re: /hatt|hat /, ad: 'Hattı oku', g: pkLine(450, 330, 790, 330), lx: 620, ly: 298 },
+    { re: /pin/, ad: 'Pin ucu', g: pkArc(205, 330, 92, 240, 50), lx: 205, ly: 212 },
+    { re: /hakem|komite/, ad: 'Hakem botu ucu', g: pkArc(1012, 330, 96, 168, 12), lx: 1012, ly: 470 },
+    { re: /bayrak/, ad: 'Bayraklar', g: pkLine(1150, 175, 1150, 285), lx: 1120, ly: 150 },
+    { re: /boşluk|bosluk/, ad: 'Boşluk seçme', g: pkLine(480, 425, 680, 425), lx: 580, ly: 470 },
+    { re: /yer tut|zaman/, ad: 'Yer tutma ve zamanlama', g: pkArc(630, 360, 250, 152, 28), lx: 630, ly: 660 },
+    { re: /sonra/, ad: 'Start sonrası', g: pkLine(520, 250, 720, 150, 22), lx: 620, ly: 112 },
+  ];
+  const PK_OTHER = { ad: 'Diğer', g: pkLine(60, 560, 260, 620), lx: 160, ly: 530 };
+  const PK_IC = {
+    play: (x, y, r) => `<path d="M${x - r * 0.28},${y - r * 0.42} v${r * 0.84} l${r * 0.7},-${r * 0.42}z" fill="#fff"/>`,
+    ok: (x, y, r) => `<path d="M${x - r * 0.42},${y + r * 0.02} l${r * 0.3},${r * 0.3} ${r * 0.55},-${r * 0.6}" fill="none" stroke="#06231f" stroke-width="${r * 0.17}" stroke-linecap="round" stroke-linejoin="round"/>`,
+    lock: (x, y) => `<rect x="${x - 7}" y="${y - 2}" width="14" height="10" rx="2" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/><path d="M${x - 4},${y - 2} v-3 a4,4 0 0 1 8,0 v3" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`,
   };
+  const PK_DEFS = `<defs><symbol id="pkBoat" viewBox="-14 -26 28 52"><path d="M0,-24 C8,-20 11,-6 11,10 L10,22 L-10,22 L-11,10 C-11,-6 -8,-20 0,-24Z" fill="#ff8a6a" stroke="#fff" stroke-width="1.6"/><path d="M0,-12 L7,14" stroke="#0e1f36" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="pkGb" viewBox="-14 -26 28 52"><path d="M0,-24 C8,-20 11,-6 11,10 L10,22 L-10,22 L-11,10 C-11,-6 -8,-20 0,-24Z" fill="rgba(255,255,255,.8)" stroke="#0e1f36" stroke-width="1.2"/></symbol>
+    <symbol id="pkCmt" viewBox="-40 -18 80 36"><path d="M-36,0 C-36,-12 -20,-16 0,-16 L30,-16 C38,-12 40,-4 40,0 C40,4 38,12 30,16 L0,16 C-20,16 -36,12 -36,0Z" fill="#fff"/><rect x="-14" y="-8" width="22" height="16" rx="3" fill="#0e1f36"/></symbol>
+    <pattern id="pkWv" width="150" height="54" patternUnits="userSpaceOnUse"><path d="M10,27 q11,-8 22,0 t22,0" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="2"/><path d="M85,0 q11,-8 22,0 t22,0" fill="none" stroke="rgba(255,255,255,.045)" stroke-width="2"/></pattern>
+    <radialGradient id="pkOr" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb38a"/><stop offset=".6" stop-color="#ff6b4a"/><stop offset="1" stop-color="#e2532f"/></radialGradient>
+    <linearGradient id="pkTl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fd4b8"/><stop offset="1" stop-color="#2a9d8a"/></linearGradient></defs>`;
+  const pkBuoy = (x, y, c, r) => `<circle cx="${x}" cy="${y}" r="${r || 11}" fill="${c}" stroke="#fff" stroke-width="2.5"/>`;
+  const pkWind = (x, y) => `<g transform="translate(${x},${y})"><path d="M0,0 v50" stroke="#fff" stroke-width="3"/><path d="M-9,38 l9,16 9,-16" fill="#fff"/><text x="16" y="22" class="pk-t" font-size="16">Rüzgar</text></g>`;
   function buildRota() {
     const box = $('nxRota'); if (!box || !homeOn) return;
-    const xs = SCENARIOS.filter(x => !x.user), n = xs.length;
-    const curI = xs.findIndex(x => !isSeen(x.id) && !lockedScn(x));
-    if (!xs.some(x => x.id === rotaSelId)) rotaSelId = (xs[curI] || xs[n - 1] || {}).id || '';
-    const keepX = box.querySelector('.rota-sc') ? box.querySelector('.rota-sc').scrollLeft : null;
-    const page = $('homePage'), bar = $('kgTabbar');
-    const land = innerWidth > innerHeight * 1.05, phone = innerHeight < 520;
-    // yatayda rota ekranın kalan yüksekliğini doldurur (alt çubuk hariç)
+    const all = SCENARIOS.filter(x => !x.user);
+    const zones = PK_ZONES.map(z => ({ ...z, xs: all.filter(z.f) }));
+    const curX = all.find(x => !isSeen(x.id) && !lockedScn(x)) || null;
+    let view = pkView(); if (view !== 'parkur' && view !== 'start') view = 'parkur';
+    const startXs = zones[0].xs;
+    if (view === 'start' && !startXs.length) view = 'parkur';
+    if (!all.some(x => x.id === pkSelId)) pkSelId = (curX && startXs.includes(curX) ? curX : startXs.find(x => !isSeen(x.id)) || startXs[0] || {}).id || '';
+    // boy: üst çubuk ile ekranın altı arası (alt çubuk haritanın üstünde yüzer)
+    const page = $('homePage');
     const top = box.getBoundingClientRect().top - (page ? page.getBoundingClientRect().top - page.scrollTop : 0);
-    const H = land ? Math.max(240, (page ? page.clientHeight : innerHeight) - top - (bar ? bar.offsetHeight : 0) - 6) : 0;
-    const W = box.clientWidth || innerWidth;
-    // durakların yeri
-    const pts = [], chap = []; let pos = 0, lastTopic = null;
-    const room = land && !phone && H > 520 ? 170 : 0;   // geniş ekranda rota aşağıda, baloncuk durağın üstünde
-    const step = land ? Math.max(104, Math.min(150, H * 0.36)) : Math.max(96, Math.min(128, W * 0.17));
-    const nodeR = phone ? 26 : 30;
-    for (let i = 0; i <= n; i++) {
-      const tp = i < n ? (xs[i].topic || xs[i].category) : null;
-      if (i < n && tp !== lastTopic) { if (i) pos += land ? 56 : 70; chap.push([i, tp]); lastTopic = tp; }
-      const w = Math.sin(i * 0.8);
-      if (land) { const t0 = (phone ? 86 : 108) + room, b0 = phone ? 40 : 56, mid = (t0 + H - b0) / 2, amp = Math.max(20, Math.min((H - b0 - t0) / 2, step * 1.05)); pts.push([90 + pos, mid + w * amp]); }
-      else pts.push([W / 2 + w * Math.min(W * 0.3, 260), 150 + pos]);
-      pos += step;
-    }
-    const total = land ? pts[n][0] + 260 : pts[n][1] + 140;
-    const cur = curI < 0 ? n : curI;
-    box.classList.toggle('land', land); box.classList.toggle('port', !land); box.classList.toggle('phone', phone);
-    box.style.height = land ? H + 'px' : total + 'px';
-    // üst şerit: bölüm + ilerleme, seri, Taktiklerim
-    const selI = Math.max(0, xs.findIndex(x => x.id === rotaSelId));
-    const tpSel = xs[selI] ? (xs[selI].topic || xs[selI].category) : '';
-    const chN = chap.findIndex(c => c[1] === tpSel) + 1;
-    const inCh = xs.filter(x => (x.topic || x.category) === tpSel), doneCh = inCh.filter(x => isSeen(x.id)).length;
-    const streak = rotaStreak(), mine = window.SailTaktik ? SCENARIOS.filter(x => x.category === SailTaktik.CAT).length : 0;
-    const hud = `<div class="rota-hud">
-      <span class="rota-chip">Bölüm ${chN} · ${esc(tpSel)}</span>
-      <span class="rota-prog" aria-label="${doneCh} / ${inCh.length} ders izlendi"><i style="width:${inCh.length ? Math.round(doneCh / inCh.length * 100) : 0}%"></i></span><span class="rota-cnt">${doneCh} / ${inCh.length}</span>
-      <span class="rota-sp"></span>
-      ${streak >= 2 ? `<span class="rota-chip rota-seri"><i></i>${streak} gün üst üste</span>` : ''}
-      ${mine ? `<button class="rota-chip rota-mine" type="button">Taktiklerim<b>${mine}</b></button>` : ''}
-    </div>`;
-    // rota çizgisi + dalgalar
-    const sw = land ? total : W, sh = land ? H : total;
-    let waves = ''; for (let y = 30; y < sh; y += 54) for (let x = ((y / 54) % 2) * 70; x < sw; x += 150) waves += `<path d="M${x},${y} q11,-8 22,0 t22,0"/>`;
-    const svg = `<svg class="rota-sea" width="${sw}" height="${sh}" viewBox="0 0 ${sw} ${sh}" aria-hidden="true"><g class="rota-wave">${waves}</g>
-      <path class="rota-line" d="${rotaPath(pts)}"/><path class="rota-line done" d="${rotaPath(pts.slice(0, cur + 1))}"/></svg>`;
-    let nodes = '';
-    chap.forEach(([i, tp], k) => { const [x, y] = pts[i]; nodes += `<span class="rota-ch" style="left:${x}px;top:${room ? y + nodeR + 12 : y - nodeR - (land ? 30 : 34)}px">${k + 1} · ${esc(tp)}</span>`; });
-    xs.forEach((x, i) => {
-      const [px, py] = pts[i], seen = isSeen(x.id), lock = lockedScn(x), isCur = i === curI;
-      const k = isCur ? 'c' : seen ? 'd' : lock ? 'l' : 'n';
-      nodes += `<button type="button" class="rota-n ${k}${x.id === rotaSelId ? ' sel' : ''}" data-i="${i}" style="left:${px}px;top:${py}px" aria-label="${esc(splitTitle(x.title)[1])}">${isCur ? ROTA_IC.play : seen ? ROTA_IC.ok : lock ? ROTA_IC.lock : i + 1}${isYeni(x) ? '<em>Yeni</em>' : ''}</button>`;
-    });
-    nodes += `<span class="rota-n t${curI < 0 ? ' won' : ''}" style="left:${pts[n][0]}px;top:${pts[n][1]}px" aria-hidden="true">${ROTA_IC.cup}</span>`;
-    // tekne: son izlenenle sıradaki arasında, sıradakine dönük
-    if (cur > 0 && cur < n) {
-      const a = pts[cur - 1], b = pts[cur], bx = a[0] + (b[0] - a[0]) * 0.55, by = a[1] + (b[1] - a[1]) * 0.55;
-      const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90;
-      nodes += `<span class="rota-boat" style="left:${bx}px;top:${by}px;--r:${ang}deg">${ROTA_IC.boat}</span>`;
-    }
-    box.innerHTML = hud + `<div class="rota-sc"><div class="rota-in" style="${land ? `width:${total}px;height:${H}px` : `height:${total}px`}">${svg}${nodes}</div></div>`;
-    // baloncuk
-    const x = xs[selI];
-    if (x) {
-      const seen = isSeen(x.id), lock = lockedScn(x);
-      const kick = lock ? 'Kaydolunca açılır' : seen ? 'İzlendi · ' + durTxt(x) : selI === curI ? 'Sıradaki ders · ' + durTxt(x) : 'Ders ' + (selI + 1) + ' · ' + durTxt(x);
-      const b = document.createElement('div'); b.className = 'rota-bub';
-      b.innerHTML = `<div class="rota-bt"><small>${esc(kick)}</small><b>${esc(splitTitle(x.title)[1])}</b>
-        <button class="rota-go" type="button">${lock ? 'Kaydol' : `${ROTA_IC.play}${seen ? 'Tekrar izle' : 'Başla'}`}</button></div>`;
-      if (window.SailThumbs && !phone) { const th = SailThumbs.make(x, { meet: true }); th.classList.add('rota-art'); b.prepend(th); th.onclick = () => openScn(x); }
-      b.querySelector('.rota-go').onclick = () => openScn(x);
-      const inn = box.querySelector('.rota-in'); inn.appendChild(b);
-      const [px, py] = pts[selI], bw = b.offsetWidth, bh = b.offsetHeight, gap = nodeR + 18;
-      let bl, bt;
-      if (land && !phone && H > 520) {
-        // geniş ekran: baloncuk durağın üstünde (yandaki durakları örtmesin)
-        bl = Math.max(10, Math.min(px - bw / 2, total - bw - 10));
-        bt = Math.max(56, py - gap - bh);
-      } else if (land) {
-        bl = px + gap; if (bl + bw > total - 10) bl = px - gap - bw;
-        bt = Math.min(Math.max(py - bh / 2, phone ? 50 : 62), H - bh - 8);
-      } else {
-        bl = px < W / 2 ? px + gap : px - gap - bw; bl = Math.min(Math.max(bl, 12), W - bw - 12);
-        bt = py - bh / 2;
+    const H = Math.max(300, (page ? page.clientHeight : innerHeight) - top);
+    const land = innerWidth > innerHeight * 1.05, phone = innerHeight < 520 || innerWidth < 560;
+    box.style.height = H + 'px';
+    box.className = 'rota pk ' + (land ? 'land' : 'port') + (phone ? ' phone' : '') + ' v-' + view;
+    // harita
+    const vb = view === 'parkur' ? [200, 20, 780, 680] : [30, 95, 1180, 590];
+    let s = `<rect x="0" y="0" width="1200" height="720" fill="url(#pkWv)"/>`;
+    if (view === 'parkur') {
+      s += pkWind(250, 45);
+      s += `<path d="M560,560 L470,470 L600,340 L480,220 L560,120" class="pk-leg"/><path d="M600,105 C640,180 660,300 640,440" class="pk-leg"/><path d="M640,480 C610,520 520,520 470,560" class="pk-leg dim"/>
+        <path d="M640,440 l-4,14 M640,440 l9,11" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round"/>
+        <line x1="400" y1="575" x2="740" y2="575" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 7"/>${pkBuoy(400, 575, '#ff8a3d')}<use href="#pkCmt" x="736" y="557" width="80" height="36"/>
+        <path d="M752,560 v-38" stroke="#fff" stroke-width="2"/><rect x="752" y="522" width="22" height="14" fill="#2f86ff"/>
+        ${pkBuoy(580, 105, '#ffd02e', 13)}${pkBuoy(625, 118, '#ff8a3d', 9)}${pkBuoy(600, 465, '#ffd02e')}${pkBuoy(680, 465, '#ffd02e')}
+        <line x1="600" y1="465" x2="680" y2="465" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="4 6"/>
+        <line x1="400" y1="150" x2="470" y2="150" stroke="#5fd4b8" stroke-width="2.5" stroke-dasharray="9 7"/>${pkBuoy(400, 150, '#5fd4b8', 9)}<rect x="462" y="140" width="22" height="20" rx="4" fill="#fff"/>
+        <g opacity=".75"><use href="#pkGb" x="500" y="590" width="18" height="34"/><use href="#pkGb" x="610" y="592" width="18" height="34"/><use href="#pkGb" x="670" y="594" width="18" height="34"/></g>
+        <g transform="translate(560,612) rotate(-8)"><g class="pk-bob"><use href="#pkBoat" x="-12" y="-22" width="24" height="44"/></g></g>`;
+      for (const z of zones) {
+        const n = z.xs.length, done = z.xs.filter(x => isSeen(x.id)).length, cur = curX && z.xs.includes(curX);
+        const a = z.sol ? 'end' : 'start', r = cur ? 27 : n ? 23 : 20, tx = z.x + (z.sol ? -1 : 1) * (r + 13);
+        let ic;
+        if (cur) ic = `<circle cx="${z.x}" cy="${z.y}" r="30" fill="#ff6b4a" opacity=".35" class="pk-pulse"/><circle cx="${z.x}" cy="${z.y}" r="${r}" fill="url(#pkOr)"/>${PK_IC.play(z.x, z.y, r)}`;
+        else if (n && done === n) ic = `<circle cx="${z.x}" cy="${z.y}" r="${r}" fill="url(#pkTl)"/>${PK_IC.ok(z.x, z.y, r)}`;
+        else if (n) ic = `<circle cx="${z.x}" cy="${z.y}" r="${r}" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="2"/>${PK_IC.play(z.x, z.y, r * 0.8)}`;
+        else ic = `<circle cx="${z.x}" cy="${z.y}" r="${r}" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.28)" stroke-width="2"/>${PK_IC.lock(z.x, z.y)}`;
+        const sub = n ? `${n} ders${done ? ' · ' + done + ' izlendi' : ''}` : 'yakında';
+        s += `<g class="pk-zone${n ? '' : ' soon'}${cur ? ' cur' : ''}" data-z="${z.k}" role="button" aria-label="${esc(z.ad)} (${sub})">${ic}
+          <text x="${tx}" y="${z.y - 3}" text-anchor="${a}" class="pk-t" font-size="21">${esc(z.ad)}</text>
+          <text x="${tx}" y="${z.y + 20}" text-anchor="${a}" class="${cur ? 'pk-or' : 'pk-m'}" font-size="16">(${sub})</text></g>`;
       }
-      b.style.left = bl + 'px'; b.style.top = bt + 'px';
+    } else {
+      // start bölgesi yakından
+      s += pkWind(60, 110);
+      s += `<line x1="205" y1="330" x2="40" y2="330" stroke="rgba(255,255,255,.16)" stroke-width="2" stroke-dasharray="2 8"/>
+        <line x1="205" y1="330" x2="1000" y2="330" stroke="#fff" stroke-width="3" stroke-dasharray="12 8" opacity=".85"/>${pkBuoy(205, 330, '#ff8a3d', 15)}
+        <text x="232" y="318" class="pk-m" font-size="14">pin</text>
+        <use href="#pkCmt" x="955" y="305" width="120" height="54"/><path d="M1040,310 v-90" stroke="#fff" stroke-width="2.5"/>
+        <rect x="1040" y="222" width="34" height="22" fill="#2f86ff"/><rect x="1040" y="250" width="34" height="22" fill="#fff"/><rect x="1040" y="278" width="34" height="22" fill="#ffd02e"/>
+        <g opacity=".6">${[[380, 600], [470, 618], [590, 622], [720, 612], [830, 598]].map(([x, y]) => `<use href="#pkGb" x="${x}" y="${y}" width="18" height="34"/>`).join('')}</g>`;
+      const groups = new Map();
+      for (const x of startXs) { const t = PK_TOPICS.find(g => g.re.test(tp(x))) || PK_OTHER; if (!groups.has(t)) groups.set(t, []); groups.get(t).push(x); }
+      let stops = '', labels = '', boatAt = null;
+      for (const [g, xs] of groups) {
+        const n = xs.length;
+        labels += `<text x="${g.lx}" y="${g.ly}" text-anchor="middle" class="pk-t" font-size="19">${esc(g.ad)} <tspan class="pk-m" font-size="15" font-weight="400">(${n} ders)</tspan></text>`;
+        xs.forEach((x, i) => {
+          const [px, py] = g.g(n === 1 ? 0.5 : i / (n - 1), i), num = all.indexOf(x) + 1;
+          const seen = isSeen(x.id), lock = lockedScn(x), cur = x === curX, sel = x.id === pkSelId;
+          const r = cur ? 24 : 17;
+          let ic;
+          if (cur) { ic = `<circle cx="${px}" cy="${py}" r="27" fill="#ff6b4a" opacity=".35" class="pk-pulse"/><circle cx="${px}" cy="${py}" r="${r}" fill="url(#pkOr)"/>${PK_IC.play(px, py, r)}`; boatAt = [px, py]; }
+          else if (seen) ic = `<circle cx="${px}" cy="${py}" r="${r}" fill="url(#pkTl)"/>${PK_IC.ok(px, py, r)}`;
+          else if (lock) ic = `<circle cx="${px}" cy="${py}" r="${r}" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.22)" stroke-width="2"/>${PK_IC.lock(px, py)}`;
+          else ic = `<circle cx="${px}" cy="${py}" r="${r}" fill="rgba(255,255,255,.09)" stroke="rgba(255,255,255,.3)" stroke-width="2"/><text x="${px}" y="${py + 5}" text-anchor="middle" class="pk-num" font-size="14">${num}</text>`;
+          const ring = sel ? `<circle cx="${px}" cy="${py}" r="${r + 6}" fill="none" stroke="#fff" stroke-width="2.5"/>` : '';
+          const yeni = isYeni(x) ? `<rect x="${px + 8}" y="${py - r - 14}" width="34" height="16" rx="4" fill="#ff6b4a"/><text x="${px + 25}" y="${py - r - 2}" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Yeni</text>` : '';
+          stops += `<g class="pk-stop${sel ? ' sel' : ''}" data-id="${esc(x.id)}" role="button" aria-label="${esc(splitTitle(x.title)[1])}">${ring}${ic}${yeni}</g>`;
+        });
+      }
+      if (boatAt) s += `<g transform="translate(${boatAt[0] + 34},${boatAt[1] + 18}) rotate(-35)"><g class="pk-bob"><use href="#pkBoat" x="-12" y="-22" width="24" height="44"/></g></g>`;
+      s += labels + stops;
     }
+    // panel
+    let panel = '';
+    const streak = rotaStreak(), mine = window.SailTaktik ? SCENARIOS.filter(x => x.category === SailTaktik.CAT).length : 0;
+    const chips = (streak >= 2 || mine) ? `<div class="pk-chips">${streak >= 2 ? `<span class="pk-chip pk-seri"><i></i>${streak} gün üst üste</span>` : ''}${mine ? `<button class="pk-chip pk-mine" type="button">Taktiklerim<b>${mine}</b></button>` : ''}</div>` : '';
+    if (view === 'parkur') {
+      const z = zones.find(q => curX && q.xs.includes(curX)) || zones[0];
+      const done = z.xs.filter(x => isSeen(x.id)).length;
+      const tops = []; for (const x of z.xs) { const t = x.topic || x.category; let e = tops.find(q => q.t === t); if (!e) tops.push(e = { t, n: 0, d: 0, cur: false }); e.n++; if (isSeen(x.id)) e.d++; if (x === curX) e.cur = true; }
+      panel = `<small class="pk-kick">Buradasın</small><h2>${esc(z.ad)}</h2><div class="pk-sub">${done} / ${z.xs.length} ders izlendi</div>
+        <span class="pk-bar"><i style="width:${z.xs.length ? Math.round(done / z.xs.length * 100) : 0}%"></i></span>
+        <div class="pk-tops">${tops.map(t => `<button type="button" class="pk-top${t.d === t.n ? ' done' : t.cur ? ' cur' : ''}" data-t="${esc(t.t)}"><i></i><span>${esc(t.t)}</span><em>${t.d}/${t.n}</em></button>`).join('')}</div>
+        ${curX ? `<button class="pk-go" type="button" data-go="${esc(curX.id)}">${PK_PLAY}Devam et</button>` : `<div class="pk-sub">Bütün dersleri izledin.</div>`}${chips}`;
+    } else {
+      const x = all.find(q => q.id === pkSelId);
+      panel = `<button class="pk-back" type="button"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Parkur</button>`;
+      if (x) {
+        const seen = isSeen(x.id), lock = lockedScn(x);
+        const kick = lock ? 'Kaydolunca açılır' : seen ? 'İzlendi · ' + durTxt(x) : x === curX ? 'Sıradaki ders · ' + durTxt(x) : (x.topic || '') + ' · ' + durTxt(x);
+        panel += `<div class="pk-art" data-go="${esc(x.id)}"></div><small class="pk-kick">${esc(kick)}</small><h2 class="pk-ttl">${esc(splitTitle(x.title)[1])}</h2>
+          <button class="pk-go" type="button" data-go="${esc(x.id)}">${lock ? 'Kaydol' : PK_PLAY + (seen ? 'Tekrar izle' : 'Başla')}</button>`;
+      }
+      panel += chips;
+    }
+    box.innerHTML = `<div class="pk-map"><div class="pk-sc"><svg class="pk-svg" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" aria-label="${view === 'parkur' ? 'Parkur haritası' : 'Start bölgesi'}">${PK_DEFS}${s}</svg></div></div><aside class="pk-panel">${panel}</aside>`;
+    // haritanın ölçeği: sığdır, ama yazılar okunamayacak kadar küçülmesin (telefonda kaydırılır)
+    const map = box.querySelector('.pk-map'), sc = box.querySelector('.pk-sc'), svg = box.querySelector('.pk-svg');
+    const mw = map.clientWidth, mh = map.clientHeight, k = Math.max(Math.min(mw / vb[2], mh / vb[3]), phone ? 0.56 : 0.5);
+    svg.style.width = vb[2] * k + 'px'; svg.style.height = vb[3] * k + 'px';
+    if (svg.clientWidth > mw || svg.clientHeight > mh) {
+      // seçili / sıradaki durak görünsün
+      const g = box.querySelector('.pk-stop.sel, .pk-zone.cur');
+      if (g) { const c = g.querySelector('circle:not(.pk-pulse)'), cx = (+c.getAttribute('cx') - vb[0]) * k, cy = (+c.getAttribute('cy') - vb[1]) * k; sc.scrollLeft = cx - mw / 2; sc.scrollTop = cy - mh / 2; }
+    }
+    if (window.SailThumbs) { const a = box.querySelector('.pk-art'), x = a && all.find(q => q.id === a.dataset.go); if (x) a.appendChild(SailThumbs.make(x, { meet: true })); }
+    if (pkAnim) { svg.classList.add(pkAnim); pkAnim = ''; }
     // olaylar
-    box.querySelectorAll('.rota-n[data-i]').forEach(btn => btn.onclick = () => {
-      const x = xs[+btn.dataset.i]; if (!x) return;
-      if (x.id === rotaSelId) { openScn(x); return; }
-      rotaSelId = x.id; rotaMoved = true; buildRota();
+    const open = id => { const x = all.find(q => q.id === id); if (x) openScn(x); };
+    box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => open(b.dataset.go));
+    box.querySelectorAll('.pk-zone').forEach(g => g.onclick = () => {
+      const z = zones.find(q => q.k === g.dataset.z); if (!z || !z.xs.length) return;
+      if (z.k === 'start') { pkView('start'); pkAnim = 'pk-in'; buildRota(); return; }
+      homeAll = z.xs[0].category; homeQuery = ''; $('homeSearch').value = ''; buildHome();   // yakın görünümü olmayan bölge: o bölümün listesi
     });
-    const mb = box.querySelector('.rota-mine'); if (mb) mb.onclick = () => $('btnMine').click();
-    // kaydırma: ilk açılışta seçili durak görünür yerde; sonra kullanıcının yeri korunur
-    const sc = box.querySelector('.rota-sc');
-    if (land) {
-      if (keepX != null && rotaMoved) sc.scrollLeft = keepX;
-      else sc.scrollLeft = Math.max(0, pts[selI][0] - W * 0.3);
-      sc.onwheel = e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { sc.scrollLeft += e.deltaY; e.preventDefault(); } };
-    } else if (page && !rotaMoved) page.scrollTop = Math.max(0, pts[selI][1] - page.clientHeight * 0.4);
-    rotaMoved = false;
+    box.querySelectorAll('.pk-top').forEach(b => b.onclick = () => {
+      const xs = startXs.filter(x => (x.topic || x.category) === b.dataset.t); const x = xs.find(q => !isSeen(q.id)) || xs[0];
+      if (x) pkSelId = x.id; pkView('start'); pkAnim = 'pk-in'; buildRota();
+    });
+    box.querySelectorAll('.pk-stop').forEach(g => g.onclick = () => { if (g.dataset.id === pkSelId) { open(g.dataset.id); return; } pkSelId = g.dataset.id; buildRota(); });
+    const back = box.querySelector('.pk-back'); if (back) back.onclick = () => { pkView('parkur'); pkAnim = 'pk-out'; buildRota(); };
+    const mb = box.querySelector('.pk-mine'); if (mb) mb.onclick = () => $('btnMine').click();
   }
+  const PK_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
   let rotaRz = 0;
   addEventListener('resize', () => { clearTimeout(rotaRz); rotaRz = setTimeout(() => { if (homeOn && !homeAll && !homeQuery.trim()) buildRota(); }, 150); });
   // Ana sayfa açılışta arka arkaya birkaç kez yenilenmek istenir (giriş onayı, buluttan taktikler, herkesin taktikleri, hesap).
@@ -1975,7 +2025,7 @@
   });
   const REHBER = [
     ['Öğren', [
-      ['i-play', 'Dersleri izle', 'Ana sayfadaki rotada sıradaki durağa dokun. Hepsi liste hâlinde: Dersler.', 'dersler'],
+      ['i-play', 'Dersleri izle', 'Ana sayfadaki parkurda Start’a dokun, dersler denizde geçtikleri yerde. Hepsi liste hâlinde: Dersler.', 'dersler'],
       ['i-boat', 'Şimdi sen dene', 'Ders bitince çıkan kartta bir tekne seç ve kendin sür. Ders açıkken ⚙ Ayarlar → Şimdi sen dene.'],
       ['i-book', 'Sözlük', 'Yazıda altı noktalı bir kelimeye dokun: kısa açıklama ve çizim. Hepsi Sözlük’te.', 'sozluk'],
       ['i-next', 'Sonraki ders', 'Ders açıkken başlığın iki yanındaki ‹ › ile öncekine ya da sonrakine geç.'],
