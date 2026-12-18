@@ -13,7 +13,6 @@
   const $ = id => document.getElementById(id);
   const H = { denied: false, be: null, tasks: [], runs: {}, pick: {}, loading: true, err: '', codeErr: '' };
   let arm = { key: '', at: 0 };                       // silme: iki dokunuş (3 sn içinde)
-  const maps = {};                                    // parkur çizimleri (kod → svg), bir kez çizilir
   const SEEN = 'ps.hv.joined';                        // kodla açılan (başkasının) yarışlar: sonra "Katıldığın yarışlar"da çıkar
   const joined = () => (D.store.get(SEEN, []) || []).filter(D.CODE_OK);
   const remember = code => D.store.set(SEEN, [code, ...joined().filter(c => c !== code)].slice(0, 12));
@@ -77,16 +76,64 @@
     return true;
   }
 
-  // ---------- Parçalar ----------
-  function mapOf(t) {
-    if (maps[t.code] == null) maps[t.code] = (window.SailRaceForm && SailRaceForm.mapOf(taskSetup(t))) || '';
-    return maps[t.code];
+  // ---------- Parçalar (kullanıcı 2026-12-18 v2: "banal, eski moda" → ana sayfanın DENİZ dili: büyük başlık + canlı parkur,
+  // renkli geçişli kutular, soluk büyük simgeler, az yazı, yana kayan satırlar) ----------
+  const S = window.SailSim;
+  let artN = 0;
+  // Parkur çizimi: kurulumdan start hattı, şamandıralar, finiş; rota üstünde tramola atan tekneler dolaşır (SMIL)
+  function courseArt(su, anim = true) {
+    su = su || {};
+    const course = su.course || { type: 'trapez', lineLen: 550, markDist: 1500 };
+    let L, marks, fin;
+    try { S.setCourse(course); L = S.LINE; marks = (S.CRS.marks || [S.MARK]).slice(); fin = course.type === 'trapez' ? S.FIN : null; }
+    catch (e) { return ''; }
+    const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    const pts = [L.pin, L.boat, ...marks, ...(fin ? [fin.pin, fin.boat] : [])];
+    let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+    const span = Math.max(x1 - x0, y1 - y0), pad = span * 0.14;
+    x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    // 16:10 çerçeveye ortala
+    let w = x1 - x0, h = y1 - y0;
+    if (w / h < 1.6) { const nw = h * 1.6; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / 1.6; y0 -= (nh - h) / 2; h = nh; }
+    const k = w / 400, r = v => +(v * k).toFixed(1);
+    const s0 = mid(L.pin, L.boat), m1 = marks[0];
+    const gate = marks.filter(m => /^3/.test(m.no));
+    const zig = (a, b, n) => {                         // orsa ayağı: tramolalı zikzak
+      const out = [], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, amp = len * 0.12;
+      for (let i = 1; i < n; i++) { const t = i / n, s = i % 2 ? 1 : -1; out.push({ x: a.x + dx * t + nx * amp * s, y: a.y + dy * t + ny * amp * s }); }
+      return [...out, b];
+    };
+    let route = [s0, ...zig(s0, m1, 5)];
+    if (course.type === 'trapez' && marks[1]) {
+      const g = gate.length ? mid(gate[0], gate[gate.length - 1]) : marks[2] || marks[1];
+      route = route.concat([marks[1], g, fin ? mid(fin.pin, fin.boat) : s0]);
+    } else route = route.concat([s0]);
+    const d = 'M' + route.map(p => `${p.x.toFixed(0)} ${p.y.toFixed(0)}`).join(' L');
+    const id = 'hvr' + (++artN);
+    const wv = Array.from({ length: 5 }, (_, i) => { const y = y0 + h * (0.15 + i * 0.18), x = x0 + w * (i % 2 ? 0.62 : 0.1);
+      return `<path d="M${x} ${y} q${r(10)} ${r(-5)} ${r(20)} 0 t${r(20)} 0" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="${r(1.4)}" stroke-linecap="round"/>`; }).join('');
+    const boatP = `M${r(9)} 0 L${r(-7)} ${r(-4.5)} L${r(-5)} 0 L${r(-7)} ${r(4.5)} Z`;
+    const boats = anim ? [['#ff8a6a', 0], ['#ffffff', 1.6], ['#9fd8ff', 3.2]].map(([c, o]) =>
+      `<path d="${boatP}" fill="${c}"><animateMotion dur="16s" begin="-${o}s" repeatCount="indefinite" rotate="auto"><mpath href="#${id}"/></animateMotion></path>`).join('') : '';
+    const lbl = m => /^3[SP]$/.test(m.no) ? (m === gate[gate.length - 1] ? '3' : '') : m.no;
+    const mk = marks.map(m => `<circle cx="${m.x}" cy="${m.y}" r="${r(5.5)}" fill="#ff8a6a" stroke="#fff" stroke-width="${r(1.4)}"/>
+      <text x="${m.x + r(10)}" y="${m.y + r(4)}" font-size="${r(11)}" fill="rgba(255,255,255,.8)" font-weight="600">${esc(lbl(m))}</text>`).join('');
+    const fl = fin ? `<line x1="${fin.pin.x}" y1="${fin.pin.y}" x2="${fin.boat.x}" y2="${fin.boat.y}" stroke="#86efac" stroke-width="${r(2)}" stroke-dasharray="${r(5)} ${r(4)}"/>` : '';
+    const wd = su.wind || 0, ax = x0 + w - r(26), ay = y0 + r(26);
+    return `<svg class="hv-art-svg" viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      ${wv}
+      <path id="${id}" d="${d}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="${r(1.6)}" stroke-dasharray="${r(4)} ${r(5)}" stroke-linejoin="round"/>
+      <line x1="${L.pin.x}" y1="${L.pin.y}" x2="${L.boat.x}" y2="${L.boat.y}" stroke="#fff" stroke-width="${r(2)}" stroke-dasharray="${r(5)} ${r(4)}"/>
+      <circle cx="${L.pin.x}" cy="${L.pin.y}" r="${r(4.5)}" fill="#fbbf24"/><rect x="${L.boat.x - r(4)}" y="${L.boat.y - r(8)}" width="${r(8)}" height="${r(16)}" rx="${r(3)}" fill="#dbe4f5"/>
+      ${fl}${mk}${boats}
+      <g transform="translate(${ax} ${ay}) rotate(${wd}) scale(${k})"><circle r="15" fill="rgba(5,15,30,.45)"/><path d="M0 -8V8M-5 3l5 5 5-5" fill="none" stroke="#9fd8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg>`;
   }
   function status(t) {
     const runs = H.runs[t.code] || [];
     if (closed(t)) return ['kapali', 'Kapandı'];
     if (!runs.length) return ['bekliyor', 'Sporcu bekleniyor'];
-    return ['acik', 'Açık'];
+    return ['acik', 'Yarış sürüyor'];
   }
   const pill = t => { const [k, txt] = status(t); return `<span class="hv-pill ${k}">${txt}</span>`; };
   function meta(t) {
@@ -94,97 +141,87 @@
     const cls = D.clsName ? D.clsName(b.cls || t.cls) : '';
     return [cls, `${(su.fleet || []).length || t.boats || '?'} tekne`, `${b.windKn || t.windKn || 8} kn`].filter(Boolean).join(' · ');
   }
+  const ICON = n => `<svg><use href="#${n}"/></svg>`;
   function codeForm(big) {
     return `<form class="hv-codef${big ? ' big' : ''}" data-codeform>
-        <input class="hv-codein" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${big ? 'ABC123' : 'Kod'}" aria-label="Yarış kodu">
-        <button class="hv-btn primary" type="submit">${big ? 'Yarışı aç' : 'Aç'}</button>
+        <input class="hv-codein" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD" aria-label="Yarış kodu">
+        <button class="hv-btn primary" type="submit" aria-label="Yarışı aç">${big ? 'Katıl' : ICON('i-arrow')}</button>
       </form>
       <p class="hv-err" ${H.codeErr ? '' : 'hidden'}>${esc(H.codeErr)}</p>`;
   }
+  // satırdaki kart: büyük canlı parkur + ad (ana sayfa ders satırları gibi kutusuz)
   function card(t) {
     const runs = H.runs[t.code] || [], rows = board(runs), best = rows.find(r => r.done);
     return `<a class="hv-card" href="#${esc(t.code)}">
-      <div class="hv-card-map">${mapOf(t)}${pill(t)}</div>
-      <div class="hv-card-b">
-        <div class="hv-card-t"><b>${esc(t.name || 'Yarış')}</b><span class="hv-code-s">${esc(t.code)}</span></div>
-        <small class="hv-card-m">${esc(meta(t))} · ${esc(dateTxt(t.at))}${t.ownerName && !own(t) ? ' · ' + esc(t.ownerName) : ''}</small>
-        <div class="hv-card-s">
-          <span><svg><use href="#i-users"/></svg><b>${rows.length}</b> sporcu</span>
-          <span><svg><use href="#i-flag"/></svg><b>${runs.length}</b> deneme</span>
-          ${best ? `<span class="lead"><svg><use href="#i-cup"/></svg><b>${esc(best.best.name)}</b> ${clock(best.best.time)}</span>` : ''}
-        </div>
-      </div>
+      <div class="hv-thumb">${courseArt(taskSetup(t))}${pill(t)}</div>
+      <b>${esc(t.name || 'Yarış')}</b>
+      <small>${best ? `<span class="hv-lead">${ICON('i-cup')}${esc(best.best.name)} ${clock(best.best.time)}</span> · ` : ''}${rows.length} sporcu · <span class="hv-code-s">${esc(t.code)}</span></small>
     </a>`;
   }
+  const row = (title, list) => list.length ? `<section class="hv-row"><h2>${title}</h2><div class="hv-track">${list.map(card).join('')}</div></section>` : '';
+  // renkli kutu (ana sayfadaki kutular gibi: koyudan açığa, soluk büyük simge)
+  const tile = (cls, ic, name, sub, extra = '', tag = 'div', attrs = '') =>
+    `<${tag} class="hv-tile ${cls}" ${attrs}><svg class="hv-tile-ic"><use href="#${ic}"/></svg><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}${extra}</${tag}>`;
+  const joinTile = () => tile('t-join', 'i-flag', 'Kodla katıl', '', codeForm(false));
 
-  // Henüz yarış yok: iki yol yan yana, hangisinin ne olduğu açık (sporcu → kodla katıl, antrenör → yarış kur)
+  // Henüz yarış yok
   function introView() {
-    const steps = [
-      ['i-flag', 'Yarışı kur', 'Parkur, rüzgar, sağanak ve rüzgar dönüşlerini seç.'],
-      ['i-share', 'Kodu gönder', 'Sporcuların 6 harfli kodla aynı yarışa girer.'],
-      ['i-cup', 'Sonuçları gör', 'Sıralama, süreler ve tekrarlar burada toplanır.']];
-    return `<div class="hv-hello"><h2>Henüz yarışın yok</h2>
-        <p class="hv-lead">Burada herkes aynı parkurda, aynı rüzgarda yarışır. Sonra sıralamaya ve tekrarlara birlikte bakılır.</p></div>
-      <div class="hv-two">
-        <section class="hv-path join">
-          <span class="hv-tag">Sporcuysan</span>
-          <h3>Yarışa katıl</h3>
-          <div class="hv-path-art" aria-hidden="true">${codeArt()}</div>
-          <p>Antrenörünün gönderdiği 6 harfli kodu yaz, yarışı aç ve başla.</p>
-          <small class="hv-path-foot">Antrenörün bağlantı gönderdiyse ona dokunman yeter: yarış kendiliğinden açılır.</small>
-          <div class="hv-path-act">${codeForm(true)}</div>
-        </section>
-        <section class="hv-path make">
-          <span class="hv-tag">Antrenörsen</span>
-          <h3>Yarış kur</h3>
-          <div class="hv-path-art" aria-hidden="true">${introArt()}</div>
-          <ol class="hv-steps3">${steps.map(([i, h, p], n) => `<li><span class="hv-sn">${n + 1}</span><div><b>${h}</b><small>${p}</small></div></li>`).join('')}</ol>
-          <div class="hv-path-act"><button class="hv-btn primary big" data-act="new"><svg><use href="#i-plus"/></svg>Yarış oluştur</button></div>
-        </section>
-      </div>`;
+    return `<section class="hv-hero">
+        <div class="hv-hero-t">
+          <h1>Kendi yarışını kur</h1>
+          <p>Herkes aynı rüzgarda yarışır, sen kimin nerede kazandığını görürsün.</p>
+          <div class="hv-hero-a"><button class="hv-btn primary big" data-act="new">${ICON('i-plus')}Yarış oluştur</button></div>
+        </div>
+        <div class="hv-hero-art">${courseArt({ course: { type: 'trapez', lineLen: 550, markDist: 1500 }, wind: 0 })}</div>
+      </section>
+      <section class="hv-tiles">
+        ${joinTile()}
+        ${tile('t-kur', 'i-flag', 'Kur', 'Parkur, rüzgar, sağanak')}
+        ${tile('t-gonder', 'i-share', 'Gönder', '6 harfli kod')}
+        ${tile('t-izle', 'i-cup', 'Karşılaştır', 'Sıralama ve tekrar')}
+      </section>`;
   }
-  // süs: kod kutucukları + bayrak
-  function codeArt() {
-    const ch = 'K7M2QX'.split('');
-    return `<svg viewBox="0 0 320 150"><rect width="320" height="150" rx="18" fill="rgba(8,20,36,.35)"/>
-      ${ch.map((c, i) => `<g transform="translate(${34 + i * 43} 48)"><rect width="36" height="48" rx="9" fill="rgba(255,255,255,${i < 4 ? '.14' : '.06'})" stroke="rgba(255,255,255,.18)"/>
-        <text x="18" y="33" text-anchor="middle" font-size="24" font-weight="600" fill="${i < 4 ? '#fff' : 'rgba(255,255,255,.25)'}" font-family="Inter, system-ui, sans-serif">${c}</text></g>`).join('')}
-      <rect x="207" y="58" width="2" height="28" rx="1" fill="#ff8a6a"><animate attributeName="opacity" values="1;0;1" dur="1.1s" repeatCount="indefinite"/></rect>
-      <text x="160" y="128" text-anchor="middle" font-size="12" fill="rgba(225,234,246,.55)" font-family="Inter, system-ui, sans-serif">yarış kodu</text>
-    </svg>`;
-  }
-  // süs: start hattı, orsa şamandırası, tramolalı iki rota
-  function introArt() {
-    return `<svg viewBox="0 0 320 220"><defs><linearGradient id="hvSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4e7a"/><stop offset="1" stop-color="#123456"/></linearGradient></defs>
-      <rect width="320" height="220" rx="18" fill="url(#hvSea)"/>
-      <g stroke="rgba(255,255,255,.12)" stroke-width="1.5" fill="none">${[40, 90, 140, 190].map(y => `<path d="M20 ${y}q12-6 24 0t24 0M200 ${y + 14}q12-6 24 0t24 0"/>`).join('')}</g>
-      <line x1="90" y1="178" x2="230" y2="178" stroke="#fff" stroke-width="2" stroke-dasharray="7 5"/>
-      <circle cx="90" cy="178" r="5" fill="#fbbf24"/><rect x="226" y="168" width="8" height="20" rx="3" fill="#cbd5e1"/>
-      <circle cx="160" cy="40" r="7" fill="#ff6b4a" stroke="#fff" stroke-width="1.6"/>
-      <path d="M130 176 L92 120 L150 62 L158 46" fill="none" stroke="#ffb38a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 0"/>
-      <path d="M190 176 L232 116 L172 58 L164 46" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
-      <g fill="#fff"><path d="M130 176l-4-10 8 0z"/><path d="M190 176l-4-10 8 0z"/></g>
-      <g transform="translate(286 34)"><circle r="18" fill="rgba(2,21,38,.6)" stroke="rgba(125,211,252,.5)"/><path d="M0 -10V9M-6 3l6 7 6-7" fill="none" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
-    </svg>`;
-  }
-  // Yarışlar var: kendi kurduklarım, sonra kodla katıldıklarım
+  // Yarışlar var: en yeni yarış önde, sonra satırlar
   function listView() {
-    const mine = H.tasks.filter(own), other = H.tasks.filter(t => !own(t));
-    const join = `<div class="hv-sec-join"><span>Yarış kodun mu var?</span>${codeForm(false)}</div>`;
-    const sec = (title, list, j) => `<div class="hv-sec-h"><h2>${title} <small>${list.length}</small></h2>${j || ''}</div><div class="hv-grid">${list.map(card).join('')}</div>`;
-    return (mine.length ? sec('Kurduğum yarışlar', mine, join) : '') + (other.length ? sec('Katıldığım yarışlar', other, mine.length ? '' : join) : '');
+    const mine = H.tasks.filter(own), other = H.tasks.filter(t => !own(t)), top = mine[0] || other[0];
+    const runs = H.runs[top.code] || [], rows = board(runs), best = rows.find(r => r.done);
+    return `<section class="hv-hero">
+        <div class="hv-hero-t">
+          <span class="hv-kick">${own(top) ? 'Son kurduğun yarış' : 'Son katıldığın yarış'}</span>
+          <h1>${esc(top.name || 'Yarış')}</h1>
+          <div class="hv-hero-p">${pill(top)}<span>${esc(meta(top))}</span></div>
+          <div class="hv-stats">
+            <div><b>${rows.length}</b><small>sporcu</small></div>
+            <div><b>${runs.length}</b><small>deneme</small></div>
+            <div><b>${best ? clock(best.best.time) : '–'}</b><small>${best ? esc(best.best.name) : 'lider yok'}</small></div>
+          </div>
+          <div class="hv-hero-a">
+            <a class="hv-btn primary big" href="#${esc(top.code)}">Aç${ICON('i-arrow')}</a>
+            ${own(top) ? `<button class="hv-btn glass big hv-codebtn" data-copy="${esc(D.taskLink(top.code))}" title="Bağlantıyı kopyala">${ICON('i-copy')}<span>${esc(top.code)}</span></button>` : ''}
+          </div>
+        </div>
+        <a class="hv-hero-art" href="#${esc(top.code)}" aria-label="${esc(top.name || 'Yarış')}">${courseArt(taskSetup(top))}</a>
+      </section>
+      ${row('Kurduğum yarışlar', mine)}
+      ${row('Katıldığım yarışlar', other)}
+      <section class="hv-tiles two">
+        ${joinTile()}
+        ${coach() ? tile('t-yeni', 'i-plus', 'Yeni yarış', 'Parkur, rüzgar, sağanak', '', 'button', 'data-act="new"') : ''}
+      </section>`;
   }
-  // Sporcu (yarış kuramaz): kod kutusu önde
+  // Sporcu (yarış kuramaz)
   function athleteView() {
     const login = window.SailAccess && SailAccess.role() === 'sahip' && D.mode === 'firebase'
       ? '<p class="hv-small">Kendi yarışlarını görmek için hesap menüsünden <b>Velora hesabıyla gir</b>.</p>' : '';
-    return `<section class="hv-athlete">
-        <svg class="hv-big-ic"><use href="#i-flag"/></svg>
-        <h2>Yarış koduyla katıl</h2>
-        <p class="hv-lead">Antrenörünün gönderdiği 6 harfli kodu yaz. Yarışı, sıralamayı ve tekrarları görürsün.</p>
-        ${codeForm(true)}${login}
+    return `<section class="hv-hero">
+        <div class="hv-hero-t">
+          <h1>Yarışa katıl</h1>
+          <p>Antrenörünün gönderdiği kodu yaz.</p>
+          ${codeForm(true)}${login}
+        </div>
+        <div class="hv-hero-art">${courseArt({ course: { type: 'trapez', lineLen: 550, markDist: 1500 }, wind: 0 })}</div>
       </section>
-      ${H.tasks.length ? `<div class="hv-sec-h"><h2>Katıldığım yarışlar <small>${H.tasks.length}</small></h2></div><div class="hv-grid">${H.tasks.map(card).join('')}</div>` : ''}`;
+      ${row('Katıldığım yarışlar', H.tasks)}`;
   }
 
   // Yarış ayrıntısı
@@ -192,57 +229,64 @@
     const su = taskSetup(t) || {}, runs = H.runs[t.code] || [], rows = board(runs), mine = own(t), pick = H.pick[t.code] || [];
     const link = D.taskLink(t.code);
     const vis = { all: 'Tekrarları herkes görür', after: 'Tekrarları gönderen görür', coach: 'Tekrarları yalnız antrenör görür' }[t.vis] || '';
-    const back = 'Yarışlar';
-    const head = `<a class="hv-crumb" href="#" data-act="list"><svg><use href="#i-back"/></svg>${back}</a>
-      <div class="hv-dh">
-        <div class="hv-dh-t">${pill(t)}<h2>${esc(t.name || 'Yarış')}</h2>
-          <small>${esc(meta(t))} · ${esc(dateTxt(t.at))}${t.ownerName && !mine ? ' · Antrenör: ' + esc(t.ownerName) : ''}${t.due ? ' · son gün ' + esc(dateTxt(t.due)) : ''}</small></div>
-      </div>`;
-    const codeBox = mine ? `<div class="hv-share">
-        <div class="hv-share-c"><small>Yarış kodu</small><b>${esc(t.code)}</b></div>
-        <p>Sporcularına kodu ya da bağlantıyı gönder.</p>
-        <div class="hv-share-a">
-          <button class="hv-btn primary" data-copy="${esc(link)}"><svg><use href="#i-copy"/></svg><span>Bağlantıyı kopyala</span></button>
-          ${navigator.share ? `<button class="hv-btn" data-share="${esc(t.code)}"><svg><use href="#i-share"/></svg><span>Paylaş</span></button>` : ''}
-        </div></div>`
-      : `<div class="hv-share">
-        <div class="hv-share-c"><small>Yarış kodu</small><b>${esc(t.code)}</b></div>
-        <p>${closed(t) ? 'Bu yarış kapandı; sıralamaya ve tekrarlara bakabilirsin.' : `${D.triesOf(t)} deneme hakkın var. Bitirince sonucunu antrenörüne gönder.`}</p>
-        <div class="hv-share-a">${closed(t) ? '' : `<a class="hv-btn primary" href="${esc(link)}"><svg><use href="#i-play"/></svg><span>Yarışa başla</span></a>`}</div></div>`;
-    const info = `<div class="hv-info">
-        <div class="hv-map">${mapOf(t)}</div>
-        <div class="hv-chips">${setupChips(su)}<span class="rc">${D.triesOf(t)} deneme hakkı</span>${vis ? `<span class="rc">${vis}</span>` : ''}</div>
-        ${t.note ? `<p class="hv-tnote">${esc(t.note)}</p>` : ''}
-        ${mine ? `<div class="hv-tools">
-          <a class="hv-btn" href="${esc(D.taskLink(t.code, '&sporcu=1'))}" title="Sporcunun gördüğü kartı ve yarışı aç (sana hak sınırı yok)"><svg><use href="#i-play"/></svg><span>Kendin dene</span></a>
-          <a class="hv-btn" href="${esc(link)}" title="Yarışı simülatörde aç"><svg><use href="#i-eye"/></svg><span>Simülatörde aç</span></a>
-          <button class="hv-btn danger" data-deltask="${esc(t.code)}" title="Yarışı ve gönderilen bütün denemeleri sil"><svg><use href="#i-trash"/></svg><span>Yarışı sil</span></button>
-        </div>` : ''}
-      </div>`;
+    const acts = mine
+      ? `<button class="hv-btn primary big" data-copy="${esc(link)}">${ICON('i-copy')}<span>Bağlantıyı kopyala</span></button>
+         ${navigator.share ? `<button class="hv-btn glass big" data-share="${esc(t.code)}">${ICON('i-share')}<span>Paylaş</span></button>` : ''}`
+      : closed(t) ? '' : `<a class="hv-btn primary big" href="${esc(link)}">${ICON('i-play')}<span>Yarışa başla</span></a>`;
+    const hero = `<section class="hv-hero det">
+        <div class="hv-hero-t">
+          <a class="hv-crumb" href="#" data-act="list">${ICON('i-back')}Yarışlar</a>
+          <h1>${esc(t.name || 'Yarış')}</h1>
+          <div class="hv-hero-p">${pill(t)}<span>${esc(meta(t))} · ${esc(dateTxt(t.at))}${t.ownerName && !mine ? ' · ' + esc(t.ownerName) : ''}</span></div>
+          <div class="hv-bigcode"><small>Yarış kodu</small><b>${esc(t.code)}</b></div>
+          <div class="hv-hero-a">${acts}</div>
+        </div>
+        <div class="hv-hero-art">${courseArt(su)}</div>
+      </section>`;
+    // podyum: ilk üç
+    const pod = rows.slice(0, 3).map((x, i) => `<div class="hv-pod p${i + 1}">
+        <span class="hv-pod-n">${i + 1}</span><b>${esc(x.best.name)}</b>
+        <strong>${x.done ? clock(x.best.time) : '–'}</strong><small>${esc(resTxt(x.best))}${x.runs.length > 1 ? ` · ${x.runs.length} deneme` : ''}</small>
+        <a class="hv-btn glass sm" href="${esc(D.taskLink(t.code, '&izle=' + encodeURIComponent(x.best.id)))}">${ICON('i-play')}<span>İzle</span></a></div>`).join('');
     const cmp = runs.length > 1 ? (pick.length >= 2
       ? `<a class="hv-btn primary sm" href="${esc(D.taskLink(t.code, '&kars=' + pick.map(encodeURIComponent).join(',')))}">Karşılaştır (${pick.length})</a>`
-      : `<span class="hv-hint">Karşılaştırmak için 2-4 deneme seç</span>`) : '';
-    const board_ = `<section class="hv-board">
-        <div class="hv-board-h"><h3>Sıralama <small>${rows.length} sporcu · ${runs.length} deneme</small></h3>
-          <div class="hv-board-a">${cmp}<button class="hv-btn sm ghost" data-reload="${esc(t.code)}" title="Yeni gönderilenleri getir"><svg><use href="#i-refresh"/></svg><span>Yenile</span></button></div></div>
-        ${rows.length ? boardTable(t, rows, pick, mine, runs.length > 1) : `<div class="hv-empty">
-          <svg><use href="#i-users"/></svg><b>Henüz kimse yarışmadı</b>
-          <small>${mine ? `Sporcular kodu (<b>${esc(t.code)}</b>) girip yarışı bitirince burada sıralanır.` : 'İlk sen yarış: bitirince sonucun burada görünür.'}</small></div>`}
+      : `<span class="hv-hint">2-4 deneme seç, karşılaştır</span>`) : '';
+    const results = rows.length ? `<section class="hv-sec">
+        <div class="hv-sec-h"><h2>Sıralama</h2><div class="hv-sec-a">${cmp}<button class="hv-btn ghost sm" data-reload="${esc(t.code)}" title="Yeni gönderilenleri getir">${ICON('i-refresh')}<span>Yenile</span></button></div></div>
+        <div class="hv-podium n${Math.min(3, rows.length)}">${pod}</div>
+        ${boardList(t, rows, pick, mine, runs.length > 1)}
+      </section>`
+      : `<section class="hv-wait-tile">
+          <svg class="hv-tile-ic"><use href="#i-users"/></svg>
+          <b>Henüz kimse yarışmadı</b>
+          <small>${mine ? 'Sporcular yarışı bitirince sıralama burada çıkar.' : 'İlk sen yarış.'}</small>
+          <button class="hv-btn ghost sm" data-reload="${esc(t.code)}">${ICON('i-refresh')}<span>Yenile</span></button>
+        </section>`;
+    const info = `<section class="hv-sec">
+        <div class="hv-sec-h"><h2>Yarış</h2></div>
+        <div class="hv-chips">${setupChips(su)}<span class="rc">${D.triesOf(t)} deneme hakkı</span>${vis ? `<span class="rc">${vis}</span>` : ''}${t.due ? `<span class="rc">son gün ${esc(dateTxt(t.due))}</span>` : ''}</div>
+        ${t.note ? `<p class="hv-tnote">${esc(t.note)}</p>` : ''}
+        ${mine ? `<div class="hv-tools">
+          <a class="hv-btn glass" href="${esc(D.taskLink(t.code, '&sporcu=1'))}" title="Sporcunun gördüğü kartı ve yarışı aç (sana hak sınırı yok)">${ICON('i-play')}<span>Kendin dene</span></a>
+          <a class="hv-btn glass" href="${esc(link)}">${ICON('i-eye')}<span>Simülatörde aç</span></a>
+          <button class="hv-btn ghost danger" data-deltask="${esc(t.code)}" title="Yarışı ve gönderilen bütün denemeleri sil">${ICON('i-trash')}<span>Yarışı sil</span></button>
+        </div>` : ''}
       </section>`;
-    return `${head}<div class="hv-detail"><div class="hv-dl">${codeBox}${info}</div><div class="hv-dr">${board_}</div></div>`;
+    return hero + results + info;
   }
-  function boardTable(t, rows, pick, mine, canPick) {
-    const row = (r, i, rs) => `<tr class="${i == null ? 'sub' : ''}">
-        ${canPick ? `<td class="c-sel"><input type="checkbox" data-pick="${esc(t.code)}|${esc(r.id)}"${pick.includes(r.id) ? ' checked' : ''} aria-label="Karşılaştırmaya ekle"></td>` : ''}
-        <td class="c-no">${i == null ? '' : `<span class="hv-rank r${i + 1}">${i + 1}</span>`}</td>
-        <td class="c-name">${i == null ? `<small>${r.n}. deneme</small>` : `<b>${esc(r.name)}</b>${rs && rs.length > 1 ? `<small>${rs.length} deneme</small>` : ''}`}</td>
-        <td class="c-time"><b>${clock(r.time)}</b><small>${esc(resTxt(r))}</small></td>
-        <td class="c-st">${r.startDist != null ? `${r.startDist < 0 ? 'erken ' : ''}${Math.abs(r.startDist).toFixed(1)} boy<small>${(+r.startKn || 0).toFixed(1)} kn</small>` : '–'}</td>
-        <td class="c-n">${r.pen || 0}${r.ocs ? ' · OCS' : ''}</td><td class="c-n">${r.tacks ?? '–'}</td>
-        <td class="c-act"><a class="hv-btn sm" href="${esc(D.taskLink(t.code, '&izle=' + encodeURIComponent(r.id)))}"><svg><use href="#i-eye"/></svg><span>İzle</span></a>${mine ? `<button class="hv-btn sm ghost icon-only" data-delrun="${esc(t.code)}|${esc(r.id)}" title="Bu denemeyi sil" aria-label="Bu denemeyi sil"><svg><use href="#i-trash"/></svg></button>` : ''}</td></tr>`;
-    return `<div class="hv-tbl-wrap"><table class="hv-tbl">
-      <thead><tr>${canPick ? '<th title="Karşılaştır"></th>' : ''}<th>#</th><th>Sporcu</th><th>Süre · sıra</th><th>Start</th><th>Ceza</th><th>Tramola</th><th></th></tr></thead>
-      <tbody>${rows.map((x, i) => row(x.best, i, x.runs) + x.runs.filter(r => r !== x.best).map(r => row(r, null)).join('')).join('')}</tbody></table></div>`;
+  // bütün denemeler: tablo yerine satırlar
+  function boardList(t, rows, pick, mine, canPick) {
+    const line = (r, i, rs) => `<div class="hv-li${i == null ? ' sub' : ''}">
+        ${canPick ? `<label class="hv-li-sel"><input type="checkbox" data-pick="${esc(t.code)}|${esc(r.id)}"${pick.includes(r.id) ? ' checked' : ''} aria-label="Karşılaştırmaya ekle"></label>` : ''}
+        <span class="hv-li-n">${i == null ? '' : i + 1}</span>
+        <span class="hv-li-name">${i == null ? `${r.n}. deneme` : `<b>${esc(r.name)}</b>`}</span>
+        <span class="hv-li-time"><b>${clock(r.time)}</b><small>${esc(resTxt(r))}</small></span>
+        <span class="hv-li-x"><small>Start</small>${r.startDist != null ? `${r.startDist < 0 ? 'erken ' : ''}${Math.abs(r.startDist).toFixed(1)} boy` : '–'}</span>
+        <span class="hv-li-x"><small>Ceza</small>${r.pen || 0}${r.ocs ? ' · OCS' : ''}</span>
+        <span class="hv-li-x"><small>Tramola</small>${r.tacks ?? '–'}</span>
+        <span class="hv-li-a"><a class="hv-btn glass sm" href="${esc(D.taskLink(t.code, '&izle=' + encodeURIComponent(r.id)))}">${ICON('i-play')}<span>İzle</span></a>${mine ? `<button class="hv-btn ghost sm icon-only" data-delrun="${esc(t.code)}|${esc(r.id)}" title="Bu denemeyi sil" aria-label="Bu denemeyi sil">${ICON('i-trash')}</button>` : ''}</span>
+      </div>`;
+    return `<div class="hv-list">${rows.map((x, i) => line(x.best, i) + x.runs.filter(r => r !== x.best).map(r => line(r, null)).join('')).join('')}</div>`;
   }
 
   // Firestore kuralı yayında değil / eski: site sahibine kurulum kartı, diğerlerine kısa not
@@ -288,7 +332,7 @@
     const a = e.target.closest('[data-act]');
     if (a) { e.preventDefault(); if (a.dataset.act === 'new') openNew(); else if (a.dataset.act === 'list') go(''); return; }
     const cp = e.target.closest('[data-copy]');
-    if (cp) { const s = cp.querySelector('span') || cp; try { await navigator.clipboard.writeText(cp.dataset.copy); s.textContent = 'Kopyalandı'; setTimeout(() => { s.textContent = 'Bağlantıyı kopyala'; }, 2000); } catch (x) { prompt('Kopyala:', cp.dataset.copy); } return; }
+    if (cp) { const s = cp.querySelector('span') || cp, was = s.textContent; try { await navigator.clipboard.writeText(cp.dataset.copy); s.textContent = 'Kopyalandı'; setTimeout(() => { s.textContent = was; }, 2000); } catch (x) { prompt('Kopyala:', cp.dataset.copy); } return; }
     const sh = e.target.closest('[data-share]');
     if (sh) { const t = H.tasks.find(x => x.code === sh.dataset.share); if (t) navigator.share({ title: t.name, text: `Yarış: ${t.name} · kod ${t.code}`, url: D.taskLink(t.code) }).catch(() => {}); return; }
     const rl = e.target.closest('[data-reload]'); if (rl) { rl.disabled = true; await loadRuns(rl.dataset.reload); render(); return; }
