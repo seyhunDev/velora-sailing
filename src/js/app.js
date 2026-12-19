@@ -1736,7 +1736,6 @@
     if (!dlPhone() && !homeOn) try { localStorage.setItem(DL, on ? '1' : '0'); } catch (e) { /* yok */ }
     document.body.classList.toggle('dl-on', !!on);
     dlLayout(); tabMark(); if (on) dlBuild();
-    if (homeOn) buildRota();
     setTimeout(() => dispatchEvent(new Event('resize')), 30);   // sahne yeni genişliğe sığsın
   }
   function dlLayout() {
@@ -1786,75 +1785,79 @@
       if (homeOn) openScn(x); else if (lockedScn(x)) SailAccess.guard('scn.ileri'); else goHash(x.id);
     });
   }
-  // ana sayfa: parkur haritası (bölgeler yazı; seçili bölge çerçeveli) + Devam et
-  const PK_DEFS = `<defs><symbol id="pkBoat" viewBox="-14 -26 28 52"><path d="M0,-24 C8,-20 11,-6 11,10 L10,22 L-10,22 L-11,10 C-11,-6 -8,-20 0,-24Z" fill="#ff8a6a" stroke="#fff" stroke-width="1.6"/><path d="M0,-12 L7,14" stroke="#0e1f36" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="pkGb" viewBox="-14 -26 28 52"><path d="M0,-24 C8,-20 11,-6 11,10 L10,22 L-10,22 L-11,10 C-11,-6 -8,-20 0,-24Z" fill="rgba(255,255,255,.8)" stroke="#0e1f36" stroke-width="1.2"/></symbol>
-    <symbol id="pkCmt" viewBox="-40 -18 80 36"><path d="M-36,0 C-36,-12 -20,-16 0,-16 L30,-16 C38,-12 40,-4 40,0 C40,4 38,12 30,16 L0,16 C-20,16 -36,12 -36,0Z" fill="#fff"/><rect x="-14" y="-8" width="22" height="16" rx="3" fill="#0e1f36"/></symbol>
-    <pattern id="pkWv" width="150" height="54" patternUnits="userSpaceOnUse"><path d="M10,27 q11,-8 22,0 t22,0" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="2"/><path d="M85,0 q11,-8 22,0 t22,0" fill="none" stroke="rgba(255,255,255,.045)" stroke-width="2"/></pattern></defs>`;
-  const pkBuoy = (x, y, c, r) => `<circle cx="${x}" cy="${y}" r="${r || 11}" fill="${c}" stroke="#fff" stroke-width="2.5"/>`;
-  const ZONE_BOX = { start: [370, 540, 420, 125], orsa: [300, 200, 330, 290], samandira: [380, 45, 280, 95], pupa: [610, 130, 290, 300], kapi: [570, 440, 240, 60], finis: [230, 120, 280, 60], kural: [140, 488, 200, 50] };
+  // ana sayfa = CANLI SAHNE (kullanıcı 2026-12-19 "sen olsan nasıl ana sayfa yapardın" örneğini seçti, "Bunu yap"):
+  // üstte yarım kalan / sıradaki ders gerçek hızda oynar + tek büyük Devam et; sağ altta küçük parkurda dersin yeri;
+  // altında bölümler (ilerleme çubuklu, dokununca liste) ve o bölümün sıradaki dersleri (oynayan küçük resimler).
+  const SH_MINI = { start: [62, 104], orsa: [50, 62], samandira: [62, 14], pupa: [80, 52], kapi: [77, 88], finis: [44, 22], kural: [24, 70] };
+  const shMini = k => {
+    const q = SH_MINI[k] || SH_MINI.start;
+    return `<svg viewBox="0 0 120 120" class="sh-mini" aria-hidden="true"><path d="M60,100 L40,78 L66,52 L44,30 L60,14" class="sh-ml"/><path d="M68,14 C78,40 80,62 76,84" class="sh-ml dim"/>
+      <line x1="30" y1="104" x2="90" y2="104" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><circle cx="30" cy="104" r="4.5" fill="#ff8a3d"/><rect x="86" y="99" width="12" height="9" rx="3" fill="#fff"/>
+      <circle cx="62" cy="12" r="5" fill="#ffd02e"/><circle cx="70" cy="88" r="3.5" fill="#ffd02e"/><circle cx="84" cy="88" r="3.5" fill="#ffd02e"/>
+      <circle cx="${q[0]}" cy="${q[1]}" r="9" class="sh-mp"/><circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="#ff6b4a"/></svg>`;
+  };
+  const shIc = {
+    play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+    again: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    list: '<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  };
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
   function buildRota() {
     const box = $('nxRota'); if (!box || !homeOn) return;
     dlLayout();
-    const all = SCENARIOS.filter(x => !x.user);
+    const all = SCENARIOS.filter(x => !x.user), me = watchMine(), ok = x => x && !lockedScn(x);
     const zones = PK_ZONES.map(z => ({ ...z, xs: all.filter(z.f) }));
-    const curX = all.find(x => !isSeen(x.id) && !lockedScn(x)) || null;
-    if (!dlZone) dlZone = zoneOf(curX) || 'start';
-    const page = $('homePage');
-    const top = box.getBoundingClientRect().top - (page ? page.getBoundingClientRect().top - page.scrollTop : 0);
-    const open = document.body.classList.contains('dl-on');
-    let H = Math.max(260, (page ? page.clientHeight : innerHeight) - top);
-    if (open && document.body.classList.contains('dl-bottom')) H = Math.max(240, H - Math.round(innerHeight * 0.42));   // iPad dikey: harita listenin üstünde kalır
-    box.style.height = H + 'px';
-    box.className = 'rota pk' + (dlPhone() ? ' phone' : '');
-    let s = `<rect x="0" y="0" width="1200" height="720" fill="url(#pkWv)"/>
-      <g transform="translate(150,45)"><path d="M0,0 v50" stroke="#fff" stroke-width="3"/><path d="M-9,38 l9,16 9,-16" fill="#fff"/><text x="16" y="22" class="pk-t" font-size="16">Rüzgar</text></g>`;
-    const zb = open && ZONE_BOX[dlZone]; if (zb) s += `<rect x="${zb[0]}" y="${zb[1]}" width="${zb[2]}" height="${zb[3]}" rx="22" class="pk-zb"/>`;
-    s += `<path d="M560,560 L470,470 L600,340 L480,220 L560,120" class="pk-leg"/><path d="M600,105 C640,180 660,300 640,440" class="pk-leg"/><path d="M640,480 C610,520 520,520 470,560" class="pk-leg dim"/>
-      <path d="M640,440 l-4,14 M640,440 l9,11" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round"/>
-      <line x1="400" y1="575" x2="740" y2="575" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 7"/>${pkBuoy(400, 575, '#ff8a3d')}<use href="#pkCmt" x="736" y="557" width="80" height="36"/>
-      <path d="M752,560 v-38" stroke="#fff" stroke-width="2"/><rect x="752" y="522" width="22" height="14" fill="#2f86ff"/>
-      ${pkBuoy(580, 105, '#ffd02e', 13)}${pkBuoy(625, 118, '#ff8a3d', 9)}${pkBuoy(600, 465, '#ffd02e')}${pkBuoy(680, 465, '#ffd02e')}
-      <line x1="600" y1="465" x2="680" y2="465" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="4 6"/>
-      <line x1="400" y1="150" x2="470" y2="150" stroke="#5fd4b8" stroke-width="2.5" stroke-dasharray="9 7"/>${pkBuoy(400, 150, '#5fd4b8', 9)}<rect x="462" y="140" width="22" height="20" rx="4" fill="#fff"/>
-      <g opacity=".75"><use href="#pkGb" x="455" y="590" width="18" height="34"/><use href="#pkGb" x="630" y="592" width="18" height="34"/><use href="#pkGb" x="690" y="594" width="18" height="34"/></g>
-      <g transform="translate(540,608) rotate(-8)"><g class="pk-bob"><use href="#pkBoat" x="-12" y="-22" width="24" height="44"/></g></g>`;
-    for (const z of zones) {
-      const n = z.xs.length, on = open && z.k === dlZone;
-      // dokunulabilir etiket: arkasına çerçeve (boyu yazıya göre aşağıda) + ok
-      s += `<g class="pk-zone${n ? '' : ' soon'}${on ? ' on' : ''}" data-z="${z.k}" ${n ? `role="button" tabindex="0" aria-label="${esc(z.ad)}, ${n} ders"` : ''}><rect class="pk-zr" rx="13"/><text x="${z.x}" y="${z.y}" text-anchor="${z.a}" font-size="21" class="pk-zt">${esc(z.ad)}${n ? ` <tspan class="pk-zn" font-size="16">${n} ders</tspan><tspan class="pk-zc" font-size="22" dx="6">›</tspan>` : ' <tspan class="pk-zn" font-size="15">yakında</tspan>'}</text></g>`;
-    }
+    const half = all.filter(x => me[x.id] && me[x.id].p > 0.03 && me[x.id].p < SEEN_P && ok(x)).sort((a, b) => me[b.id].at - me[a.id].at)[0] || null;
+    const nextX = all.find(x => !isSeen(x.id) && ok(x) && x !== half) || null;
+    const lastX = all.find(x => x.id === recentIds()[0]) || null;
+    const hero = half || nextX || lastX || all[0];
+    if (!hero) { box.innerHTML = ''; return; }
+    const kind = hero === half ? 'half' : hero === nextX ? 'next' : 'last';
+    const hz = zoneOf(hero) || 'start', zObj = zones.find(z => z.k === hz) || zones[0];
+    const ht = me[hero.id] && me[hero.id].t ? Math.min(hero.duration, me[hero.id].t) : 0;
+    const pct = kind === 'half' ? Math.round((ht ? ht / hero.duration : watchP(hero.id)) * 100) : 0;
+    const where = [zObj.ad, hero.topic && hero.topic !== zObj.ad ? hero.topic : ''].filter(Boolean).join(' › ');
+    const kick = kind === 'half' ? 'İzlemeye devam et' : kind === 'next' ? (Object.keys(me).length ? 'Sıradaki ders' : 'İlk dersin') : 'Son izlediğin';
     const streak = rotaStreak();
-    // İzlemeye devam et (yarım kalan, kaldığı yerden) · yoksa Son izlediğin · altında Sıradaki
-    const me = watchMine(), ok = x => x && !lockedScn(x);
-    const half = all.filter(x => me[x.id] && me[x.id].p > 0.03 && me[x.id].p < SEEN_P && ok(x)).sort((a, b2) => me[b2.id].at - me[a.id].at)[0] || null;
-    const lastX = half ? null : all.find(x => x.id === recentIds()[0]) || null;
-    const nextX = curX && curX !== half ? curX : null;
-    const pct = x => Math.round(Math.min(1, (me[x.id] && me[x.id].t ? me[x.id].t / x.duration : watchP(x.id))) * 100);
-    const card = (x, kind) => `<button class="pk-card${kind === 'half' ? ' half' : ''}" type="button" data-id="${esc(x.id)}" data-k="${kind}"><span class="pk-th"></span><span class="pk-ct"><small>${kind === 'half' ? 'İzlemeye devam et' : 'Son izlediğin'}</small><b>${esc(splitTitle(x.title)[1])}</b>${kind === 'half' ? `<span class="pk-pb"><i style="width:${pct(x)}%"></i></span>` : '<em>Tekrar izle</em>'}</span></button>`;
-    const over = (half ? card(half, 'half') : lastX ? card(lastX, 'last') : '')
-      + (nextX ? `<button class="pk-go${half || lastX ? ' sub' : ''}" type="button"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span><small>${half || lastX ? 'Sıradaki' : 'Başla'}</small>${esc(splitTitle(nextX.title)[1])}</span></button>` : '')
-      + (streak >= 2 ? `<span class="pk-chip pk-seri"><i></i>${streak} gün üst üste</span>` : '');
-    box.innerHTML = `<div class="pk-map"><svg class="pk-svg" viewBox="110 25 860 660" preserveAspectRatio="xMidYMid meet" aria-label="Parkur haritası">${PK_DEFS}${s}</svg></div>
-      <div class="pk-over">${over}</div>${open ? '' : '<div class="pk-hint">Bir bölüme dokun, dersleri gör</div>'}`;
-    box.querySelectorAll('.pk-zone').forEach(g => {
-      const t = g.querySelector('text'), r = g.querySelector('rect'); let bb = null;
-      try { bb = t.getBBox(); } catch (e) { /* çizilmedi */ }
-      if (!bb || !bb.width || g.classList.contains('soon')) { r.remove(); return; }
-      r.setAttribute('x', bb.x - 14); r.setAttribute('y', bb.y - 7); r.setAttribute('width', bb.width + 28); r.setAttribute('height', bb.height + 14);
-    });
-    const go = box.querySelector('.pk-go'); if (go) go.onclick = () => openScn(nextX);
-    box.querySelectorAll('.pk-card').forEach(c => {
-      const x = all.find(q => q.id === c.dataset.id); if (!x) return;
-      if (window.SailThumbs) c.querySelector('.pk-th').appendChild(SailThumbs.make(x, { meet: true }));
-      c.onclick = () => { if (c.dataset.k === 'half' && me[x.id] && me[x.id].t) resumeNext = { id: x.id, t: me[x.id].t }; openScn(x); };
-    });
-    box.querySelectorAll('.pk-zone').forEach(g => g.onclick = () => {
-      const z = zones.find(q => q.k === g.dataset.z); if (!z || !z.xs.length) return;
-      dlZone = z.k; if (!document.body.classList.contains('dl-on')) dlSet(true); else { dlBuild(); buildRota(); }
-    });
-    box.querySelectorAll('.pk-zone[tabindex]').forEach(g => g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.onclick(); } });
-    dlBuild();
+    // bölümler: izlenen / toplam
+    const mine = dlMine();
+    const chips = zones.map(z => {
+      const n = z.xs.length, sn = z.xs.filter(x => isSeen(x.id)).length;
+      return n ? `<button type="button" class="sh-z${z.k === hz ? ' on' : ''}" data-z="${z.k}"><b>${esc(z.ad)}</b><span class="sh-zb"><i style="width:${Math.max(4, Math.round(sn / n * 100))}%"></i></span><small>${sn}/${n}</small></button>`
+        : `<span class="sh-z off"><b>${esc(z.ad)}</b><small>yakında</small></span>`;
+    }).join('') + (mine.length ? `<button type="button" class="sh-z mine" data-z="mine"><b>Taktiklerim</b><small>${mine.length} taktik</small></button>` : '');
+    // sıradaki dersler: kahramanın bölümünden, izlenmeyenler önce
+    const pool = zObj.xs.filter(x => x !== hero && ok(x));
+    const nexts = seenLast(pool).slice(0, dlPhone() ? 4 : 8);
+    const cards = nexts.map(x => `<button type="button" class="sh-c${isSeen(x.id) ? ' seen' : ''}" data-id="${esc(x.id)}"><span class="sh-th"><span class="sh-d">${durTxt(x)}</span>${isSeen(x.id) ? `<span class="sh-ok">${DL_IC.ok}</span>` : ''}</span><span class="sh-ct"><em>${all.indexOf(x) + 1}</em><b>${esc(splitTitle(x.title)[1])}</b></span></button>`).join('');
+    box.className = 'rota sh' + (dlPhone() ? ' phone' : '');
+    box.style.height = '';
+    box.innerHTML = `<section class="sh-hero"><div class="sh-scene"></div><div class="sh-shade"></div>
+        <div class="sh-hx">
+          <div class="sh-kick"><i></i>${esc(kick)}${where ? ` · ${esc(where)}` : ''}</div>
+          <h1>${esc(splitTitle(hero.title)[1])}</h1>
+          <p>${esc(hero.short || firstSentence(hero.summary))}</p>
+          ${kind === 'half' ? `<div class="sh-pr"><span class="sh-bar"><i style="width:${pct}%"></i></span><small>${ht ? mmss(ht) + ' / ' : ''}${durTxt(hero)}</small></div>` : ''}
+          <div class="sh-bt"><button type="button" class="sh-go">${shIc.play}<span>${kind === 'half' ? 'Kaldığın yerden devam et' : kind === 'last' ? 'Tekrar izle' : 'İzlemeye başla'}</span></button>
+            ${kind === 'half' ? `<button type="button" class="sh-gh sh-again">${shIc.again}<span>Baştan</span></button>` : ''}
+            <button type="button" class="sh-gh sh-all">${shIc.list}<span>Tüm dersler</span></button></div>
+        </div>
+        <button type="button" class="sh-where" data-z="${hz}">${shMini(hz)}<span><small>Parkurda</small><b>${esc(zObj.ad)}</b></span></button>
+        ${streak >= 2 ? `<span class="sh-streak"><i></i>${streak} gün üst üste</span>` : ''}
+      </section>
+      <section class="sh-road"><h2>Parkurdaki yolun</h2><div class="sh-zs">${chips}</div></section>
+      ${cards ? `<section class="sh-next"><h2>${kind === 'last' && !pool.some(x => !isSeen(x.id)) ? 'Tekrar izle' : 'Sıradaki dersler'} <small>${esc(zObj.ad)}</small></h2><div class="sh-cs">${cards}</div></section>` : ''}`;
+    if (window.SailThumbs) {
+      box.querySelector('.sh-scene').appendChild(SailThumbs.make(hero, { aspect: 2.2, real: true, meet: true }));
+      box.querySelectorAll('.sh-c').forEach(c => { const x = all.find(q => q.id === c.dataset.id); if (x) c.querySelector('.sh-th').prepend(SailThumbs.make(x, { aspect: dlPhone() ? 2.2 : 16 / 9 })); });
+    }
+    const play = (x, t) => { if (t) resumeNext = { id: x.id, t }; openScn(x); };
+    box.querySelector('.sh-go').onclick = () => play(hero, kind === 'half' ? ht : 0);
+    const ag = box.querySelector('.sh-again'); if (ag) ag.onclick = () => play(hero, 0);
+    box.querySelector('.sh-all').onclick = () => { dlZone = hz; dlSet(true); };
+    box.querySelectorAll('.sh-z[data-z], .sh-where').forEach(b => b.onclick = () => { dlZone = b.dataset.z; if (!document.body.classList.contains('dl-on')) dlSet(true); else dlBuild(); });
+    box.querySelectorAll('.sh-c').forEach(c => c.onclick = () => { const x = all.find(q => q.id === c.dataset.id); if (x) openScn(x); });
+    if (document.body.classList.contains('dl-on')) dlBuild();
   }
   let rotaRz = 0;
   addEventListener('resize', () => { clearTimeout(rotaRz); rotaRz = setTimeout(() => { dlLayout(); if (homeOn && !homeAll && !homeQuery.trim()) buildRota(); else if (document.body.classList.contains('dl-on')) dlBuild(); }, 150); });
@@ -1863,7 +1866,7 @@
   document.addEventListener('click', e => {
     const b = document.body;
     if (!homeOn || !b.classList.contains('dl-on')) return;
-    if (e.target.closest('#dlist, .pk-zone, .kg-tabbar, .home-top, dialog, .acc-menu')) return;
+    if (e.target.closest('#dlist, .pk-zone, .sh-z, .sh-where, .sh-all, .kg-tabbar, .home-top, dialog, .acc-menu')) return;
     dlSet(false);
   }, true);
   if ($('btnDl')) $('btnDl').onclick = () => dlSet(!document.body.classList.contains('dl-on'));

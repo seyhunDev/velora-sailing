@@ -43,14 +43,22 @@
     for (const m of scn.marks || []) add(m.x, m.y);
     const side = Math.max(b.x1 - b.x0, b.y1 - b.y0, 240) + 100;
     const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-    const r = { boats, side, vb: `${(cx - side / 2).toFixed(0)} ${(cy - side / 2).toFixed(0)} ${side.toFixed(0)} ${side.toFixed(0)}` };
+    const r = { boats, side, b, vb: `${(cx - side / 2).toFixed(0)} ${(cy - side / 2).toFixed(0)} ${side.toFixed(0)} ${side.toFixed(0)}` };
     cache.set(scn.id, r);
     return r;
   }
 
   function draw(th) {
-    const scn = th.scn, p = prep(scn), k = p.side / 160;     // k: ekranda ~1 px'e karşılık gelen SVG birimi
-    const svg = el('svg', { viewBox: p.vb, preserveAspectRatio: th.meet ? 'xMidYMid meet' : 'xMidYMid slice', 'aria-hidden': 'true' });
+    const scn = th.scn, p = prep(scn);
+    // opts.aspect: geniş sahne (ana sayfa büyük sahne): çerçeve en/boy oranına göre, çizgiler ekrandaki boyuta göre ince
+    let vb = p.vb, k = p.side / 160;                          // k: ekranda ~1 px'e karşılık gelen SVG birimi
+    if (th.aspect) {
+      const b = p.b, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+      const w = Math.max(b.x1 - b.x0 + 110, (b.y1 - b.y0 + 110) * th.aspect, 380), h = w / th.aspect;
+      vb = `${(cx - w / 2).toFixed(0)} ${(cy - h / 2).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}`;
+      k = w / Math.max(320, th.box.clientWidth || 800);
+    }
+    const svg = el('svg', { viewBox: vb, preserveAspectRatio: th.meet ? 'xMidYMid meet' : 'xMidYMid slice', 'aria-hidden': 'true' });
     if (scn.line) {
       const { pin, boat } = scn.line;
       el('line', { x1: pin.x, y1: pin.y, x2: boat.x, y2: boat.y, stroke: '#ffd166', 'stroke-width': 1.6 * k, 'stroke-dasharray': `${5 * k} ${4 * k}`, opacity: .85 }, svg);
@@ -93,7 +101,11 @@
     if (next && next.box.isConnected && !next.drawn) { draw(next); live.add(next); }
     if (!reduce.matches) {
       const u = (ts / 1000) % (LOOP + HOLD) / LOOP;
-      for (const th of live) if (!th.still || th.hot) pose(th, Math.min(1, u) * th.scn.duration);
+      for (const th of live) if (!th.still || th.hot) {
+        // opts.real: gerçek hızda, sonda 2 sn bekleyip baştan
+        if (th.real) { const d = th.scn.duration; pose(th, Math.min(d, (ts / 1000) % (d + 2))); }
+        else pose(th, Math.min(1, u) * th.scn.duration);
+      }
     }
     const moving = !reduce.matches && [...live].some(th => !th.still || th.hot);
     if (queue.length || moving) raf = requestAnimationFrame(frame);
@@ -119,7 +131,7 @@
     // opts.still: durağan kare (ana sayfa listesi); üstüne gelince / basılıyken oynar (hot)
     make(scn, opts) {
       const box = document.createElement('div'); box.className = 'thumb';
-      const th = box._thumb = { scn, box, drawn: false, nodes: [], still: !!(opts && opts.still), meet: !!(opts && opts.meet), trails: !!(opts && opts.trails), hot: false };
+      const th = box._thumb = { scn, box, drawn: false, nodes: [], still: !!(opts && opts.still), meet: !!(opts && opts.meet), trails: !!(opts && opts.trails), aspect: (opts && opts.aspect) || 0, real: !!(opts && opts.real), hot: false };
       if (th.still) {
         const on = v => () => { th.hot = v; if (!v && th.drawn) pose(th, scn.duration * 0.6); kick(); };
         const host = () => box.closest('button, a') || box;
