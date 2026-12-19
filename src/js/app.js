@@ -288,8 +288,12 @@
     capHide(); if (scn.user && state.infoOpen) setInfoOpen(false);
     showStep(0, false); render();
     if (window.SailTrack) SailTrack.log('scenario', { id: scn.id, title: scn.title, category: scn.category });
+    // "İzlemeye devam et": kaldığı saniyeden başlar
+    if (resumeNext && resumeNext.id === scn.id && resumeNext.t > 0.5 && resumeNext.t < scn.duration - 1) { state.t = resumeNext.t; quizRewind(); render(); }
+    resumeNext = null;
     try { if (document.body.classList.contains('dl-on')) dlBuild(); } catch (e) { /* liste henüz kurulmadı */ }
   }
+  let resumeNext = null;
   // Tekne listesi: renkli kimlik + kısa ad + rol rozeti; filo tek satırda özetlenir
   function buildLegend() {
     const c = $('legend'); c.innerHTML = '';
@@ -1538,8 +1542,8 @@
   const watchMine = () => { const m = watchAll()[watchWho()]; return m && typeof m === 'object' ? m : {}; };
   const watchP = id => { const w = watchMine()[id]; return w ? +w.p || 0 : 0; };
   const isSeen = id => watchP(id) >= SEEN_P;
-  function watchSave(id, p) {
-    try { const all = watchAll(), me = all[watchWho()] || (all[watchWho()] = {}); me[id] = { p: Math.min(1, Math.max(p, (me[id] && me[id].p) || 0)), at: Date.now() }; localStorage.setItem(WATCH, JSON.stringify(all)); } catch (e) { /* yok */ }
+  function watchSave(id, p, t) {
+    try { const all = watchAll(), me = all[watchWho()] || (all[watchWho()] = {}), w = { p: Math.min(1, Math.max(p, (me[id] && me[id].p) || 0)), at: Date.now() }; if (t != null) w.t = Math.round(t * 10) / 10; me[id] = w; localStorage.setItem(WATCH, JSON.stringify(all)); } catch (e) { /* yok */ }
   }
   // izlenenler, en son izlenen başta
   const recentIds = () => { const me = watchMine(); return Object.keys(me).filter(id => me[id].p >= SEEN_P && SCENARIOS.some(x => x.id === id)).sort((a, b) => me[b].at - me[a].at); };
@@ -1557,7 +1561,7 @@
     if (d > 0 && d < 1) watchRun.played += d;                       // sürükleme / geri sarma sayılmaz
     let p = watchRun.played / scn.duration;
     if (state.t >= scn.duration && p >= 0.3) p = 1;
-    if (p >= watchRun.saved + 0.05 || (p >= SEEN_P && watchRun.saved < SEEN_P) || (p >= 1 && watchRun.saved < 1)) { watchSave(scn.id, p); watchRun.saved = Math.max(watchRun.saved, p); }
+    if (p >= watchRun.saved + 0.05 || (p >= SEEN_P && watchRun.saved < SEEN_P) || (p >= 1 && watchRun.saved < 1)) { watchSave(scn.id, p, state.t); watchRun.saved = Math.max(watchRun.saved, p); }
   }
   const seenBadge = (x, cls) => !x.user && isSeen(x.id) ? `<span class="${cls}"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>İzlendi</span>` : '';
   // Yeni eklenenler (kullanıcı 2026-11-28): scenarios.js YENILER. "Tamam ✕" → o an görünenler görüldü; tek karta dokunmak /
@@ -1724,9 +1728,12 @@
   const dlMine = () => window.SailTaktik ? SCENARIOS.filter(x => x.category === SailTaktik.CAT) : [];
   const dlPhone = () => phoneMq.matches;
   const dlMode = () => dlPhone() ? 'drawer' : innerWidth > innerHeight * 1.05 ? 'side' : 'bottom';
-  function dlOpen() { if (dlPhone()) return document.body.classList.contains('dl-on'); try { return localStorage.getItem(DL) !== '0'; } catch (e) { return true; } }
+  // ana sayfada liste kapalı başlar, bir bölüme dokununca açılır, haritada boş yere dokununca kapanır (kullanıcı 2026-12-19);
+  // ders sayfasında kayıtlı tercih geçerli (telefonda hep kapalı başlar)
+  const dlPref = () => { if (dlPhone()) return false; try { return localStorage.getItem(DL) !== '0'; } catch (e) { return true; } };
+  function dlOpen() { if (dlPhone() || homeOn) return document.body.classList.contains('dl-on'); return dlPref(); }
   function dlSet(on) {
-    if (!dlPhone()) try { localStorage.setItem(DL, on ? '1' : '0'); } catch (e) { /* yok */ }
+    if (!dlPhone() && !homeOn) try { localStorage.setItem(DL, on ? '1' : '0'); } catch (e) { /* yok */ }
     document.body.classList.toggle('dl-on', !!on);
     dlLayout(); tabMark(); if (on) dlBuild();
     if (homeOn) buildRota();
@@ -1795,14 +1802,14 @@
     if (!dlZone) dlZone = zoneOf(curX) || 'start';
     const page = $('homePage');
     const top = box.getBoundingClientRect().top - (page ? page.getBoundingClientRect().top - page.scrollTop : 0);
+    const open = document.body.classList.contains('dl-on');
     let H = Math.max(260, (page ? page.clientHeight : innerHeight) - top);
-    const b = document.body, bottom = b.classList.contains('dl-on') && b.classList.contains('dl-bottom');
-    if (bottom) H = Math.max(240, H - Math.round(innerHeight * 0.42));
+    if (open && document.body.classList.contains('dl-bottom')) H = Math.max(240, H - Math.round(innerHeight * 0.42));   // iPad dikey: harita listenin üstünde kalır
     box.style.height = H + 'px';
     box.className = 'rota pk' + (dlPhone() ? ' phone' : '');
     let s = `<rect x="0" y="0" width="1200" height="720" fill="url(#pkWv)"/>
       <g transform="translate(150,45)"><path d="M0,0 v50" stroke="#fff" stroke-width="3"/><path d="M-9,38 l9,16 9,-16" fill="#fff"/><text x="16" y="22" class="pk-t" font-size="16">Rüzgar</text></g>`;
-    const zb = ZONE_BOX[dlZone]; if (zb) s += `<rect x="${zb[0]}" y="${zb[1]}" width="${zb[2]}" height="${zb[3]}" rx="22" class="pk-zb"/>`;
+    const zb = open && ZONE_BOX[dlZone]; if (zb) s += `<rect x="${zb[0]}" y="${zb[1]}" width="${zb[2]}" height="${zb[3]}" rx="22" class="pk-zb"/>`;
     s += `<path d="M560,560 L470,470 L600,340 L480,220 L560,120" class="pk-leg"/><path d="M600,105 C640,180 660,300 640,440" class="pk-leg"/><path d="M640,480 C610,520 520,520 470,560" class="pk-leg dim"/>
       <path d="M640,440 l-4,14 M640,440 l9,11" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round"/>
       <line x1="400" y1="575" x2="740" y2="575" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 7"/>${pkBuoy(400, 575, '#ff8a3d')}<use href="#pkCmt" x="736" y="557" width="80" height="36"/>
@@ -1813,23 +1820,52 @@
       <g opacity=".75"><use href="#pkGb" x="455" y="590" width="18" height="34"/><use href="#pkGb" x="630" y="592" width="18" height="34"/><use href="#pkGb" x="690" y="594" width="18" height="34"/></g>
       <g transform="translate(540,608) rotate(-8)"><g class="pk-bob"><use href="#pkBoat" x="-12" y="-22" width="24" height="44"/></g></g>`;
     for (const z of zones) {
-      const n = z.xs.length, on = z.k === dlZone;
-      s += `<g class="pk-zone${n ? '' : ' soon'}${on ? ' on' : ''}" data-z="${z.k}" role="button"><text x="${z.x}" y="${z.y}" text-anchor="${z.a}" font-size="22" class="pk-zt">${esc(z.ad)}${n ? ` <tspan class="pk-zn" font-size="17">(${n} ders)</tspan>` : ' <tspan class="pk-zn" font-size="16">(yakında)</tspan>'}</text></g>`;
+      const n = z.xs.length, on = open && z.k === dlZone;
+      // dokunulabilir etiket: arkasına çerçeve (boyu yazıya göre aşağıda) + ok
+      s += `<g class="pk-zone${n ? '' : ' soon'}${on ? ' on' : ''}" data-z="${z.k}" ${n ? `role="button" tabindex="0" aria-label="${esc(z.ad)}, ${n} ders"` : ''}><rect class="pk-zr" rx="13"/><text x="${z.x}" y="${z.y}" text-anchor="${z.a}" font-size="21" class="pk-zt">${esc(z.ad)}${n ? ` <tspan class="pk-zn" font-size="16">${n} ders</tspan><tspan class="pk-zc" font-size="22" dx="6">›</tspan>` : ' <tspan class="pk-zn" font-size="15">yakında</tspan>'}</text></g>`;
     }
     const streak = rotaStreak();
+    // İzlemeye devam et (yarım kalan, kaldığı yerden) · yoksa Son izlediğin · altında Sıradaki
+    const me = watchMine(), ok = x => x && !lockedScn(x);
+    const half = all.filter(x => me[x.id] && me[x.id].p > 0.03 && me[x.id].p < SEEN_P && ok(x)).sort((a, b2) => me[b2.id].at - me[a.id].at)[0] || null;
+    const lastX = half ? null : all.find(x => x.id === recentIds()[0]) || null;
+    const nextX = curX && curX !== half ? curX : null;
+    const pct = x => Math.round(Math.min(1, (me[x.id] && me[x.id].t ? me[x.id].t / x.duration : watchP(x.id))) * 100);
+    const card = (x, kind) => `<button class="pk-card${kind === 'half' ? ' half' : ''}" type="button" data-id="${esc(x.id)}" data-k="${kind}"><span class="pk-th"></span><span class="pk-ct"><small>${kind === 'half' ? 'İzlemeye devam et' : 'Son izlediğin'}</small><b>${esc(splitTitle(x.title)[1])}</b>${kind === 'half' ? `<span class="pk-pb"><i style="width:${pct(x)}%"></i></span>` : '<em>Tekrar izle</em>'}</span></button>`;
+    const over = (half ? card(half, 'half') : lastX ? card(lastX, 'last') : '')
+      + (nextX ? `<button class="pk-go${half || lastX ? ' sub' : ''}" type="button"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span><small>${half || lastX ? 'Sıradaki' : 'Başla'}</small>${esc(splitTitle(nextX.title)[1])}</span></button>` : '')
+      + (streak >= 2 ? `<span class="pk-chip pk-seri"><i></i>${streak} gün üst üste</span>` : '');
     box.innerHTML = `<div class="pk-map"><svg class="pk-svg" viewBox="110 25 860 660" preserveAspectRatio="xMidYMid meet" aria-label="Parkur haritası">${PK_DEFS}${s}</svg></div>
-      <div class="pk-over">${curX ? `<button class="pk-go" type="button"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span><small>Devam et</small>${esc(splitTitle(curX.title)[1])}</span></button>` : ''}
-      ${streak >= 2 ? `<span class="pk-chip pk-seri"><i></i>${streak} gün üst üste</span>` : ''}</div>`;
-    const go = box.querySelector('.pk-go'); if (go) go.onclick = () => openScn(curX);
+      <div class="pk-over">${over}</div>${open ? '' : '<div class="pk-hint">Bir bölüme dokun, dersleri gör</div>'}`;
+    box.querySelectorAll('.pk-zone').forEach(g => {
+      const t = g.querySelector('text'), r = g.querySelector('rect'); let bb = null;
+      try { bb = t.getBBox(); } catch (e) { /* çizilmedi */ }
+      if (!bb || !bb.width || g.classList.contains('soon')) { r.remove(); return; }
+      r.setAttribute('x', bb.x - 14); r.setAttribute('y', bb.y - 7); r.setAttribute('width', bb.width + 28); r.setAttribute('height', bb.height + 14);
+    });
+    const go = box.querySelector('.pk-go'); if (go) go.onclick = () => openScn(nextX);
+    box.querySelectorAll('.pk-card').forEach(c => {
+      const x = all.find(q => q.id === c.dataset.id); if (!x) return;
+      if (window.SailThumbs) c.querySelector('.pk-th').appendChild(SailThumbs.make(x, { meet: true }));
+      c.onclick = () => { if (c.dataset.k === 'half' && me[x.id] && me[x.id].t) resumeNext = { id: x.id, t: me[x.id].t }; openScn(x); };
+    });
     box.querySelectorAll('.pk-zone').forEach(g => g.onclick = () => {
       const z = zones.find(q => q.k === g.dataset.z); if (!z || !z.xs.length) return;
       dlZone = z.k; if (!document.body.classList.contains('dl-on')) dlSet(true); else { dlBuild(); buildRota(); }
     });
+    box.querySelectorAll('.pk-zone[tabindex]').forEach(g => g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.onclick(); } });
     dlBuild();
   }
   let rotaRz = 0;
   addEventListener('resize', () => { clearTimeout(rotaRz); rotaRz = setTimeout(() => { dlLayout(); if (homeOn && !homeAll && !homeQuery.trim()) buildRota(); else if (document.body.classList.contains('dl-on')) dlBuild(); }, 150); });
-  if (!TEK_ID) document.body.classList.toggle('dl-on', dlOpen()); dlLayout();
+  dlLayout();
+  // ana sayfa: liste açıkken haritaya / boş yere dokunmak listeyi kapatır (bölge etiketleri, liste ve Dersler düğmesi hariç)
+  document.addEventListener('click', e => {
+    const b = document.body;
+    if (!homeOn || !b.classList.contains('dl-on')) return;
+    if (e.target.closest('#dlist, .pk-zone, .kg-tabbar, .home-top, dialog, .acc-menu')) return;
+    dlSet(false);
+  }, true);
   if ($('btnDl')) $('btnDl').onclick = () => dlSet(!document.body.classList.contains('dl-on'));
   // Ana sayfa açılışta arka arkaya birkaç kez yenilenmek istenir (giriş onayı, buluttan taktikler, herkesin taktikleri, hesap).
   // Her seferinde bütün satırlar silinip baştan çiziliyor, giriş animasyonu yeniden oynuyordu (kullanıcı 2026-12-17: "Senin için
@@ -1927,7 +1963,8 @@
     if (on) { if (dene) deneExit(); deneOffer(false); }
     homeOn = on;
     document.body.classList.toggle('home-on', on);
-    dlLayout(); if (document.body.classList.contains('dl-on')) setTimeout(() => { dlLayout(); dlBuild(); }, 0);
+    if (!TEK_ID) document.body.classList.toggle('dl-on', on ? false : dlPref());
+    dlLayout(); tabMark(); if (document.body.classList.contains('dl-on')) setTimeout(() => { dlLayout(); dlBuild(); }, 0);
     // sağdaki düğme grubu (Bildir, Bilgi, Ayarlar, Tam ekran, Hesap) görünen çubuğa
     const g = $('toolGroup'), bar = on ? document.querySelector('.home-top') : document.querySelector('.scn-top');
     if (g.parentElement !== bar) bar.appendChild(g);
@@ -1983,7 +2020,7 @@
   });
   const REHBER = [
     ['Öğren', [
-      ['i-play', 'Dersleri izle', 'Sağdaki listeden bir derse dokun, solda oynar. Listeyi Dersler düğmesiyle aç ya da kapat.', 'dersler'],
+      ['i-play', 'Dersleri izle', 'Parkurda bir bölüme dokun, dersler listelenir; birine dokun, oynar. Yarım kalanı ana sayfada "İzlemeye devam et" ile kaldığın yerden aç.', 'dersler'],
       ['i-boat', 'Şimdi sen dene', 'Ders bitince çıkan kartta bir tekne seç ve kendin sür. Ders açıkken ⚙ Ayarlar → Şimdi sen dene.'],
       ['i-book', 'Sözlük', 'Yazıda altı noktalı bir kelimeye dokun: kısa açıklama ve çizim. Hepsi Sözlük’te.', 'sozluk'],
       ['i-next', 'Sonraki ders', 'Ders açıkken başlığın iki yanındaki ‹ › ile öncekine ya da sonrakine geç.'],
