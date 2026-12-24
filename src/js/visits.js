@@ -6,7 +6,7 @@
   const TYPES = {
     visit: 'Ziyaret başladı', page: 'Sayfa açtı', leave: 'Ayrıldı', scenario: 'Senaryo açtı', click: 'Düğmeye bastı',
     race_start: 'Yarış başlattı', race_end: 'Yarış bitti', race_save: 'Yarışı kaydetti', drive: 'Elle sürdü',
-    gate: 'Giriş seçimi', signup: 'Kaydoldu', velora: 'Velora girişi', owner: 'Sahip girişi', consent: 'İzin', locked: 'Kilitli bölüme denedi', logout: 'Çıkış yaptı',
+    gate: 'Giriş seçimi', signup: 'Kaydoldu', velora: 'Arvoyo girişi', owner: 'Sahip girişi', consent: 'İzin', locked: 'Kilitli bölüme denedi', logout: 'Çıkış yaptı',
   };
   const ROLE = { sahip: 'Sahip', kayitli: 'Kayıtlı', misafir: 'Misafir', yeni: 'Yeni' };
   const fmt = ts => new Date(ts).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -82,7 +82,7 @@
     const stat = (n, l) => `<div class="vis-stat"><b>${n}</b><span>${l}</span></div>`;
     const ps = people(all);
     const byRole = r => ps.filter(p => p.role === r).length;
-    $('visStats').innerHTML = stat(vids.size, 'kişi') + stat(byRole('misafir'), 'misafir') + stat(byRole('kayitli') + byRole('sahip'), 'kayıtlı / Velora') +
+    $('visStats').innerHTML = stat(vids.size, 'kişi') + stat(byRole('misafir'), 'misafir') + stat(byRole('kayitli') + byRole('sahip'), 'kayıtlı / Arvoyo') +
       stat(signed.size, 'yeni kaydolan') + stat(visits.length, 'ziyaret') +
       stat(all.filter(e => e.type === 'scenario').length, 'senaryo açılışı') + stat(all.filter(e => e.type === 'race_start').length, 'simülatör yarışı') +
       stat(dur(avg), 'ziyaret başına ort. süre');
@@ -171,8 +171,8 @@
       box.className = 'vis-note'; box.innerHTML = '<b>Bulut kayıtları yükleniyor…</b>';
     } else if (cloudState === 'giriş') {
       box.className = 'vis-note';
-      box.innerHTML = `<b>Başkalarının ziyaretlerini görmek için Velora hesabınla gir.</b> Şu an yalnızca bu tarayıcıdaki kayıtlar görünüyor.
-        <button class="tb primary" id="visVelora">Velora hesabıyla gir</button>`;
+      box.innerHTML = `<b>Başkalarının ziyaretlerini görmek için Arvoyo hesabınla gir.</b> Şu an yalnızca bu tarayıcıdaki kayıtlar görünüyor.
+        <button class="tb primary" id="visVelora">Arvoyo hesabıyla gir</button>`;
     } else if (cloudState === 'izin') {
       // Kurallar Velora deposunda (seyhunDev/sesliasistan → firestore.rules: sailingEvents, okuma veloraAdmin())
       box.className = 'vis-note setup';
@@ -218,7 +218,7 @@
     const V = window.VeloraAuth;
     if (!V || !V.listAccounts) return;
     await V.ready().catch(() => {});
-    if (!V.uid()) { accErr = 'Hesapları görmek için Velora hesabınla gir.'; accView(); return; }
+    if (!V.uid()) { accErr = 'Hesapları görmek için Arvoyo hesabınla gir.'; accView(); return; }
     try { accs = await V.listAccounts(); accErr = ''; }
     catch (e) { accErr = /permission|insufficient/i.test((e && (e.code || e.message)) || '') ? 'Hesaplar okunamadı: Firestore kuralları henüz yayınlanmamış (Velora deposu firestore.rules).' : 'Hesaplar okunamadı. Bağlantını kontrol et.'; }
     accView();

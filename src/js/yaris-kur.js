@@ -237,7 +237,7 @@
     read();
     const f = K.f;
     if (!f.name) { setErr('Yarışa bir ad ver.'); return; }
-    const be = K.be; if (!be || !be.uid()) { setErr('Yarış oluşturmak için Velora hesabıyla gir.'); return; }
+    const be = K.be; if (!be || !be.uid()) { setErr('Yarış oluşturmak için Arvoyo hesabıyla gir.'); return; }
     const su = buildSetup(f);
     const a = (window.SailAccess && SailAccess.account()) || {};
     const data = { v: 1, name: f.name, note: f.note, hints: !!f.hints, owner: be.uid(), ownerName: (a.name || '').slice(0, 40),

@@ -5,7 +5,7 @@
    - Antrenör yarışı simülatörde DEĞİL, Yarışlar sayfasında (havuz.html → js/yaris-kur.js) oluşturur (kullanıcı 2026-11-14).
      Yarış 6 harfli kod + bağlantı alır: sim.html?gorev=KOD. "Simülatörde dene" → sim.html?taslak=1 (gönderilmez).
    - Sporcu bağlantıyı açar: yarış kartı (bilgi, ipuçları) → Yarışa başla. Kurulum kilitli, saat gerçek zamanda, teknesini
-     elle sürer. Teknesi bitirince sonuç → "Antrenörüme gönder". Velora hesabıyla girdiyse o hesapla, değilse adıyla
+     elle sürer. Teknesi bitirince sonuç → "Antrenörüme gönder". Arvoyo hesabıyla girdiyse o hesapla, değilse adıyla
      (Firebase anonim giriş) gönderir.
    - Yarış sayfasında sıralama (en iyi süre), her yarış İzle ile tekrar oynar (kurulum görevden, işlemler kayıttan).
 
@@ -179,7 +179,7 @@
     const runRow = (r, i, rs) => `<tr class="${be && r.uid === be.uid() ? 'me' : ''}${i == null ? ' sub' : ''}">
         <td class="tb-sel"><label title="Karşılaştırmaya ekle"><input type="checkbox" data-pick="${esc(r.id)}"${T.pick.includes(r.id) ? ' checked' : ''}></label></td>
         <td class="tb-no">${i == null ? '' : i + 1}</td>
-        <td class="tb-name">${i == null ? `<small>${r.n}. deneme</small>` : `${rs && rs.length > 1 ? `<button class="tb-exp" data-exp="${esc(r.uid)}" title="Bütün denemeler">${T.open[r.uid] ? '▾' : '▸'}</button>` : ''}<b>${esc(r.name)}</b>${r.via === 'velora' ? '<span class="tb-v" title="Velora hesabı">V</span>' : ''}`}</td>
+        <td class="tb-name">${i == null ? `<small>${r.n}. deneme</small>` : `${rs && rs.length > 1 ? `<button class="tb-exp" data-exp="${esc(r.uid)}" title="Bütün denemeler">${T.open[r.uid] ? '▾' : '▸'}</button>` : ''}<b>${esc(r.name)}</b>${r.via === 'velora' ? '<span class="tb-v" title="Arvoyo hesabı">A</span>' : ''}`}</td>
         <td>${clock(r.time)}</td><td>${esc(resTxt(r))}</td>
         <td title="Start anında hatta uzaklık (boy) ve hız">${r.startDist != null ? `${r.startDist < 0 ? 'erken ' : ''}${Math.abs(r.startDist).toFixed(1)} boy · ${(+r.startKn || 0).toFixed(1)} kn` : '–'}</td>
         <td>${r.pen || 0}${r.ocs ? ' · OCS' : ''}</td><td>${r.tacks ?? '–'}</td>
@@ -262,7 +262,7 @@
         : T.sent ? '<p class="dlg-note"><b>Gönderildi.</b> Yarış sayfasında sıralamayı görebilirsin.</p>'
         : !canSend() ? '<p class="dlg-note">Deneme hakkın bitti; bu yarış gönderilemez.</p>'
         : closed(t) ? '<p class="dlg-note">Yarış kapandı; bu yarış gönderilemez.</p>'
-        : velora ? `<p class="dlg-note">Velora hesabınla gönderilecek: <b>${esc(a.name || '')}</b>${left > 0 ? ` · ${left} yarış hakkın daha var` : ' · bu son hakkındı'}.</p>`
+        : velora ? `<p class="dlg-note">Arvoyo hesabınla gönderilecek: <b>${esc(a.name || '')}</b>${left > 0 ? ` · ${left} yarış hakkın daha var` : ' · bu son hakkındı'}.</p>`
         : `<label class="dlg-lbl" for="taskName">Adın (sıralamada görünür)</label><input id="taskName" class="name-in dlg-in" maxlength="24" autocomplete="off" value="${esc(nm)}"><p class="dlg-note">${left > 0 ? `${left} yarış hakkın daha var.` : 'Bu son hakkındı.'} Gönderdiğin her yarış saklanır, en iyisi sayılır.</p>`}
       <p class="net-err" id="taskErr">${esc(T.err)}</p>
       <div class="dlg-actions">
@@ -349,7 +349,7 @@
   async function send() {
     const t = T.task, r = T.result; if (!t || !r) return;
     const a = acc(), velora = mode === 'firebase' && a && a.via === 'velora' && be.uid() && !be.isAnon();
-    let name = velora ? (a.name || 'Velora') : (($('taskName') && $('taskName').value) || '').replace(/\s+/g, ' ').trim();
+    let name = velora ? (a.name || 'Arvoyo') : (($('taskName') && $('taskName').value) || '').replace(/\s+/g, ' ').trim();
     name = name.slice(0, 24);
     if (!name) { setErr('Adını yaz.'); const x = $('taskName'); if (x) x.focus(); return; }
     if (!velora) store.set(NAME, name);
@@ -368,7 +368,7 @@
     } catch (e) {
       busy(false);
       const c = String(e && (e.code || e.message));
-      setErr(/operation-not-allowed|admin-restricted/.test(c) ? 'Gönderilemedi: adla gönderme henüz açık değil (antrenörün Firebase\'de Anonim girişi açmalı). Velora hesabın varsa onunla gir.'
+      setErr(/operation-not-allowed|admin-restricted/.test(c) ? 'Gönderilemedi: adla gönderme henüz açık değil (antrenörün Firebase\'de Anonim girişi açmalı). Arvoyo hesabın varsa onunla gir.'
         : isDenied(e) ? 'Gönderilemedi: yarış kapalı, süresi dolmuş ya da hakkın bitmiş olabilir.' : 'Gönderilemedi. İnternetini kontrol edip yeniden dene.');
     }
   }

@@ -25,7 +25,7 @@ const pending = window.__veloraToken || null;
 window.__veloraToken = null;
 
 async function start() {
-  if (!CONFIG.apiKey) { if (pending) A()?.veloraFail('Velora girişi bu sitede henüz açılmadı.'); return; }
+  if (!CONFIG.apiKey) { if (pending) A()?.veloraFail('Arvoyo girişi bu sitede henüz açılmadı.'); return; }
   const [{ initializeApp }, au, fs] = await Promise.all([
     import(`${CDN}/firebase-app.js`), import(`${CDN}/firebase-auth.js`), import(`${CDN}/firebase-firestore-lite.js`),
   ]);
@@ -46,7 +46,7 @@ async function start() {
   }
   async function adopt(user, how) {
     const name = await nameOf(user);
-    const nm = name || user.displayName || (user.email ? user.email.split('@')[0] : 'Velora');
+    const nm = name || user.displayName || (user.email ? user.email.split('@')[0] : 'Arvoyo');
     A()?.veloraLogin({ uid: user.uid, name: nm, email: user.email || '' }, how);
   }
 
@@ -137,7 +137,7 @@ async function start() {
       const c = await au.signInWithCustomToken(auth, pending);
       await adopt(c.user, 'velora');
     } catch (e) {
-      A()?.veloraFail('Velora girişi tamamlanamadı (anahtarın süresi dolmuş olabilir). Velora e-posta ve şifrenle girebilirsin.');
+      A()?.veloraFail('Arvoyo girişi tamamlanamadı (anahtarın süresi dolmuş olabilir). Arvoyo e-posta ve şifrenle girebilirsin.');
     }
     return;
   }
@@ -149,4 +149,4 @@ async function start() {
   });
 }
 
-start().catch(() => { if (pending) A()?.veloraFail('Velora girişi yüklenemedi. Bağlantını kontrol et.'); });
+start().catch(() => { if (pending) A()?.veloraFail('Arvoyo girişi yüklenemedi. Bağlantını kontrol et.'); });

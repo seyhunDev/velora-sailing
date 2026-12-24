@@ -1,4 +1,4 @@
-# Velora Sailing (depo: velora-sailing) – Çalışma Kuralları
+# Arvoyo Sailing (eski adı Velora Sailing; depo: velora-sailing) – Çalışma Kuralları
 
 Bu dosya her Claude Code oturumunda otomatik yüklenir. Proje birden çok sohbete bölünerek
 yürütülür; sohbetler arasındaki ortak hafıza **`NOTLAR.md`** dosyasıdır.
@@ -41,7 +41,7 @@ Canlı site: https://velora-sailing.netlify.app (main'e push → GitHub Actions 
 - Eski depo `seyhunDev/python_deneme` kullanılmaz. Depo 2026-11-13’te `professional-sailing` → `velora-sailing` oldu; dosya biçimlerindeki `app:'professional-sailing'` kimliği eski kayıtlar uyumlu kalsın diye değişmez.
 
 ## Dosya haritası
-- `src/index.html` arayüz · `src/css/style.css` · `src/css/kagit.css` kâğıt tasarım (her sayfada en son; simülatör `data-koyu` ile koyu kalır) · `src/js/engine.js` motor (+ `BOAT_MODELS` tekne ölçüleri) · `src/js/boat-draw.js` sınıfa göre tekne çizimi · `src/js/rules.js` kural motoru (ek tekneler) · `src/js/scenarios.js` senaryolar · `src/js/app.js` arayüz mantığı · `src/js/thumbs.js` seçici küçük resimleri · `src/js/glossary.js` sözlük (terime dokun → açıklama + çizim) · `src/img/velora-mark.svg` logo
+- `src/index.html` arayüz · `src/css/style.css` · `src/css/kagit.css` kâğıt tasarım (her sayfada en son; simülatör `data-koyu` ile koyu kalır) · `src/js/engine.js` motor (+ `BOAT_MODELS` tekne ölçüleri) · `src/js/boat-draw.js` sınıfa göre tekne çizimi · `src/js/rules.js` kural motoru (ek tekneler) · `src/js/scenarios.js` senaryolar · `src/js/app.js` arayüz mantığı · `src/js/thumbs.js` seçici küçük resimleri · `src/js/glossary.js` sözlük (terime dokun → açıklama + çizim) · `src/img/arvoyo-icon.svg` logo (Arvoyo, 2026-12-24)
 - `src/ayar.html` yelken ayarı: `src/js/opti-ioda.js` IODA ölçülü 3D Optimist · `src/js/trim-model.js` ayar → yelken şekli ve sonuç · `src/js/trim-page.js` sayfa · `src/css/trim.css` (eski kılavuz sayfası `ayar-kilavuz.html` + `ayar.js`/`ayar3d.js`)
 - `src/js/app-shell.js` uygulama kabuğu (kaymaz, büyümez, telefonda yatay zorunlu; her sayfada ilk betik) · `src/manifest.webmanifest` ana ekrana ekleme
 - `src/js/track.js` ziyaret/olay kaydı · `src/js/access.js` giriş ekranı, roller (sahip yalnız Seyhun), kilitler (her sayfada uygulama betiğinden önce) · `src/js/user-data.js` hesaba bağlı veri (taktik, yarış kaydı; Firestore `sailUsers/{uid}`) · `firebase/firestore-sailing.rules` Sailing Firestore kuralları (yayında Velora `firestore.rules`) · `src/js/velora-auth.js` Velora hesabıyla giriş (Firebase, modül) · `src/ziyaret.html` ziyaret kayıtları (sahip)

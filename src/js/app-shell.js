@@ -282,7 +282,8 @@ html{background:#0b1424}
 .vb-mark{display:flex;flex-direction:column;align-items:center;gap:20px;margin-top:-8vh;transition:transform .45s cubic-bezier(.4,0,.2,1)}
 .vb-logo{width:64px;height:64px;overflow:visible}
 .vb-ring{stroke-dasharray:189;stroke-dashoffset:189;animation:vbdraw 1s cubic-bezier(.6,0,.3,1) forwards}
-.vb-disc{stroke-dasharray:60;stroke-dashoffset:60;animation:vbdraw .5s .75s cubic-bezier(.4,0,.2,1) forwards}
+.vb-disc{opacity:0;transform-box:fill-box;transform-origin:center;animation:vbmark .5s .75s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes vbmark{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
 .vb-word{margin:0;font-size:1.6rem;font-weight:300;letter-spacing:.01em;line-height:1}
 .vb-word em{font-style:normal}
 .vb-wave{display:flex;align-items:center;gap:5px;height:34px}
@@ -311,7 +312,7 @@ html{background:#0b1424}
     // logonun halkası ilerleme olur (soluk iz + dolan yeşil yay + etrafında dönen kısa parıltı), altında ne yapıldığı harf harf yazılır.
     // Velora /sailing (sesliasistan sailing/page.jsx SailingBoot) ilk iki yazıyı aynı tasarımla gösterir, yayı %30'a kadar doldurur;
     // çerçevede burası "Velora Sailing açılıyor" yazısı ve %30'dan devam eder. Yazılar, ölçüler iki kopyada aynı kalmalı.
-    const SAY = { open: 'Velora Sailing açılıyor', sign: 'Giriş yapılıyor' };
+    const SAY = { open: 'Arvoyo Sailing açılıyor', sign: 'Giriş yapılıyor' };
     const N = 28, SHAPE = Array.from({ length: N }, (_, i) => 0.35 + 0.65 * Math.abs(Math.sin(i * 1.9) * Math.cos(i * 0.7)));
     const d = document.createElement('div');
     // Velora uygulamasının içinde (/sailing çerçevesi) aynı açılış ekranını Velora zaten çizdi (logo, yazı, boş dalga):
@@ -319,13 +320,13 @@ html{background:#0b1424}
     // (kullanıcı 2026-12-16: "önce uzun bir beyaz ekran… o geçişi iyi yapalım").
     const devam = embedded && first;
     d.className = 'vboot' + (devam ? ' devam' : first ? '' : ' warm') + (login ? ' adim' : '');
-    d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Velora Sailing hazırlanıyor');
+    d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Arvoyo Sailing hazırlanıyor');
     d.innerHTML = `<div class="vb-mark">
       <svg class="vb-logo" viewBox="18 20 64 64" aria-hidden="true">
         <circle class="vb-ring" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" fill="none" stroke="#ff6b4a" stroke-width="1.6"/>
         ${login ? '<circle class="vb-arc" cx="50" cy="52" r="30" transform="rotate(-90 50 52)"/><circle class="vb-orb" cx="50" cy="52" r="30"/>' : ''}
-        <path class="vb-disc" d="M38.5 40 L50 63 L61.5 40" fill="none" stroke="#f4f6fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <p class="vb-word vb-up" lang="en" style="animation-delay:1s">Velora <em>Sailing</em></p>
+        <g transform="translate(29 31.5) scale(.42)"><g class="vb-disc" fill="#f4f6fb"><path fill-rule="evenodd" d="M6.69 82.28 L4.48 83.99 L4.28 84.23 L4.09 84.61 L4.00 85.02 L4.01 85.34 L4.05 85.55 L4.12 85.75 L4.27 86.03 L4.54 86.35 L4.71 86.47 L4.99 86.62 L5.29 86.72 L5.50 86.74 L36.61 86.75 L37.02 86.69 L37.31 86.59 L37.66 86.36 L37.93 86.06 L38.52 84.93 L39.45 83.02 L40.34 81.08 L41.22 79.07 L42.07 76.99 L42.89 74.85 L43.69 72.64 L44.45 70.38 L45.20 68.01 L45.90 65.60 L46.91 61.81 L47.54 59.19 L48.13 56.51 L48.95 52.30 L49.46 49.38 L49.92 46.40 L50.54 41.73 L50.90 38.50 L51.21 35.20 L51.60 30.04 L51.80 26.48 L51.96 22.82 L52.06 19.06 L52.11 14.87 L52.06 14.45 L51.90 14.05 L51.71 13.80 L51.39 13.52 L51.11 13.37 L50.70 13.26 L50.38 13.26 L50.06 13.31 L49.77 13.43 L49.50 13.60 L49.27 13.83 L49.04 14.19 L48.94 14.49 L48.11 17.87 L47.19 21.23 L46.71 22.90 L45.68 26.19 L44.57 29.44 L43.98 31.06 L42.75 34.24 L42.10 35.83 L40.75 38.95 L39.31 42.02 L38.55 43.55 L36.99 46.54 L35.33 49.50 L34.46 50.98 L32.68 53.85 L31.74 55.29 L29.82 58.09 L28.81 59.49 L26.75 62.22 L25.68 63.57 L24.58 64.92 L22.33 67.55 L19.97 70.15 L17.52 72.67 L16.25 73.93 L13.65 76.38 L12.31 77.58 L10.94 78.78 L8.14 81.12 Z M52.56 66.10 L52.48 66.41 L52.47 66.84 L52.53 67.16 L52.65 67.45 L54.36 70.17 L55.77 72.49 L57.13 74.81 L58.43 77.13 L59.68 79.45 L60.69 81.44 L61.66 83.43 L62.84 85.97 L63.10 86.29 L63.52 86.59 L63.91 86.72 L64.22 86.75 L94.39 86.75 L94.70 86.72 L94.90 86.66 L95.28 86.48 L95.59 86.21 L95.78 85.96 L95.87 85.77 L95.98 85.37 L95.99 84.95 L95.89 84.55 L95.69 84.18 L92.11 80.26 L89.61 77.36 L87.19 74.38 L84.85 71.33 L82.58 68.20 L80.40 65.00 L78.28 61.72 L76.25 58.37 L74.30 54.94 L73.05 52.61 L71.24 49.04 L70.08 46.62 L68.95 44.17 L67.87 41.68 L66.31 37.87 L64.84 33.99 L63.20 29.24 L63.05 28.96 L62.78 28.65 L62.53 28.46 L62.15 28.30 L61.84 28.24 L61.53 28.24 L61.22 28.31 L60.93 28.43 L60.67 28.61 L60.39 28.91 L60.23 29.19 L60.13 29.48 L60.09 29.79 L60.00 32.22 L59.82 34.92 L59.67 36.68 L59.40 39.27 L59.18 40.96 L58.82 43.44 L58.40 45.87 L57.93 48.24 L57.42 50.56 L56.87 52.82 L56.27 55.04 L55.64 57.21 L54.97 59.35 L54.27 61.44 L53.54 63.50 Z"/></g></g></svg>
+      <p class="vb-word vb-up" lang="en" style="animation-delay:1s">Arvoyo <em>Sailing</em></p>
       <div class="vb-wave vb-up" role="progressbar" aria-label="Sesler hazırlanıyor" aria-valuemin="0" aria-valuemax="100" style="animation-delay:1.2s">${'<i></i>'.repeat(N)}</div>
       <p class="vb-pct vb-up" style="animation-delay:1.3s">%0</p>
       ${login ? `<p class="vb-say vb-up" aria-live="polite" style="animation-delay:1.1s"><span>${devam ? SAY.open : ''}</span><i></i></p>` : ''}</div>`;
@@ -412,8 +413,8 @@ html{background:#0b1424}
       <svg class="vb-logo" viewBox="18 20 64 64" aria-hidden="true">
         <circle class="vb-ring" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" fill="none" stroke="#ff6b4a" stroke-width="1.6"/>
         <circle class="vb-arc" cx="50" cy="52" r="30" transform="rotate(-90 50 52)" style="stroke-dashoffset:0;opacity:.25"/><circle class="vb-orb" cx="50" cy="52" r="30" style="opacity:.9"/>
-        <path class="vb-disc" d="M38.5 40 L50 63 L61.5 40" fill="none" stroke="#f4f6fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <p class="vb-word" lang="en">Velora <em>Sailing</em></p>
+        <g transform="translate(29 31.5) scale(.42)"><g class="vb-disc" fill="#f4f6fb"><path fill-rule="evenodd" d="M6.69 82.28 L4.48 83.99 L4.28 84.23 L4.09 84.61 L4.00 85.02 L4.01 85.34 L4.05 85.55 L4.12 85.75 L4.27 86.03 L4.54 86.35 L4.71 86.47 L4.99 86.62 L5.29 86.72 L5.50 86.74 L36.61 86.75 L37.02 86.69 L37.31 86.59 L37.66 86.36 L37.93 86.06 L38.52 84.93 L39.45 83.02 L40.34 81.08 L41.22 79.07 L42.07 76.99 L42.89 74.85 L43.69 72.64 L44.45 70.38 L45.20 68.01 L45.90 65.60 L46.91 61.81 L47.54 59.19 L48.13 56.51 L48.95 52.30 L49.46 49.38 L49.92 46.40 L50.54 41.73 L50.90 38.50 L51.21 35.20 L51.60 30.04 L51.80 26.48 L51.96 22.82 L52.06 19.06 L52.11 14.87 L52.06 14.45 L51.90 14.05 L51.71 13.80 L51.39 13.52 L51.11 13.37 L50.70 13.26 L50.38 13.26 L50.06 13.31 L49.77 13.43 L49.50 13.60 L49.27 13.83 L49.04 14.19 L48.94 14.49 L48.11 17.87 L47.19 21.23 L46.71 22.90 L45.68 26.19 L44.57 29.44 L43.98 31.06 L42.75 34.24 L42.10 35.83 L40.75 38.95 L39.31 42.02 L38.55 43.55 L36.99 46.54 L35.33 49.50 L34.46 50.98 L32.68 53.85 L31.74 55.29 L29.82 58.09 L28.81 59.49 L26.75 62.22 L25.68 63.57 L24.58 64.92 L22.33 67.55 L19.97 70.15 L17.52 72.67 L16.25 73.93 L13.65 76.38 L12.31 77.58 L10.94 78.78 L8.14 81.12 Z M52.56 66.10 L52.48 66.41 L52.47 66.84 L52.53 67.16 L52.65 67.45 L54.36 70.17 L55.77 72.49 L57.13 74.81 L58.43 77.13 L59.68 79.45 L60.69 81.44 L61.66 83.43 L62.84 85.97 L63.10 86.29 L63.52 86.59 L63.91 86.72 L64.22 86.75 L94.39 86.75 L94.70 86.72 L94.90 86.66 L95.28 86.48 L95.59 86.21 L95.78 85.96 L95.87 85.77 L95.98 85.37 L95.99 84.95 L95.89 84.55 L95.69 84.18 L92.11 80.26 L89.61 77.36 L87.19 74.38 L84.85 71.33 L82.58 68.20 L80.40 65.00 L78.28 61.72 L76.25 58.37 L74.30 54.94 L73.05 52.61 L71.24 49.04 L70.08 46.62 L68.95 44.17 L67.87 41.68 L66.31 37.87 L64.84 33.99 L63.20 29.24 L63.05 28.96 L62.78 28.65 L62.53 28.46 L62.15 28.30 L61.84 28.24 L61.53 28.24 L61.22 28.31 L60.93 28.43 L60.67 28.61 L60.39 28.91 L60.23 29.19 L60.13 29.48 L60.09 29.79 L60.00 32.22 L59.82 34.92 L59.67 36.68 L59.40 39.27 L59.18 40.96 L58.82 43.44 L58.40 45.87 L57.93 48.24 L57.42 50.56 L56.87 52.82 L56.27 55.04 L55.64 57.21 L54.97 59.35 L54.27 61.44 L53.54 63.50 Z"/></g></g></svg>
+      <p class="vb-word" lang="en">Arvoyo <em>Sailing</em></p>
       <p class="vb-say"><span></span><i></i></p></div>`;
       o.style.animation = 'vbwarm .18s ease-out both';
       document.body.appendChild(o);

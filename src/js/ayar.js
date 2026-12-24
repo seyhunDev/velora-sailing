@@ -96,8 +96,8 @@
       const e = $('syncText'); if (!e) return;
       const t = this.at ? new Date(this.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
       const txt = {
-        yerel: 'Bu cihazda saklanıyor. Velora hesabıyla girersen telefonda ve iPad\'de de aynı ayarlar görünür.',
-        bulut: `Velora hesabında saklanıyor${t ? ' · ' + t : ''}. Telefon ve iPad'de aynı.`,
+        yerel: 'Bu cihazda saklanıyor. Arvoyo hesabıyla girersen telefonda ve iPad\'de de aynı ayarlar görünür.',
+        bulut: `Arvoyo hesabında saklanıyor${t ? ' · ' + t : ''}. Telefon ve iPad'de aynı.`,
         yaziliyor: 'Kaydediliyor…',
         hata: `Buluta yazılamadı (${this.err}). Ayarlar şimdilik bu cihazda.`,
       }[this.state];

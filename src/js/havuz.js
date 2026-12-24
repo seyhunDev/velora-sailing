@@ -212,7 +212,7 @@
   // Sporcu (yarış kuramaz)
   function athleteView() {
     const login = window.SailAccess && SailAccess.role() === 'sahip' && D.mode === 'firebase'
-      ? '<p class="hv-small">Kendi yarışlarını görmek için hesap menüsünden <b>Velora hesabıyla gir</b>.</p>' : '';
+      ? '<p class="hv-small">Kendi yarışlarını görmek için hesap menüsünden <b>Arvoyo hesabıyla gir</b>.</p>' : '';
     return `<section class="hv-hero">
         <div class="hv-hero-t">
           <h1>Yarışa katıl</h1>
@@ -315,7 +315,7 @@
     else if (!c) view.innerHTML = athleteView();
     else if (!H.tasks.length) view.innerHTML = H.denied ? '' : introView();
     else view.innerHTML = listView();
-    document.title = 'Velora Sailing · ' + (t ? t.name || 'Yarış' : 'Yarışlar');
+    document.title = 'Arvoyo Sailing · ' + (t ? t.name || 'Yarış' : 'Yarışlar');
   }
 
   // ---------- Olaylar ----------

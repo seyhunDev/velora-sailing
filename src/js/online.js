@@ -1,5 +1,5 @@
 /* Online yarış: şifreli oda (sim.html, sim.js'ten sonra yüklenir).
-   Yetkili hesap (Velora ile giren site sahibi; sailHosts listesindekiler) oda açar: kod + şifre, katılımcı sınırı,
+   Yetkili hesap (Arvoyo ile giren site sahibi; sailHosts listesindekiler) oda açar: kod + şifre, katılımcı sınırı,
    parkur, rüzgar (hız, start hattına açısı, senaryo: kalıcı dönüş / salınım), sağanak, akıntı, sınıf, geri sayım, bayrak.
    Sporcular kod + şifreyle girer, adlarını yazar. Sahibi Başlat deyince oda kilitlenir; herkes kendi teknesini elle sürer.
 
@@ -242,7 +242,7 @@
   const N = { key: null, code: null, pid: null, name: '', meta: null, players: {}, boats: {}, offs: [], s: null, t0: 0, pubAt: 0,
     pubPh: '', shiftSaid: false, view: 'home', tab: 'join', lobby: {}, err: '', busy: false, resOpen: false, resAuto: false, lastUi: 0,
     results: {}, hosts: {}, seenMsg: null, watching: false, ended: false };
-  const OWNER_TIP = 'Oda açma yetkisi: Velora hesabıyla girmiş bu kişi sonra kendi odasını açabilir';
+  const OWNER_TIP = 'Oda açma yetkisi: Arvoyo hesabıyla girmiş bu kişi sonra kendi odasını açabilir';
   const isOwner = () => { const a = acc(); return !!(a && a.role === 'sahip' && (be && be.kind === 'yerel' || a.via === 'velora')); };
   const isHost = () => !!(N.meta && be && N.meta.host === be.uid());
   const base = () => `sailRooms/${N.key}`;
@@ -331,7 +331,7 @@
         <p class="net-err" id="netErr">${esc(N.err)}</p>
         <button class="tb primary net-go" data-act="join" ${N.busy ? 'disabled' : ''}><svg class="ci"><use href="#i-check"/></svg>Odaya gir</button>
       </div></div>`;
-    if (!hostOk) return `${tabs}<p class="net-empty">Oda açma yetkisi yalnız site sahibinde (Velora hesabıyla giriş). ${acc() && acc().role === 'sahip' && acc().via !== 'velora' ? 'Sen site sahibisin ama Velora hesabınla girmedin: hesap menüsünden çıkıp <b>Velora hesabıyla gir</b>.' : 'Antrenörünün açtığı odaya <b>Odaya katıl</b>\'dan gir.'}</p>`;
+    if (!hostOk) return `${tabs}<p class="net-empty">Oda açma yetkisi yalnız site sahibinde (Arvoyo hesabıyla giriş). ${acc() && acc().role === 'sahip' && acc().via !== 'velora' ? 'Sen site sahibisin ama Arvoyo hesabınla girmedin: hesap menüsünden çıkıp <b>Arvoyo hesabıyla gir</b>.' : 'Antrenörünün açtığı odaya <b>Odaya katıl</b>\'dan gir.'}</p>`;
     const c = N.form;
     if (isKur(c)) return `${tabs}${NetKur.formHtml(c, { tab: N.ktab || 'parkur', nm, classes: Object.keys(S.CLASSES).map(k => [k, S.CLASSES[k].name]) })}
       <p class="net-err" id="netErr">${esc(N.err)}</p>
@@ -704,7 +704,7 @@
   async function kick(pid) { await be.remove(`${base()}/players/${pid}`); }
   async function coach(uid) {
     const on = !N.hosts[uid];
-    try { await be.set('sailHosts/' + uid, on ? true : null); N.hosts[uid] = on || undefined; toast(on ? 'Oda açma yetkisi verildi: Velora hesabıyla girince Online → Oda aç' : 'Oda açma yetkisi geri alındı'); }
+    try { await be.set('sailHosts/' + uid, on ? true : null); N.hosts[uid] = on || undefined; toast(on ? 'Oda açma yetkisi verildi: Arvoyo hesabıyla girince Online → Oda aç' : 'Oda açma yetkisi geri alındı'); }
     catch (e) { toast('Yetki verilemedi (Firebase kuralları güncel mi?)'); }
     render();
   }

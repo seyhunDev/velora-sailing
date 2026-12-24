@@ -704,7 +704,7 @@
       items.filter(x => x.owner !== me).forEach((x, i) => {
         const d = { ...x.doc, by: x.by || undefined };
         S.push(compile(d, { id: 'p-' + x.key, code: `H${i + 1}`, topic: x.by ? `Hazırlayan: ${x.by}` : 'Hazırlayan: gizli' }));
-        const sc = S[S.length - 1]; sc.category = PUBCAT; sc.pub = true; if (!x.doc.text) sc.summary = x.by ? `${x.by} hazırladı ve herkese açtı.` : 'Bir Velora Sailing kullanıcısı hazırladı ve herkese açtı.';
+        const sc = S[S.length - 1]; sc.category = PUBCAT; sc.pub = true; if (!x.doc.text) sc.summary = x.by ? `${x.by} hazırladı ve herkese açtı.` : 'Bir Arvoyo Sailing kullanıcısı hazırladı ve herkese açtı.';
       });
       return S;
     },
@@ -882,7 +882,7 @@
   async function veloraToken() {
     const VA = global.VeloraAuth; let tok = null;
     try { if (VA && VA.ready) await VA.ready(); tok = VA && VA.idToken ? await VA.idToken() : null; } catch (e) { tok = null; }
-    if (!tok) throw new Error('Yapay zeka için Velora hesabınla giriş yapmış olmalısın.');
+    if (!tok) throw new Error('Yapay zeka için Arvoyo hesabınla giriş yapmış olmalısın.');
     return tok;
   }
   async function aiTranscribe(blob) {

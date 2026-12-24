@@ -129,12 +129,12 @@
     dialog(`<div class="gate-hero">
         <span class="gate-logo fs-logo">${ICON_IN}</span>
         <h2>Tam ekran için ana ekrana ekle</h2>
-        <p>iPhone'da Safari tam ekranı desteklemez. Velora'yı ana ekrana eklersen uygulama gibi, tarayıcı çubukları olmadan açılır.</p>
+        <p>iPhone'da Safari tam ekranı desteklemez. Arvoyo'yu ana ekrana eklersen uygulama gibi, tarayıcı çubukları olmadan açılır.</p>
       </div>
       <ol class="fs-steps">
         <li><span class="fs-n">1</span><span>Tarayıcının <b>Paylaş</b> düğmesine dokun ${SHARE}</span></li>
         <li><span class="fs-n">2</span><span><b>Ana Ekrana Ekle</b> seç ${PLUS}</span></li>
-        <li><span class="fs-n">3</span><span>Ana ekrandaki <b>Velora</b> simgesinden aç</span></li>
+        <li><span class="fs-n">3</span><span>Ana ekrandaki <b>Arvoyo</b> simgesinden aç</span></li>
       </ol>
       <div class="gate-btns fs-btns one"><button class="gate-btn primary" data-ok>Anladım</button></div>`, (d, close) => {
       d.querySelector('[data-ok]').onclick = close;
@@ -164,8 +164,8 @@
   function buildBack() {
     const b = D.createElement('button');
     b.id = 'btnVelora'; b.className = 'tool velora-back'; b.type = 'button';
-    b.title = "Velora'ya dön"; b.setAttribute('aria-label', "Velora'ya dön");
-    b.innerHTML = ICON_BACK + '<span class="lbl">Velora</span>';
+    b.title = "Arvoyo'ya dön"; b.setAttribute('aria-label', "Arvoyo'ya dön");
+    b.innerHTML = ICON_BACK + '<span class="lbl">Arvoyo</span>';
     const acc = D.getElementById('btnAccount');
     const old = D.getElementById('btnFull');                         // simülatörün hazır tam ekran düğmesi gizlenir
     if (old) old.style.display = 'none';

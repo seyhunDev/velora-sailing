@@ -1378,7 +1378,7 @@
   });
   async function shareLink(watch) {
     const url = watch === true ? T.watchUrl(doc) : T.shareUrl(doc), title = doc.title || 'Taktik';
-    if (navigator.share) { try { await navigator.share({ title: `${title} · Velora Sailing`, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    if (navigator.share) { try { await navigator.share({ title: `${title} · Arvoyo Sailing`, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(url); toast('Bağlantı kopyalandı. Sporcuna gönder.'); closeDlg(); }
     catch (e) { openDlg('Paylaş', `<p class="tk-p">Bu bağlantıyı kopyala ve gönder:</p><textarea class="tk-ta" readonly rows="4">${esc(url)}</textarea>`, b => { const ta = b.querySelector('textarea'); ta.focus(); ta.select(); }); }
   }
@@ -1389,7 +1389,7 @@
       <div class="tk-dlg-a tk-dlg-a2"><button class="tb" id="tkCodeCopy">Bağlantıyı kopyala</button><button class="tb primary" id="tkCodeSend">Gönder</button></div>`, b => {
       b.querySelector('#tkCodeCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Bağlantı kopyalandı.'); } catch (e) { toast(url); } };
       b.querySelector('#tkCodeSend').onclick = async () => {
-        if (navigator.share) { try { await navigator.share({ title: `${doc.title || 'Taktik'} · Velora Sailing`, text: `Taktik kodu: ${code}`, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+        if (navigator.share) { try { await navigator.share({ title: `${doc.title || 'Taktik'} · Arvoyo Sailing`, text: `Taktik kodu: ${code}`, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
         try { await navigator.clipboard.writeText(`Taktik kodu: ${code} ${url}`); toast('Kod ve bağlantı kopyalandı.'); } catch (e) { toast(url); }
       };
     });
@@ -1398,11 +1398,11 @@
     if (!doc.boats.length) { toast('Önce bir tekne ekle.'); return; }
     openDlg('Paylaş', `<div class="tk-share">
         <button class="tk-share-b" id="tkShWatch"><b>İzleme bağlantısı</b><small>Açan kişi yalnız bu taktiği izler, değiştiremez. Üye olması ya da giriş yapması gerekmez.</small></button>
-        <button class="tk-share-b" id="tkShCode"><b>Kodla paylaş</b><small>6 harfli kod oluştur. Sporcuların kodu yazarak açar. Antrenör hesabıyla (Velora girişi).</small></button>
-        <button class="tk-share-b" id="tkShLink"><b>Düzenleme bağlantısı</b><small>Açan kişi taktiğin bir kopyasını kendi Taktik oluştur'unda açar ve değiştirebilir. Velora girişi ister.</small></button>
+        <button class="tk-share-b" id="tkShCode"><b>Kodla paylaş</b><small>6 harfli kod oluştur. Sporcuların kodu yazarak açar. Antrenör hesabıyla (Arvoyo girişi).</small></button>
+        <button class="tk-share-b" id="tkShLink"><b>Düzenleme bağlantısı</b><small>Açan kişi taktiğin bir kopyasını kendi Taktik oluştur'unda açar ve değiştirebilir. Arvoyo girişi ister.</small></button>
       </div>
       <div class="tk-pub${T.pub && T.pub.ready() ? '' : ' hidden'}">
-        <label class="tk-sw tk-sw2"><input type="checkbox" id="tkPubOn" ${doc.pub ? 'checked' : ''}><span><b>Herkese açık</b>: Velora Sailing'e giren herkes ana sayfada <b>Herkesin taktikleri</b>'nde görür ve oynatır. Kapatınca listeden kalkar.</span></label>
+        <label class="tk-sw tk-sw2"><input type="checkbox" id="tkPubOn" ${doc.pub ? 'checked' : ''}><span><b>Herkese açık</b>: Arvoyo Sailing'e giren herkes ana sayfada <b>Herkesin taktikleri</b>'nde görür ve oynatır. Kapatınca listeden kalkar.</span></label>
         <label class="tk-sw tk-sw2"><input type="checkbox" id="tkPubName" ${doc.showName ? 'checked' : ''} ${doc.pub ? '' : 'disabled'}><span><b>Adım görünsün</b>: kartta "Hazırlayan: ${esc(((window.SailAccess && SailAccess.account()) || {}).name || 'adın')}" yazar. Kapalıysa "Hazırlayan: gizli".</span></label>
         <p class="tk-p small" id="tkPubMsg"></p>
       </div><p class="tk-p small" id="tkShErr"></p>`, b => {
@@ -1432,7 +1432,7 @@
         try { const code = await T.cloud.share(doc); try { if (window.SailTrack) SailTrack.log('taktik_code', { code }); } catch (e) { /* yok */ } showCode(code); }
         catch (e) {
           btn.disabled = false; btn.querySelector('small').textContent = '6 harfli kod oluştur. Sporcuların kodu yazarak açar.';
-          b.querySelector('#tkShErr').textContent = e && e.code === 'not-coach' ? 'Kod oluşturmak için antrenör hesabıyla (Velora ile) gir. Bağlantı gönder herkes için çalışır.'
+          b.querySelector('#tkShErr').textContent = e && e.code === 'not-coach' ? 'Kod oluşturmak için antrenör hesabıyla (Arvoyo ile) gir. Bağlantı gönder herkes için çalışır.'
             : (window.SailTaskData && SailTaskData.isDenied(e)) ? 'Kod oluşturulamadı: Firestore kuralı izin vermedi (Yarışlar sayfasındaki kural kartı).' : 'Kod oluşturulamadı. İnternetini kontrol et.';
         }
       };

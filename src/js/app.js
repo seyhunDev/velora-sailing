@@ -270,7 +270,7 @@
     $('curCode').textContent = code; $('curTitle').textContent = ttl;
     $('btnScenarios').title = `${scn.category}${scn.topic ? ' · ' + scn.topic : ''} · senaryo seç`;
     $('btnScenarios').style.setProperty('--cat', CAT_COLORS[scn.category] || 'var(--accent)');
-    document.title = `${scn.title} · Velora Sailing`;
+    document.title = `${scn.title} · Arvoyo Sailing`;
     // kendi taktiğin: Düzenle → Taktik oluştur (paylaşılan: kendi kopyan olarak açılır)
     const ed = $('btnEdit');
     if (ed) {
@@ -1978,7 +1978,7 @@
       if (state.scn) homeCat = state.scn.category;
       homeBuilt = false; buildHome(); mineSub();
     } else { seenScn = true; clearTimeout(heroTimer); if (window.SailThumbs) SailThumbs.reset(); }
-    document.title = on ? 'Velora Sailing' : `${state.scn ? state.scn.title + ' · ' : ''}Velora Sailing`;
+    document.title = on ? 'Arvoyo Sailing' : `${state.scn ? state.scn.title + ' · ' : ''}Arvoyo Sailing`;
   }
   $('homeSearch').addEventListener('input', e => { homeQuery = e.target.value; e.target.parentElement.classList.toggle('has-q', !!homeQuery); if (!homeQuery.trim()) homeAll = null; buildHome(); });
   // Ana sayfaya dön: senaryoya ana sayfadan gelindiyse tarayıcı geri (geçmiş temiz kalır), değilse adresi temizle
@@ -2232,7 +2232,7 @@
     // çıkış hep aynı yoldan (SailAccess.logout): Velora'dan gelindiyse Velora'ya, yoksa giriş ekranına döner (kullanıcı 2026-12-17)
     const back = window.SailAccess && SailAccess.fromVelora && SailAccess.fromVelora();
     $('btnExit').querySelector('span').textContent = 'Çıkış yap';
-    $('btnExit').querySelector('small').textContent = back ? "Velora'ya dönersin" : 'Giriş ekranına dönersin';
+    $('btnExit').querySelector('small').textContent = back ? "Arvoyo'ya dönersin" : 'Giriş ekranına dönersin';
   }
   $('btnExit').onclick = () => {
     openSettings(false);
@@ -2388,7 +2388,7 @@
   }
   $('btnShare').onclick = async () => {
     const scn = state.scn; if (!scn || scn.user) return;
-    const url = shareUrl(scn), title = `${scn.title} · Velora Sailing`;
+    const url = shareUrl(scn), title = `${scn.title} · Arvoyo Sailing`;
     if (window.SailTrack) try { SailTrack.log('scenario_share', { id: scn.id }); } catch (e) { /* yok */ }
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ title, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }

@@ -56,7 +56,7 @@
     const back = fromVelora();
     const home = /\/(index\.html)?$/.test(location.pathname) && !location.search;
     // önce ekran örtülür: arkada hesap düşerken ana sayfa / giriş ekranı bir an görünmesin (kullanıcı 2026-12-18)
-    const cover = (back || !home) && window.VeloraBoot && VeloraBoot.leave ? VeloraBoot.leave(back ? "Velora'ya dönülüyor" : 'Çıkış yapılıyor') : null;
+    const cover = (back || !home) && window.VeloraBoot && VeloraBoot.leave ? VeloraBoot.leave(back ? "Arvoyo'ya dönülüyor" : 'Çıkış yapılıyor') : null;
     T.log('logout', { to: embedded() ? 'velora-app' : back ? 'velora' : 'giris' });
     // Firebase oturumu her durumda kapanır; modül o an yoksa ya da çıkış tamamlanmadan sayfa değişirse sonraki açılışta kapanır
     try { localStorage.setItem('ps.fbSignOut', '1'); } catch (e) { /* yok */ }
@@ -100,7 +100,7 @@
     'hangi düğmelere bastığın, ne zaman ve ne kadar kaldığın, cihaz/tarayıcı türü, dil ve geldiğin site. ' +
     'Kayıtlar site sahibine iletilir; yalnızca site sahibi görebilir.';
   const NOTICE_LONG = `
-    <p><b>Veri sorumlusu:</b> Velora Sailing site sahibi.</p>
+    <p><b>Veri sorumlusu:</b> Arvoyo Sailing site sahibi.</p>
     <p><b>Toplanan veriler:</b> rastgele bir ziyaretçi kimliği (adın ya da IP adresin değil), açtığın sayfalar ve animasyonlar,
     simülatörde yaptığın işlemler (start, kayıt, elle sürme vb.), ziyaret zamanı ve süresi, cihaz türü, işletim sistemi, tarayıcı,
     dil, saat dilimi, ekran boyutu ve hangi siteden geldiğin. Kaydolursan verdiğin ad, e-posta, kulüp ve rol bilgisi.</p>
@@ -114,7 +114,7 @@
   let gate = null, gateMode = 'home', lockedFeature = null;
   function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
 
-  const LOGO = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#2f6f5e" stroke-width="5"/><path d="M33 33 L50 68 L67 33" fill="none" stroke="#2f6f5e" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';   // kâğıt tasarım (2026-12-07)  // Velora logosu (img/velora-mark.svg)
+  const LOGO = '<svg viewBox="0 0 100 100"><g fill="currentColor"><path fill-rule="evenodd" d="M6.69 82.28 L4.48 83.99 L4.28 84.23 L4.09 84.61 L4.00 85.02 L4.01 85.34 L4.05 85.55 L4.12 85.75 L4.27 86.03 L4.54 86.35 L4.71 86.47 L4.99 86.62 L5.29 86.72 L5.50 86.74 L36.61 86.75 L37.02 86.69 L37.31 86.59 L37.66 86.36 L37.93 86.06 L38.52 84.93 L39.45 83.02 L40.34 81.08 L41.22 79.07 L42.07 76.99 L42.89 74.85 L43.69 72.64 L44.45 70.38 L45.20 68.01 L45.90 65.60 L46.91 61.81 L47.54 59.19 L48.13 56.51 L48.95 52.30 L49.46 49.38 L49.92 46.40 L50.54 41.73 L50.90 38.50 L51.21 35.20 L51.60 30.04 L51.80 26.48 L51.96 22.82 L52.06 19.06 L52.11 14.87 L52.06 14.45 L51.90 14.05 L51.71 13.80 L51.39 13.52 L51.11 13.37 L50.70 13.26 L50.38 13.26 L50.06 13.31 L49.77 13.43 L49.50 13.60 L49.27 13.83 L49.04 14.19 L48.94 14.49 L48.11 17.87 L47.19 21.23 L46.71 22.90 L45.68 26.19 L44.57 29.44 L43.98 31.06 L42.75 34.24 L42.10 35.83 L40.75 38.95 L39.31 42.02 L38.55 43.55 L36.99 46.54 L35.33 49.50 L34.46 50.98 L32.68 53.85 L31.74 55.29 L29.82 58.09 L28.81 59.49 L26.75 62.22 L25.68 63.57 L24.58 64.92 L22.33 67.55 L19.97 70.15 L17.52 72.67 L16.25 73.93 L13.65 76.38 L12.31 77.58 L10.94 78.78 L8.14 81.12 Z M52.56 66.10 L52.48 66.41 L52.47 66.84 L52.53 67.16 L52.65 67.45 L54.36 70.17 L55.77 72.49 L57.13 74.81 L58.43 77.13 L59.68 79.45 L60.69 81.44 L61.66 83.43 L62.84 85.97 L63.10 86.29 L63.52 86.59 L63.91 86.72 L64.22 86.75 L94.39 86.75 L94.70 86.72 L94.90 86.66 L95.28 86.48 L95.59 86.21 L95.78 85.96 L95.87 85.77 L95.98 85.37 L95.99 84.95 L95.89 84.55 L95.69 84.18 L92.11 80.26 L89.61 77.36 L87.19 74.38 L84.85 71.33 L82.58 68.20 L80.40 65.00 L78.28 61.72 L76.25 58.37 L74.30 54.94 L73.05 52.61 L71.24 49.04 L70.08 46.62 L68.95 44.17 L67.87 41.68 L66.31 37.87 L64.84 33.99 L63.20 29.24 L63.05 28.96 L62.78 28.65 L62.53 28.46 L62.15 28.30 L61.84 28.24 L61.53 28.24 L61.22 28.31 L60.93 28.43 L60.67 28.61 L60.39 28.91 L60.23 29.19 L60.13 29.48 L60.09 29.79 L60.00 32.22 L59.82 34.92 L59.67 36.68 L59.40 39.27 L59.18 40.96 L58.82 43.44 L58.40 45.87 L57.93 48.24 L57.42 50.56 L56.87 52.82 L56.27 55.04 L55.64 57.21 L54.97 59.35 L54.27 61.44 L53.54 63.50 Z"/></g></svg>';   // kâğıt tasarım (2026-12-07)  // Arvoyo simgesi (img/arvoyo-icon.svg; 2026-12-24)
   const LOCK = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
   const BACK = '<svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -144,14 +144,14 @@
     if (gateMode === 'home') {
       body.innerHTML = `
         <div class="gate-hero"><span class="gate-logo">${LOGO}</span>
-          <h2 id="gateTitle">Velora <em>Sailing</em></h2>
+          <h2 id="gateTitle">Arvoyo <em>Sailing</em></h2>
           <p>Yarış yelkencileri için taktik ve kural animasyonları</p></div>
         <div class="gate-btns">
-          <button class="gate-btn primary" id="gateSignup">Velora'ya kaydol <span>ücretsiz</span></button>
-          <button class="gate-btn velora" id="gateVelora"><i class="gate-vmark">${LOGO}</i>Velora hesabımla gir</button>
+          <button class="gate-btn primary" id="gateSignup">Arvoyo'ya kaydol <span>ücretsiz</span></button>
+          <button class="gate-btn velora" id="gateVelora"><i class="gate-vmark">${LOGO}</i>Arvoyo hesabımla gir</button>
           ${GUEST ? '<button class="gate-btn ghost" id="gateGuest">Misafir olarak devam et</button>' : ''}
         </div>
-        <p class="gate-hint">Velora Sailing, Velora hesabınla açılır. Kaydolunca bu sayfaya geri dönersin.</p>`;
+        <p class="gate-hint">Arvoyo Sailing, Arvoyo hesabınla açılır. Kaydolunca bu sayfaya geri dönersin.</p>`;
       const gg = body.querySelector('#gateGuest');
       if (gg) gg.onclick = () => chooseGuest();
       body.querySelector('#gateSignup').onclick = () => toVelora('register');
@@ -160,8 +160,8 @@
     } else if (gateMode === 'velora') {
       body.innerHTML = `
         <button class="gate-back" id="gvBack">${BACK}Geri</button>
-        <h2 id="gateTitle" class="gate-h">Velora hesabıyla gir</h2>
-        <p class="gate-sub">Velora'da kullandığın e-posta ve şifre.</p>
+        <h2 id="gateTitle" class="gate-h">Arvoyo hesabıyla gir</h2>
+        <p class="gate-sub">Arvoyo'da kullandığın e-posta ve şifre.</p>
         <form class="gate-form" id="gateVForm" novalidate>
           <input id="gvMail" type="email" autocomplete="username" required maxlength="80" placeholder="E-posta" aria-label="E-posta">
           <input id="gvPass" type="password" autocomplete="current-password" required placeholder="Şifre" aria-label="Şifre">
@@ -178,7 +178,7 @@
         const err = body.querySelector('#gvErr'), go = body.querySelector('#gvGo');
         const mail = body.querySelector('#gvMail').value, pass = body.querySelector('#gvPass').value;
         if (!mail.trim() || !pass) { err.textContent = 'E-posta ve şifreyi yaz.'; return; }
-        if (!window.VeloraAuth) { err.textContent = 'Velora girişi şu an kullanılamıyor.'; return; }
+        if (!window.VeloraAuth) { err.textContent = 'Arvoyo girişi şu an kullanılamıyor.'; return; }
         go.disabled = true; err.textContent = '';
         const msg = await window.VeloraAuth.signIn(mail, pass);
         go.disabled = false;
@@ -189,10 +189,10 @@
       body.innerHTML = `
         <div class="gate-hero"><span class="gate-logo lock">${LOCK}</span>
           <h2 id="gateTitle">${esc(f ? f.name : 'Bu bölüm')}</h2>
-          <p>Velora hesabı olanlar için. Kaydolmak ücretsiz, bir dakika sürer.</p></div>
+          <p>Arvoyo hesabı olanlar için. Kaydolmak ücretsiz, bir dakika sürer.</p></div>
         <div class="gate-btns">
-          <button class="gate-btn primary" id="gateSignup">Velora'ya kaydol</button>
-          <button class="gate-btn velora" id="gateVelora"><i class="gate-vmark">${LOGO}</i>Velora hesabımla gir</button>
+          <button class="gate-btn primary" id="gateSignup">Arvoyo'ya kaydol</button>
+          <button class="gate-btn velora" id="gateVelora"><i class="gate-vmark">${LOGO}</i>Arvoyo hesabımla gir</button>
           <button class="gate-btn ghost" id="gateBack">Şimdi değil</button>
         </div>`;
       body.querySelector('#gateSignup').onclick = () => toVelora('register');
@@ -236,7 +236,7 @@
     setAccount({ role, uid: u.uid, name: u.name, email: u.email, via: 'velora', since: same && prev.since ? prev.since : new Date().toISOString() }, how);
     T.log('velora', { ok: true, how, role });
     if (gate) { gate.classList.add('hidden'); document.documentElement.classList.remove('gate-open'); }
-    if (!same && !(window.VeloraBoot && VeloraBoot.login)) toast(`Velora hesabınla girdin${u.name ? ': ' + u.name.split(' ')[0] : ''}.`);
+    if (!same && !(window.VeloraBoot && VeloraBoot.login)) toast(`Arvoyo hesabınla girdin${u.name ? ': ' + u.name.split(' ')[0] : ''}.`);
   }
   function veloraFail(msg) {
     signDone();
@@ -290,13 +290,13 @@
       <div class="acc-head"><span class="acc-av" data-role="${r}">${chip.innerHTML}</span>
         <div class="acc-id"><div class="acc-who">${esc(who)}</div>
         <div class="acc-sub"><span class="acc-role" data-role="${r}">${ROLE_NAMES[r]}</span>${acc && acc.email ? `<span class="acc-mail">${esc(acc.email)}</span>` : ''}</div></div></div>
-      ${r === 'misafir' ? '<button class="acc-item" data-a="signup">Velora\'ya kaydol / gir <small>tüm bölümler açılır</small></button>' : ''}
+      ${r === 'misafir' ? '<button class="acc-item" data-a="signup">Arvoyo\'ya kaydol / gir <small>tüm bölümler açılır</small></button>' : ''}
       ${settingsFn() ? '<button class="acc-item" data-a="settings">Ayarlar <small>tekne sınıfı, yardım, çıkış</small></button>' : ''}
       ${can('visits') ? '<a class="acc-item" href="ziyaret.html" data-a="visits">Ziyaret kayıtları</a>' : ''}
       ${r === 'sahip' && window.SailReport ? '<button class="acc-item" data-a="report">Bildirim gönder</button>' : ''}
       ${window.VeloraData ? `<button class="acc-item" data-a="data">Veri kullanımı <small>bugün ${VeloraData.fmt(VeloraData.stats().today)}</small></button>` : ''}
       <button class="acc-item" data-a="privacy">Gizlilik ve verilerim <small>${c === false ? 'kayıt kapalı' : 'kayıt açık'}</small></button>
-      ${r !== 'misafir' ? `<button class="acc-item" data-a="logout">Çıkış yap <small>${fromVelora() ? "Velora'ya dönersin" : 'giriş ekranına dönersin'}</small></button>` : ''}`;
+      ${r !== 'misafir' ? `<button class="acc-item" data-a="logout">Çıkış yap <small>${fromVelora() ? "Arvoyo'ya dönersin" : 'giriş ekranına dönersin'}</small></button>` : ''}`;
     // sayfanın kendi ayarları (ör. ana sayfada görünüm anahtarları, #pageSettings) menünün altına
     extra = extra || document.getElementById('pageSettings');      // ilk açılışta bulunur; sonra menüye taşınmış olarak saklanır
     if (extra) { menu.appendChild(extra); extra.hidden = false; }
