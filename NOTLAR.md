@@ -4,6 +4,7 @@
 > Kısa ve güncel tut: eskiyen maddeleri sil, tarih ver.
 
 ## Güncel durum (2026-11-14)
+- **Senaryo alt çubuğu köşelere değmez (kullanıcı 2026-12-25: "altta oynat, ⋯ sol ve sağda ovallikten kesiliyor; nasıl daha kullanışlı yaparız"):** telefonda (`html.is-phone body.pg-index`) düğmeler ekran kenarından en az 36 px, alttan en az 12 px içeride; güvenli alan payı 0 gelse de (Velora çerçevesi, çentiksiz tarafın 14 px'e indirilmesi) geçerli. Çubuk inceldi (sahneye yer), Başa al telefonda dışarıda (yer kalmazsa ⋯'e), ⋯ menüsünde Sesli anlatım + Hız, zaman tutamağı 20 px, toplam süre görünür; ⋯ penceresi sağdan en az 24 px. `kagit.css` sonu, `app.js fitBottom`. Görüntüler `senaryo-alt-cubuk/`.
 - **Ad ve logo Arvoyo (kullanıcı 2026-12-24: Velora bırakıldı, "isimleri de değiştir, tam değişim"):** görünen ad **Arvoyo Sailing**, logo Arvoyo simgesi (`src/img/arvoyo-icon.svg` favicon = siyah kare + lime simge; `icon-*.png` ondan; sayfa içi simge `fill=currentColor`, renk yazı renginden; açılış ekranında halka içinde beyaz simge). Kaynak: kullanıcının "Arvoyo logo dosyaları" sayfası (renkler lime #d4ff3a, siyah #0b0b0c, beyaz). İç adlar (VeloraAuth, VeloraBoot, ps.* anahtarları, `velora` rol/giriş türü, Firebase, adres velora-sailing.netlify.app, sesliasistan giriş/kayıt bağlantıları) bilerek aynı kaldı.
 - **Canlı sahne geçişi (kullanıcı 2026-12-19: "koyudan açığa değil, katman katman, çok kötü"):** üstteki koyu perde (`.sh-shade`) kalktı, sahne (`.sh-scene`) yumuşak smoothstep maskesiyle (yatay + dikey, `mask-composite: intersect`) sayfanın koyu zeminine erir; hero zemini saydam, alt kenarda çizgi yok. `kagit.css` CANLI SAHNE sonu. Görüntüler `one-cikan-gecis/`.
 - **Ana sayfa = Canlı sahne (2026-12-19):** app.js buildRota (adı aynı kaldı) + kagit.css CANLI SAHNE; liste (#dlist) bölüme dokununca açılır, dışarı dokununca kapanır. Önceki parkur haritası yerine geçti.
@@ -500,6 +501,10 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+
+### 2026-12-25 · Senaryo alt çubuğu
+- Yapılan: telefonda oynatıcı çubuğu yuvarlak köşelerden içeri alındı, inceldi, Başa al dışarıda; ⋯'de Sesli anlatım + Hız. Masaüstü/iPad değişmedi.
+- Sonraki sohbete: gerçek iPhone'da (Safari + Velora içi) kontrol edilmedi; kullanıcı yine kesik görürse ekran görüntüsü iste.
 
 ### 2026-12-25 · Ana sayfa: Taktik oluştur + bölüm düğmeleri + yeni alt çubuk
 - Kullanıcı: üst sahne kısa; belirgin Taktik oluştur; bölümler düğme; alt düğmeler daha profesyonel; Taktik'e basınca "seçip devam et ya da boş aç" (X anlaşılmıyordu).

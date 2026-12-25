@@ -1374,3 +1374,16 @@ html body .sh-z.off { min-height: 52px; padding-top: 8px; padding-bottom: 8px; }
   .sh.phone .sh-acts { padding-top: 10px; }
   .sh.phone .sh-make, .sh.phone .sh-mine { min-height: 58px; padding-top: 8px; padding-bottom: 8px; }
 }
+/* SENARYO ALT ÇUBUĞU: yuvarlak köşelere değmez (kullanıcı 2026-12-25: "altta oynat, ⋯ sol ve sağda ovallikten kesiliyor")
+   Telefonda düğmeler ekran kenarından en az 36 px, alttan en az 12 px içeride (güvenli alan payı 0 gelse de: Velora çerçevesi,
+   çentiksiz tarafın 14 px'e indirilmesi). Çubuk inceldi, sahneye yer kalır; Başa al dışarıda, zaman tutamağı parmağa göre büyük. */
+html.is-phone body.pg-index .bottombar {
+  padding: 4px max(12px, calc(36px - var(--sar))) max(calc(4px + var(--sab)), 12px) max(12px, calc(36px - var(--sal))) !important; }
+html.is-phone body.pg-index .bottombar .main-row { gap: 4px; }
+html.is-phone body.pg-index .bottombar #btnPlay { width: 44px; height: 40px; }
+html.is-phone body.pg-index .bottombar :is(#btnReset, #btnMore) { width: 44px; height: 44px; }
+html.is-phone body.pg-index .bottombar .timeline { margin: 0 6px; }
+html.is-phone body.pg-index .timeline input[type=range]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -9px; }
+html.is-phone body.pg-index .timeline input[type=range]::-moz-range-thumb { width: 20px; height: 20px; }
+html.is-phone body.pg-index .bottombar .time { font-size: 13px; padding: 0 2px; }
+html.is-phone body.pg-index .bottombar .time .tot { display: inline; }

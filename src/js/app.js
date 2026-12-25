@@ -1319,7 +1319,7 @@
     bbPop.classList.toggle('hidden', !open); bbBtn.classList.toggle('on', open);
     if (!open) return;
     const r = bbBtn.getBoundingClientRect();
-    bbPop.style.right = Math.max(8, innerWidth - r.right) + 'px';
+    bbPop.style.right = Math.max(24, innerWidth - r.right) + 'px';   // telefonun yuvarlak köşesine binmesin
     bbPop.style.bottom = (innerHeight - r.top + 8) + 'px';
   }
   function fitBottom() {
@@ -1328,13 +1328,17 @@
     BB_MORE.forEach(([id], i) => bbMarks[i].after($(id)));         // önce hepsi yerinde
     bbPop.innerHTML = ''; bbBtn.classList.add('hidden');
     const tl = row.querySelector('.timeline').getBoundingClientRect().width;
-    const phone = document.documentElement.classList.contains('is-phone');   // telefonda hep sade: oynat + zaman çubuğu + ⋯
+    const phone = document.documentElement.classList.contains('is-phone');   // telefonda hep sade: oynat + başa al + zaman çubuğu + ⋯
     if (!phone && row.scrollWidth <= row.clientWidth + 1 && tl >= 150) return;
     bbBtn.classList.remove('hidden');
-    for (const [id, lbl] of BB_MORE) {
+    const move = ([id, lbl]) => {
       const r = document.createElement('div'); r.className = 'bb-row';
       r.innerHTML = `<span class="bb-lbl">${lbl}</span>`; r.appendChild($(id)); bbPop.appendChild(r);
-    }
+    };
+    BB_MORE.slice(1).forEach(move);
+    // Başa al dışarıda kalır (sık kullanılıyor, kullanıcı 2026-12-25); zaman çubuğuna yer kalmazsa o da menüye
+    const tl2 = row.querySelector('.timeline').getBoundingClientRect().width;
+    if (row.scrollWidth > row.clientWidth + 1 || tl2 < 140) { move(BB_MORE[0]); bbPop.prepend(bbPop.lastChild); }
   }
   bbBtn.onclick = e => { e.stopPropagation(); bbOpen(bbPop.classList.contains('hidden')); };
   bbPop.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('#btnReset')) bbOpen(false); });
