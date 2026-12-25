@@ -61,3 +61,45 @@ body.taktik .tk-stage { margin: 0 !important; border-radius: 0 !important; borde
 body.taktik .tk-g-run .tk-prev { background: #2f6f5e !important; color: #fff !important; box-shadow: 0 3px 10px rgba(47,111,94,.35) !important; min-width: 76px; }
 body.taktik .tk-g-run .tk-prev:disabled { background: rgba(47,111,94,.35) !important; box-shadow: none !important; }
 body.taktik .tk-g-run .tk-save.hidden { display: none !important; }
+
+/* ---------- Alt panel tek parça (kullanıcı 2026-12-25: "alt taraf hiç kullanışlı olmamış", dik telefonda üç kapsül dağınık, hizasız) ----------
+   Bütün düğmeler tek bir cam panelde, eşit genişlikte; gruplar arasında ince ayraç (Ekle | Düzen | Taktik).
+   Geniş ekran ve dik iPad: tek sıra. Dik telefon: 1. sıra Ekle (dört düğme), ince çizgi, 2. sıra Düzen + Taktik.
+   Seçim kartı ve ipucu panelin hemen üstünde, aynı genişlikte. */
+html body.taktik.taktik .tk-side { left: calc(10px + var(--sal)); right: calc(10px + var(--sar)); bottom: calc(8px + var(--sab)); height: auto;
+  display: flex; flex-wrap: nowrap; align-items: stretch; gap: 2px; padding: 5px !important;
+  background: var(--cam-bg) !important; border: 1px solid var(--cam-brd) !important; box-shadow: var(--cam-sh) !important; border-radius: 18px !important;
+  -webkit-backdrop-filter: var(--cam-blur); backdrop-filter: var(--cam-blur); pointer-events: auto; }
+html body.taktik.taktik .tk-side :is(.tk-g, .tk-gb) { display: contents; }
+html body.taktik.taktik .tk-side .tk-b { flex: 1 1 0; min-width: 0 !important; height: 56px; padding: 0 4px !important; gap: 4px; font-size: 12px; border-radius: 12px !important; }
+html body.taktik.taktik .tk-side .tk-b span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html body.taktik.taktik .tk-side .tk-b svg { width: 21px; height: 21px; }
+html body.taktik.taktik .tk-side .tk-b.hidden { display: none !important; }
+/* gruplar arası ayraç: Düzen ve Taktik'in ilk düğmesinin solunda */
+html body.taktik.taktik .tk-side :is(.tk-g-end, .tk-g-run) .tk-gb > .tk-b:first-child { position: relative; margin-left: 9px; }
+html body.taktik.taktik .tk-side :is(.tk-g-end, .tk-g-run) .tk-gb > .tk-b:first-child::before { content: ''; position: absolute; left: -6px; top: 12px; bottom: 12px; width: 1px; background: rgba(255,255,255,.16); }
+html body.taktik.taktik .tk-side .tk-g-run .tk-prev { flex-grow: 1.15; }
+/* ipucu: haritanın üstünde okunur küçük cam kart */
+html body.taktik.taktik .tk-side .tk-body { padding: 0 0 8px; border: 0 !important; }
+html body.taktik.taktik .tk-side .tk-hint:not(.hidden) { justify-self: start; width: fit-content; max-width: 100%; padding: 8px 14px; border-radius: 12px;
+  background: var(--cam-bg) !important; border: 1px solid var(--cam-brd); box-shadow: var(--cam-sh); color: #f4f6fb !important; font-size: 13px; line-height: 1.35; }
+html body.taktik.taktik .tk-side .tk-hint b { color: #ffb38a; font-weight: 600; }
+/* dik telefon: iki sıra */
+@media (max-width: 600px) {
+  html body.taktik.taktik .tk-side { flex-wrap: wrap; row-gap: 0; left: calc(8px + var(--sal)); right: calc(8px + var(--sar)); }
+  html body.taktik.taktik .tk-side::before { content: ''; order: 1; flex: 0 0 calc(100% - 12px); height: 1px; margin: 4px 6px; background: rgba(255,255,255,.14); }
+  html body.taktik.taktik .tk-side .tk-g-add .tk-b { order: 0; flex: 1 1 22%; height: 58px; }
+  html body.taktik.taktik .tk-side :is(.tk-g-end, .tk-g-run) .tk-b { order: 2; height: 54px; font-size: 11px; }
+  html body.taktik.taktik .tk-side .tk-g-end .tk-gb > .tk-b:first-child { margin-left: 0; }
+  html body.taktik.taktik .tk-side .tk-g-end .tk-gb > .tk-b:first-child::before { content: none; }
+}
+/* yatay telefon: tek ince sıra */
+@media (max-height: 460px) and (orientation: landscape) {
+  html body.taktik.taktik .tk-side { bottom: calc(6px + var(--sab)); padding: 4px !important; }
+  html body.taktik.taktik .tk-side::before { content: none; }
+  html body.taktik.taktik .tk-side .tk-b { height: 44px; font-size: 10.5px; gap: 2px; }
+  html body.taktik.taktik .tk-side .tk-b svg { width: 18px; height: 18px; }
+  html body.taktik.taktik .tk-side .tk-hint:not(.hidden) { padding: 5px 10px; font-size: 12px; }
+}
+@media (max-width: 900px) { html body.taktik.taktik .tk-side .tk-zb { display: none !important; } }   /* iki parmakla yakınlaştırılır */
+html body.taktik.taktik .tk-side .tk-hint:not(.hidden) { border-radius: 12px !important; width: fit-content !important; }

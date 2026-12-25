@@ -500,6 +500,7 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+- **2026-12-25 · Taktik oluştur alt paneli tek parça (kullanıcı: "alt taraf hiç kullanışlı olmamış"):** dik telefonda üç ayrı cam kapsül dağınık ve hizasızdı. Şimdi bütün düğmeler tek cam panelde (`cam.css` sonu, `.tk-g`/`.tk-gb` display: contents), eşit genişlikte, gruplar arasında ince ayraç. iPad ve geniş ekranda tek sıra; dik telefonda 1. sıra Ekle, ince çizgi, 2. sıra Geri al · Sığdır | Optimist · Kamera · (Yapay zeka) · Oynat. 900 px altında yakınlaştırma düğmeleri gizli (iki parmak). İpucu panelin üstünde okunur cam kart.
 
 ### 2026-12-25 · Ana sayfa: Taktik oluştur + bölüm düğmeleri + yeni alt çubuk
 - Kullanıcı: üst sahne kısa; belirgin Taktik oluştur; bölümler düğme; alt düğmeler daha profesyonel; Taktik'e basınca "seçip devam et ya da boş aç" (X anlaşılmıyordu).
