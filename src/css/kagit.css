@@ -1365,3 +1365,12 @@ html body .sh-z.off { min-height: 52px; padding-top: 8px; padding-bottom: 8px; }
   .sh:not(.phone) .sh-hx p { display: none; }
   .sh-where { top: 14px !important; bottom: auto !important; }
 }
+/* telefon yatay: Taktik oluştur ilk ekranda görünsün (kullanıcı 2026-12-25) */
+@media (orientation: landscape) and (max-height: 460px) {
+  html body .sh.phone .sh-hero { height: clamp(130px, 38vh, 170px) !important; }
+  .sh.phone .sh-hx { top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; gap: 8px; }
+  .sh.phone .sh-kick { display: none !important; }
+  .sh.phone .sh-hx h1 { font-size: 18px; }
+  .sh.phone .sh-acts { padding-top: 10px; }
+  .sh.phone .sh-make, .sh.phone .sh-mine { min-height: 58px; padding-top: 8px; padding-bottom: 8px; }
+}
