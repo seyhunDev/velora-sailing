@@ -501,6 +501,12 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-25 · Ana sayfa: Taktik oluştur + bölüm düğmeleri + yeni alt çubuk
+- Kullanıcı: üst sahne kısa; belirgin Taktik oluştur; bölümler düğme; alt düğmeler daha profesyonel; Taktik'e basınca "seçip devam et ya da boş aç" (X anlaşılmıyordu).
+- Sahne kısaldı (32vh civarı, telefon 34vh). Altında turuncu Taktik oluştur kartı (+ Taktiklerim). Bölümler ızgara düğme (aktifler önce, yakında olanlar kesik çizgili). Telefonda da her şey görünür, sayfa kayar.
+- Taktik oluştur seçim penceresi (app.js tacPick, #tacPick): Boş sahne aç (taktik.html?sablon=bos) · Hazır sahneden başla (şablonlar) · Taktiklerimden devam et; yazılı Vazgeç. Alt çubuktaki Taktik kur da bunu açar.
+- Alt çubuk: tam genişlik düz koyu şerit, simge + ad, seçili turuncu; ortada turuncu Taktik kur.
+
 ### 2026-12-25 · Canlı sahne bütün alanı kaplıyor
 - Kullanıcı (iPhone dikey ekran görüntüsü): sahne beyaz leke gibi küçük, etrafı lacivert boş, dersler alt çubuğun arkasında. Artık sahne üst bölümün tamamı (maske/perde yok, v1.381 eritmesi kaldırıldı), çerçeve kutunun oranında (SailThumbs aspect 'auto', pad, sx/sy), yazılar açık denizde koyu. Telefonda sahne esner, dersler altta düz koyu bantta alt çubuğun üstünde, yana kayar.
 

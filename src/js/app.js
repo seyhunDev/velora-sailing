@@ -1802,6 +1802,33 @@
     list: '<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   };
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  // Taktik oluştur seçimi (kullanıcı 2026-12-25: "bir şeyi seçerek devam et veya boş aç; X'e basıyorum, kullanıcı anlamıyor"):
+  // üç açık yol: Boş sahne · Hazır sahneden başla · Taktiklerim (kayıtlı, kaldığın yerden). Vazgeç ayrı ve yazılı.
+  function tacPick(tab) {
+    const T = window.SailTaktik; if (!T) { location.href = 'taktik.html'; return; }
+    let d = $('tacPick');
+    if (!d) { d = document.createElement('dialog'); d.id = 'tacPick'; d.className = 'tp-dlg'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
+    const mine = dlMine();
+    const tpls = (T.TEMPLATES || []).filter(t => t.id !== 'bos' && t.id !== 'parkur');
+    const mode = tab === 'mine' && mine.length ? 'mine' : tab === 'tpl' ? 'tpl' : '';
+    const back = `<button type="button" class="tp-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Geri</button>`;
+    let body;
+    if (mode === 'tpl') body = `${back}<h3>Hazır sahneden başla</h3><p class="tp-p">Birini seç, açılınca istediğin gibi değiştir.</p>
+      <div class="tp-grid">${tpls.map(t => `<a class="tp-t" href="taktik.html?sablon=${encodeURIComponent(t.id)}"><b>${esc(t.label)}</b><small>${esc(t.desc)}</small></a>`).join('')}</div>`;
+    else if (mode === 'mine') body = `${back}<h3>Taktiklerim</h3><p class="tp-p">Kaldığın yerden devam etmek için birine dokun.</p>
+      <div class="tp-list">${mine.map(x => `<a class="tp-r" href="taktik.html?id=${encodeURIComponent(x.doc.id)}"><b>${esc(splitTitle(x.title || 'Adsız taktik')[1] || x.title)}</b><small>${(x.doc.boats || []).length} tekne</small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>`).join('')}</div>`;
+    else body = `<h3>Taktik oluştur</h3><p class="tp-p">Nasıl başlamak istersin?</p>
+      <div class="tp-opts">
+        <a class="tp-o main" href="taktik.html?sablon=bos"><span class="tp-oi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Boş sahne aç</b><small>Boş bir denizde başla, tekneleri ve şamandıraları sen koy.</small></span></a>
+        <button type="button" class="tp-o" data-m="tpl"><span class="tp-oi"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span><b>Hazır sahneden başla</b><small>Start, sancak/iskele, şamandıra dönüşü gibi bir örneği seç.</small></span></button>
+        ${mine.length ? `<button type="button" class="tp-o" data-m="mine"><span class="tp-oi"><svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/></svg></span><span><b>Taktiklerimden devam et</b><small>${mine.length} kayıtlı taktiğin var.</small></span></button>` : ''}
+      </div>`;
+    d.innerHTML = `<div class="tp-in">${body}<button type="button" class="tp-x">Vazgeç</button></div>`;
+    d.querySelector('.tp-x').onclick = () => d.close();
+    const bk = d.querySelector('.tp-back'); if (bk) bk.onclick = () => tacPick();
+    d.querySelectorAll('[data-m]').forEach(b => b.onclick = () => tacPick(b.dataset.m));
+    if (!d.open) d.showModal();
+  }
   function buildRota() {
     const box = $('nxRota'); if (!box || !homeOn) return;
     dlLayout();
@@ -1821,11 +1848,11 @@
     const streak = rotaStreak();
     // bölümler: izlenen / toplam
     const mine = dlMine();
-    const chips = zones.map(z => {
+    const chips = [...zones.filter(z => z.xs.length), ...zones.filter(z => !z.xs.length)].map(z => {
       const n = z.xs.length, sn = z.xs.filter(x => isSeen(x.id)).length;
-      return n ? `<button type="button" class="sh-z${z.k === hz ? ' on' : ''}" data-z="${z.k}"><b>${esc(z.ad)}</b><span class="sh-zb"><i style="width:${Math.max(4, Math.round(sn / n * 100))}%"></i></span><small>${sn}/${n}</small></button>`
-        : `<span class="sh-z off"><b>${esc(z.ad)}</b><small>yakında</small></span>`;
-    }).join('') + (mine.length ? `<button type="button" class="sh-z mine" data-z="mine"><b>Taktiklerim</b><small>${mine.length} taktik</small></button>` : '');
+      return n ? `<button type="button" class="sh-z${z.k === hz ? ' on' : ''}" data-z="${z.k}"><b>${esc(z.ad)}</b><small>${n} ders${sn ? ` · ${sn} izlendi` : ''}</small><span class="sh-zb"><i style="width:${Math.max(3, Math.round(sn / n * 100))}%"></i></span><svg class="sh-zc" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`
+        : `<button type="button" class="sh-z off" disabled><b>${esc(z.ad)}</b><small>yakında</small></button>`;
+    }).join('');
     // sıradaki dersler: kahramanın bölümünden, izlenmeyenler önce
     const pool = zObj.xs.filter(x => x !== hero && ok(x));
     const nexts = seenLast(pool).slice(0, dlPhone() ? 4 : 8);
@@ -1845,14 +1872,18 @@
         <button type="button" class="sh-where" data-z="${hz}">${shMini(hz)}<span><small>Parkurda</small><b>${esc(zObj.ad)}</b></span></button>
         ${streak >= 2 ? `<span class="sh-streak"><i></i>${streak} gün üst üste</span>` : ''}
       </section>
-      <section class="sh-road"><h2>Parkurdaki yolun</h2><div class="sh-zs">${chips}</div></section>
+      <section class="sh-acts">
+        <button type="button" class="sh-make"><span class="sh-mi"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.8"/></svg></span><span class="sh-mt"><b>Taktik oluştur</b><small>Tekneleri yerleştir, rotayı çiz, oynat</small></span><span class="sh-plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
+        ${mine.length ? `<button type="button" class="sh-mine"><span class="sh-mi alt"><svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/></svg></span><span class="sh-mt"><b>Taktiklerim</b><small>${mine.length} kayıtlı taktik</small></span></button>` : ''}
+      </section>
+      <section class="sh-road"><h2>Bölümler</h2><div class="sh-zs">${chips}</div></section>
       ${cards ? `<section class="sh-next"><h2>${kind === 'last' && !pool.some(x => !isSeen(x.id)) ? 'Tekrar izle' : 'Sıradaki dersler'} <small>${esc(zObj.ad)}</small></h2><div class="sh-cs">${cards}</div></section>` : ''}`;
     if (window.SailThumbs) {
       {
         // sahne bütün alanı kaplar (kullanıcı 2026-12-25: "beyaz bir alanda gösterip geri kalanı mavi olmuş; bütün ekranı kaplasın"):
         // çerçeve kutunun oranında; tekneler yazının karşı tarafına kayar (yatayda sağa, dikeyde aşağı)
-        const sc = box.querySelector('.sh-scene'), portrait = sc.clientHeight > sc.clientWidth * 0.9, tabDik = !dlPhone() && innerHeight > innerWidth;
-        sc.appendChild(SailThumbs.make(hero, { aspect: 'auto', real: true, pad: portrait ? 60 : sc.clientWidth > sc.clientHeight * 3 ? 20 : 90, sx: portrait || tabDik ? 0 : 0.14, sy: portrait ? 0.02 : tabDik ? -0.2 : -0.07 }));
+        const sc = box.querySelector('.sh-scene'), portrait = sc.clientHeight > sc.clientWidth * 0.9, tabDik = !dlPhone() && innerHeight > innerWidth, telDik = dlPhone() && innerHeight > innerWidth;
+        sc.appendChild(SailThumbs.make(hero, { aspect: 'auto', real: true, pad: portrait ? 60 : sc.clientWidth > sc.clientHeight * 3 ? 20 : 90, sx: portrait || telDik ? 0 : 0.16, sy: telDik ? 0.03 : portrait ? 0.02 : -0.07 }));
       }
       box.querySelectorAll('.sh-c').forEach(c => { const x = all.find(q => q.id === c.dataset.id); if (x) c.querySelector('.sh-th').prepend(SailThumbs.make(x, { aspect: 'auto', pad: 70 })); });
     }
@@ -1862,6 +1893,8 @@
     box.querySelector('.sh-all').onclick = () => { dlZone = hz; dlSet(true); };
     box.querySelectorAll('.sh-z[data-z], .sh-where').forEach(b => b.onclick = () => { dlZone = b.dataset.z; if (!document.body.classList.contains('dl-on')) dlSet(true); else dlBuild(); });
     box.querySelectorAll('.sh-c').forEach(c => c.onclick = () => { const x = all.find(q => q.id === c.dataset.id); if (x) openScn(x); });
+    box.querySelector('.sh-make').onclick = () => tacPick();
+    const mb = box.querySelector('.sh-mine'); if (mb) mb.onclick = () => tacPick('mine');
     if (document.body.classList.contains('dl-on')) dlBuild();
   }
   let rotaRz = 0;
@@ -2021,6 +2054,7 @@
     if (b) {
       e.preventDefault();
       if (b.dataset.t === 'dersler') { dlSet(!document.body.classList.contains('dl-on')); return; }
+      if (b.dataset.t === 'taktik') { tacPick(); return; }
       if (b.dataset.t === 'home') { homeAll = ''; homeQuery = ''; $('homeSearch').value = ''; buildHome(); const pg = $('homePage'); if (pg) pg.scrollTop = 0; }
       else quickGo(b.dataset.t);
       tabMark();
