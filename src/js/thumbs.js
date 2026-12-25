@@ -53,9 +53,11 @@
     // opts.aspect: geniş sahne (ana sayfa büyük sahne): çerçeve en/boy oranına göre, çizgiler ekrandaki boyuta göre ince
     let vb = p.vb, k = p.side / 160;                          // k: ekranda ~1 px'e karşılık gelen SVG birimi
     if (th.aspect) {
-      const b = p.b, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-      const w = Math.max(b.x1 - b.x0 + 110, (b.y1 - b.y0 + 110) * th.aspect, 380), h = w / th.aspect;
-      vb = `${(cx - w / 2).toFixed(0)} ${(cy - h / 2).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}`;
+      // aspect 'auto': kutunun kendi en/boyu (sahne bütün alanı kaplar); sx/sy: tekneleri yazıdan uzağa kaydır (çerçeve oranı)
+      const asp = th.aspect === 'auto' ? Math.max(0.3, (th.box.clientWidth || 800) / (th.box.clientHeight || 400)) : th.aspect;
+      const b = p.b, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, pad = th.pad == null ? 110 : th.pad;
+      const w = Math.max(b.x1 - b.x0 + pad, (b.y1 - b.y0 + pad) * asp, 300), h = w / asp;
+      vb = `${(cx - w / 2 - w * th.sx).toFixed(0)} ${(cy - h / 2 - h * th.sy).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}`;
       k = w / Math.max(320, th.box.clientWidth || 800);
     }
     const svg = el('svg', { viewBox: vb, preserveAspectRatio: th.meet ? 'xMidYMid meet' : 'xMidYMid slice', 'aria-hidden': 'true' });
@@ -131,7 +133,7 @@
     // opts.still: durağan kare (ana sayfa listesi); üstüne gelince / basılıyken oynar (hot)
     make(scn, opts) {
       const box = document.createElement('div'); box.className = 'thumb';
-      const th = box._thumb = { scn, box, drawn: false, nodes: [], still: !!(opts && opts.still), meet: !!(opts && opts.meet), trails: !!(opts && opts.trails), aspect: (opts && opts.aspect) || 0, real: !!(opts && opts.real), hot: false };
+      const th = box._thumb = { scn, box, drawn: false, nodes: [], still: !!(opts && opts.still), meet: !!(opts && opts.meet), trails: !!(opts && opts.trails), aspect: (opts && opts.aspect) || 0, pad: opts && opts.pad, sx: (opts && opts.sx) || 0, sy: (opts && opts.sy) || 0, real: !!(opts && opts.real), hot: false };
       if (th.still) {
         const on = v => () => { th.hot = v; if (!v && th.drawn) pose(th, scn.duration * 0.6); kick(); };
         const host = () => box.closest('button, a') || box;

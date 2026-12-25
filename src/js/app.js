@@ -1848,8 +1848,13 @@
       <section class="sh-road"><h2>Parkurdaki yolun</h2><div class="sh-zs">${chips}</div></section>
       ${cards ? `<section class="sh-next"><h2>${kind === 'last' && !pool.some(x => !isSeen(x.id)) ? 'Tekrar izle' : 'Sıradaki dersler'} <small>${esc(zObj.ad)}</small></h2><div class="sh-cs">${cards}</div></section>` : ''}`;
     if (window.SailThumbs) {
-      box.querySelector('.sh-scene').appendChild(SailThumbs.make(hero, { aspect: 2.2, real: true, meet: true }));
-      box.querySelectorAll('.sh-c').forEach(c => { const x = all.find(q => q.id === c.dataset.id); if (x) c.querySelector('.sh-th').prepend(SailThumbs.make(x, { aspect: dlPhone() ? 2.2 : 16 / 9 })); });
+      {
+        // sahne bütün alanı kaplar (kullanıcı 2026-12-25: "beyaz bir alanda gösterip geri kalanı mavi olmuş; bütün ekranı kaplasın"):
+        // çerçeve kutunun oranında; tekneler yazının karşı tarafına kayar (yatayda sağa, dikeyde aşağı)
+        const sc = box.querySelector('.sh-scene'), portrait = sc.clientHeight > sc.clientWidth * 0.9, tabDik = !dlPhone() && innerHeight > innerWidth;
+        sc.appendChild(SailThumbs.make(hero, { aspect: 'auto', real: true, pad: portrait ? 60 : sc.clientWidth > sc.clientHeight * 3 ? 20 : 90, sx: portrait || tabDik ? 0 : 0.14, sy: portrait ? 0.02 : tabDik ? -0.2 : -0.07 }));
+      }
+      box.querySelectorAll('.sh-c').forEach(c => { const x = all.find(q => q.id === c.dataset.id); if (x) c.querySelector('.sh-th').prepend(SailThumbs.make(x, { aspect: 'auto', pad: 70 })); });
     }
     const play = (x, t) => { if (t) resumeNext = { id: x.id, t }; openScn(x); };
     box.querySelector('.sh-go').onclick = () => play(hero, kind === 'half' ? ht : 0);

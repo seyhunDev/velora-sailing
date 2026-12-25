@@ -1218,3 +1218,51 @@ body.dl-on.dl-bottom:not(.home-on) .info-card { width: min(340px, 46%) !importan
 }
 .sh.phone .sh-hero { background: transparent; }
 .sh.phone .sh-scene { left: 34%; bottom: 40%; -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.00) 0.0%, rgba(0,0,0,0.03) 5.0%, rgba(0,0,0,0.10) 10.0%, rgba(0,0,0,0.22) 15.0%, rgba(0,0,0,0.35) 20.0%, rgba(0,0,0,0.50) 25.0%, rgba(0,0,0,0.65) 30.0%, rgba(0,0,0,0.78) 35.0%, rgba(0,0,0,0.90) 40.0%, rgba(0,0,0,0.97) 45.0%, rgba(0,0,0,1.00) 50.0%), linear-gradient(180deg, rgba(0,0,0,0.00) 0.0%, rgba(0,0,0,0.07) 2.3%, rgba(0,0,0,0.26) 4.7%, rgba(0,0,0,0.50) 7.0%, rgba(0,0,0,0.74) 9.3%, rgba(0,0,0,0.93) 11.7%, rgba(0,0,0,1.00) 14.0%, rgba(0,0,0,1.00) 45.0%, rgba(0,0,0,0.97) 50.5%, rgba(0,0,0,0.90) 56.0%, rgba(0,0,0,0.78) 61.5%, rgba(0,0,0,0.65) 67.0%, rgba(0,0,0,0.50) 72.5%, rgba(0,0,0,0.35) 78.0%, rgba(0,0,0,0.22) 83.5%, rgba(0,0,0,0.10) 89.0%, rgba(0,0,0,0.03) 94.5%, rgba(0,0,0,0.00) 100.0%); mask-image: linear-gradient(90deg, rgba(0,0,0,0.00) 0.0%, rgba(0,0,0,0.03) 5.0%, rgba(0,0,0,0.10) 10.0%, rgba(0,0,0,0.22) 15.0%, rgba(0,0,0,0.35) 20.0%, rgba(0,0,0,0.50) 25.0%, rgba(0,0,0,0.65) 30.0%, rgba(0,0,0,0.78) 35.0%, rgba(0,0,0,0.90) 40.0%, rgba(0,0,0,0.97) 45.0%, rgba(0,0,0,1.00) 50.0%), linear-gradient(180deg, rgba(0,0,0,0.00) 0.0%, rgba(0,0,0,0.07) 2.3%, rgba(0,0,0,0.26) 4.7%, rgba(0,0,0,0.50) 7.0%, rgba(0,0,0,0.74) 9.3%, rgba(0,0,0,0.93) 11.7%, rgba(0,0,0,1.00) 14.0%, rgba(0,0,0,1.00) 45.0%, rgba(0,0,0,0.97) 50.5%, rgba(0,0,0,0.90) 56.0%, rgba(0,0,0,0.78) 61.5%, rgba(0,0,0,0.65) 67.0%, rgba(0,0,0,0.50) 72.5%, rgba(0,0,0,0.35) 78.0%, rgba(0,0,0,0.22) 83.5%, rgba(0,0,0,0.10) 89.0%, rgba(0,0,0,0.03) 94.5%, rgba(0,0,0,0.00) 100.0%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* SAHNE BÜTÜN ALAN (kullanıcı 2026-12-25: "sadece beyaz bir alanda gösterip geri kalan alan mavi olmuş, örneği bütün ekranı kaplayacak
+   şekilde gösterelim; alttaki yazılar alt çubuğun arkasında kalmış"). Sahne üst bölümün tamamı; maske, perde, eritme yok (katman katman
+   geçiş şikâyeti geri gelmesin). Yazılar açık denizin üstünde koyu. Sıradaki dersler altta düz koyu bantta, alt çubuğun üstünde. */
+html body .sh-scene { inset: 0 !important; left: 0 !important; -webkit-mask-image: none !important; mask-image: none !important; }
+html body .sh-shade { display: none !important; }
+html body .sh-hero { background: #cfe6f1 !important; }
+.sh-hx h1 { color: #0e1f36; }
+.sh-hx p { color: #33506d; }
+.sh-kick { color: #c94a2a; }
+.sh-pr small { color: #33506d; }
+.sh-bar { background: rgba(14,31,54,.14); }
+.sh-gh { background: rgba(255,255,255,.72); color: #0e1f36; border: 1px solid rgba(14,31,54,.12); }
+.sh-where, .sh-streak { background: rgba(255,255,255,.82); color: #0e1f36; border: 1px solid rgba(14,31,54,.1); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.sh-where small { color: #4b6580; }
+.sh-ml { stroke: rgba(14,31,54,.35); } .sh-ml.dim { stroke: rgba(14,31,54,.2); }
+.sh-where .sh-mini line { stroke: #0e1f36; } .sh-where .sh-mini rect { fill: #0e1f36; }
+/* telefon (dikey ve yatay): sahne + yazı üstte bütün alanı doldurur, dersler altta bantta, alt çubuk en altta */
+.sh.phone { display: flex; flex-direction: column; height: calc(100dvh - var(--dltop, 56px)); overflow: hidden; padding-bottom: 0; }
+html body .sh.phone .sh-hero { position: relative; inset: auto; flex: 1 1 auto; min-height: 0; height: auto; }
+.sh.phone .sh-hx { top: 14px; bottom: auto; left: calc(18px + var(--sal, 0px)); right: calc(18px + var(--sar, 0px)); width: auto; }
+.sh.phone .sh-hx h1 { white-space: normal; font-size: 22px; }
+html body .sh.phone .sh-next { position: static; flex: none; padding: 12px calc(16px + var(--sar, 0px)) calc(84px + var(--sab, 0px)) calc(16px + var(--sal, 0px)); background: #0f2038; }
+.sh.phone h2 { font-size: 14px; margin-bottom: 8px; }
+html body .sh.phone .sh-cs { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+.sh.phone .sh-cs::-webkit-scrollbar { display: none; }
+.sh.phone .sh-c { flex: 0 0 min(44vw, 200px); }
+.sh.phone .sh-th { aspect-ratio: 16 / 10; }
+.sh.phone .sh-ct b { font-size: 13px; }
+@media (orientation: landscape) {
+  .sh.phone .sh-hx { right: auto; width: 52%; top: 10px; gap: 6px; }
+  .sh.phone .sh-hx h1 { font-size: 19px; }
+  html body .sh.phone .sh-next { padding-top: 8px; padding-bottom: calc(64px + var(--sab, 0px)); }
+  .sh.phone h2 { display: none; }
+  .sh.phone .sh-c { flex-basis: 150px; }
+  .sh.phone .sh-th { aspect-ratio: 2.4 / 1; }
+}
+html body .sh:not(.phone) .sh-hero { height: clamp(300px, 44vh, 520px); }
+.sh:not(.phone) .sh-road { padding-top: 14px; }
+.sh:not(.phone) .sh-next { padding-top: 14px; }
+@media (orientation: landscape) {
+  .sh.phone .sh-th { aspect-ratio: 3 / 1; }
+  .sh.phone .sh-c { flex-basis: 170px; }
+  .sh.phone .sh-ct { margin-top: 3px; }
+  .sh.phone .sh-ct b { font-size: 12px; }
+}
+html body .sh:not(.phone) .sh-hero { height: clamp(300px, 40vh, 500px); }
+@media (orientation: landscape) { .sh:not(.phone) .sh-hx { top: 50%; bottom: auto; transform: translateY(-50%); } }
+@media (orientation: portrait) and (min-width: 641px) { html body .sh:not(.phone) .sh-hero { height: clamp(420px, 50vh, 620px); } }

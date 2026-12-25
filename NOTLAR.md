@@ -501,6 +501,9 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-25 · Canlı sahne bütün alanı kaplıyor
+- Kullanıcı (iPhone dikey ekran görüntüsü): sahne beyaz leke gibi küçük, etrafı lacivert boş, dersler alt çubuğun arkasında. Artık sahne üst bölümün tamamı (maske/perde yok, v1.381 eritmesi kaldırıldı), çerçeve kutunun oranında (SailThumbs aspect 'auto', pad, sx/sy), yazılar açık denizde koyu. Telefonda sahne esner, dersler altta düz koyu bantta alt çubuğun üstünde, yana kayar.
+
 ### 2026-12-24 · Velora → Arvoyo (logo + ad)
 - Logo: favicon, ana ekran ikonları, üst çubuk / sahne köşesi / giriş ekranı simgesi, açılış ekranı. Ad: başlıklar, manifest, giriş ve hesap yazıları, paylaşım başlıkları, tam ekran rehberi, yarış/oda uyarıları.
 - Yarım: sesliasistan tarafı (SailingBoot kopyası, giriş/kayıt sayfaları), alan adı ve depo adı kullanıcıya soruldu.
