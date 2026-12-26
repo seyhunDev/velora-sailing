@@ -505,6 +505,11 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-27 · Ders yolu ana sayfa + açık renkler (kullanıcı "yap")
+- Kullanıcı renk değişikliğini yetersiz buldu ("daha farklı, profesyonel, kullanıcı dostu"); 3 düzen taslağı (tasarim-yeni-duzen/), "sade ama bir şeyler eksik" → zenginleştirilmiş Ders yolu → "yap".
+- app.js buildRota artık `.rota.dy`: iPad/bilgisayar solda menü (Ana sayfa, Dersler, Taktiklerim, Nasıl kullanılır?, Ayarlar), telefonda üstte kayan düğmeler. Koyu kartta canlı sahne + sıradaki ders + lime "İzlemeye başla"; Taktik oluştur kartı (örnek Start taktiği oynar; Boş sahne / Hazır sahne / Taktiklerim); Günün ipucu (her gün bir dersin kısa özeti); İlerleme (halka, seri, 5 rozet); Dersler: bölüm sekmeleri, konu satırları, açık konu ders kartlarıyla.
+- kagit.css sonunda "DERS YOLU" ve "AÇIK VE SAKİN" katmanları: ders, Taktik oluştur, Ayarlar/hesap pencereleri ve Taktik seçimi açık (beyaz, mavi #1d5bb5). Simülatör (data-koyu) koyu kaldı. Eski .sh kuralları duruyor ama kullanılmıyor.
+
 ### 2026-12-26 · Dersler 1'den başlayarak yeniden (kullanıcı: "1'den başlayarak senaryoları tekrardan hatasız ve daha gelişmişini hazırlayalım")
 - **Ses kapandı** (v1.395, bkz. Kararlar).
 - **Ders 1 baştan:** rüzgar 0'dan 15 dereceye gözünün önünde döner, yeni `ladder` alanı rüzgara dik basamakları ve geride kalan ucun farkını (3,1 boy) canlı çizer. Tekneler sancak kontrada bekler (`hold` + yeni `twa: -28`), burunlar start anında start hattında (16,04 sn), A 2,48 boy geride başlar, tramoladan sonra 2,91.
