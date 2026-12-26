@@ -49,11 +49,10 @@
         segs: [{ mode: 'closehauled', tack: 'starboard', dur: 12, turn: 0 }], v0: 48 }
     ],
     steps: [
-      { t: 0, title: 'Aynı anda start', text: 'A, B ve gri filo aynı anda, aynı hızla start alıyor. Hepsi sancak kontrada orsa gidiyor. Sol üstteki rüzgar kadranına bak: rüzgar biraz sağdan, hakem botunun tarafından esiyor. Bu yüzden filonun çoğu hakem botu ucunda toplandı. Pin ucunda yalnız A var.' },
-      { t: 1.5, title: 'Merdiven basamağı', text: 'Kesikli çizgi rüzgara dik duran bir merdiven basamağı gibi. Rüzgara karşı kimin önde olduğunu o gösterir. A\'nın üstündeki yazıya bak: A daha ilk saniyede B\'nin bir buçuk boy gerisinde. İkisi de aynı hızla gidiyor, farkı yalnız çıktıkları uç yaptı.' },
-      { t: 5, title: 'A tramola atıyor', text: 'A tramola atıp iskele kontraya geçiyor. İskele kontradaki tekne, sancak kontradaki tekneye yol verir. Buna Kural 10 diyoruz. Önünde bütün filo var. Bu yüzden A burnunu düşürüp hepsinin kıçından geçmek zorunda.' },
-      { t: 8.5, title: 'Pis rüzgarda', text: 'Filonun kıçından dolaşırken A yolunu uzatıyor, bir de onların pis rüzgarında kalıp yavaşlıyor. Merdivende her saniye biraz daha geriye düşüyor.' },
-      { t: 10.5, title: 'Sonuç', text: 'A artık B\'nin üç boydan fazla gerisinde. Bunun yaklaşık iki boyu hattın avantajlı ucundan geldi. Kalanını A, filonun kıçından dolaşırken ve pis rüzgarda kaybetti. Starttan önce hangi ucun avantajlı olduğunu mutlaka ölç. Nasıl ölçüleceğini bir sonraki derste göreceksin.' }
+      { t: 0, title: 'Rüzgar hakem botu tarafından', text: 'A, B ve gri filo aynı anda, aynı hızla çıkıyor. Rüzgar kadranına bak: rüzgar 15 derece sağdan esiyor. Bu yüzden hakem botu ucu avantajlı, filonun çoğu da orada.', focus: ['A', 'B'] },
+      { t: 1.5, title: 'Merdiven basamağı', text: 'Kesikli çizgi rüzgara dik bir merdiven basamağı gibi. Rüzgara karşı kimin önde olduğunu gösterir. A daha ilk saniyede B\'nin bir buçuk boy gerisinde. Bu farkı yalnız çıktığı uç yaptı.', focus: ['A', 'B'] },
+      { t: 5, title: 'A tramola atıyor', text: 'A iskele kontraya geçiyor. İskele kontradaki tekne sancak kontradakine yol verir, bu Kural 10. Önünde bütün filo var, A burnunu düşürüp hepsinin kıçından geçiyor ve yolu uzuyor.', focus: ['A'] },
+      { t: 10, title: 'Sonuç', text: 'A artık B\'nin üç buçuk boy gerisinde. Bir buçuk boyu avantajlı uçtan, gerisi filonun kıçından dolaşırken geldi. Start\'tan önce hangi ucun avantajlı olduğunu mutlaka ölç.', focus: ['A', 'B'] }
     ],
     addBoat: { pin: { x: 400, y: 522 }, middle: { x: 500, y: 522 }, committee: { x: 620, y: 522 } },
     // Gerçekçi filo (2026-11-27): avantajlı hakem botu ucunda ön sıra ~48 px aralıkla + ikinci sıra; pin tarafı boş.
@@ -85,13 +84,11 @@
         ] }
     ],
     steps: [
-      { t: 0, title: 'Birinci yol: rüzgara baş ver', text: 'Start hattının tam ortasına gel ve burnunu rüzgara çevirip dur. Sol üstteki rüzgar kadranına bak: rüzgar biraz sağdan geliyor.' },
-      { t: 1.5, title: 'Omuz hizana bak', text: 'Kesikli çizgi senin omuz hizan. Bu çizginin önünde kalan uç avantajlıdır. Burada hakem botu çizginin önünde, pin ise geride kaldı. Yani hakem botu ucu avantajlı.' },
-      { t: 7.5, title: 'İkinci yol: iki uca seyret', text: 'Şimdi hat boyunca önce bir uca, sonra öbür uca doğru seyret. Her seferinde yelkeninin ne kadar açık olduğuna bak.' },
-      { t: 9, title: 'Pin\'e doğru: yelken açık', text: 'Pin\'e giderken yelken iyice açık, çünkü bu yönde rüzgarı yandan, biraz da arkadan alıyorsun. Teknenin yanındaki yazıya bak: rüzgar açısı 105 derece.' },
-      { t: 12.5, title: 'Hakem botuna doğru: yelken kapalı', text: 'Hakem botuna giderken yelken daha kapalı, daha orsa gidiyorsun. Rüzgar açısı 75 derece. Hangi uca giderken daha orsa gidiyorsan o uç avantajlıdır. İki açı arasındaki fark ne kadar büyükse avantaj da o kadar büyüktür.' },
-      { t: 18, title: 'Üçüncü yol: pusula', text: 'Pusulayla hattın yönünü ölç ve ona dik yönü bul. Burada o yön 0 derece. Rüzgar ise 15 dereceden esiyor, yani hakem botu tarafına 15 derece dönmüş. Rüzgar hangi uca doğru dönmüşse o uç avantajlıdır. Bu start hattı sekiz boy uzunluğunda, burada 15 derece yaklaşık iki boy kazanç demek.' },
-      { t: 21, title: 'Pratik', text: 'Üç yolu birlikte kullan. Rüzgar dönebilir, bu yüzden son üç dakikada yeniden ölç. Sonra hangi uçtan çıkacağına karar ver.' }
+      { t: 0, title: 'Birinci yol: rüzgara baş ver', text: 'Start hattının ortasına gel, burnunu rüzgara çevir ve dur.' },
+      { t: 1.5, title: 'Omuz hizana bak', text: 'Kesikli çizgi senin omuz hizan. Bu çizginin önünde kalan uç avantajlıdır. Burada hakem botu önde, yani hakem botu ucu avantajlı.' },
+      { t: 7.5, title: 'İkinci yol: iki uca seyret', text: 'Önce pin\'e, sonra hakem botuna doğru seyret. Teknenin yanındaki yazı rüzgar açısını gösterir. Pin\'e giderken 105 derece, hakem botuna giderken 75 derece. Daha orsa gittiğin uç avantajlıdır.' },
+      { t: 18, title: 'Üçüncü yol: pusula', text: 'Pusulayla hattın yönünü ölç ve ona dik yönü bul. Burada o yön 0 derece, rüzgar ise 15 dereceden esiyor. Rüzgar hangi uca dönmüşse o uç avantajlıdır. Bu sekiz boyluk start hattında 15 derece, yaklaşık iki boy kazanç demek.' },
+      { t: 21, title: 'Pratik', text: 'Üç yolu birlikte kullan. Rüzgar dönebilir, son üç dakikada yeniden ölç.' }
     ],
     addBoat: { pin: { x: 380, y: 520 }, middle: { x: 520, y: 560 }, committee: { x: 660, y: 520 } }
   });
@@ -143,13 +140,10 @@
       { slot: 0.86, row: 1, wait: { x: 862, y: 495, h: 355, until: 11, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 20 saniye', text: 'Gri tekneler start hattının bir boy kadar gerisinde bekliyor. Burunları rüzgarda, yelkenleri boş. Aralarındaki boşluklar çok önemli, çünkü hızlanacağın yer orası. Yeşil D de yerine geliyor.' },
-      { t: 4, title: 'Yerini al, rüzgara baş ver', text: 'D, start hattının bir boy kadar gerisinde durdu, yelkeni boş. Altındaki boşluğu koru. Biri altına sokulmaya çalışırsa burnunu biraz düşürüp boşluğu kapat.' },
-      { t: 11, title: 'Ne zaman doldurmalı?', text: 'Doldurma anı, start hattından ne kadar uzakta olduğuna bağlı. Optimist durduğu yerden birkaç saniyede hızlanır ve bu sürede bir boydan fazla yol alır. Start hattına ne kadar yakınsan o kadar geç doldurursun.' },
-      { t: 16.0, title: '4 saniye kala doldur', text: 'D yelkenini dolduruyor ve burnunu biraz düşürüp hızlanıyor. Turuncu E de neredeyse aynı anda dolduruyor, ama E start hattına biraz daha yakın bekliyordu.' },
-      { t: 19, title: 'E\'nin burnu çizgiyi geçti', text: 'Start işaretinden önce E\'nin burnu start hattını geçti. Teknenin herhangi bir parçası çizginin önündeyse erken çıkmış olursun. Erken çıkan geri dönüp start hattının gerisinden yeniden çıkmak zorunda.' },
-      { t: 20, title: 'Start', text: 'D start işaretinde tam start hattında ve hızlanmış. E geri dönmek zorunda kalıp çok zaman kaybedecek. Mor G ise start\'a 2 saniye kala doldurduğu için hâlâ yavaş ve geride.' },
-      { t: 24, title: 'Sonuç', text: 'Start hattının bir iki boy gerisinde bekle, altında boşluk tut. Ne zaman dolduracağını hattan uzaklığına göre seç. Antrenmanda ölç: durduğun yerden doldurup bir boyu kaç saniyede alıyorsun? Bunu bir sonraki derste göreceksin.' }
+      { t: 0, title: 'Yerini al, rüzgara baş ver', text: 'Gri tekneler start hattının bir boy kadar gerisinde, burunları rüzgarda bekliyor. Yeşil D de yerine geliyor ve yelkenini boşaltıyor. Altındaki boşluğu koru, hızlanacağın yer orası.', focus: ['D', 'E', 'G'] },
+      { t: 11, title: 'Ne zaman doldurmalı?', text: 'Doldurma anı, start hattından ne kadar uzakta olduğuna bağlı. Optimist durduğu yerden birkaç saniyede hızlanır ve bu sürede bir boydan fazla yol alır. Start hattına ne kadar yakınsan o kadar geç doldurursun.', focus: ['D', 'E', 'G'] },
+      { t: 16, title: '4 saniye kala doldur', text: 'D yelkenini dolduruyor ve burnunu biraz düşürüp hızlanıyor. Turuncu E de aynı anda dolduruyor, ama start hattına daha yakın bekliyordu. Bu yüzden E\'nin burnu start işaretinden önce start hattını geçiyor.', focus: ['D', 'E', 'G'] },
+      { t: 20, title: 'Start', text: 'D start işaretinde start hattında ve hızlanmış. E erken çıktı, geri dönüp start hattının gerisinden yeniden çıkmak zorunda. Mor G 2 saniye kala doldurdu, hâlâ yavaş. Antrenmanda ölç: durduğun yerden bir boyu kaç saniyede alıyorsun?', focus: ['D', 'E', 'G'] }
     ],
     addBoat: { pin: { x: 290, y: 580 }, middle: { x: 390, y: 640 }, committee: { x: 720, y: 580 } },
     expectEarly: ['E'],
@@ -197,13 +191,10 @@
         ] }
     ],
     steps: [
-      { t: 0, title: 'Antrenman: hızlanmayı ölç', text: 'Dört tekne start hattının gerisinde rüzgara baş vermiş bekliyor. A bir boy, B iki boy, C üç boy geride. Kırmızı H de üç boy geride. Hepsi start işaretinde start hattında olmak istiyor.' },
-      { t: 6, title: 'Tekne hemen hızlanmaz', text: 'Yelkeni doldurunca tekne önce yavaş yavaş hızlanır, tam hıza birkaç saniyede çıkar. Bu yüzden start hattından ne kadar uzaktaysan, o kadar erken doldurman gerekir.' },
-      { t: 11, title: 'C: 7 saniye kala', text: 'Saate bak. C üç boy geride, bu yüzden yelkenini start\'a 7 saniye kala dolduruyor.' },
-      { t: 13, title: 'B: 5 saniye kala', text: 'B iki boy geride, o da start\'a 5 saniye kala dolduruyor.' },
-      { t: 15, title: 'A ve H: 3 saniye kala', text: 'A bir boy geride, ona 3 saniye yeter. H ise yanındaki A\'ya bakıp onunla aynı anda dolduruyor. Ama H üç boy geride.' },
-      { t: 18, title: 'Start', text: 'A, B ve C start işaretinde start hattında. H ise iki boy kadar geride ve henüz tam hıza çıkmadı. Yanındakine bakıp doldurmak yerine kendi mesafeni bilmeliydi.' },
-      { t: 20.5, title: 'Kendi tekneni ölç', text: 'Bu sayılar orta rüzgarda bir Optimist için yaklaşık değerler. Hafif havada daha uzun sürer. Antrenmanda bir şamandıranın yanında dur, yelkeni doldur ve bir, iki, üç boyu kaç saniyede aldığını say.' }
+      { t: 0, title: 'Hızlanmayı ölç', text: 'A bir boy, B iki boy, C üç boy geride bekliyor. Kırmızı H de üç boy geride. Hepsi start işaretinde start hattında olmak istiyor. Tekne hemen hızlanmaz, tam hıza birkaç saniyede çıkar. Uzaktaysan erken doldurmalısın.' },
+      { t: 11, title: 'Uzaktaki erken doldurur', text: 'Saate bak. C üç boy geride, start\'a 7 saniye kala dolduruyor. B iki boy geride, 5 saniye kala dolduracak. A bir boy geride, ona 3 saniye yeter.' },
+      { t: 15, title: 'H yanındakine bakıyor', text: 'A ve H aynı anda dolduruyor. Ama H üç boy geride. Yanındaki A\'ya bakıp doldurdu, kendi mesafesine bakmadı.', focus: ['A', 'H'] },
+      { t: 18, title: 'Start', text: 'A, B ve C start işaretinde start hattında. H iki boy geride. Bu sayılar orta rüzgarda bir Optimist için yaklaşık değerler, hafif havada daha uzun sürer. Antrenmanda bir, iki, üç boyu kaç saniyede aldığını say.' }
     ],
     addBoat: { pin: { x: 300, y: 600 }, middle: { x: 500, y: 620 }, committee: { x: 700, y: 610 } },
     startSlots: { pin: [0.15], middle: [0.5], committee: [0.85] }
@@ -569,27 +560,26 @@
   S.push({
     id: 'ia2-line-sag',
     category: 'İleri Taktik', topic: 'Start · Orta',
-    title: 'İA2 · Hat yayı: pin tarafından hattı gör, ortada herkesten yukarı dur',
+    title: 'Hat yayı: ortada önde dur',
     summary: 'Uzun bir start hattında ortadaki tekneler hattı göremez, herkes yanındakine göre durur. Bu yüzden filo ortada hattan geride kalır. Buna hat yayı denir. Pin\'in dışından hakem botuna bakan tekne yayı görür. Vakti varsa filonun altından ortaya gelir, bir boşluğa komşularından daha yukarıda yerleşir ve iki boy önde çıkar.',
-    duration: 32,
+    duration: 42,
     baseSpeed: 40, tau: 1.0,
-    clockScale: 3,
     wind: 0,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
-    startAt: 24,
+    startAt: 34,
     committeeLabel: 'upright',
-    rungs: { boat: 'S', from: 24.5 },
+    rungs: { boat: 'S', from: 34.5 },
     sightline: { from: 0, to: 6, label: 'Pin ile hakem botunu hizala: hat burada' },
-    sag: { from: 0, to: 21.5 },
+    sag: { from: 0, to: 31.5 },
     boats: [
       { id: 'S', name: 'Yayı gören, ortada yukarı', role: 'dogru', color: '#2a9d8f',
         start: { x: 88, y: 452, h: 90 }, v0: 2,
         segs: [
           { mode: 'hold', h: 90, dur: 4, speed: 0.04, turn: 0 },
-          { mode: 'heading', h: 160, dur: 3.2, turn: 0.8, note: 'Hattın altına iniyor' },
-          { mode: 'heading', h: 90, dur: 6.2, turn: 1.0, note: 'Apaz: hattın altından ortaya' },
+          { mode: 'heading', h: 160, dur: 4.0, turn: 0.8, note: 'Hattın altına iniyor' },
+          { mode: 'heading', h: 90, dur: 5.4, turn: 1.0, note: 'Apaz: hattın altından ortaya' },
           { mode: 'heading', h: 35, dur: 2.3, turn: 1.0, speed: 1, note: 'Boşluğa gir, komşulardan yukarı' },
-          { mode: 'hold', h: 340, dur: 6.8, speed: 0.04, turn: 1.0, note: 'Hattı biliyorum: 1 boy geride' },
+          { mode: 'hold', h: 340, dur: 15.8, speed: 0.012, turn: 1.0, note: 'Hattı biliyorum: 1 boy geride' },
           { mode: 'closehauled', tack: 'starboard', dur: 9.5, turn: 0.8 }
         ] }
     ],
@@ -597,23 +587,18 @@
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 1.2, ang: 75 },   // gerçekçi
     crowd: [
-      { slot: 0.10, back: 0 }, { slot: 0.15, back: 12 }, { slot: 0.20, back: 30 }, { slot: 0.30, back: 118 }, { slot: 0.40, back: 140 },
+      { slot: 0.13, back: 0 }, { slot: 0.175, back: 12 }, { slot: 0.20, back: 30 }, { slot: 0.30, back: 118 }, { slot: 0.40, back: 140 },
       { slot: 0.50, back: 145 }, { slot: 0.60, back: 135 }, { slot: 0.69, back: 95 }, { slot: 0.76, back: 50 },
       // hakem botu ucu baştan boş: üç tekne dışarıda bekler, filo kaydıkça açılan boşluğa süzülür
-      { slot: 0.905, wait: { x: 878, y: 460, h: 0, until: 13.2, speed: 0.45 } },
-      { slot: 0.83, back: 8, wait: { x: 858, y: 505, h: 345, until: 12.2, speed: 0.45 } },
-      { slot: 0.80, row: 1, wait: { x: 912, y: 498, h: 355, until: 14.4, speed: 0.5 } }
+      { slot: 0.905, wait: { x: 878, y: 460, h: 0, until: 23.2, speed: 0.45 } },
+      { slot: 0.83, back: 8, wait: { x: 858, y: 505, h: 345, until: 22.2, speed: 0.45 } },
+      { slot: 0.80, row: 1, wait: { x: 912, y: 498, h: 355, until: 24.4, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 72 saniye: hattı gör', text: 'Yeşil S, pin\'in dışında, start hattının uzantısında duruyor ve hakem botuna bakıyor. Pin ile hakem botu bir hizaya gelince hattı görüyor. Uçtaki tekneler start hattına yakın, ortadakiler ise iki üç boy geride. Buna hat yayı diyoruz.' },
-      { t: 2, title: 'Yay neden oluşur?', text: 'Uzun bir start hattında ortadaki tekne hattı göremez. Herkes yanındakine göre durur. Her tekne biraz geride kalınca orta geriye kayar. Bunu ancak uçtan bakan tekne fark eder.' },
-      { t: 4, title: 'Vakit var: ortaya git', text: 'S önce aşağı iniyor, sonra yelkenini doldurup filonun altından ortaya gidiyor. S iskele kontrada, filo ise sancak kontrada. Bu yüzden S herkese yol vermeli, filoya yaklaşmadan alttan geçiyor.' },
-      { t: 12, title: 'Ne zaman orada ol?', text: 'Hedefin, yayın en derin yerindeki bir boşluk. Saate bak: S oraya start\'a yaklaşık 25 saniye kala varıyor. Erken gelirsen rüzgaraltına kayarsın, geç gelirsen boşluk kapanır. Planını kalabalığın içinde değil, uzaktan yap.' },
-      { t: 14, title: 'Boşluğa gir, yukarıda dur', text: 'S boşluğa giriyor ama komşuları gibi iki üç boy geride durmuyor. Start hattının bir boy kadar gerisinde duruyor. Komşularına göre önde görünüyor, ama hattın nerede olduğunu bildiği için doğru yerde.' },
-      { t: 17.5, title: 'Yerini koru, tekrar bak', text: 'S rüzgara baş vermiş bekliyor, altında boşluğu var. Son 30 saniyede pin ile hakem botunu bir kez daha hizala. Burnunun start hattına ne kadar uzak olduğunu kontrol et.' },
-      { t: 21.5, title: '8 saniye kala doldur', text: 'S yelkenini dolduruyor ve hızlanıyor. Komşular iki üç boy geriden hızlanacak, S ise yalnız bir boy geriden başlıyor. Bu yüzden start hattına önce S varacak.' },
-      { t: 24, title: 'Start: iki boy önde', text: 'S start anında start hattına tam hızla varıyor. Ortadaki tekneler ise iki boy kadar geride. Merdiven çizgisi farkı gösteriyor. Üstelik S\'nin rüzgarüstünde kimse olmadığı için havası temiz.' },
-      { t: 28, title: 'Yay yoksa?', text: 'Baktın ve yay yoksa, herkes start hattının dibindedir. O zaman önde durma, erken çıkarsın. Bir boşluğa herkesle aynı hizada dur ve zamanlamana odaklan.' }
+      { t: 0, title: 'Hattı gör', text: 'Yeşil S pin\'in dışında, start hattının uzantısında duruyor. Pin ile hakem botu bir hizaya gelince hattı görüyor. Uçtaki tekneler start hattına yakın, ortadakiler iki üç boy geride. Ortadaki tekne hattı göremez, yanındakine göre durur. Bu yüzden orta geriye kayar. Buna hat yayı denir.', focus: ['S'] },
+      { t: 4, title: 'Alttan ortaya git', text: 'S önce aşağı iniyor, sonra filonun altından ortaya gidiyor. S iskele kontrada, filo sancak kontrada. İskele kontradaki tekne yol verir, bu Kural 10. Bu yüzden S filoya yaklaşmadan alttan geçiyor.', focus: ['S'] },
+      { t: 15.5, title: 'Boşluğa gir, yukarıda dur', text: 'S yayın en derin yerindeki boşluğa giriyor. Komşuları gibi iki üç boy geride durmuyor. Start hattının bir boy kadar gerisinde duruyor, çünkü hattın yerini biliyor. Son saniyelerde pin ile hakem botunu bir kez daha hizala.' },
+      { t: 31.5, title: 'Doldur ve çık', text: 'S yelkenini dolduruyor ve start anında start hattına tam hızla varıyor. Ortadaki komşuları bir buçuk iki boy geride. Merdiven çizgisi farkı gösteriyor. Hattı bilen tekne, ortada bile önde çıkar.' }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -623,18 +608,17 @@
   S.push({
     id: 'ia2b-no-sag',
     category: 'İleri Taktik', topic: 'Start · Orta',
-    title: 'İA2b · Yay yok: hattı gör, boşluğa herkesle aynı hizada gir',
+    title: 'Yay yok: herkesle aynı hizada dur',
     summary: 'Bu kez filo start hattının dibine düzgün dizilmiş, yay yok. Pin\'in dışından bakan tekne bunu görür. Önde durmaya çalışmaz, çünkü önde duran erken çıkar. Ortaya gelir, bir teknenin hemen rüzgaraltına herkesle aynı hizada yerleşir. Avantaj altında bıraktığı boş sudan ve zamanlamadan gelir.',
-    duration: 32,
+    duration: 42,
     baseSpeed: 40, tau: 1.0,
-    clockScale: 3,
     wind: 0,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
-    startAt: 24,
+    startAt: 34,
     committeeLabel: 'upright',
-    rungs: { boat: 'S', from: 24.5 },
+    rungs: { boat: 'S', from: 34.5 },
     sightline: { from: 0, to: 6, label: 'Pin ile hakem botunu hizala: hat burada' },
-    sag: { from: 0, to: 15.5, label: 'Yay yok: filo hattın dibinde (en fazla {d} boy)' },
+    sag: { from: 0, to: 25.5, label: 'Yay yok: filo hattın dibinde (en fazla {d} boy)' },
     boats: [
       { id: 'S', name: 'Hattı gören, boşlukta aynı hizada', role: 'dogru', color: '#2a9d8f',
         start: { x: 88, y: 452, h: 90 }, v0: 2,
@@ -643,7 +627,7 @@
           { mode: 'heading', h: 160, dur: 3.2, turn: 0.8, note: 'Hattın altına iniyor' },
           { mode: 'heading', h: 90, dur: 7.5, turn: 1.0, note: 'Filonun iki boy altından' },
           { mode: 'heading', h: 35, dur: 1.6, turn: 1.0, speed: 1, note: '4\'ün rüzgaraltına sokul' },
-          { mode: 'hold', h: 340, dur: 5.2, speed: 0.04, turn: 1.0, note: '4\'ün rüzgaraltında, aynı hiza' },
+          { mode: 'hold', h: 340, dur: 15.7, speed: 0.012, turn: 1.0, note: '4\'ün rüzgaraltında, aynı hiza' },
           { mode: 'closehauled', tack: 'starboard', dur: 10.5, turn: 0.8 }
         ] }
     ],
@@ -652,24 +636,19 @@
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 1.2, ang: 75 },   // gerçekçi
     crowd: [
-      { slot: 0.12, back: 0 }, { slot: 0.20, back: 5 }, { slot: 0.28, back: 0 }, { slot: 0.535, back: 5 },
-      { slot: 0.605, back: 0 }, { slot: 0.675, back: 5 }, { slot: 0.745, back: 0 },
-      { slot: 0.57, row: 1 }, { slot: 0.71, row: 1, back: 6 },
+      { slot: 0.12, back: 22 }, { slot: 0.20, back: 27 }, { slot: 0.28, back: 22 }, { slot: 0.535, back: 27 },
+      { slot: 0.605, back: 22 }, { slot: 0.675, back: 27 }, { slot: 0.745, back: 22 },
+      { slot: 0.57, row: 1, back: 22 }, { slot: 0.71, row: 1, back: 28 },
       // hakem botu ucu baştan boş: üç tekne dışarıda bekler, filo kaydıkça açılan boşluğa süzülür
-      { slot: 0.905, wait: { x: 878, y: 460, h: 0, until: 13.2, speed: 0.45 } },
-      { slot: 0.83, back: 8, wait: { x: 858, y: 505, h: 345, until: 12.2, speed: 0.45 } },
-      { slot: 0.80, row: 1, wait: { x: 912, y: 498, h: 355, until: 14.4, speed: 0.5 } }
+      { slot: 0.905, wait: { x: 878, y: 460, h: 0, until: 23.2, speed: 0.45 } },
+      { slot: 0.83, back: 8, wait: { x: 858, y: 505, h: 345, until: 22.2, speed: 0.45 } },
+      { slot: 0.80, row: 1, wait: { x: 912, y: 498, h: 355, until: 24.4, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 72 saniye: hattı gör', text: 'S yine pin\'in dışında duruyor. Pin ile hakem botunu bir hizaya getirip start hattına bakıyor. Bu kez filo start hattının dibine düzgün dizilmiş. Yani yay yok.' },
-      { t: 2.5, title: 'Yay yoksa plan değişir', text: 'Şimdi herkesten önde durmanın faydası yok, çünkü önde duran erken çıkar. Avantaj iki şeyden gelir: doğru boşluğa girmek ve altında boş su bırakmak.' },
-      { t: 5, title: 'Filonun altından geç', text: 'S iskele kontrada, filo ise sancak kontrada. Bu yüzden S herkese yol verir. Filonun pis rüzgarına girmemek için iki boy kadar altından geçiyor.' },
-      { t: 12, title: 'Hangi boşluk?', text: '3 ile 4 arasında geniş bir boşluk var. S boşluğun ortasına değil, 4\'ün hemen altına gidecek. Böylece altında 3\'e kadar boş su kalır, startta o sudan hızlanır.' },
-      { t: 16.3, title: 'Tramolayı erken at', text: 'S tramola atıp sancak kontraya geçiyor ve 4\'ün rüzgaraltına giriyor. Tramola atan tekne herkese yol verir, buna Kural 13 diyoruz. Hakkı kendi tramolasıyla kazandığı için 4\'e kaçacak yer de bırakmalı. Bu da Kural 15.' },
-      { t: 18, title: 'Aynı hizada bekle', text: 'Saate bak, start\'a 20 saniyeden az kaldı. S, 4 ile aynı hizada ve onun hemen rüzgaraltında bekliyor. Artık 4 rüzgarüstünde kaldı ve S\'ye yol vermek zorunda. Buna Kural 11 diyoruz.' },
-      { t: 21.5, title: '8 saniye kala doldur', text: 'Herkes aynı çizgiden hızlanıyor, bu yüzden fark zamanlamada çıkar. S yelkenini dolduruyor. Altındaki boş su sayesinde biraz burnunu düşürüp rahatça hızlanabiliyor.' },
-      { t: 24, title: 'Start: aynı hizada, temiz', text: 'S komşularıyla aynı anda start hattında. Önde değil, ama tam hızda ve havası temiz. Yay yoksa amaç öne geçmek değil, kötü bir start yapmamaktır.' },
-      { t: 27, title: 'Özet', text: 'Filo start hattının dibindeyse önde durmaya çalışma. Erken git, bir teknenin hemen rüzgaraltına yanaş, altında boş su bırak ve zamanında doldur.' }
+      { t: 0, title: 'Hattı gör', text: 'S yine pin\'in dışında. Pin ile hakem botunu bir hizaya getirip start hattına bakıyor. Bu kez filo start hattının dibine düzgün dizilmiş, yay yok. O zaman önde durmanın faydası yok. Önde duran erken çıkar.', focus: ['S'] },
+      { t: 4, title: 'Alttan geç, boşluğu seç', text: 'S iskele kontrada, filo sancak kontrada. İskele kontradaki tekne yol verir, bu Kural 10. S filonun altından geçerken boşluğa bakıyor. 3 ile 4 arası geniş. S boşluğun ortasına değil, 4\'ün hemen altına gidecek. Böylece altında 3\'e kadar boş su kalır.' },
+      { t: 16.3, title: 'Tramola at, aynı hizada bekle', text: 'S tramola atıp 4\'ün rüzgaraltına giriyor. Tramola atan tekne yol verir, bu Kural 13. Hakkı yeni kazandığı için 4\'e kaçacak yer bırakmalı, bu da Kural 15. Artık S rüzgaraltında, 4 ona yol vermeli. Bu Kural 11.' },
+      { t: 32, title: 'Doldur ve çık', text: 'S yelkenini dolduruyor. Altındaki boş su sayesinde burnunu biraz düşürüp rahatça hızlanıyor. Start anında komşularıyla aynı hizada, tam hızda ve havası temiz. Yay yoksa amaç öne geçmek değil, iyi bir start yapmaktır.' }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -681,25 +660,24 @@
     category: 'Taktik', topic: 'Start',
     title: 'Karadan kerteriz al: hattı ortadan gör',
     summary: 'Hattın ortasında pin ile hakem botunu aynı anda göremezsin, ikisi iki yanında kalır. Bu yüzden start öncesi hakem botunun dışına git, pin ile hakem botunu bir hizaya getir ve pin\'in tam arkasında kıyıda bir işaret bul. Sonra ortada beklerken yalnız pin\'e bak: işaret pin\'in arkasındaysa start hattındasın, yanında görünüyorsa hattın gerisindesin.',
-    duration: 27,
+    duration: 37,
     baseSpeed: 40, tau: 1.0,
-    clockScale: 3,
     wind: 0,
     line: { pin: { x: 300, y: 440 }, boat: { x: 800, y: 440 } },
-    startAt: 20,
+    startAt: 30,
     committeeLabel: 'upright',
     shore: { x: 92, mark: { x: 60, y: 440 }, name: 'Fener' },
-    transit: { boat: 'S', wins: [[0, 5.2], [15.4, 22]] },
-    rungs: { boat: 'S', from: 20.5 },
+    transit: { boat: 'S', wins: [[0, 15.2], [25.4, 32]] },
+    rungs: { boat: 'S', from: 30.5 },
     boats: [
       { id: 'S', name: 'Kerteriz alan', role: 'dogru', color: '#2a9d8f',
-        start: { x: 880, y: 445, h: 350 }, v0: 2,
+        start: { x: 880, y: 452, h: 350 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 350, dur: 5.2, speed: 0.005, turn: 0 },
+          { mode: 'hold', h: 350, dur: 15.2, speed: 0.005, turn: 0 },
           { mode: 'heading', h: 205, dur: 4.4, turn: 0.8, note: 'Aşağı in' },
-          { mode: 'heading', h: 270, dur: 3.0, turn: 1.0, note: 'Filonun altından ortaya' },
-          { mode: 'closehauled', tack: 'starboard', dur: 2.4, turn: 1.0 },
-          { mode: 'hold', h: 345, dur: 2.7, speed: 0.04, turn: 1.0, note: 'Pin\'e bak, feneri bul' },
+          { mode: 'heading', h: 270, dur: 3.3, turn: 1.0, note: 'Filonun altından ortaya' },
+          { mode: 'closehauled', tack: 'starboard', dur: 2.1, turn: 1.0 },
+          { mode: 'hold', h: 345, dur: 2.3, speed: 0.04, turn: 1.0, note: 'Pin\'e bak, feneri bul' },
           { mode: 'closehauled', tack: 'starboard', dur: 9.4, turn: 0.8 }
         ] }
     ],
@@ -711,13 +689,10 @@
       { slot: 0.26, row: 1, back: 55 }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 60 saniye: kerteriz al', text: 'S, hakem botunun dışında, start hattının uzantısında duruyor. Hakem botunun üstünden pin\'e bakıyor ve pin\'in tam arkasında, kıyıda bir fener görüyor. Hakem botu, pin ve fener şimdi aynı çizgide. Buna kerteriz almak diyoruz.' },
-      { t: 2.6, title: 'Neden kıyıda bir işaret?', text: 'Hattın ortasındayken pin bir yanında, hakem botu öbür yanında kalır, ikisine birden bakamazsın. Ama pin ile fener aynı yönde. Ortadan yalnız pin\'e bakarak hattı bulabilirsin.' },
-      { t: 5.6, title: 'Ortaya git', text: 'S aşağı inip filonun altından ortadaki boşluğa gidiyor. Filo hattı göremediği için start hattının bir boy kadar gerisinde bekliyor.' },
-      { t: 15.4, title: 'Pin\'e bak: fener nerede?', text: 'S yerine geldi ve pin\'e bakıyor. Fener pin\'in solunda görünüyor. Bu, start hattının gerisinde olduğun anlamına gelir. Fener pin\'den ne kadar uzaksa, hattan o kadar geridesin.' },
-      { t: 18.1, title: '6 saniye kala doldur', text: 'S yelkenini dolduruyor ve hızlanıyor. Hattı bildiği için tam zamanında doldurabiliyor. Fener yavaş yavaş pin\'in arkasına kayıyor.' },
-      { t: 20, title: 'Start: fener pin\'in arkasında', text: 'Fener tam pin\'in arkasına geldi, S start hattında ve tam hızda. Filo ise hattı göremediği için bir boy kadar geride kaldı.' },
-      { t: 23, title: 'Fener öbür yandaysa?', text: 'Fener pin\'in sağına geçerse hattı geçmişsin demektir, start\'tan önce olursa erken çıkarsın. Kıyıda kolay görünen bir şey seç: fener, kule ya da büyük bir bina. Pin ya da hakem botu yer değiştirirse kerterizi yeniden al.' }
+      { t: 0, title: 'Kerteriz al', text: 'S hakem botunun dışında, start hattının uzantısında. Hakem botunun üstünden pin\'e bakıyor ve pin\'in tam arkasında kıyıda bir fener görüyor. Hakem botu, pin ve fener aynı çizgide. Buna kerteriz almak denir. Ortadayken pin ile hakem botuna birden bakamazsın, ama pin ile fenere birden bakabilirsin.', focus: ['S'] },
+      { t: 15.2, title: 'Ortaya git', text: 'S aşağı inip filonun altından ortadaki boşluğa gidiyor. Filo hattı göremediği için start hattının bir boydan fazla gerisinde bekliyor.' },
+      { t: 25.4, title: 'Pin\'e bak: fener nerede?', text: 'S pin\'e bakıyor. Fener pin\'in solunda görünüyor, yani S start hattının gerisinde. S yelkenini dolduruyor. Fener pin\'e yaklaştıkça S de start hattına yaklaşıyor.', focus: ['S'] },
+      { t: 30, title: 'Start: fener pin\'in arkasında', text: 'Fener tam pin\'in arkasında, S start hattında ve hızlanmış. Filo hattı bilmediği için biraz geride kaldı. Fener pin\'in sağına geçerse start hattını geçmişsin demektir. Kıyıda kolay görünen bir şey seç: fener, kule ya da büyük bir bina.' }
     ],
     addBoat: { pin: { x: 380, y: 560 }, middle: { x: 560, y: 570 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }

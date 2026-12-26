@@ -38,7 +38,9 @@ jobs:
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Sesli anlatım
         timeout-minutes: 40
-        run: node scripts/tts.mjs
+        # Kullanıcı 2026-12-26: "seslendirmeye şimdilik gerek yok". Yeni ses üretilmez, yalnız önbellektekiler kopyalanır;
+        # metni değişen adım cihazın kendi sesiyle okunur. Yeniden açmak için --cache-only'yi kaldır.
+        run: node scripts/tts.mjs --cache-only
         env:
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
           GEMINI_TTS_KEY: ${{ secrets.GEMINI_TTS_KEY }}

@@ -327,6 +327,7 @@
 
 - 2026-11-13 · **Simülatörde ayarlar kategorilere, elle sürme canlı.** Kullanıcı: çok ayar animasyonu kapatıyor, yatayda sağdan kategori seçip aç; elle sürünce tekne anında öne fırladı. Yarışta zaman donarken teknenin tek başına ilerlemesi adil değildi (hata). Canlı sürmede herkes birlikte ilerler; kurulumda (saat yokken) yer almak için donuk sürme kaldı.
 - 2026-11-27 · **Metinlerde tek başına "hatta" yazılmaz:** seslendirme onu "hatta" (bile) diye okur. Start hattı için "start hattına / start hattında" yazılır; `check-scenarios` uyarır.
+- 2026-12-26 · **Ders adımları sade ve ölçülü (kullanıcı: "çok fazla adım olmasın, anlatımlar yüzde yüz doğru olmalı, daha güzel göstermeliyiz, seslendirmeye şimdilik gerek yok"):** her ders en çok 4-5 adım. Adımdaki her sayı motordan ölçülür (merdiven farkı, başın çizgiye vardığı saniye, doldurma anı); ekranda görünmeyen iddia yazılmaz. Yeni alan `step.focus: ['A','B']`: o adımda listede olmayan tekneler soluk (0.32) çizilir, notları ve pis rüzgar yazıları gizlenir; kalabalık karşılaştırması gereken adımda `focus` verilmez. Seslendirme: `deploy.yml` artık `tts.mjs --cache-only` çalıştırır, yeni ses üretmez (değişen metnin eski sesi yoksa o adım sessiz kalır). Seslendirmeyi açıp kapatmak kullanıcının cevabını bekliyor.
 
 ## Açık sorular (kullanıcıya)
 - İleri Teknik (İT1/İT1b) misafire açık; İleri Taktik gibi kayıtlılara kilitlensin mi? Palanga miktarı (orta-sert 'belirgin sıkı', hafif 'yalnız boşluk') kulübün halat işaretiyle sayısal verilebilir mi?
@@ -501,6 +502,7 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+- **2026-12-26 · Dersleri sadeleştir ve doğrula, 1-7:** 1-7 dört-beş adıma indi, `focus` eklendi. Ölçümle düzeltilenler: 1. derste A pin ucundan 1,5 boy geride başlar, 10. saniyede 3,5 boy (eski 'yaklaşık iki boy' ve 'pis rüzgarda kalıyor' yanlıştı, A pis havada değil, filonun kıçından dolaştığı için kaybediyor). 3, 4 ve 5. derste `clockScale: 3` kalktı, gerçek zaman (start 34 / 34 / 30. saniyede); eski '72 saniye', '8 saniye kala doldur' sayıları çıktı. 3'te S komşularından 1,5-2 boy önde, 4'te aynı hizada (filoya back +22 verildi, erken çıkıyordu), 5'te filo yarım-bir boy geride. Sıradaki: 8-14.
 - **2026-12-25 · Taktik oluştur alt paneli tek parça (kullanıcı: "alt taraf hiç kullanışlı olmamış"):** dik telefonda üç ayrı cam kapsül dağınık ve hizasızdı. Şimdi bütün düğmeler tek cam panelde (`cam.css` sonu, `.tk-g`/`.tk-gb` display: contents), eşit genişlikte, gruplar arasında ince ayraç. iPad ve geniş ekranda tek sıra; dik telefonda 1. sıra Ekle, ince çizgi, 2. sıra Geri al · Sığdır | Optimist · Kamera · (Yapay zeka) · Oynat. 900 px altında yakınlaştırma düğmeleri gizli (iki parmak). İpucu panelin üstünde okunur cam kart.
 
 ### 2026-12-25 · Senaryo alt çubuğu

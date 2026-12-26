@@ -466,9 +466,10 @@
       frameNotes.push({ x: s.x, y: s.y, text: 'Sağanak! İskotayı çek', color: '#fbbf24' });
     }
     if (state.show.labels) drawLabel(parent, b, s, sail);
-    if (s.note) frameNotes.push({ x: s.x, y: s.y, text: s.note, color: b.color });
+    const dimmed = state.dim && state.dim(b);
+    if (s.note && !dimmed) frameNotes.push({ x: s.x, y: s.y, text: s.note, color: b.color });
     const shk = state.shadowed && state.shadowed.get(b.id);
-    if (shk) frameNotes.push({ x: s.x, y: s.y, kind: 'shadow', text: `Pis rüzgar · hız −${Math.round(E.SHADOW.loss * shk * 100)}%` });
+    if (shk && !dimmed) frameNotes.push({ x: s.x, y: s.y, kind: 'shadow', text: `Pis rüzgar · hız −${Math.round(E.SHADOW.loss * shk * 100)}%` });
   }
 
   // Tekne notları: kutulu rozet, tekne üstünde. Üst üste binerse yukarı (sonra aşağı) kaydırılır, ince çizgiyle tekneye bağlanır.
@@ -875,7 +876,10 @@
     const bl = $('boatLayer'); bl.innerHTML = '';
     frameNotes = [...state.rungNotes];
     if (dene) deneDrawGhost(bl, w);
-    for (const b of [...state.boats, ...state.extras]) drawBoat(bl, b, E.sampleTrack(b.track, state.t), w);
+    // adımın konusu (step.focus: tekne kimlikleri): öbür tekneler soluk çizilir, notları gösterilmez
+    const fx = !scn.user && scn.steps && scn.steps.length ? scn.steps[stepAt(state.t)].focus : null;
+    state.dim = fx ? (b => !fx.includes(b.id)) : null;
+    for (const b of [...state.boats, ...state.extras]) drawBoat(state.dim && state.dim(b) ? el('g', { opacity: 0.32 }, bl) : bl, b, E.sampleTrack(b.track, state.t), w);
     drawNotes(el('g', {}, bl));
     drawHud(w);
     if (scn.rig && window.SailRigView) SailRigView.draw(state.t);
