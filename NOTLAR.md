@@ -527,7 +527,13 @@
 - `npm run check` parçaları bağımsız: altı betik aynı anda çalıştırılırsa 1,5 dakikada biter.
 - **Ders 20** (`st26-prestart-rules`): L ve W orsalarken rüzgarı geçip iskele kontraya düşüyordu (Kural 13 ihlali), A iskele kontrada bekliyordu; ikisi de düzeldi. "4 saniye kala" yazısı 2 olmalıydı. W'nin rolü "hata" değil "yol verir".
 - **Ders 21-24** (`a2`, `st7`, `ia4`, `ia9`): 22'de start hattının 1, 2, 3 boy gerisine ölçü çizgileri (yeni `boyCizgi`). D'nin altında gerçekten boş su var. 24'te E'nin "26 saniye" yazısı düzeldi.
-- Sonraki: ders 25 `ia7-hold-climb`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
+- Ders 25-26 (`ia7`, `ia10`): kısa notlar, kısa tekne adları, yazılar ekrandaki harekete göre
+  - Ders 27-29 (`a12`, `ia13`, `st30`): bayraklar gerçek deseniyle çizilir (P, I, U, siyah); start'tan sonra "Bayrak indi" yazısı kalkar; genel geri çağırmada saat kartı "Start tekrar" yazar
+  - Ders 30-31 (`a9`, `a9b`): "Pis rüzgar" rozeti artık kırmızı (yeşil iyi sanılıyordu) ve başka teknenin üstünden atlamaz
+  - Ders 32-33 (`st34`, `st35`): boşluklar açıldı; A 18. saniyede bir buçuk boy geride (yazıda bir boydu)
+  - Ders 34 (`a9c`): orsa şamandırası sola alındı (x 380): önceki yerinde H aslında şamandıraya yaklaşıyordu, yazı yanlıştı
+  - Ders 35 (`a13`): E dönüşte daha dik iner, iki uç arasından rahat geçer
+  - İkinci tur bitti (35 start dersi). Sonraki: Seyhun'un geri bildirimi, sonra yedekteki start dışı dersler
 
 ### 2026-12-26 · Yarış, Sözlük ve alt çubuk gizlendi
 - Kullanıcı: "yarışı kaldır, geliştirdikten sonra ekleyeceğiz; alt kısma gerek yok; sözlüğü de kaldır, sonra sözlük ve kuralları ekleyeceğiz".

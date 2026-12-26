@@ -330,7 +330,7 @@
       const r = ROLES[b.role]; if (r) used.add(b.role);
       const row = document.createElement('div'); row.className = 'boat-row'; row.title = b.name + (r ? ' · ' + r.label : '');
       row.innerHTML = `<span class="boat-id" style="--c:${b.color}">${esc(b.id)}</span><span class="boat-name">${esc(b.name)}</span>` +
-        (r ? `<span class="role" style="--r:${r.color}"><i>${r.glyph}</i>${r.label}</span>` : '');
+        (r ? `<span class="role" style="--r:${PAPER && b.role === 'yol' ? '#b9c3d3' : r.color}"><i>${r.glyph}</i>${r.label}</span>` : '');
       c.appendChild(row);
     }
     const crowd = state.extras.filter(b => b.crowd).length, fleet = state.boats.filter(b => b.crowd).length;
@@ -515,9 +515,9 @@
     const hit = (r) => placed.some(q => ov(r, q, 4)) || obst.some(q => ov(r, q, 0));
     // önce teknesi üstte olanlar yerleşsin (yukarı kaydırma tutarlı olsun)
     for (const n of [...frameNotes].sort((a, b) => a.y - b.y)) {
-      const fault = /^HATA/.test(n.text), col = n.kind === 'shadow' ? '#c4b5fd' : n.kind === 'rung' ? n.color : fault ? '#f87171' : '#fbbf24';
+      const fault = /^HATA/.test(n.text), col = n.kind === 'shadow' ? (PAPER ? '#f87171' : '#c4b5fd') : n.kind === 'rung' ? n.color : fault ? '#f87171' : '#fbbf24';
       const w = Math.ceil(textW(n.text, fs, 700)) + pad * 2;
-      const offs = [-50, -74, -98, -122, 52, 76].map(o => o < 0 ? -28 - (-o - 28) * ls : 28 + (o - 28) * ls);
+      const offs = [-50, -74, -98, -122, 52, 76, 100].map(o => o < 0 ? -28 - (-o - 28) * ls : 28 + (o - 28) * ls);
       // teknenin notu başka bir teknenin üstünden atlamasın (o teknenin notu sanılır); yukarı ve aşağı kapalıysa yanına yazılır
       const own = boats.find(p => Math.hypot(p.x - n.x, p.y - n.y) < 1);
       const jumps = o => own && boats.some(p => p !== own && Math.abs(p.x - n.x) < 30 && (o < 0 ? p.y < n.y && p.y > n.y + o - 10 : p.y > n.y && p.y < n.y + o + H + 10));
@@ -527,7 +527,7 @@
       if (!r) {                                                // boş yer yoksa en az örten yeri seç (etiketleri örtmesin)
         const area = (a, q) => Math.max(0, Math.min(a.x + a.w, q.x + q.w) - Math.max(a.x, q.x)) * Math.max(0, Math.min(a.y + a.h, q.y + q.h) - Math.max(a.y, q.y));
         let best = Infinity;
-        for (const o of offs) { const c = { x: n.x - w / 2, y: n.y + o, w, h: H }, sc = [...placed, ...obst].reduce((t, q) => t + area(c, q), 0); if (sc < best) { best = sc; r = c; off = o; } }
+        for (const o of offs) { const c = { x: n.x - w / 2, y: n.y + o, w, h: H }, sc = [...placed, ...obst].reduce((t, q) => t + area(c, q), jumps(o) ? 1e4 : 0); if (sc < best) { best = sc; r = c; off = o; } }
       }
       placed.push(r);
       const g = el('g', {}, parent);
@@ -853,7 +853,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
     const cs = scn.clockScale || 1, rem = (scn.startAt - state.t) * cs;
     const fmt = r => scn.clockScale ? fmtClock(r) : `${r.toFixed(1)} sn`;
     const on = rem > 0, col = on ? (rem <= 5 * cs ? '#f87171' : '#fbbf24') : '#34d399';
-    const big = on ? fmt(rem) : 'Start verildi', small = on ? "START'A" : 'YARIŞ';
+    const big = on ? fmt(rem) : state.scn.genelGeri && state.t >= state.scn.genelGeri.from ? 'Start tekrar' : 'Start verildi', small = on ? "START'A" : 'YARIŞ';
     const fs = on ? 30 : 20;
     const minBig = textW(fmt(scn.startAt * cs), 30, 800);         // geri sayarken kart daralıp genişlemesin
     const kn = scn.windKn ? textW(`${scn.windKn} KN${scn.windKn >= 15 ? ' · KUVVETLİ' : ''}`, 10, 700, .6) : 0;   // rüzgar şiddeti satırı
@@ -927,11 +927,16 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
         const bx = scn.line.boat.x + 34, by = scn.line.boat.y - 40;
         el('line', { x1: bx, y1: by + 46, x2: bx, y2: by - 6, stroke: '#fff', 'stroke-width': 2 }, g);
         if (up) {
-          const col = { P: '#1f77b4', I: '#ffd166', U: '#e63946', Z: '#e63946', Siyah: '#111' }[scn.prepFlag] || '#ffd166';
-          el('rect', { x: bx, y: by - 6, width: 30, height: 20, fill: col, stroke: '#fff', 'stroke-width': 1, 'data-keep': 1 }, g);
-          el('text', { x: bx + 15, y: by + 9, 'text-anchor': 'middle', fill: scn.prepFlag === 'Siyah' ? '#fff' : '#fff', 'font-size': 13, 'font-weight': 700, 'data-keep': 1 }, g).textContent = scn.prepFlag === 'Siyah' ? '■' : scn.prepFlag;
+          // bayraklar gerçek deseniyle: P mavi içinde beyaz kare, I sarı içinde siyah daire, U kırmızı beyaz dört kare, siyah
+          const fr = (x, y, w, h, fill) => el('rect', { x: bx + x, y: by - 6 + y, width: w, height: h, fill, 'data-keep': 1 }, g);
+          const F = scn.prepFlag;
+          fr(0, 0, 30, 20, { P: '#1f4fa0', I: '#ffd100', U: '#ffffff', Z: '#ffd100', Siyah: '#111111' }[F] || '#ffd100');
+          if (F === 'P') fr(9, 5, 12, 10, '#ffffff');
+          if (F === 'U') { fr(0, 0, 15, 10, '#d5202e'); fr(15, 10, 15, 10, '#d5202e'); }
+          if (F === 'I') el('circle', { cx: bx + 15, cy: by + 4, r: 5.5, fill: '#111111', 'data-keep': 1 }, g);
+          el('rect', { x: bx, y: by - 6, width: 30, height: 20, fill: 'none', stroke: '#26262a', 'stroke-width': 1, 'data-keep': 1 }, g);
         }
-        el('text', { x: bx + 36, y: by + 8, fill: '#ffd166', 'font-size': 11, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.6)', 'stroke-width': 3 }, g).textContent = up ? `Hazırlık bayrağı: ${scn.prepFlag}` : 'Bayrak indi: son 1 dk';
+        el('text', { x: bx + 36, y: by + 8, fill: '#ffd166', 'font-size': 11, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.6)', 'stroke-width': 3 }, g).textContent = up ? `Hazırlık bayrağı: ${scn.prepFlag}` : state.t < scn.startAt ? 'Bayrak indi: son 1 dk' : '';
       }
     }
   }
