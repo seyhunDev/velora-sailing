@@ -513,7 +513,10 @@
 - **Telefonda ölçü çizimleri ekrana sığıyor:** `ladder` / `pusula` açıkken ve `genis: [[from, to]]` aralıklarında yakın kamera bütün start hattını gösterir (`genisAt`, `genisBox`).
 - **Ders 3 baştan** (`ia2-line-sag`): metin "S ortada, yayın en derin yerinde" diyordu ama S start hattının dörtte birindeydi. Şimdi gerçekten ortadaki boşluğa giriyor (filoya en yakın 44 px), start'ta burnu start hattında (34,12 sn), komşular 1,8-1,9 boy geride. `sag` ve `sightline` yazıları kutulu, yayın en derin yerinde ölçü çizgisi. Ölçüm: burun derinliği + en yakın geçiş + pis hava, filo dahil.
 - **Ders 4 baştan** (`ia2b-no-sag`): 3 ile aynı sahne, filo tek sıra ve bir boydan yakın (0,8 boy). Eski sahnede ikinci sıra yüzünden ekranda "yay yok, en fazla 1,7 boy" yazıyordu ve hakem botunun dibinde üç tekne üst üsteydi, bir tekne de erken çıkıyordu. S 5'in rüzgaraltına girer, altında 1,8 boy boş su (34,16 sn).
-- Sonraki: ders 5 `st5-transit`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
+- **Ders 5** (`st5-transit`): S kerterizi alırken tam uzantıda (eskiden 0,3 boy önde), ortadaki boşluk açıldı, adımlar kısaldı (30,04 sn).
+- **Ders 6 baştan** (`a3-pin-favored`): P1 aslında layline'ın tam üstündeydi, motor onu pin'e değmesin diye yukarı kaçırıyordu; şimdi gerçekten üstünde ve pin'i 21 px açıktan geçiyor.
+- **Metinlerde tekne rengi yazılmaz (bütün dersler, 172 yer):** kâğıt tasarımda renk rolden gelir (doğru yeşil, hata kırmızı); "Turuncu P2", "Mavi P3" ekranla tutmuyordu. Layline yazıları kutulu (`laylines[].at`: yazının yeri, 1 = çizginin ucu).
+- Sonraki: ders 7 `a10-pin-tack-start`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
 
 ### 2026-12-26 · Yarış, Sözlük ve alt çubuk gizlendi
 - Kullanıcı: "yarışı kaldır, geliştirdikten sonra ekleyeceğiz; alt kısma gerek yok; sözlüğü de kaldır, sonra sözlük ve kuralları ekleyeceğiz".

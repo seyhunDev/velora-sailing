@@ -682,7 +682,7 @@
       if (state.t < (L.from || 0) || (L.to != null && state.t > L.to)) continue;
       const hd = E.tackHeading(w, L.tack), f = E.fwd(hd), len = L.len || 500;
       el('line', { x1: L.x, y1: L.y, x2: L.x - f.x * len, y2: L.y - f.y * len, stroke: L.color || '#4cc9f0', 'stroke-width': 1.5, 'stroke-dasharray': '4 6', opacity: .8 }, g);
-      if (L.label) el('text', { x: L.x - f.x * len * 0.55 + 10, y: L.y - f.y * len * 0.55, fill: L.color || '#4cc9f0', 'font-size': 12 }, g).textContent = L.label;
+if (L.label) state.rungNotes.push({ x: L.x - f.x * len * (L.at || 0.9), y: L.y - f.y * len * (L.at || 0.9), kind: 'rung', color: '#2f6f5e', text: L.label });
     }
     // transit / nişan hattı: pin'den hakem botuna bakış
     if (scn.sightline && scn.line && state.t >= (scn.sightline.from || 0) && (scn.sightline.to == null || state.t <= scn.sightline.to)) {
@@ -690,7 +690,7 @@
       const ux = dx / L, uy = dy / L;
       el('line', { x1: pin.x - ux * 120, y1: pin.y - uy * 120, x2: boat.x + ux * 160, y2: boat.y + uy * 160, stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '2 6', opacity: .9 }, g);
       el('circle', { cx: pin.x - ux * 120, cy: pin.y - uy * 120, r: 6, fill: 'none', stroke: '#fff', 'stroke-width': 2 }, g);
-state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + 14, kind: 'rung', color: '#26262a', text: scn.sightline.label || 'Pin ile hakem botu üst üste: hat burada' });
+state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.gaps ? -30 : 14), kind: 'rung', color: '#26262a', text: scn.sightline.label || 'Pin ile hakem botu üst üste: hat burada' });
     }
     /* kıyı + karadan kerteriz (kullanıcı 2026-12-17, start dersi "Karadan kerteriz al"): scn.shore = { x, mark: {x, y}, name }
        sahnenin solunda kara şeridi ve fener; scn.transit = { boat, wins: [[t0, t1], …] } bu aralıklarda teknenin gözünden

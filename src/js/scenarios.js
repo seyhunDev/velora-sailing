@@ -156,10 +156,10 @@
       { slot: 0.86, row: 1, wait: { x: 862, y: 495, h: 355, until: 11, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Yerini al, rüzgara baş ver', text: 'Gri tekneler start hattının bir boy kadar gerisinde, burunları rüzgarda bekliyor. Yeşil D de yerine geliyor ve yelkenini boşaltıyor. Altındaki boşluğu koru, hızlanacağın yer orası.', focus: ['D', 'E', 'G'] },
+      { t: 0, title: 'Yerini al, rüzgara baş ver', text: 'Filo start hattının bir boy kadar gerisinde, burunları rüzgarda bekliyor. D de yerine geliyor ve yelkenini boşaltıyor. Altındaki boşluğu koru, hızlanacağın yer orası.', focus: ['D', 'E', 'G'] },
       { t: 11, title: 'Ne zaman doldurmalı?', text: 'Doldurma anı, start hattından ne kadar uzakta olduğuna bağlı. Optimist durduğu yerden birkaç saniyede hızlanır ve bu sürede bir boydan fazla yol alır. Start hattına ne kadar yakınsan o kadar geç doldurursun.', focus: ['D', 'E', 'G'] },
-      { t: 16, title: '4 saniye kala doldur', text: 'D yelkenini dolduruyor ve burnunu biraz düşürüp hızlanıyor. Turuncu E de aynı anda dolduruyor, ama start hattına daha yakın bekliyordu. Bu yüzden E\'nin burnu start işaretinden önce start hattını geçiyor.', focus: ['D', 'E', 'G'] },
-      { t: 20, title: 'Start', text: 'D start işaretinde start hattında ve hızlanmış. E erken çıktı, geri dönüp start hattının gerisinden yeniden çıkmak zorunda. Mor G 2 saniye kala doldurdu, hâlâ yavaş. Antrenmanda ölç: durduğun yerden bir boyu kaç saniyede alıyorsun?', focus: ['D', 'E', 'G'] }
+      { t: 16, title: '4 saniye kala doldur', text: 'D yelkenini dolduruyor ve burnunu biraz düşürüp hızlanıyor. E de aynı anda dolduruyor, ama start hattına daha yakın bekliyordu. Bu yüzden E\'nin burnu start işaretinden önce start hattını geçiyor.', focus: ['D', 'E', 'G'] },
+      { t: 20, title: 'Start', text: 'D start işaretinde start hattında ve hızlanmış. E erken çıktı, geri dönüp start hattının gerisinden yeniden çıkmak zorunda. G 2 saniye kala doldurdu, hâlâ yavaş. Antrenmanda ölç: durduğun yerden bir boyu kaç saniyede alıyorsun?', focus: ['D', 'E', 'G'] }
     ],
     addBoat: { pin: { x: 290, y: 580 }, middle: { x: 390, y: 640 }, committee: { x: 720, y: 580 } },
     expectEarly: ['E'],
@@ -207,7 +207,7 @@
         ] }
     ],
     steps: [
-      { t: 0, title: 'Hızlanmayı ölç', text: 'A bir boy, B iki boy, C üç boy geride bekliyor. Kırmızı H de üç boy geride. Hepsi start işaretinde start hattında olmak istiyor. Tekne hemen hızlanmaz, tam hıza birkaç saniyede çıkar. Uzaktaysan erken doldurmalısın.' },
+      { t: 0, title: 'Hızlanmayı ölç', text: 'A bir boy, B iki boy, C üç boy geride bekliyor. H de üç boy geride. Hepsi start işaretinde start hattında olmak istiyor. Tekne hemen hızlanmaz, tam hıza birkaç saniyede çıkar. Uzaktaysan erken doldurmalısın.' },
       { t: 11, title: 'Uzaktaki erken doldurur', text: 'Saate bak. C üç boy geride, start\'a 7 saniye kala dolduruyor. B iki boy geride, 5 saniye kala dolduracak. A bir boy geride, ona 3 saniye yeter.' },
       { t: 15, title: 'H yanındakine bakıyor', text: 'A ve H aynı anda dolduruyor. Ama H üç boy geride. Yanındaki A\'ya bakıp doldurdu, kendi mesafesine bakmadı.', focus: ['A', 'H'] },
       { t: 18, title: 'Start', text: 'A, B ve C start işaretinde start hattında. H iki boy geride. Bu sayılar orta rüzgarda bir Optimist için yaklaşık değerler, hafif havada daha uzun sürer. Antrenmanda bir, iki, üç boyu kaç saniyede aldığını say.' }
@@ -221,53 +221,52 @@
     id: 'a3-pin-favored',
     category: 'Taktik', topic: 'Start',
     title: 'Pin ucu avantajlı: layline\'ın üstünden pin\'e yetiş',
-    summary: 'Rüzgar sola dönmüş ve pin ucu hakem botundan yaklaşık beş boy önde. Filonun çoğu pin tarafında. Yeşil P1 pin layline\'ının üstünde bekler ve start\'ta pin\'in hemen yanından çıkar. Turuncu P2 layline\'ın altında kalır, pin\'e yetişemez ve geri dolaşmak zorunda kalır. Mavi P3 pin\'den üç boy sağda, riskten uzak çıkar ve P1\'e göre yaklaşık bir boy geride kalır.',
-    duration: 34,
-    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
+    summary: 'Rüzgar sola dönmüş, pin ucu hakem botundan yaklaşık dört buçuk boy önde. P1 pin layline\'ının üstünde bekler ve start\'ta pin\'in hemen yanından çıkar. P2 layline\'ın altında kalır, pin\'e yetişemez ve herkesin arkasından dolaşır. P3 pin\'den dört boy sağda, kalabalıktan uzak çıkar.',
+    duration: 32.5,
+    baseSpeed: 40, tau: 1.0,
+    windKn: 10,
     goBefore: 4.0,
     wind: 335,
-    line: { pin: { x: 420, y: 420 }, boat: { x: 920, y: 420 } },
+    line: { pin: { x: 250, y: 400 }, boat: { x: 790, y: 400 } },
     startAt: 22,
     rungs: { boat: 'P1', from: 22.5 },
-    laylines: [{ x: 420, y: 420, tack: 'starboard', len: 400, from: 3, to: 23, label: 'Pin layline\'ı: altında kalan pin\'e yetişemez' }],
+    laylines: [{ x: 250, y: 400, tack: 'starboard', len: 330, from: 0, to: 23, at: 1.2, label: 'Pin layline\'ı' }],
+    genis: [[0, 32.5]],
     boats: [
-      { id: 'P1', name: 'Layline üstünde, pin\'de', role: 'dogru', color: '#2a9d8f',
-        start: { x: 560, y: 472, h: 310 }, v0: 0,
+      { id: 'P1', name: 'Layline\'ın üstünde', role: 'dogru', color: '#2a9d8f',
+        start: { x: 425, y: 432, h: 307 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 310, dur: 18.8, speed: 0.004, turn: 0.6, note: 'Layline\'ın üstünde bekliyor' },
-          { mode: 'closehauled', tack: 'starboard', dur: 16, turn: 0.8 }
+          { mode: 'hold', twa: -28, dur: 19.3, speed: 0.004, turn: 0.6 },
+          { mode: 'closehauled', tack: 'starboard', dur: 20, turn: 0.8 }
         ] },
-      { id: 'P2', name: 'Layline altında kalan', role: 'hata', color: '#e76f51',
-        start: { x: 590, y: 528, h: 310 }, v0: 0,
+      { id: 'P2', name: 'Layline\'ın altında', role: 'hata', color: '#e76f51',
+        start: { x: 452, y: 512, h: 307 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 310, dur: 16, speed: 0.004, turn: 0.6, note: 'Layline\'ın altında kalmış' },
-          { mode: 'closehauled', tack: 'starboard', dur: 4.5, turn: 0.8, note: 'Pin\'e yetişemiyor!' },
-          { mode: 'heading', h: 330, dur: 2.0, speed: 0.4, turn: 1.0, note: 'Sıkıştı: pin\'in altında' },
-          { mode: 'hold', h: 330, dur: 3.5, speed: 0.004, turn: 1.0, note: 'Filonun geçmesini bekliyor' },
-          { mode: 'heading', h: 230, dur: 1.2, speed: 0.5, turn: 1.0, note: 'Kavança: geri dönüyor' },
-          { mode: 'heading', h: 150, dur: 1.4, speed: 0.6, turn: 1.0 },
-          { mode: 'heading', h: 95, dur: 1.6, speed: 0.7, turn: 1.0 },
-          { mode: 'closehauled', tack: 'port', dur: 8, turn: 1.0, note: 'Herkesin arkasından start' }
+          { mode: 'hold', twa: -28, dur: 17, speed: 0.004, turn: 0.6 },
+          { mode: 'closehauled', tack: 'starboard', dur: 5.5, turn: 0.8, note: 'Pin\'in altına düşüyor' },
+          { mode: 'heading', h: 235, dur: 1.4, turn: 1.2, speed: 0.8 },
+          { mode: 'heading', h: 150, dur: 1.6, turn: 1.3, speed: 0.8, note: 'Kavança: geri dönüyor' },
+          { mode: 'heading', h: 80, dur: 1.6, turn: 1.3 },
+          { mode: 'closehauled', tack: 'port', dur: 12, turn: 0.8, note: 'Herkesin arkasından' }
         ] },
-      { id: 'P3', name: 'Pin\'den üç boy sağda', role: 'dogru', color: '#1f77b4',
-        start: { x: 700, y: 468, h: 310 }, v0: 0,
+      { id: 'P3', name: 'Pin\'den dört boy sağda', role: 'dogru', color: '#1f77b4',
+        start: { x: 560, y: 432, h: 307 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 310, dur: 18, speed: 0.004, turn: 0.6 },
-          { mode: 'closehauled', tack: 'starboard', dur: 18, turn: 0.8 }
+          { mode: 'hold', twa: -28, dur: 19.3, speed: 0.004, turn: 0.6 },
+          { mode: 'closehauled', tack: 'starboard', dur: 20, turn: 0.8 }
         ] }
     ],
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 0.4, ang: 75 },
-    crowdBack: 12,   // filonun başı start'ta çizgide (2026-12-26)
+    crowdBack: 12,
     crowd: [
-      { slot: 0.185, back: 4 }, { slot: 0.47 }, { slot: 0.575, back: 6 }, { slot: 0.68 }, { slot: 0.86, back: 8 }
+      { slot: 0.275, back: 4 }, { slot: 0.56 }, { slot: 0.70, back: 6 }, { slot: 0.86, back: 2 }
     ],
     steps: [
-      { t: 0, title: 'Pin avantajlı, layline\'a bak', text: 'Rüzgar sola dönmüş, pin ucu hakem botundan yaklaşık dört boy önde. Herkes pin\'e yakın başlamak istiyor. Mavi kesikli çizgi pin\'in layline\'ı. Bu çizginin üstündeki tekne orsa giderek pin\'e yetişir, altındaki yetişemez. Yeşil P1 hemen üstünde, turuncu P2 altında.', focus: ['P1', 'P2', 'P3'] },
-      { t: 7, title: 'Beklerken kayma', text: 'Yelken boş beklerken tekne yavaş yavaş aşağı kayar. Pin\'e yakın bekliyorsan layline\'ı sık sık kontrol et, kaydıysan erken düzelt. Mavi P3 pin\'den üç boy sağda bekliyor. Orada kalabalık az, layline derdi yok.', focus: ['P1', 'P2', 'P3'] },
-      { t: 16, title: 'P2 yetişemeyecek', text: 'P2 yelkenini erken dolduruyor ama layline\'ın altında. Burnu pin\'in soluna düşüyor. Pin\'in dışından geçmek start sayılmaz. Pin\'e değerse ceza dönüşü yapmalı, bu Kural 31.', focus: ['P2'] },
-      { t: 18, title: 'P1 doldurur, start', text: 'P1 start\'a 4 saniye kala dolduruyor. Start anında pin\'in bir boy kadar sağında, tam hızda ve temiz havada. P3 de temiz çıktı ama yaklaşık bir boy geride.', focus: ['P1', 'P3'] },
-      { t: 26.5, title: 'P2 herkesin arkasından', text: 'P2 kavança atıp herkesin arkasından dolaşıyor ve start hattını iskele kontrada geçiyor. 10 saniye geç kaldı. Pin avantajlıysa layline\'ın biraz üstünde bekle. Emin değilsen pin\'den iki üç boy sağda başla.', focus: ['P2'] }
+      { t: 0, title: 'Pin layline\'ına bak', text: 'Rüzgar sola dönmüş, pin ucu dört buçuk boy avantajlı. Kesikli çizgi pin\'in layline\'ı. Bu çizginin üstündeki tekne orsa giderek pin\'i geçer, altındaki geçemez. P1 çizginin üstünde bekliyor, P2 altında.', focus: ['P1', 'P2'] },
+      { t: 8, title: 'Beklerken aşağı kayarsın', text: 'Yelken boşken tekne yavaş yavaş aşağı kayar. Pin\'e yakın bekliyorsan layline\'a sık sık bak. P3 ise pin\'den dört boy sağda bekliyor. Orada layline derdi yok.', focus: ['P1', 'P3'] },
+      { t: 17, title: 'Start', text: 'P1 pin\'in hemen yanından, start hattına tam zamanında geliyor. P3 de temiz çıkıyor ama yaklaşık bir boy geride. P2 pin\'in altına düşüyor. Pin\'in dışından geçen tekne start almış sayılmaz.' },
+      { t: 24.3, title: 'P2 dolaşmak zorunda', text: 'P2 geri dönüp start hattını herkesin arkasından, iskele kontrada geçiyor. Sekiz saniye geç kaldı. Pin avantajlıysa layline\'ın üstünde bekle. Emin değilsen pin\'den birkaç boy sağda başla.', focus: ['P2'] }
     ],
     addBoat: { pin: { x: 400, y: 590 }, middle: { x: 560, y: 600 }, committee: { x: 660, y: 590 } },
     startSlots: { pin: [0.2], middle: [0.4], committee: [0.6] },
@@ -279,7 +278,7 @@
     id: 'a4-committee-favored',
     category: 'Taktik', topic: 'Start',
     title: 'Hakem botu ucu avantajlıysa: layline, barging ve güvenli yer',
-    summary: 'Hakem botu ucu avantajlıysa herkes oraya ister. Oraya ancak hakem botunun layline\'ından, rüzgaraltından gelerek girilir. Yukarıdan araya sokulmaya barging denir ve hak vermez. Rüzgaraltındaki tekne orsalayıp kapıyı kapatabilir. Mavi C ise kavgaya girmez, biraz aşağıda temiz havada çıkar.',
+    summary: 'Hakem botu ucu avantajlıysa herkes oraya ister. Oraya ancak hakem botunun layline\'ından, rüzgaraltından gelerek girilir. Yukarıdan araya sokulmaya barging denir ve hak vermez. Rüzgaraltındaki tekne orsalayıp kapıyı kapatabilir. C ise kavgaya girmez, biraz aşağıda temiz havada çıkar.',
     duration: 18,
     baseSpeed: 40,
     tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
@@ -311,8 +310,8 @@
         ] }
     ],
     steps: [
-      { t: 0, title: 'Hakem botu ucu avantajlı', text: 'Rüzgar hakem botu tarafından geliyor, hakem botu ucu yaklaşık iki boy önde. Orada tek kişilik yer var. Mavi çizgi hakem botuna giden layline. Yeşil L tam bu çizgide aşağıdan geliyor, o yer onun. Mavi C ise dört boy aşağıda, kavganın dışında bekliyor.', focus: ['L', 'W', 'C'] },
-      { t: 2.2, title: 'W araya sokulmak istiyor', text: 'Turuncu W yukarıdan gelip L ile hakem botunun arasına girmek istiyor. Buna barging denir. Yan yana iki tekneden yukarıdaki yol verir, bu Kural 11. Hakem botunda yer verme kuralı start\'ta geçerli değil, W yer isteyemez. L orsalayıp kapıyı kapatıyor.', focus: ['L', 'W'] },
+      { t: 0, title: 'Hakem botu ucu avantajlı', text: 'Rüzgar hakem botu tarafından geliyor, hakem botu ucu yaklaşık iki boy önde. Orada tek kişilik yer var. Kesikli çizgi hakem botuna giden layline. L tam bu çizgide aşağıdan geliyor, o yer onun. C ise dört boy aşağıda, kavganın dışında bekliyor.', focus: ['L', 'W', 'C'] },
+      { t: 2.2, title: 'W araya sokulmak istiyor', text: 'W yukarıdan gelip L ile hakem botunun arasına girmek istiyor. Buna barging denir. Yan yana iki tekneden yukarıdaki yol verir, bu Kural 11. Hakem botunda yer verme kuralı start\'ta geçerli değil, W yer isteyemez. L orsalayıp kapıyı kapatıyor.', focus: ['L', 'W'] },
       { t: 3.9, title: 'W arkadan geçiyor', text: 'W\'nin tek çaresi sert bordalayıp L\'nin arkasından geçmek. Hakem botuna değseydi bir tur ceza atacaktı, bu Kural 31.', focus: ['L', 'W'] },
       { t: 7.5, title: 'Start', text: 'L hakem botunun yanından tam hızda çıkıyor. C bir boy geride ama kavga etmeden temiz çıktı. W iki saniye geç, L\'nin bir buçuk boy gerisinde ve onun pis havasında. Yukarıdan araya sokulma, kapı kapanır.', focus: ['L', 'W', 'C'] }
     ],
@@ -333,7 +332,7 @@
     id: 'a12-flags',
     category: 'Taktik', topic: 'Start',
     title: 'Start bayrakları: P, I, U, siyah',
-    summary: 'Hazırlık bayrağı, erken çıkarsan ne olacağını söyler. P bayrağında geri dönüp hattı yeniden geçersin. I bayrağında hattın bir ucunun dışından dolaşıp dönersin. U bayrağında son dakikada hattı geçen tekne yarıştan çıkar. Siyah bayrakta da çıkar, start tekrarlansa bile o yarışa giremez. Turuncu F son dakikada burnunu hattın önüne çıkarır. Yeşil T yarım boy geride bekler ve temiz çıkar.',
+    summary: 'Hazırlık bayrağı, erken çıkarsan ne olacağını söyler. P bayrağında geri dönüp hattı yeniden geçersin. I bayrağında hattın bir ucunun dışından dolaşıp dönersin. U bayrağında son dakikada hattı geçen tekne yarıştan çıkar. Siyah bayrakta da çıkar, start tekrarlansa bile o yarışa giremez. F son dakikada burnunu hattın önüne çıkarır. T yarım boy geride bekler ve temiz çıkar.',
     duration: 75,
     baseSpeed: 40, tau: 1.0,
     prepFlag: 'U',
@@ -367,8 +366,8 @@
     steps: [
       { t: 0, title: 'U bayrağı', text: 'Hakem botunda hazırlık bayrağı olarak U bayrağı var. Bu bayrak, erken çıkarsan ne olacağını söyler. Sol üstteki saat gerçek zamanı gösteriyor.', focus: ['F', 'T'] },
       { t: 6, title: 'Son dakika başladı', text: 'Hazırlık bayrağı indi, son dakika başladı. P bayrağında erken çıkarsan geri dönüp yeniden geçersin. I bayrağında hattın bir ucunun dışından dolaşırsın. U bayrağında son dakikada hattın önüne geçen yarıştan çıkar. Siyah bayrakta da çıkar, start tekrarlansa bile.', focus: ['F', 'T'] },
-      { t: 19, title: 'F\'nin burnu hattı geçti', text: 'Turuncu F start hattına fazla yaklaşıyor. Rüzgar ve dalga tekneyi öne iter. 41 saniye kala F\'nin burnu hattın önüne geçiyor. U bayrağında bu tekne yarıştan çıktı, hakem not aldı. Ancak start tekrarlanırsa kurtulur.', focus: ['F'] },
-      { t: 30, title: 'Geri gitmek kurtarmaz', text: 'F yelkenini ters basıp geri gidiyor. Geri giden tekne herkese yol verir, bu Kural 21. P bayrağı olsaydı bu yeterdi. Yeşil T ise burnu hattın yarım boy gerisinde bekliyor. Emin değilsen yarım boy geride dur.', focus: ['F', 'T'] },
+      { t: 19, title: 'F\'nin burnu hattı geçti', text: 'F start hattına fazla yaklaşıyor. Rüzgar ve dalga tekneyi öne iter. 41 saniye kala F\'nin burnu hattın önüne geçiyor. U bayrağında bu tekne yarıştan çıktı, hakem not aldı. Ancak start tekrarlanırsa kurtulur.', focus: ['F'] },
+      { t: 30, title: 'Geri gitmek kurtarmaz', text: 'F yelkenini ters basıp geri gidiyor. Geri giden tekne herkese yol verir, bu Kural 21. P bayrağı olsaydı bu yeterdi. T ise burnu hattın yarım boy gerisinde bekliyor. Emin değilsen yarım boy geride dur.', focus: ['F', 'T'] },
       { t: 63, title: 'Start', text: 'T 3 saniye kala dolduruyor ve tam start\'ta start hattında. F de çıkıyor ama yarıştan çıkarılmış sayılacak. U ve siyah bayrakta son dakika boyunca burnunu hattan uzak tut.', focus: ['F', 'T'] }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
@@ -381,7 +380,7 @@
     id: 'a9-clear-air-tack',
     category: 'Taktik', topic: 'Start sonrası',
     title: 'Start sonrası pis havadasın: omzuna bak, tramolayla çık',
-    summary: 'Start\'tan sonra ikinci sırada, öndeki teknenin hemen arkasında ve altında kaldıysan onun pis rüzgarındasın. Hızın düşer ve her saniye geri kalırsın. Yeşil X bunu hemen fark eder, omzunun üstünden bakar ve sağ taraf boşken tramola atar. İskele kontrada sancak teknelerin arkasından geçer, bu Kural 10. Sonra temiz havada hızlanır. Turuncu Y aynı yerde inatla devam eder ve gölgede kalır.',
+    summary: 'Start\'tan sonra ikinci sırada, öndeki teknenin hemen arkasında ve altında kaldıysan onun pis rüzgarındasın. Hızın düşer ve her saniye geri kalırsın. X bunu hemen fark eder, omzunun üstünden bakar ve sağ taraf boşken tramola atar. İskele kontrada sancak teknelerin arkasından geçer, bu Kural 10. Sonra temiz havada hızlanır. Y aynı yerde inatla devam eder ve gölgede kalır.',
     duration: 28.3,
     baseSpeed: 28, tau: 1.0,
     windKn: 6,
@@ -414,7 +413,7 @@
       { slot: 0.52, back: 30 }, { slot: 0.61, back: 24 }, { slot: 0.70, back: 24 }, { slot: 0.79, back: 24 }, { slot: 0.88, back: 24 }
     ],
     steps: [
-      { t: 0, title: 'İkinci sıradasın', text: 'Hafif rüzgar var. Yeşil X ve turuncu Y ikinci sırada, öndeki teknelerin hemen arkasında. Öndeki yelkenler arkalarına bozuk hava bırakır, buna pis hava denir. Koyu gölgeler bunu gösteriyor. Start\'ta X ile Y bu gölgenin içinde kalacak.', focus: ['X', 'Y'] },
+      { t: 0, title: 'İkinci sıradasın', text: 'Hafif rüzgar var. X ve Y ikinci sırada, öndeki teknelerin hemen arkasında. Öndeki yelkenler arkalarına bozuk hava bırakır, buna pis hava denir. Koyu gölgeler bunu gösteriyor. Start\'ta X ile Y bu gölgenin içinde kalacak.', focus: ['X', 'Y'] },
       { t: 6.5, title: 'X omzunun üstünden bakıyor', text: 'X hemen karar veriyor. Sağında, yukarıda tekne var mı? Sağ taraf boş, X tramola atıyor. İskele kontrada sancak teknelere yol verip arkalarından geçecek. Bu Kural 10.', focus: ['X'] },
       { t: 10, title: 'Arkalardan geç', text: 'X kimseyi rahatsız etmeden sağdaki teknelerin arkasından geçiyor. Filonun sağına çıkınca temiz havaya kavuşacak.', focus: ['X'] },
       { t: 16.5, title: 'X sancağa dönüyor', text: 'X filonun sağında, temiz havada yeniden sancağa döndü. Artık kimse onun havasını kesmiyor. Y ise hâlâ gölgede.', focus: ['X', 'Y'] },
@@ -429,7 +428,7 @@
     id: 'a9b-foot-out',
     category: 'Taktik', topic: 'Start sonrası',
     title: 'Tramola yolun kapalı: bordala, boşluğa çık',
-    summary: 'Pis havadasın ama hemen sağında, yukarıda bir tekne var. Tramola atarsan ona çarparsın. Çıkış aşağıda: burnunu biraz düşür, yelkeni biraz kaçır, hızlan ve öndeki iki tekne arasındaki boşluğa kay. Boşlukta yeniden orsa git. Yeşil S bunu yapar. Turuncu H gölgeden orsalayarak çıkmaya çalışır. Tekne yavaşlar, gölgede daha uzun kalır ve geride kalır.',
+    summary: 'Pis havadasın ama hemen sağında, yukarıda bir tekne var. Tramola atarsan ona çarparsın. Çıkış aşağıda: burnunu biraz düşür, yelkeni biraz kaçır, hızlan ve öndeki iki tekne arasındaki boşluğa kay. Boşlukta yeniden orsa git. S bunu yapar. H gölgeden orsalayarak çıkmaya çalışır. Tekne yavaşlar, gölgede daha uzun kalır ve geride kalır.',
     duration: 28,
     baseSpeed: 28, tau: 1.0,
     windKn: 6,
@@ -472,7 +471,7 @@
       { slot: 0.52, back: 24 }, { slot: 0.61, back: 24 }, { slot: 0.79, back: 24 }, { slot: 0.88, back: 24 }
     ],
     steps: [
-      { t: 0, title: 'Gölgedesin', text: 'Hafif rüzgar var. Yeşil S ve turuncu H ikinci sırada. Start\'ta öndeki teknenin pis havasında kalıp yavaşlayacaklar. İkisinin de sağında, yukarısında bir tekne var. Ön sırada yeşil işaretli iki boşluk var.', focus: ['S', 'H'] },
+      { t: 0, title: 'Gölgedesin', text: 'Hafif rüzgar var. S ve H ikinci sırada. Start\'ta öndeki teknenin pis havasında kalıp yavaşlayacaklar. İkisinin de sağında, yukarısında bir tekne var. Ön sırada yeşil işaretli iki boşluk var.', focus: ['S', 'H'] },
       { t: 6, title: 'Tramola yolu kapalı', text: 'Tramola atsalar sağdaki tekneye çarparlar. Tramola atan tekne herkese yol verir, bu Kural 13. O zaman çıkış yolu aşağıda, rüzgaraltında.', focus: ['S', 'H'] },
       { t: 7, title: 'S bordalıyor', text: 'S burnunu biraz düşürüp yelkenini biraz kaçırıyor, hızlanıp aşağıdaki boşluğa kayıyor. Yukarıdaki tekne yol verir, bu Kural 11. Bu yüzden S soldaki tekneden uzak duruyor. Boşluğa yerleşince orsaya dönüyor, artık temiz havada.', focus: ['S'] },
       { t: 12.5, title: 'H sıkıştırıyor', text: 'H gölgeden orsalayarak çıkmaya çalışıyor. Ama yelkeni boşalıyor ve tekne yavaşlıyor. Öndeki tekne de uzaklaştığı için gölgeden çıkamıyor.', focus: ['H'] },
@@ -487,7 +486,7 @@
     id: 'ia1-port-approach-pin',
     category: 'İleri Taktik', topic: 'Start · Pin',
     title: 'İA1 · Pin\'in dışında bekle, apaz gel, grubun en altına tramola',
-    summary: 'Pin avantajlıysa pin grubu erken oluşur. Yeşil X kalabalığın dışında, pin\'in solunda bekler. Start\'a 26 saniye kala apaz gelir ve grubun en alttaki teknesinin altındaki boşluğa tramola atar. Tek şart: tramola attığın yer pin layline\'ının üstünde olmalı. Turuncu Z layline\'ın altında tramola atar ve pin\'e yetişemez. Mor Y çok geç gelir ve boşluk bulamaz.',
+    summary: 'Pin avantajlıysa pin grubu erken oluşur. X kalabalığın dışında, pin\'in solunda bekler. Start\'a 26 saniye kala apaz gelir ve grubun en alttaki teknesinin altındaki boşluğa tramola atar. Tek şart: tramola attığın yer pin layline\'ının üstünde olmalı. Z layline\'ın altında tramola atar ve pin\'e yetişemez. Y çok geç gelir ve boşluk bulamaz.',
     duration: 50.6,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
     goBefore: 4.0,
@@ -538,10 +537,10 @@
       { slot: 0.74, row: 1, wait: { x: 885, y: 525, h: 0, until: 31.6, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Dışarıda bekle', text: 'Pin ucu biraz avantajlı, gri tekneler pin\'e yakın yerleri almış. Mavi kesikli çizgi pin\'in layline\'ı. Yeşil X kalabalığın dışında, pin\'in solunda bekliyor. Kalabalıkta uzun süre yer tutmak zordur, tekne kayar. Dışarıdan hattı, layline\'ı ve boşlukları görürsün.', focus: ['X'] },
+      { t: 0, title: 'Dışarıda bekle', text: 'Pin ucu biraz avantajlı, filodaki tekneler pin\'e yakın yerleri almış. Kesikli çizgi pin\'in layline\'ı. X kalabalığın dışında, pin\'in solunda bekliyor. Kalabalıkta uzun süre yer tutmak zordur, tekne kayar. Dışarıdan hattı, layline\'ı ve boşlukları görürsün.', focus: ['X'] },
       { t: 14, title: '26 saniye kala apaz gel', text: 'X yelkenini doldurup apaz giderek grubun altından yaklaşıyor. İskele kontrada, herkese yol verir, bu Kural 10. Şimdi iki şeye bak: en alttaki teknenin altında boşluk var mı, tramola atacağın yer layline\'ın üstünde mi?', focus: ['X'] },
-      { t: 19.2, title: 'Layline\'ın üstünde tramola', text: 'X en alttaki teknenin altına tramola atıyor. Tramola atarken yol verir, bu Kural 13. Hak kazanınca yukarıdakine kaçacak yer bırakmalı, bu Kural 15. Turuncu Z aynı hamleyi layline\'ın altında yapıyor. Pin\'e yetişemeyecek.', focus: ['X', 'Z'] },
-      { t: 31.5, title: 'Y geç geldi', text: 'Mor Y start\'a 10 saniye kala geliyor. X çoktan yerinde, boşluk kapanmış. Y herkesin altından geçmek zorunda. X ise 4 saniye kala yelkenini dolduracak.', focus: ['X', 'Y'] },
+      { t: 19.2, title: 'Layline\'ın üstünde tramola', text: 'X en alttaki teknenin altına tramola atıyor. Tramola atarken yol verir, bu Kural 13. Hak kazanınca yukarıdakine kaçacak yer bırakmalı, bu Kural 15. Z aynı hamleyi layline\'ın altında yapıyor. Pin\'e yetişemeyecek.', focus: ['X', 'Z'] },
+      { t: 31.5, title: 'Y geç geldi', text: 'Y start\'a 10 saniye kala geliyor. X çoktan yerinde, boşluk kapanmış. Y herkesin altından geçmek zorunda. X ise 4 saniye kala yelkenini dolduracak.', focus: ['X', 'Y'] },
       { t: 40, title: 'Start', text: 'X pin\'in yakınından tam hızda çıkıyor. Z pin\'e yetişemedi, kavança atıp herkesin arkasından dolaşıyor ve 9 saniye geç start alıyor. Y de 7 saniye geç. Erken gelirsen kayarsın, geç gelirsen yer kalmaz.', focus: ['X', 'Y', 'Z'] }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
@@ -649,6 +648,7 @@
     summary: 'Hattın ortasında pin ile hakem botunu aynı anda göremezsin, ikisi iki yanında kalır. Bu yüzden start öncesi hakem botunun dışına git, pin ile hakem botunu bir hizaya getir ve pin\'in tam arkasında kıyıda bir işaret bul. Sonra ortada beklerken yalnız pin\'e bak: işaret pin\'in arkasındaysa start hattındasın, yanında görünüyorsa hattın gerisindesin.',
     duration: 37,
     baseSpeed: 40, tau: 1.0,
+    windKn: 10,
     wind: 0,
     line: { pin: { x: 300, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 30,
@@ -658,11 +658,11 @@
     rungs: { boat: 'S', from: 30.5 },
     boats: [
       { id: 'S', name: 'Kerteriz alan', role: 'dogru', color: '#2a9d8f',
-        start: { x: 880, y: 452, h: 350 }, v0: 2,
+        start: { x: 880, y: 465, h: 350 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 350, dur: 15.2, speed: 0.005, turn: 0 },
-          { mode: 'heading', h: 205, dur: 4.4, turn: 0.8, note: 'Aşağı in' },
-          { mode: 'heading', h: 270, dur: 3.3, turn: 1.0, note: 'Filonun altından ortaya' },
+          { mode: 'hold', h: 350, dur: 15.55, speed: 0.005, turn: 0 },
+          { mode: 'heading', h: 205, dur: 4.05, turn: 0.8, note: 'Aşağı in' },
+          { mode: 'heading', h: 270, dur: 3.25, turn: 1.0, note: 'Filonun altından ortaya' },
           { mode: 'closehauled', tack: 'starboard', dur: 2.1, turn: 1.0 },
           { mode: 'hold', h: 345, dur: 2.3, speed: 0.04, turn: 1.0, note: 'Pin\'e bak, feneri bul' },
           { mode: 'closehauled', tack: 'starboard', dur: 9.4, turn: 0.8 }
@@ -671,15 +671,14 @@
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 1.0, ang: 75 },
     crowd: [
-      { slot: 0.13, back: 45 }, { slot: 0.22, back: 50 }, { slot: 0.30, back: 55 }, { slot: 0.38, back: 55 },
-      { slot: 0.62, back: 55 }, { slot: 0.70, back: 50 }, { slot: 0.78, back: 45 }, { slot: 0.86, back: 35 },
-      { slot: 0.26, row: 1, back: 55 }
+      { slot: 0.115, back: 45 }, { slot: 0.20, back: 50 }, { slot: 0.28, back: 55 }, { slot: 0.355, back: 55 },
+      { slot: 0.62, back: 55 }, { slot: 0.70, back: 50 }, { slot: 0.78, back: 45 }, { slot: 0.86, back: 35 }
     ],
     steps: [
-      { t: 0, title: 'Kerteriz al', text: 'S hakem botunun dışında, start hattının uzantısında. Hakem botunun üstünden pin\'e bakıyor ve pin\'in tam arkasında kıyıda bir fener görüyor. Hakem botu, pin ve fener aynı çizgide. Buna kerteriz almak denir. Ortadayken pin ile hakem botuna birden bakamazsın, ama pin ile fenere birden bakabilirsin.', focus: ['S'] },
-      { t: 15.2, title: 'Ortaya git', text: 'S aşağı inip filonun altından ortadaki boşluğa gidiyor. Filo hattı göremediği için start hattının bir boydan fazla gerisinde bekliyor.' },
-      { t: 25.4, title: 'Pin\'e bak: fener nerede?', text: 'S pin\'e bakıyor. Fener pin\'in solunda görünüyor, yani S start hattının gerisinde. S yelkenini dolduruyor. Fener pin\'e yaklaştıkça S de start hattına yaklaşıyor.', focus: ['S'] },
-      { t: 30, title: 'Start: fener pin\'in arkasında', text: 'Fener tam pin\'in arkasında, S start hattında ve hızlanmış. Filo hattı bilmediği için biraz geride kaldı. Fener pin\'in sağına geçerse start hattını geçmişsin demektir. Kıyıda kolay görünen bir şey seç: fener, kule ya da büyük bir bina.' }
+      { t: 0, title: 'Kerteriz al', text: 'S hakem botunun dışında, start hattının uzantısında duruyor. Hakem botunun üstünden pin\'e bakıyor. Pin\'in tam arkasında, kıyıda bir fener var. Bunu aklında tutuyor. Buna kerteriz almak denir.', focus: ['S'] },
+      { t: 15.2, title: 'Ortaya git', text: 'S filonun altından ortadaki boşluğa gidiyor. Ortada pin bir yanında, hakem botu öbür yanında kalır, ikisine birden bakamaz. Filo da hattı göremiyor, bir boy kadar geride bekliyor.' },
+      { t: 25.4, title: 'Pin\'e bak: fener nerede?', text: 'S yalnız pin\'e bakıyor. Fener pin\'in solunda görünüyor, yani S start hattının gerisinde. S yelkenini dolduruyor. Fener pin\'e yaklaştıkça S de start hattına yaklaşıyor.', focus: ['S'] },
+      { t: 30, title: 'Fener pin\'in arkasında', text: 'Fener tam pin\'in arkasına geldi, S start anında start hattında. Yanındaki tekneler yarım boydan fazla geride. Fener pin\'in sağına geçseydi S erken çıkmış olurdu. Sen de kıyıda kolay görünen bir şey seç.' }
     ],
     addBoat: { pin: { x: 380, y: 560 }, middle: { x: 560, y: 570 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -690,7 +689,7 @@
     id: 'ia2c-pick-gap',
     category: 'İleri Taktik', topic: 'Start · Orta',
     title: 'Dar mı, geniş mi? Boşluğu erken seç',
-    summary: 'Filo start hattının dibinde ve sırada üç boşluk var. Pin yanında dar bir boşluk, ortada ve hakem botu tarafında iki geniş boşluk. Rüzgar biraz sağa dönmüş, hakem botu ucu biraz avantajlı. Yeşil S start hattına 30 saniye kala bakar. Vakti olduğu için uzaktaki avantajlı geniş boşluğa gider ve yukarıdaki komşusunun hemen altına girer. Turuncu D 15 saniye kala bakar, vakti yetmez ve kötü uçtaki dar boşluğa sıkışır.',
+    summary: 'Filo start hattının dibinde ve sırada üç boşluk var. Pin yanında dar bir boşluk, ortada ve hakem botu tarafında iki geniş boşluk. Rüzgar biraz sağa dönmüş, hakem botu ucu biraz avantajlı. S start hattına 30 saniye kala bakar. Vakti olduğu için uzaktaki avantajlı geniş boşluğa gider ve yukarıdaki komşusunun hemen altına girer. D 15 saniye kala bakar, vakti yetmez ve kötü uçtaki dar boşluğa sıkışır.',
     duration: 36,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
     wind: 5,
@@ -737,9 +736,9 @@
       { slot: 0.86, row: 1, wait: { x: 905, y: 505, h: 0, until: 19, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start hattına erken bak', text: 'Yeşil S pin\'in dışında. Pin ile hakem botunu hizalayıp start hattına bakıyor. Pin yanında dar bir boşluk, ortada ve hakem botu tarafında geniş boşluklar var. Rüzgar biraz sağa döndü, hakem botu ucu avantajlı. Kendine iki soru sor: hangisine yetişirim, hangisi daha avantajlı?', focus: ['S', 'D'] },
+      { t: 0, title: 'Start hattına erken bak', text: 'S pin\'in dışında. Pin ile hakem botunu hizalayıp start hattına bakıyor. Pin yanında dar bir boşluk, ortada ve hakem botu tarafında geniş boşluklar var. Rüzgar biraz sağa döndü, hakem botu ucu avantajlı. Kendine iki soru sor: hangisine yetişirim, hangisi daha avantajlı?', focus: ['S', 'D'] },
       { t: 6, title: 'Vakit var: avantajlıya git', text: 'S\'nin 24 saniye vakti var. Filonun altından apaz giderek hakem botu tarafındaki geniş boşluğa gidiyor. Dar boşluk en yakını ama kolayca kapanabilir.', focus: ['S'] },
-      { t: 15, title: 'D geç bakıyor', text: 'Turuncu D start hattına ancak 15 saniye kala bakıyor. Avantajlı boşluğa gidecek vakti kalmamış. En yakındaki dar boşluğa sıkışıyor, komşularıyla arasında neredeyse hiç yer yok.', focus: ['D'] },
+      { t: 15, title: 'D geç bakıyor', text: 'D start hattına ancak 15 saniye kala bakıyor. Avantajlı boşluğa gidecek vakti kalmamış. En yakındaki dar boşluğa sıkışıyor, komşularıyla arasında neredeyse hiç yer yok.', focus: ['D'] },
       { t: 21, title: 'Geniş boşlukta doğru yer', text: 'S boşluğun ortasına değil, yukarıdaki komşusu 7\'nin hemen altına ve onunla aynı hizaya giriyor. 7 yukarıda olduğu için S\'ye yol verir, bu Kural 11. S\'nin altında 6\'ya kadar boş su kalıyor. Start\'ta oraya doğru hızlanacak.' },
       { t: 30, title: 'Start', text: 'S avantajlı tarafta, temiz havada ve tam hızda çıkıyor. D dar boşlukta sıkışık. Start hattına erken bak. Vaktin varsa avantajlı geniş boşluğa git, dar boşluk en son çaren olsun.', focus: ['S', 'D'] }
     ],
@@ -752,7 +751,7 @@
     id: 'ia4-leeward-of-windward',
     category: 'İleri Taktik', topic: 'Start · Yer tutma',
     title: 'Sıkıştıysan çık: boş yerde yukarıdaki teknenin altına yanaş',
-    summary: 'Yeşil S pin tarafındaki kalabalıkta ikinci sırada sıkışmış. Önü kapalı, havası pis. Geri çekilip filonun altından daha boş bir yere gider ve bir teknenin hemen altına, ona yakın yanaşır. Altında boş su kalır, start\'ta oraya doldurup temiz çıkar. Turuncu H de kalabalıktan çıkar ama bir teknenin hemen üstüne yanaşır. Start\'ta alttaki L orsalar, H yol vermek zorunda kalır ve geride kalır.',
+    summary: 'S pin tarafındaki kalabalıkta ikinci sırada sıkışmış. Önü kapalı, havası pis. Geri çekilip filonun altından daha boş bir yere gider ve bir teknenin hemen altına, ona yakın yanaşır. Altında boş su kalır, start\'ta oraya doldurup temiz çıkar. H de kalabalıktan çıkar ama bir teknenin hemen üstüne yanaşır. Start\'ta alttaki L orsalar, H yol vermek zorunda kalır ve geride kalır.',
     duration: 36,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
     wind: 0,
@@ -881,7 +880,7 @@
       return [D, Y, C('1', 345, 3.1), C('2', 405, 3.8), C('3', 515, 5.0), C('4', 570, 5.0), C('5', 625, 5.0), C('6', 680, 5.0)];
     })(),
     steps: [
-      { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola döndü ve pin ucu hakem botundan beş altı boy önde kaldı. Sancak kontrada orsa giden tekneler neredeyse start hattına paralel gidiyor. Yeşil D pin\'in hemen yanından, turuncu Y ise hakem botu tarafından çıkıyor.' },
+      { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola döndü ve pin ucu hakem botundan beş altı boy önde kaldı. Sancak kontrada orsa giden tekneler neredeyse start hattına paralel gidiyor. D pin\'in hemen yanından, Y ise hakem botu tarafından çıkıyor.' },
       { t: 1.2, title: 'D hemen tramola atıyor', text: 'D start\'tan bir saniye sonra tramola atıyor. Rüzgar sola döndüğü için sancak kontra seni şamandıradan uzaklaştırıyor, bu açan rüzgar. İskele kontra ise şamandıraya daha doğru gidiyor, bu çeken rüzgar. Pin\'in yanındaki iki tekne de D ile birlikte tramola atıyor.' },
       { t: 4, focus: ['D'], title: 'Herkesin önünden geçiyor', text: 'İskele kontradaki tekne sancak kontradakine yol verir, bu Kural 10. Ama D o kadar önde ki sancak kontradakiler onun yoluna yetişemiyor. Kimse rotasını değiştirmek zorunda kalmıyor.' },
       { t: 7, focus: ['D', 'Y'], title: 'Y geride kaldı', text: 'Y de temiz havada ve aynı hızla gitti ama merdivene bak: D\'nin çok gerisinde. Y şimdi tramola atıp D\'nin arkasından gidiyor.' },
@@ -926,7 +925,7 @@
         ...fleetCopies(H, [{ dx: -64, dy: 2 }], 4)];
     })(),
     steps: [
-      { t: 0, title: 'Pin\'den start', text: 'Pin biraz avantajlıydı ve yeşil D pin\'den çıktı. Gri filonun çoğu da onun yanında, sancak kontrada orsa gidiyor. Turuncu H ise hakem botu tarafından çıktı.', focus: ['D', 'H'] },
+      { t: 0, title: 'Pin\'den start', text: 'Pin biraz avantajlıydı ve D pin\'den çıktı. Filonun çoğu da onun yanında, sancak kontrada orsa gidiyor. H ise hakem botu tarafından çıktı.', focus: ['D', 'H'] },
       { t: 5, title: 'Rüzgar çekti', text: 'Rüzgar sağa döndü ve sancak kontradaki D\'nin burnu şamandıraya doğru yükseldi. Buna çeken rüzgar diyoruz. D tramola atmıyor. H ise tramola attı ve şimdi iskele kontrada şamandıradan uzaklaşıyor.', focus: ['D', 'H'] },
       { t: 15, title: 'Kim şamandıraya gidiyor?', text: 'İki tekne de aynı hızla rüzgara karşı gidiyor. Ama D\'nin burnu şamandıraya doğru, H\'nin burnu ise şamandıradan uzağa bakıyor. Fark, rüzgar geri dönünce ortaya çıkacak.', focus: ['D', 'H'] },
       { t: 22, title: 'Rüzgar açtı: tramola', text: 'Şimdi rüzgar sola döndü ve D\'nin burnu şamandıradan uzaklaşıyor. Rüzgar açtı, tramola zamanı. D ve yanındaki filo hemen tramola atıyor. İskele kontrada rüzgar artık onları şamandıraya yaklaştırıyor.' },
@@ -982,7 +981,7 @@
     id: 'c3-layline',
     category: 'Taktik', topic: 'Rüzgar ve orsa',
     title: 'C3 · Layline: tam zamanında tramola at, fazla gitme',
-    summary: 'Layline, orsa şamandırasına tek kontrada gidebileceğin çizgidir. Üç tekne aynı hizadan iskele kontrada çıkıyor. Yeşil D tam layline\'da tramola atar ve şamandıraya dümdüz gider. Turuncu F layline\'ı geçer, fazla gider. Sonra apaza bırakıp boşuna yol yapar. Mor E çok erken tramola atar, iki tramola fazla yapar ve layline\'daki filonun arkasına sıkışır.',
+    summary: 'Layline, orsa şamandırasına tek kontrada gidebileceğin çizgidir. Üç tekne aynı hizadan iskele kontrada çıkıyor. D tam layline\'da tramola atar ve şamandıraya dümdüz gider. F layline\'ı geçer, fazla gider. Sonra apaza bırakıp boşuna yol yapar. E çok erken tramola atar, iki tramola fazla yapar ve layline\'daki filonun arkasına sıkışır.',
     duration: 38,
     baseSpeed: 26,
     wind: 0,
@@ -1025,9 +1024,9 @@
     })(),
     steps: [
       { t: 0, title: 'Üç tekne aynı hizada', text: 'Üç tekne de iskele kontrada orsa gidiyor ve kesikli çizgiye göre hepsi aynı basamakta. Bakalım şamandıraya kim önce varacak.' },
-      { t: 9, title: 'E erken tramola atıyor', text: 'Mor E çok erken tramola attı, bu yüzden bu kontrada şamandırayı tutturamıyor ve hemen bir tramola daha atmak zorunda kaldı.' },
-      { t: 17, title: 'Layline nedir?', text: 'Layline, şamandıraya tek kontrada gidebileceğin çizgidir. Yeşil D tam bu çizgiye gelince tramola atıyor, gri filo da aynı çizgide sıraya girdi.' },
-      { t: 20, title: 'F fazla gidiyor', text: 'Turuncu F layline\'ı geçtiği hâlde hâlâ iskele kontrada gidiyor ve buna fazla gitmek diyoruz.' },
+      { t: 9, title: 'E erken tramola atıyor', text: 'E çok erken tramola attı, bu yüzden bu kontrada şamandırayı tutturamıyor ve hemen bir tramola daha atmak zorunda kaldı.' },
+      { t: 17, title: 'Layline nedir?', text: 'Layline, şamandıraya tek kontrada gidebileceğin çizgidir. D tam bu çizgiye gelince tramola atıyor, gri filo da aynı çizgide sıraya girdi.' },
+      { t: 20, title: 'F fazla gidiyor', text: 'F layline\'ı geçtiği hâlde hâlâ iskele kontrada gidiyor ve buna fazla gitmek diyoruz.' },
       { t: 23, title: 'E pis havada', text: 'E üçüncü tramolasını atıp layline\'a D\'nin hemen altından girdi ve D\'nin pis havasında kaldı. Fazla tramola onu hem yavaşlattı hem de sıranın arkasına itti.' },
       { t: 26, title: 'Boşa giden yol', text: 'F tramola attı ama şamandıranın çok üstünden geldiği için apaza bırakıp şamandıraya inmek zorunda kaldı. Yukarı gittiği bütün yol boşa gitti.' },
       { t: 30, title: 'Kim önde?', text: 'D şamandırayı ilk döndü. E fazla tramolalar yüzünden geride kaldı, boşa yol yapan F ise en arkada.' },
@@ -1041,7 +1040,7 @@
     id: 'c4-lee-bow',
     category: 'Taktik', topic: 'Rüzgar ve orsa',
     title: 'C4 · Lee-bow: geçemiyorsan önüne, rüzgaraltına tramola at',
-    summary: 'İskele kontradaki tekne sancak tekneyi geçemiyorsa iki yolu vardır: arkasından dolanmak ya da önüne, rüzgaraltına tramola atmak. Buna lee-bow denir. Yeşil D tramolayı bir boy önde ve yeterince uzakta atar. Yelkeninden kıvrılan rüzgar sancak teknenin yelkenini bozar, o yavaşlar ve tramola atıp gider. Turuncu Y tramolayı çok yakında atar. Sancak tekne kaçmak zorunda kalır, Y protesto edilir ve iki tur ceza döner.',
+    summary: 'İskele kontradaki tekne sancak tekneyi geçemiyorsa iki yolu vardır: arkasından dolanmak ya da önüne, rüzgaraltına tramola atmak. Buna lee-bow denir. D tramolayı bir boy önde ve yeterince uzakta atar. Yelkeninden kıvrılan rüzgar sancak teknenin yelkenini bozar, o yavaşlar ve tramola atıp gider. Y tramolayı çok yakında atar. Sancak tekne kaçmak zorunda kalır, Y protesto edilir ve iki tur ceza döner.',
     duration: 22,
     baseSpeed: 20,
     wind: 0,
@@ -1091,7 +1090,7 @@
       return [D, S1, Y, S2, G('3', 560, 640, 'starboard'), G('4', 1000, 560, 'starboard'), G('5', 250, 690, 'starboard'), G('6', 330, 660, 'starboard')];
     })(),
     steps: [
-      { t: 0, title: 'İki ayrı karşılaşma', text: 'Solda yeşil D, sağda turuncu Y iskele kontrada gidiyor ve ikisinin de önüne sancak kontrada gri bir tekne çıkıyor. Yol hakkı sancak teknede.' },
+      { t: 0, title: 'İki ayrı karşılaşma', text: 'Solda D, sağda Y iskele kontrada gidiyor ve ikisinin de önüne sancak kontrada gri bir tekne çıkıyor. Yol hakkı sancak teknede.' },
       { t: 4, title: 'Geçebilir miyim?', text: 'D ve Y sancak teknenin önünden geçemiyor, bu yüzden iki yolları var: ya arkasından dolanacaklar ya da önüne, rüzgaraltına tramola atacaklar.' },
       { t: 4.6, title: 'D lee-bow yapıyor', text: 'D, sancak teknenin bir boy önünde ve rüzgaraltında tramola atıyor, buna lee-bow diyoruz. Gri teknenin rotasını değiştirmesi gerekmiyor.' },
       { t: 6.8, title: 'Y çok yakın', text: 'Y ise tramolayı sancak teknenin burnunun dibinde attı ve gri tekne çarpmamak için orsalamak zorunda kaldı. Tramola atıp yol hakkı kazanan tekne öbürüne kaçacak yer bırakmalıdır, buna Kural 15 diyoruz.' },
@@ -1108,7 +1107,7 @@
     id: 'c4b-tight-cover',
     category: 'Taktik', topic: 'Rüzgar ve orsa',
     title: 'C4b · Kapama: rakibin her tramolasına tramolayla cevap ver',
-    summary: 'Öndeysen ve arkandaki tek rakibin seni geçmesin istiyorsan onun tam rüzgarüstünde kal. Yeşil Ö böyle yapar. Mor A pis havadan kaçmak için tramola atar, Ö de hemen tramola atıp yine onun rüzgarüstüne geçer. A her seferinde Ö\'nün pis havasında kalır ve yaklaşamaz.',
+    summary: 'Öndeysen ve arkandaki tek rakibin seni geçmesin istiyorsan onun tam rüzgarüstünde kal. Ö böyle yapar. A pis havadan kaçmak için tramola atar, Ö de hemen tramola atıp yine onun rüzgarüstüne geçer. A her seferinde Ö\'nün pis havasında kalır ve yaklaşamaz.',
     duration: 26,
     baseSpeed: 20,
     wind: 0,
@@ -1135,7 +1134,7 @@
       return [O, A, ...fleetCopies(O, [{ dx: 260, dy: -60 }, { dx: 330, dy: 80 }, { dx: 250, dy: 190 }], 1).map(b => ({ ...b, segs: [{ mode: 'closehauled', tack: 'starboard', dur: 26, turn: 0 }] }))];
     })(),
     steps: [
-      { t: 0, title: 'Ö önde', text: 'Yeşil Ö önde, mor A ise hemen arkasında ve Ö\'nün tam rüzgaraltında. A, Ö\'nün pis havasında kaldığı için yavaş gidiyor.' },
+      { t: 0, title: 'Ö önde', text: 'Ö önde, A ise hemen arkasında ve Ö\'nün tam rüzgaraltında. A, Ö\'nün pis havasında kaldığı için yavaş gidiyor.' },
       { t: 3, title: 'A kaçıyor', text: 'A temiz havaya çıkmak için tramola atıyor.' },
       { t: 3.8, title: 'Ö kapatıyor', text: 'Ö hemen tramola atıp yine A\'nın tam rüzgarüstüne geçiyor ve buna kapama diyoruz.' },
       { t: 8, title: 'A yine pis havada', text: 'Ö\'nün gölgesi yine A\'nın yelkenine düşüyor, yani A kaçamadı.' },
@@ -1151,7 +1150,7 @@
     id: 'd3-shadow-attack',
     category: 'Taktik', topic: 'Pupa',
     title: 'D3 · Pupada saldır: gölgeni öndeki teknenin yelkenine düşür',
-    summary: 'Pupada rüzgar arkadan gelir. Arkadaki tekne öndekinin rüzgarını keser. Yeşil A, öndeki teknenin tam rüzgarüstüne geçer. Gölgesi öndekinin yelkenine düşer ve öndeki yavaşlar. A bir boydan fazla yaklaşır.',
+    summary: 'Pupada rüzgar arkadan gelir. Arkadaki tekne öndekinin rüzgarını keser. A, öndeki teknenin tam rüzgarüstüne geçer. Gölgesi öndekinin yelkenine düşer ve öndeki yavaşlar. A bir boydan fazla yaklaşır.',
     duration: 30,
     baseSpeed: 20,
     wind: 0,
@@ -1175,7 +1174,7 @@
     })(),
     steps: [
       { t: 0, title: 'Pupada rüzgar arkadan', text: 'Herkes pupada şamandıraya iniyor ve rüzgar arkadan esiyor. Her yelken rüzgaraltında bir gölge bırakır ve pupada bu gölge öne, aşağıya düşer.' },
-      { t: 2, title: 'A hedefini seçiyor', text: 'Yeşil A öndeki turuncu Ö\'ye bakıyor ve onun tam rüzgarüstüne, yani arkasına geçmek için biraz daha pupaya dönüyor.' },
+      { t: 2, title: 'A hedefini seçiyor', text: 'A öndeki Ö\'ye bakıyor ve onun tam rüzgarüstüne, yani arkasına geçmek için biraz daha pupaya dönüyor.' },
       { t: 6, title: 'Gölge yelkende', text: 'A tam rüzgarüstüne geçti ve gölgesi Ö\'nün yelkenine düşüyor. Ö\'nün rüzgarı azaldığı için yavaşlıyor, A ise temiz havada ve tam hızda.' },
       { t: 12, title: 'Fark kapanıyor', text: 'Kesikli çizgi kimin önde olduğunu gösteriyor. A her saniye biraz daha yaklaşıyor, Ö ise hiçbir şey yapmadan gölgede kalıyor.' },
       { t: 20, title: 'A yaklaştı', text: 'A bir boydan fazla yaklaştı ve Ö hâlâ gölgede. Arkadaki tekne öndekine çarpmamalı, buna Kural 12 diyoruz; şamandıraya kadar yan yana gelirlerse içte olan yer kazanır.' },
@@ -1190,7 +1189,7 @@
     id: 'd3b-gybe-escape',
     category: 'Taktik', topic: 'Pupa',
     title: 'D3b · Pupada gölge üstündeyse: kavança at, temiz havaya kaç',
-    summary: 'Pupada arkandaki tekne gölgesini senin yelkenine düşürürse yavaşlarsın. Çözüm kavança. Yeşil K kavança atar, gölgeden çıkar ve temiz havada tam hızla gider. Turuncu O aynı durumda devam eder, gölgede kalır ve geride kalır.',
+    summary: 'Pupada arkandaki tekne gölgesini senin yelkenine düşürürse yavaşlarsın. Çözüm kavança. K kavança atar, gölgeden çıkar ve temiz havada tam hızla gider. O aynı durumda devam eder, gölgede kalır ve geride kalır.',
     duration: 28,
     baseSpeed: 20,
     wind: 0,
@@ -1220,7 +1219,7 @@
         segs: [{ mode: 'run', tack: 'starboard', dur: 28, turn: 0 }] }
     ],
     steps: [
-      { t: 0, title: 'Arkanda biri var', text: 'Yeşil K ve turuncu O pupada iniyor ve ikisinin de tam arkasında, rüzgarüstünde bir tekne var. O teknelerin gölgesi K ile O\'nun yelkenine düştüğü için ikisi de yavaşlıyor.' },
+      { t: 0, title: 'Arkanda biri var', text: 'K ve O pupada iniyor ve ikisinin de tam arkasında, rüzgarüstünde bir tekne var. O teknelerin gölgesi K ile O\'nun yelkenine düştüğü için ikisi de yavaşlıyor.' },
       { t: 3, title: 'Arkana bak', text: 'Pupada sık sık arkana bak, çünkü arkadaki tekne seninle rüzgar arasına girdiyse rüzgarını kesiyor demektir.' },
       { t: 4.5, title: 'K kavança atıyor', text: 'K kavança atıp öbür kontraya geçiyor ve bir iki saniyede gölgeden çıkıyor. Kavançada bumba karşı tarafa geçer, o yüzden dikkatli ol.' },
       { t: 9, title: 'K temiz havada', text: 'K artık temiz havada ve tam hızda, O ise hâlâ gölgede ve arkadaki tekne ona yaklaşıyor.' },
@@ -1237,7 +1236,7 @@
     id: 'd4-gate-choice',
     category: 'Taktik', topic: 'Pupa',
     title: 'D4 · Pupa kapısı: kalabalık şamandırayı değil, boş olanı seç',
-    summary: 'Pupa kapısında iki şamandıra vardır, istediğini dönersin. Filo hep aynı şamandıraya yığılırsa orada sıra olur. İçteki tekneler yer alır, dıştakiler bekler ve geniş döner. Yeşil D kavança atıp boş şamandırayı döner ve temiz havada orsaya çıkar. Turuncu Y kalabalığa gider, sıranın sonunda dışarıdan döner.',
+    summary: 'Pupa kapısında iki şamandıra vardır, istediğini dönersin. Filo hep aynı şamandıraya yığılırsa orada sıra olur. İçteki tekneler yer alır, dıştakiler bekler ve geniş döner. D kavança atıp boş şamandırayı döner ve temiz havada orsaya çıkar. Y kalabalığa gider, sıranın sonunda dışarıdan döner.',
     duration: 34,
     baseSpeed: 20,
     wind: 0,
@@ -1277,7 +1276,7 @@
     })(),
     steps: [
       { t: 0, title: 'Kapıya iniyorsun', text: 'Pupa kapısında iki şamandıra var ve istediğini dönebilirsin, ama önündeki tekneler hep soldakine gidiyor.' },
-      { t: 4, title: 'D kavança atıyor', text: 'Yeşil D soldaki şamandırada sıra oluşacağını görüyor ve kavança atıp sağdaki boş şamandıraya yöneliyor. Turuncu Y ise kalabalığın peşinden gidiyor.' },
+      { t: 4, title: 'D kavança atıyor', text: 'D soldaki şamandırada sıra oluşacağını görüyor ve kavança atıp sağdaki boş şamandıraya yöneliyor. Y ise kalabalığın peşinden gidiyor.' },
       { t: 12, title: 'Soldaki şamandırada sıra', text: 'Soldaki şamandırada tekneler arka arkaya dönüyor. Bölgeye yan yana girersen içteki tekne yer alır, buna Kural 18 diyoruz, sonradan gelen de dışarıda kalır.' },
       { t: 22, title: 'D yakından dönüyor', text: 'D sağdaki şamandırayı tek başına ve yakından dönüyor, önü açık olduğu için temiz havada orsaya çıkıyor.' },
       { t: 25, title: 'Y dışarıdan dönüyor', text: 'Y sıranın sonunda beklerken yavaşladı ve içerisi dolu olduğu için geniş dönmek zorunda kaldı. Orsaya çıkınca da öndeki teknelerin arkasında kalıyor.' },
@@ -1364,7 +1363,7 @@
       GF('1', 900, 470, 'starboard', 16), GF('2', 390, 650, 'starboard', 16)
     ],
     steps: [
-      { t: 0, title: 'Aynı kontra, yan yana', text: 'İki tekne de sancak kontrada ve yan yana gidiyor. Yeşil L aşağıda, yani rüzgaraltında. Turuncu W yukarıda, yani rüzgarüstünde.' },
+      { t: 0, title: 'Aynı kontra, yan yana', text: 'İki tekne de sancak kontrada ve yan yana gidiyor. L aşağıda, yani rüzgaraltında. W yukarıda, yani rüzgarüstünde.' },
       { t: 2, title: 'Kim yol verir?', text: 'Aynı kontrada yan yana giden iki teknede rüzgarüstündeki tekne yol verir. Buna Kural 11 diyoruz. Yani W, L\'den uzak durmak zorunda.' },
       { t: 4, title: 'L orsa ediyor', text: 'L burnunu rüzgara doğru çeviriyor, buna orsa etmek diyoruz. L hak sahibi olduğu için bunu yapabilir.' },
       { t: 5, title: 'W de orsa ediyor', text: 'W hemen orsa edip L\'den uzak duruyor. Yapmasaydı çarpışırlardı ve ceza W\'ye yazılırdı.' },
@@ -1398,7 +1397,7 @@
       GF('1', 900, 440, 'starboard', 16), GF('2', 400, 660, 'starboard', 16)
     ],
     steps: [
-      { t: 0, title: 'Biri arkada', text: 'İki tekne de sancak kontrada. Turuncu A, yeşil F\'nin tam arkasında ve sağanak aldığı için daha hızlı gidiyor.' },
+      { t: 0, title: 'Biri arkada', text: 'İki tekne de sancak kontrada. A, F\'nin tam arkasında ve sağanak aldığı için daha hızlı gidiyor.' },
       { t: 2, title: 'Kim yol verir?', text: 'Aynı kontrada arkadaki tekne öndekine yol verir. Buna Kural 12 diyoruz. A, F\'nin kıçına çarpamaz.' },
       { t: 3, title: 'A yana kayıyor', text: 'A burnunu biraz düşürüp F\'nin rüzgaraltına kayıyor. Hem yol vermiş oluyor, hem de F\'nin pis rüzgarından çıkıp temiz havaya geçiyor.' },
       { t: 8, title: 'Yan yana', text: 'A artık F\'nin yanında ve rüzgaraltında. Şimdi yan yanalar, o yüzden Kural 11 geçerli ve hak A\'ya geçti. Ama yeni hak kazanan tekne öbürüne kaçacak yer bırakır, buna Kural 15 diyoruz.' },
@@ -1442,9 +1441,9 @@
         segs: [{ mode: 'closehauled', tack: 'starboard', dur: 14, turn: 0 }] }
     ],
     steps: [
-      { t: 0, title: 'İki iskele tekne', text: 'Turuncu H ve mor D iskele kontrada. İkisi de sancak kontradaki bir teknenin önüne tramola atacak. Bakalım hangisi doğru yapıyor.' },
-      { t: 3, title: 'D erken tramola atıyor', text: 'D, mavi R\'ye daha çok uzakken tramola atıyor. Tramolası bittiğinde R\'nin önünde ve rüzgaraltında geniş bir yer var.' },
-      { t: 4.4, title: 'H çok yakın', text: 'H ise yeşil S\'nin burnunun dibine tramola atıyor. Tramola atan tekne, orsa rotasına oturana kadar herkese yol verir. Buna Kural 13 diyoruz.' },
+      { t: 0, title: 'İki iskele tekne', text: 'H ve D iskele kontrada. İkisi de sancak kontradaki bir teknenin önüne tramola atacak. Bakalım hangisi doğru yapıyor.' },
+      { t: 3, title: 'D erken tramola atıyor', text: 'D, R\'ye daha çok uzakken tramola atıyor. Tramolası bittiğinde R\'nin önünde ve rüzgaraltında geniş bir yer var.' },
+      { t: 4.4, title: 'H çok yakın', text: 'H ise S\'nin burnunun dibine tramola atıyor. Tramola atan tekne, orsa rotasına oturana kadar herkese yol verir. Buna Kural 13 diyoruz.' },
       { t: 6, title: 'S kaçmak zorunda', text: 'H tramola atarken yavaşladı ve S\'nin önünde kaldı. S çarpmamak için orsa edip kaçıyor. Bu yüzden H kuralı çiğnedi ve ceza turu atması gerekir.' },
       { t: 10, title: 'Özet', text: 'Bir teknenin önüne tramola atacaksan erken at ve en az iki boy yer bırak. Tramolanı bitirip hızlanana kadar o tekne sana yaklaşmamalı.' }
     ],
@@ -1479,7 +1478,7 @@
       GF('1', 880, 640, 'starboard', 13), GF('2', 300, 690, 'starboard', 13)
     ],
     steps: [
-      { t: 0, title: 'Kesişen iki tekne', text: 'Yeşil P iskele kontrada, turuncu S sancak kontrada. Kural 10 der ki iskele kontradaki P yol verir.' },
+      { t: 0, title: 'Kesişen iki tekne', text: 'P iskele kontrada, S sancak kontrada. Kural 10 der ki iskele kontradaki P yol verir.' },
       { t: 3.6, title: 'P arkadan geçecek', text: 'P erken davranıp bordalıyor ve S\'nin arkasından geçmeye başlıyor. Doğru yapıyor.' },
       { t: 4.6, title: 'S yolunu kesiyor', text: 'Ama S de bordalayıp P\'nin gittiği yere dönüyor. P\'yi kaçırmamak, yarışta geride bırakmak istiyor.' },
       { t: 5.6, title: 'Kural 16', text: 'Hak sahibi tekne rotasını değiştirirse öbür tekneye kaçacak yer bırakır. Buna Kural 16 diyoruz. P zor kaçtı, bu yüzden kuralı çiğneyen S oldu.' },
@@ -1527,7 +1526,7 @@
         ] }
     ],
     steps: [
-      { t: 0, title: 'İki ayrı olay', text: 'Kuralı çiğneyen tekne ceza turu atarak yarışa devam edebilir. Solda turuncu T şamandırayı dönüyor. Sağda iskele kontradaki mor P, sancak kontradaki yeşil S\'ye doğru gidiyor.' },
+      { t: 0, title: 'İki ayrı olay', text: 'Kuralı çiğneyen tekne ceza turu atarak yarışa devam edebilir. Solda T şamandırayı dönüyor. Sağda iskele kontradaki P, sancak kontradaki S\'ye doğru gidiyor.' },
       { t: 5.2, title: 'T şamandıraya değdi', text: 'T şamandıraya çok yakından geçti ve teknesiyle ona değdi. Şamandıraya değmek yasak, buna Kural 31 diyoruz.' },
       { t: 5.8, title: 'P geç kaldı', text: 'P yol vermesi gerekirken son ana kadar bekledi. S çarpmamak için orsa etmek zorunda kaldı ve protesto diye bağırdı. P, Kural 10\'u çiğnedi.' },
       { t: 8.7, title: 'İki tur', text: 'Başka bir tekneye karşı kural çiğneyen tekne iki tur atar. Buna Kural 44 diyoruz. P, S\'den uzaklaştı ve hemen arka arkaya iki tur atmaya başladı.' },
@@ -1543,7 +1542,7 @@
     id: 'a13-ocs-return',
     category: 'Kurallar', topic: 'Ceza ve geri dönüş',
     title: 'Erken çıktın: geri dön, yeniden start al',
-    summary: 'Start işaretinde teknenin bir parçası start hattının önündeyse erken çıkmışsındır. Hakem botu X bayrağını çeker ve bir ses verir. Geri dönüp tamamen hattın gerisine geçersin, sonra yeniden start alırsın. Geri dönerken start alan herkese yol verirsin, bu Kural 21. Turuncu E yelkenini erken doldurur ve erken çıkar. Yeşil D doğru anda doldurur ve tam start\'ta hatta olur.',
+    summary: 'Start işaretinde teknenin bir parçası start hattının önündeyse erken çıkmışsındır. Hakem botu X bayrağını çeker ve bir ses verir. Geri dönüp tamamen hattın gerisine geçersin, sonra yeniden start alırsın. Geri dönerken start alan herkese yol verirsin, bu Kural 21. E yelkenini erken doldurur ve erken çıkar. D doğru anda doldurur ve tam start\'ta hatta olur.',
     duration: 34,
     baseSpeed: 40, tau: 1.0,
     goBefore: 4.0,
@@ -1572,7 +1571,7 @@
     leeway: { from: 0, rate: 0.3, ang: 75 },
     crowd: [{ slot: 0.70, back: 26 }, { slot: 0.77, back: 26 }, { slot: 0.84, back: 26 }, { slot: 0.91, back: 30 }, { slot: 0.74, row: 1, back: 10 }, { slot: 0.85, row: 1, back: 20 }],
     steps: [
-      { t: 0, title: 'P bayrağı', text: 'Filo start hattının gerisinde bekliyor. Hazırlık bayrağı P bayrağı. Erken çıkan geri dönüp hattı yeniden geçer. Turuncu E pin tarafında, yeşil D ortada.', focus: ['E', 'D'] },
+      { t: 0, title: 'P bayrağı', text: 'Filo start hattının gerisinde bekliyor. Hazırlık bayrağı P bayrağı. Erken çıkan geri dönüp hattı yeniden geçer. E pin tarafında, D ortada.', focus: ['E', 'D'] },
       { t: 16, title: 'E erken dolduruyor', text: 'E yelkenini 4 saniye kala dolduruyor. Bu çok erken, çünkü E start hattına yakın bekliyordu. D biraz daha bekliyor, 3 saniye kala dolduracak.', focus: ['E', 'D'] },
       { t: 20, title: 'Start: X bayrağı', text: 'Start işaretinde E\'nin burnu start hattının önündeydi. Hakem botu X bayrağını çekti ve bir ses verdi. Bu bayrak, erken çıkan tekne var demek. D tam start\'ta start hattında.', focus: ['E', 'D'] },
       { t: 21, title: 'E geri dönüyor', text: 'Erken çıkan tekne hemen döner ve tamamen start hattının gerisine geçer. E pin tarafından dönüyor, çünkü orası boş. Geri dönen tekne start alan herkese yol verir, bu Kural 21.', focus: ['E'] },
@@ -1597,7 +1596,7 @@
       id: 'st30-general-recall',
       category: 'Kurallar', topic: 'Start',
       title: 'Genel geri çağırma: herkes geri döner',
-      summary: 'Start\'ta filonun çoğu erken çıkarsa hakem kimin erken çıktığını ayıramaz ve start\'ı tekrarlar. Buna genel geri çağırma denir. Hakem botu genel geri çağırma bayrağını çeker ve iki ses verir. Herkes geri döner ve yeni start\'a hazırlanır. Yeşil G sesleri duyar, hemen döner. Turuncu H dinlemez, devam eder ve uzaklaşır.',
+      summary: 'Start\'ta filonun çoğu erken çıkarsa hakem kimin erken çıktığını ayıramaz ve start\'ı tekrarlar. Buna genel geri çağırma denir. Hakem botu genel geri çağırma bayrağını çeker ve iki ses verir. Herkes geri döner ve yeni start\'a hazırlanır. G sesleri duyar, hemen döner. H dinlemez, devam eder ve uzaklaşır.',
       duration: 40,
       baseSpeed: 40, tau: 1.0,
       wind: 0,
@@ -1632,10 +1631,10 @@
         FB('7', 440, 545, 12.0, 18.0, 5.0)
       ],
       steps: [
-        { t: 0, title: 'Sabırsız filo', text: 'Filo start hattının dibinde ve herkes çok sabırsız. Yeşil G hattın yarım boy gerisinde bekliyor. Ortadaki tekneler 4 saniye kala yelkenlerini dolduracak. Bu çok erken.', focus: ['G', 'H'] },
+        { t: 0, title: 'Sabırsız filo', text: 'Filo start hattının dibinde ve herkes çok sabırsız. G hattın yarım boy gerisinde bekliyor. Ortadaki tekneler 4 saniye kala yelkenlerini dolduracak. Bu çok erken.', focus: ['G', 'H'] },
         { t: 12.4, title: 'G doğru anda', text: 'G yelkenini 3 saniye kala dolduruyor. Tam start\'ta start hattına varır.', focus: ['G'] },
         { t: 15, title: 'Genel geri çağırma', text: 'Start işaretinde filonun çoğu hattın önündeydi. Hakem bu kadar teknenin numarasını göremez. Genel geri çağırma bayrağını çekip iki ses veriyor. Bu, start sayılmadı demek.' },
-        { t: 18, title: 'Herkes dönüyor', text: 'G iki sesi duydu ve hemen dönüyor. Dönerken çevrene bak, başka teknelere çarpma. Turuncu H sesleri dinlemedi ve devam etti. Fark ettiğinde start hattından çok uzaklaşmıştı.', focus: ['G', 'H'] },
+        { t: 18, title: 'Herkes dönüyor', text: 'G iki sesi duydu ve hemen dönüyor. Dönerken çevrene bak, başka teknelere çarpma. H sesleri dinlemedi ve devam etti. Fark ettiğinde start hattından çok uzaklaşmıştı.', focus: ['G', 'H'] },
         { t: 28, title: 'Yeni start', text: 'Bayrak inince, bir dakika sonra yeni start için uyarı işareti gelir. Yeni start\'ta hazırlık bayrağı çoğu zaman U ya da siyah olur. Bir ses erken çıkan var demek, iki ses herkes geri demek.' }
       ],
       addBoat: { pin: { x: 260, y: 580 }, middle: { x: 490, y: 580 }, committee: { x: 740, y: 580 } },
@@ -1648,7 +1647,7 @@
     id: 'st34-light-air',
     category: 'Taktik', topic: 'Start',
     title: 'Hafif havada start: erken doldur, hızını koru',
-    summary: 'Hafif havada tekne çok yavaş hızlanır ve durursa yeniden hızlanması uzun sürer. Bu yüzden hattın biraz daha gerisinde, yavaş da olsa ilerleyerek bekle ve yelkeni daha erken doldur. Yeşil L bir buçuk boy geride hiç durmadan bekler, 9 saniye kala doldurur ve start\'ta tam hızla geçer. Turuncu D sert havadaki gibi hattın dibinde durur, 3 saniye kala doldurur ama hızlanamaz. Start\'ta L\'nin yarı hızında kalır.',
+    summary: 'Hafif havada tekne çok yavaş hızlanır ve durursa yeniden hızlanması uzun sürer. Bu yüzden hattın biraz daha gerisinde, yavaş da olsa ilerleyerek bekle ve yelkeni daha erken doldur. L bir buçuk boy geride hiç durmadan bekler, 9 saniye kala doldurur ve start\'ta tam hızla geçer. D sert havadaki gibi hattın dibinde durur, 3 saniye kala doldurur ama hızlanamaz. Start\'ta L\'nin yarı hızında kalır.',
     duration: 42,
     baseSpeed: 22, tau: 4.0,
     windKn: 4,
@@ -1678,8 +1677,8 @@
       { slot: 0.53, back: 24 }, { slot: 0.73, back: 24 }, { slot: 0.82, back: 24 }, { slot: 0.91, back: 24 }
     ],
     steps: [
-      { t: 0, title: 'Hafif hava', text: 'Rüzgar çok hafif, 4 knot. Hafif havada tekne çok yavaş hızlanır. Yeşil L hattın bir buçuk boy gerisinde, yelkenini biraz doldurup yavaşça ilerliyor. Böylece hiç durmuyor ve dümen tutuyor.', focus: ['L', 'D'] },
-      { t: 12, title: 'D hattın dibinde durdu', text: 'Turuncu D sert havadaki gibi hattın dibinde durdu. Yelkeni boş, tekne neredeyse hiç kıpırdamıyor.', focus: ['D'] },
+      { t: 0, title: 'Hafif hava', text: 'Rüzgar çok hafif, 4 knot. Hafif havada tekne çok yavaş hızlanır. L hattın bir buçuk boy gerisinde, yelkenini biraz doldurup yavaşça ilerliyor. Böylece hiç durmuyor ve dümen tutuyor.', focus: ['L', 'D'] },
+      { t: 12, title: 'D hattın dibinde durdu', text: 'D sert havadaki gibi hattın dibinde durdu. Yelkeni boş, tekne neredeyse hiç kıpırdamıyor.', focus: ['D'] },
       { t: 21, title: '9 saniye kala doldur', text: 'L yelkenini dolduruyor. Hafif havada erken doldurmak gerekir, çünkü tekne hızlanmak için çok zaman ister.', focus: ['L'] },
       { t: 27, title: 'D 3 saniye kala dolduruyor', text: 'D yelkenini 3 saniye kala doldurdu. Sert havada bu yeterdi. Ama hafif havada tekne bu kadar sürede hızlanamaz.', focus: ['D', 'L'] },
       { t: 30, title: 'Start', text: 'L start hattını hızla geçiyor. D bir saniye geç varıyor ve hızı L\'nin yarısı kadar. 12 saniye sonra L neredeyse bir boy önde. Hafif havada hiç durma ve yelkeni erken doldur.', focus: ['L', 'D'] }
@@ -1693,7 +1692,7 @@
     id: 'st35-current',
     category: 'Taktik', topic: 'Start',
     title: 'Akıntıda start: akıntı seni start hattına iter',
-    summary: 'Akıntı bütün tekneleri aynı yöne taşır. Akıntı start hattına doğru akıyorsa, beklerken bile start hattına yaklaşırsın. O zaman hattın daha gerisinde bekle ve yelkeni daha geç doldur. Turuncu C her zamanki gibi yarım boy geride bekler, akıntı onu hattın önüne iter ve geri dönemez. Yeşil A üç boy geride bekler, akıntıyla start hattına yaklaşır, 3 saniye kala doldurur ve tam start\'ta start hattındadır.',
+    summary: 'Akıntı bütün tekneleri aynı yöne taşır. Akıntı start hattına doğru akıyorsa, beklerken bile start hattına yaklaşırsın. O zaman hattın daha gerisinde bekle ve yelkeni daha geç doldur. C her zamanki gibi yarım boy geride bekler, akıntı onu hattın önüne iter ve geri dönemez. A üç boy geride bekler, akıntıyla start hattına yaklaşır, 3 saniye kala doldurur ve tam start\'ta start hattındadır.',
     duration: 40,
     baseSpeed: 40, tau: 1.0,
     windKn: 8,
@@ -1734,8 +1733,8 @@
     ],
     steps: [
       { t: 0, title: 'Akıntı var', text: 'Mavi oklar akıntıyı gösteriyor. Su start hattına doğru akıyor ve bütün tekneleri oraya taşıyor. Yelkenin boşken bile ilerlersin. Start\'tan önce pin şamandırasına bak. Su yanından akıyorsa akıntı vardır.', focus: ['A', 'C'] },
-      { t: 10, title: 'C sürüklendi', text: 'Turuncu C her zamanki gibi yarım boy geride bekledi. Ama akıntı onu itti ve burnu hattın önüne geçti. Yelkenini ters basıp geri gitmeye çalışıyor, akıntı yine itiyor. Geri giden tekne herkese yol verir, bu Kural 21.', focus: ['C'] },
-      { t: 18, title: 'A geride ve rahat', text: 'Yeşil A üç boy geride bekledi. Akıntı onu da yaklaştırdı. Şimdi bir boy geride ve tam doğru yerde.', focus: ['A'] },
+      { t: 10, title: 'C sürüklendi', text: 'C her zamanki gibi yarım boy geride bekledi. Ama akıntı onu itti ve burnu hattın önüne geçti. Yelkenini ters basıp geri gitmeye çalışıyor, akıntı yine itiyor. Geri giden tekne herkese yol verir, bu Kural 21.', focus: ['C'] },
+      { t: 18, title: 'A geride ve rahat', text: 'A üç boy geride bekledi. Akıntı onu da yaklaştırdı. Şimdi bir boy geride ve tam doğru yerde.', focus: ['A'] },
       { t: 27, title: 'Start', text: 'A 3 saniye kala dolduruyor, akıntı da onu itiyor. Tam start\'ta start hattında. C start işaretinde hattın önündeydi, erken çıktı. Hakem botu X bayrağını çekti.', focus: ['A', 'C'] },
       { t: 32, title: 'C geri dönüyor', text: 'C geri dönüp hattın gerisine geçmek zorunda. Akıntıya karşı bu çok uzun sürer. Akıntı start hattına doğruysa daha geride bekle ve yelkeni daha geç doldur.', focus: ['C', 'A'] }
     ],
@@ -1768,7 +1767,7 @@
       GF('1', 760, 570, 'starboard', 15)
     ],
     steps: [
-      { t: 0, title: 'Bitişe geliyoruz', text: 'Son ayaktayız ve bitiş hattı önümüzde. Bir ucunda hakem botu, öbür ucunda bitiş şamandırası var. Yeşil D ile turuncu Y aynı hızla gidiyor ve merdivende aynı basamakta.' },
+      { t: 0, title: 'Bitişe geliyoruz', text: 'Son ayaktayız ve bitiş hattı önümüzde. Bir ucunda hakem botu, öbür ucunda bitiş şamandırası var. D ile Y aynı hızla gidiyor ve merdivende aynı basamakta.' },
       { t: 2, title: 'Hangi uç yakın?', text: 'Bitiş hattı da rüzgara tam dik değil. Şamandıra ucu rüzgaraltında kalıyor, yani sana daha yakın. Starttaki avantajlı ucun tersi gibi düşün: bitişte rüzgaraltındaki uç kazandırır.' },
       { t: 4.5, title: 'D yakın uca gidiyor', text: 'D bitiş şamandırasına doğru gidiyor. Y ise uzaktaki hakem botu ucuna gidiyor.' },
       { t: 6.4, title: 'Rüzgara dön, süzül', text: 'D bitişe bir boy kala burnunu rüzgara çeviriyor ve süzülerek geçiyor. Böylece burnu bitiş hattına daha çabuk varıyor.' },
@@ -1784,7 +1783,7 @@
     id: 'e1-wide-in-tight-out',
     category: 'Taktik', topic: 'Şamandıra',
     title: 'E1 · Pupa şamandırası: geniş gir, dar çık',
-    summary: 'Pupa şamandırasını dönerken önce biraz dışarı açıl, sonra yumuşak bir yayla dön ve şamandırayı orsaya dönmüş hâlde, dibinden sıyırarak çık. Yeşil D böyle döner ve yukarıda çıkar. Turuncu Y şamandıraya dümdüz gelir, dibinde sert döner ve dışarı savrulur. Aşağıda kalır, arkasındaki tekne içeriden geçer.',
+    summary: 'Pupa şamandırasını dönerken önce biraz dışarı açıl, sonra yumuşak bir yayla dön ve şamandırayı orsaya dönmüş hâlde, dibinden sıyırarak çık. D böyle döner ve yukarıda çıkar. Y şamandıraya dümdüz gelir, dibinde sert döner ve dışarı savrulur. Aşağıda kalır, arkasındaki tekne içeriden geçer.',
     duration: 34,
     baseSpeed: 20,
     wind: 0,
@@ -1819,7 +1818,7 @@
       return [D, Y, G, G2];
     })(),
     steps: [
-      { t: 0, title: 'İki ayrı şamandıra', text: 'Burada aynı dönüşü yan yana görüyorsun: solda yeşil D, sağda turuncu Y dönecek. İkisi de pupada iniyor ve şamandırayı sağında bırakacak.' },
+      { t: 0, title: 'İki ayrı şamandıra', text: 'Burada aynı dönüşü yan yana görüyorsun: solda D, sağda Y dönecek. İkisi de pupada iniyor ve şamandırayı sağında bırakacak.' },
       { t: 11, title: 'D dışarı açılıyor', text: 'D şamandıraya iki boy kala biraz dışarı açılıyor, böylece dönüşe geniş ve yumuşak bir yayla girecek.' },
       { t: 14, title: 'Y dümdüz geliyor', text: 'Y ise şamandıraya dümdüz gidiyor, bu yüzden dibine gelince sert dönmek zorunda kalacak.' },
       { t: 22, title: 'D dar çıkıyor', text: 'D dönüşün sonunda şamandıranın dibinden geçiyor ve çıkarken burnu zaten orsada olduğu için hızını kaybetmiyor.' },
@@ -1837,7 +1836,7 @@
     id: 'e2-windward-queue',
     category: 'Taktik', topic: 'Şamandıra',
     title: 'E2 · Orsa şamandırası kalabalık: sancak layline\'a erken gir, bölgede tramola atma',
-    summary: 'Kalabalık filoda orsa şamandırasına sancak kontrada, layline üzerinde sıra hâlinde gelinir. Yeşil D layline\'a bölgenin dışında, erkenden girer ve sıraya katılır. Turuncu P iskele kontrada gelir ve bölgenin içinde, sıradaki teknelerin hemen önüne tramola atar. Bölgede tramola atan şamandıra yeri isteyemez. P, D\'yi kaçmak zorunda bırakır, protesto edilir ve iki tur ceza döner.',
+    summary: 'Kalabalık filoda orsa şamandırasına sancak kontrada, layline üzerinde sıra hâlinde gelinir. D layline\'a bölgenin dışında, erkenden girer ve sıraya katılır. P iskele kontrada gelir ve bölgenin içinde, sıradaki teknelerin hemen önüne tramola atar. Bölgede tramola atan şamandıra yeri isteyemez. P, D\'yi kaçmak zorunda bırakır, protesto edilir ve iki tur ceza döner.',
     duration: 30,
     baseSpeed: 20,
     wind: 0,
@@ -1881,8 +1880,8 @@
     })(),
     steps: [
       { t: 0, title: 'Herkes şamandıraya', text: 'Orsa şamandırası kalabalık ve tekneler sancak kontrada, layline üzerinde arka arkaya geliyor. Kesikli daire üç tekne boyu büyüklüğünde ve ona bölge diyoruz.' },
-      { t: 3, title: 'D sırada', text: 'Yeşil D layline\'a bölgenin çok dışında, erkenden girip sıraya katıldı. Sancak kontrada olduğu için iskele teknelere karşı hakkı var.' },
-      { t: 8, title: 'P iskele kontrada geliyor', text: 'Turuncu P iskele kontrada sıranın altından geliyor ve sıranın içinde bir boşluk arıyor.' },
+      { t: 3, title: 'D sırada', text: 'D layline\'a bölgenin çok dışında, erkenden girip sıraya katıldı. Sancak kontrada olduğu için iskele teknelere karşı hakkı var.' },
+      { t: 8, title: 'P iskele kontrada geliyor', text: 'P iskele kontrada sıranın altından geliyor ve sıranın içinde bir boşluk arıyor.' },
       { t: 14.1, title: 'P bölgede tramola atıyor', text: 'P bölgenin içinde, D\'nin hemen önüne tramola atıyor. Bölgede tramola atan tekne şamandıra yeri isteyemez, sancağa geçince de D\'ye kaçacak yer bırakmalıydı, buna Kural 15 diyoruz.' },
       { t: 15.2, title: 'D kaçmak zorunda', text: 'D çarpmamak için orsalayıp yavaşlıyor ve protesto diye sesleniyor.' },
       { t: 17, title: 'P ceza turu atıyor', text: 'P sıranın dışına çıkıp iki tur ceza atıyor ve sonra sıranın en sonuna gitmek zorunda kalıyor.' },
@@ -1898,7 +1897,7 @@
     id: 'ia3-committee-hold',
     category: 'İleri Taktik', topic: 'Start · Hakem botu',
     title: 'Hakem botu ucunda yer tut: bayrağın dibinde bekle, kapıyı kapalı tut',
-    summary: 'Hakem botu ucu avantajlıysa oradaki tek yer erken gelenindir. Yeşil H start\'a 25 saniye kala layline\'dan, aşağıdan gelir. Hakem botunun turuncu bayrağının hemen yanında rüzgara baş verip bekler. Hakem botuna yakın durduğu için yukarısında kimseye yer kalmaz. Altında ise hızlanmak için boşluğu korur. Geç gelip araya sokulmak isteyen B yer bulamaz, buna barging denir. B arkadan dolaşıp H\'nin pis havasında çıkar.',
+    summary: 'Hakem botu ucu avantajlıysa oradaki tek yer erken gelenindir. H start\'a 25 saniye kala layline\'dan, aşağıdan gelir. Hakem botunun turuncu bayrağının hemen yanında rüzgara baş verip bekler. Hakem botuna yakın durduğu için yukarısında kimseye yer kalmaz. Altında ise hızlanmak için boşluğu korur. Geç gelip araya sokulmak isteyen B yer bulamaz, buna barging denir. B arkadan dolaşıp H\'nin pis havasında çıkar.',
     duration: 38,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
     wind: 5,
@@ -1934,9 +1933,9 @@
       { slot: 0.17, row: 1, back: 10 }, { slot: 0.39, row: 1, back: 6 }, { slot: 0.54, row: 1 }, { slot: 0.66, row: 1, back: 10 }
     ],
     steps: [
-      { t: 0, title: 'Erken ve aşağıdan gel', text: 'Rüzgar biraz sağa döndü, hakem botu ucu avantajlı. Turuncu bayrağın yanında tek kişilik yer var. Yeşil H erkenden, layline\'dan, yani aşağıdan geliyor. Yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11.', focus: ['H', 'B'] },
+      { t: 0, title: 'Erken ve aşağıdan gel', text: 'Rüzgar biraz sağa döndü, hakem botu ucu avantajlı. Turuncu bayrağın yanında tek kişilik yer var. H erkenden, layline\'dan, yani aşağıdan geliyor. Yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11.', focus: ['H', 'B'] },
       { t: 5, title: 'Bayrağın dibinde dur', text: 'H bayrağın hemen yanında, rüzgara baş vermiş duruyor. Hakem botuyla arasına tekne sığmıyor, yukarıdaki kapı kapalı. Altında da boş su var, start\'ta oraya doğru hızlanacak. Burnunu rüzgarda tut, kaydıkça küçük düzeltmeler yap.', focus: ['H'] },
-      { t: 14, title: 'B sokulmak istiyor', text: 'Turuncu B 16 saniye kala yukarıdan gelip H ile hakem botunun arasına girmek istiyor ama yer yok. B yukarıda olduğu için yol verir, bu Kural 11. Hakem botuna değerse bir tur ceza atar, bu Kural 31. B bordalayıp H\'nin arkasından dolaşıyor.', focus: ['H', 'B'] },
+      { t: 14, title: 'B sokulmak istiyor', text: 'B 16 saniye kala yukarıdan gelip H ile hakem botunun arasına girmek istiyor ama yer yok. B yukarıda olduğu için yol verir, bu Kural 11. Hakem botuna değerse bir tur ceza atar, bu Kural 31. B bordalayıp H\'nin arkasından dolaşıyor.', focus: ['H', 'B'] },
       { t: 28.2, title: '2 saniye kala doldur', text: 'H start hattına çok yakın, bu yüzden geç dolduruyor. Burnunu altındaki boşluğa doğru düşürüp hızlanıyor ve hakem botundan uzaklaşıyor.', focus: ['H'] },
       { t: 30, title: 'Start', text: 'H hakem botunun hemen yanından, temiz havada çıkıyor. B bir boy geride ve H\'nin pis havasında. Geç kaldıysan yukarıdan sokulma, birkaç boy aşağıda temiz bir yer seç.', focus: ['H', 'B'] }
     ],
@@ -1949,7 +1948,7 @@
     id: 'ia5-committee-crowd',
     category: 'İleri Taktik', topic: 'Start · Hakem botu',
     title: 'Hakem botu kalabalık: erken gir, yerini tut',
-    summary: 'Hakem botu ucu avantajlı ve herkes oraya yığılıyor. Yeşil D erken gelir, kalabalığın içine girip turuncu bayrağın dibinde yerini alır ve start\'a kadar orada bekler. Turuncu Y ise kalabalığın dışında, açıkta bekler ve son anda girerim der. 16 saniye kala geldiğinde ön sıra dolmuştur. Giremez, D\'nin arkasında ikinci sırada kalır ve start\'ı D\'nin pis havasında alır.',
+    summary: 'Hakem botu ucu avantajlı ve herkes oraya yığılıyor. D erken gelir, kalabalığın içine girip turuncu bayrağın dibinde yerini alır ve start\'a kadar orada bekler. Y ise kalabalığın dışında, açıkta bekler ve son anda girerim der. 16 saniye kala geldiğinde ön sıra dolmuştur. Giremez, D\'nin arkasında ikinci sırada kalır ve start\'ı D\'nin pis havasında alır.',
     duration: 35.8,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 5,
@@ -1987,9 +1986,9 @@
       { slot: 0.82, row: 2, wait: { x: 990, y: 525, h: 355, until: 16, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Erken gir', text: 'Hakem botu ucu avantajlı, filonun yarısı orada. Turuncu bayrağın yanında tek kişilik yer var, önce gelen alıyor. Yeşil D erkenden, layline\'dan, aşağıdan giriyor. Yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. Bekleyenler ona yer açıyor.', focus: ['D', 'Y'] },
+      { t: 0, title: 'Erken gir', text: 'Hakem botu ucu avantajlı, filonun yarısı orada. Turuncu bayrağın yanında tek kişilik yer var, önce gelen alıyor. D erkenden, layline\'dan, aşağıdan giriyor. Yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. Bekleyenler ona yer açıyor.', focus: ['D', 'Y'] },
       { t: 5.5, title: 'Bayrağın dibinde dur', text: 'D bayrağın hemen yanında duruyor ve altında hızlanma yeri var. Bu yer artık onun. Start\'a kadar burnunu rüzgarda tutup orada bekleyecek.', focus: ['D'] },
-      { t: 9, title: 'Y dışarıda bekliyor', text: 'Turuncu Y kalabalığa girmemiş, hakem botunun sağında açıkta bekliyor. Son anda araya girerim diye düşünüyor. Açıkta beklemek kolaydır ama yer tutmaz.', focus: ['Y'] },
+      { t: 9, title: 'Y dışarıda bekliyor', text: 'Y kalabalığa girmemiş, hakem botunun sağında açıkta bekliyor. Son anda araya girerim diye düşünüyor. Açıkta beklemek kolaydır ama yer tutmaz.', focus: ['Y'] },
       { t: 14, title: 'Y giremiyor', text: 'Y 16 saniye kala geliyor ama ön sıra dolu. Yukarıdan D ile hakem botunun arasına giremez, çünkü yukarıdaki yol verir. Y, D\'nin arkasında ikinci sırada kalıyor. Arkadaki tekne öndekine yol verir, bu Kural 12.', focus: ['D', 'Y'] },
       { t: 28.2, title: 'Doldur ve çık', text: 'D start hattına çok yakın, 2 saniye kala dolduruyor ve hakem botunun yanından temiz havada çıkıyor. Y ancak D gittikten sonra hareket ediyor. D\'nin pis havasında ve iki buçuk saniye geç. Son anda girmeyi planlarsan ön sıra dolar.', focus: ['D', 'Y'] }
     ],
@@ -2002,7 +2001,7 @@
     id: 'ia6-committee-gap',
     category: 'İleri Taktik', topic: 'Start · Hakem botu',
     title: 'Kuvvetli rüzgar: hakem botunda açılan boşluğa gir',
-    summary: 'Rüzgar 18 knot. Hakem botunun yanı yine kalabalık ama orada durmak zordur. Yelkeni boş bekleyen tekneler aşağı kayar ve son saniyelerde botun dibinde boşluk açılır. Turuncu Y erkenden bayrağın dibine park eder, yerini tutamaz ve kayar. Yeşil D hakem botunun dışında, start hattı hizasında bekler. Boşluğun açılacağını bildiği için yavaşça botun kıçından dolaşıp oraya girer ve hakem botu ucundan, temiz havada çıkar.',
+    summary: 'Rüzgar 18 knot. Hakem botunun yanı yine kalabalık ama orada durmak zordur. Yelkeni boş bekleyen tekneler aşağı kayar ve son saniyelerde botun dibinde boşluk açılır. Y erkenden bayrağın dibine park eder, yerini tutamaz ve kayar. D hakem botunun dışında, start hattı hizasında bekler. Boşluğun açılacağını bildiği için yavaşça botun kıçından dolaşıp oraya girer ve hakem botu ucundan, temiz havada çıkar.',
     duration: 40,
     baseSpeed: 40, tau: 0.8,   // gerçek zaman (2026-12-17); eski clockScale 4 + 18 knot ile aynı hareket
     windKn: 18,
@@ -2044,7 +2043,7 @@
     ],
     spots: [{ x: 772, y: 482, r: 27, from: 23.5, to: 30, label: 'Boşluk', dx: -48, dy: 4 }],
     steps: [
-      { t: 0, title: 'Sert rüzgar', text: 'Sol üstte rüzgar 18 knot, yani sert. Hakem botu ucu avantajlı, filo oraya toplanıyor. Turuncu Y erken gelip bayrağın dibine park ediyor. Yeşil D ise hakem botunun dışında, start hattıyla aynı hizada bekliyor.', focus: ['D', 'Y'] },
+      { t: 0, title: 'Sert rüzgar', text: 'Sol üstte rüzgar 18 knot, yani sert. Hakem botu ucu avantajlı, filo oraya toplanıyor. Y erken gelip bayrağın dibine park ediyor. D ise hakem botunun dışında, start hattıyla aynı hizada bekliyor.', focus: ['D', 'Y'] },
       { t: 11, title: 'Sert rüzgarda durmak zor', text: 'Yelken boşken rüzgar gövdeyi ve direği iter, tekne yana ve geriye kayar. Y ile yanındakiler yavaş yavaş aşağıya, pin tarafına kayıyor. Hakem botunun dibi boşalıyor.' },
       { t: 21.6, title: 'D yavaşça geliyor', text: 'D boşluğun açılacağını bildiği için yola çıkıyor. Yelkenini yarım doldurup yavaşça hakem botunun arkasına geliyor. Hızlı gelirse erken varıp beklemek zorunda kalır.', focus: ['D'] },
       { t: 24.5, title: 'Boşluk açıldı', text: 'Sarı halkanın gösterdiği yerde bir tekne sığacak boşluk açıldı. D botun arkasından dolaşıp oraya hareket halinde giriyor. Bekleyenler sıfırdan hızlanacak, D\'nin ise biraz hızı var.', focus: ['D', 'Y'] },
@@ -2059,7 +2058,7 @@
     id: 'ia14-committee-slip-in',
     category: 'İleri Taktik', topic: 'Start · Hakem botu',
     title: 'Hakem botu kapalı: açılan boşluğa gir, orada bekle',
-    summary: 'Hakem botu ucu kalabalık ve ön sıra kapalı. Yeşil D ikinci sırada, ön sıranın arkasında bekler ve gözünü boşluklarda tutar. Ön sıradaki gri K sıkışıp yerinden çıkınca küçük bir boşluk açılır; D hemen ve yavaşça oraya girer, start\'a kadar orada durup bekler. Turuncu Y de ikinci sırada ama fırsatı kaçırır. Start\'ı arkada, pis havada alır.',
+    summary: 'Hakem botu ucu kalabalık ve ön sıra kapalı. D ikinci sırada, ön sıranın arkasında bekler ve gözünü boşluklarda tutar. Ön sıradaki K sıkışıp yerinden çıkınca küçük bir boşluk açılır; D hemen ve yavaşça oraya girer, start\'a kadar orada durup bekler. Y de ikinci sırada ama fırsatı kaçırır. Start\'ı arkada, pis havada alır.',
     duration: 38,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 5,
@@ -2103,8 +2102,8 @@
     ],
     spots: [{ x: 712, y: 488, r: 27, from: 14.5, to: 19.5, label: 'Boşluk', dx: 0, dy: -64 }],
     steps: [
-      { t: 0, title: 'Hakem botu kapalı', text: 'Hakem botu ucu avantajlı, ön sıra dolu ve aralarda boşluk yok. Yeşil D geç kaldı. Ön sıranın hemen arkasında bekliyor ve gözü teknelerin arasında. Turuncu Y de arkada ama önüne bakmıyor.', focus: ['D', 'Y', 'K'] },
-      { t: 9, title: 'K çıkıyor', text: 'Ön sıradaki gri K iki teknenin arasında sıkıştı. Yelkenini dolduramıyor ve kayıyor, bu yüzden yerinden çıkıyor. K çıkınca sarı halkanın olduğu yerde bir teknelik boşluk açılıyor. Böyle bir boşluk birkaç saniye açık kalır.', focus: ['K', 'D'] },
+      { t: 0, title: 'Hakem botu kapalı', text: 'Hakem botu ucu avantajlı, ön sıra dolu ve aralarda boşluk yok. D geç kaldı. Ön sıranın hemen arkasında bekliyor ve gözü teknelerin arasında. Y de arkada ama önüne bakmıyor.', focus: ['D', 'Y', 'K'] },
+      { t: 9, title: 'K çıkıyor', text: 'Ön sıradaki K iki teknenin arasında sıkıştı. Yelkenini dolduramıyor ve kayıyor, bu yüzden yerinden çıkıyor. K çıkınca sarı halkanın olduğu yerde bir teknelik boşluk açılıyor. Böyle bir boşluk birkaç saniye açık kalır.', focus: ['K', 'D'] },
       { t: 15.2, title: 'D hemen giriyor', text: 'D hiç beklemeden yelkenini biraz dolduruyor ve yavaşça boşluğa giriyor. Hızlı girmiyor, çünkü start hattına çok yakın. Girince burnunu rüzgara verip duruyor. Yer artık onun.', focus: ['D'] },
       { t: 22, title: 'Y fırsatı kaçırdı', text: 'Y boşluğu fark etmedi. Hâlâ ön sıradaki teknelerin hemen arkasında bekliyor. Start\'ta onların pis havasında kalacak.', focus: ['Y'] },
       { t: 28, title: 'Start', text: 'D 2 saniye kala dolduruyor ve ön sıradan temiz havada çıkıyor. Y ikinci sırada kaldı, iki saniye geç ve yavaş. Arkada kaldıysan gözünü ön sıradaki boşluklarda tut.', focus: ['D', 'Y'] }
@@ -2118,7 +2117,7 @@
     id: 'ia15-committee-escape',
     category: 'İleri Taktik', topic: 'Start · Hakem botu',
     title: 'Hakem botunda sıkıştın: hemen çık, boş yer bul',
-    summary: 'Hakem botu ucu kalabalık. Yeşil K ve turuncu Y ön sırada iki teknenin arasında sıkışmış, yelkenlerini dolduramıyor ve yavaş yavaş rüzgaraltına kayıyorlar. K bunu erken fark eder, hemen yerinden çıkar, filonun arkasından dolaşıp ortadaki boş yere gider ve orada bekler. Y ise yerini bırakmak istemez, kaydıkça ön sıradan düşer ve start\'ı arkadan alır.',
+    summary: 'Hakem botu ucu kalabalık. K ve Y ön sırada iki teknenin arasında sıkışmış, yelkenlerini dolduramıyor ve yavaş yavaş rüzgaraltına kayıyorlar. K bunu erken fark eder, hemen yerinden çıkar, filonun arkasından dolaşıp ortadaki boş yere gider ve orada bekler. Y ise yerini bırakmak istemez, kaydıkça ön sıradan düşer ve start\'ı arkadan alır.',
     duration: 38,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 5,
@@ -2154,7 +2153,7 @@
     ],
     spots: [{ x: 505, y: 488, r: 27, from: 7, to: 19, label: 'Boş yer', dx: 0, dy: 46 }],
     steps: [
-      { t: 0, title: 'Sıkışınca kayarsın', text: 'Hakem botu ucunda ön sıra tıklım tıklım. Yeşil K ile turuncu Y iki teknenin arasında sıkışmış. Sıkışan tekne yelkenini dolduramaz, çünkü yanındakine çarpar. Yelken boş kalınca tekne yavaş yavaş aşağı kayar.', focus: ['K', 'Y'] },
+      { t: 0, title: 'Sıkışınca kayarsın', text: 'Hakem botu ucunda ön sıra tıklım tıklım. K ile Y iki teknenin arasında sıkışmış. Sıkışan tekne yelkenini dolduramaz, çünkü yanındakine çarpar. Yelken boş kalınca tekne yavaş yavaş aşağı kayar.', focus: ['K', 'Y'] },
       { t: 7, title: 'Hemen çık', text: 'K her saniye biraz daha aşağı indiğini görüyor. Beklemeden bordalıyor ve sıranın arkasına çıkıyor. Start\'a 23 saniye var, yeni yer aramaya zamanı var.', focus: ['K'] },
       { t: 10, title: 'Boş yeri bul', text: 'K filonun arkasından ortaya gidiyor. Sarı halkanın olduğu yerde iki teknelik boş su var. K orsalayıp yavaşça oraya giriyor, önünde hızlanma yeri bırakıyor ve burnunu rüzgara verip bekliyor.', focus: ['K'] },
       { t: 23, title: 'Y inat etti', text: 'Y yerini bırakmak istemedi. Kaydıkça ön sıradan düştü ve şimdi öndeki teknelerin arkasında kaldı.', focus: ['Y'] },
@@ -2169,7 +2168,7 @@
     id: 'ia7-hold-climb',
     category: 'İleri Taktik', topic: 'Start · Yer tutma',
     title: 'İA7 · Kaydıkça yüksel: iskota, ikili tramola, yerinde tramola',
-    summary: 'Yelken boş beklerken rüzgar tekneyi geriye ve yana kaydırır. Yeşil S iki grubun arasında bekliyor ve soldaki gruba doğru kayıyor. Oysa S\'nin yeri sağdaki grubun en alttaki teknesi W\'nin hemen altı. S kaybettiği yeri dört yolla geri alır. İskotayı bir an çekip orsalar. İki tramola atıp hemen durur. Durduğu yerde tramola atar. Burnu açıp yelkeni doldurur ve orsalar. Hepsinde hareket kısa biter ve tekne öne fırlamaz. Turuncu H aynı hamleyi tam dolu yelkenle yapar ve start hattının önüne fırlar.',
+    summary: 'Yelken boş beklerken rüzgar tekneyi geriye ve yana kaydırır. S iki grubun arasında bekliyor ve soldaki gruba doğru kayıyor. Oysa S\'nin yeri sağdaki grubun en alttaki teknesi W\'nin hemen altı. S kaybettiği yeri dört yolla geri alır. İskotayı bir an çekip orsalar. İki tramola atıp hemen durur. Durduğu yerde tramola atar. Burnu açıp yelkeni doldurur ve orsalar. Hepsinde hareket kısa biter ve tekne öne fırlamaz. H aynı hamleyi tam dolu yelkenle yapar ve start hattının önüne fırlar.',
     duration: 40,
     baseSpeed: 40,
     tau: 0.8,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
@@ -2217,9 +2216,9 @@
       { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 6, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Beklerken kayıyorsun', text: 'Rüzgar 12 knot. Yeşil S, sağdaki grubun en alttaki teknesi W\'nin hemen altına gitmek istiyor. Ama yelken boşken rüzgar tekneyi geriye ve pin tarafına iter. S yavaş yavaş soldaki gruba yaklaşıyor.', focus: ['S', 'H'] },
+      { t: 0, title: 'Beklerken kayıyorsun', text: 'Rüzgar 12 knot. S, sağdaki grubun en alttaki teknesi W\'nin hemen altına gitmek istiyor. Ama yelken boşken rüzgar tekneyi geriye ve pin tarafına iter. S yavaş yavaş soldaki gruba yaklaşıyor.', focus: ['S', 'H'] },
       { t: 5.5, title: 'Birinci yol: iskotayı bir an çek', text: 'Burnu biraz aç ve iskotayı bir an çek. Tekne biraz ileri gidince hemen orsala. Böylece hızlanmadan yükselirsin. Ama bu seni yukarı taşır, sağa taşımaz.', focus: ['S'] },
-      { t: 12, title: 'İkinci yol: iki tramola', text: 'S tramola atıp W\'ye doğru gidiyor, hemen ikinci tramolayı atıp yelkeni boşaltıyor. Hem yükseldi hem W\'ye yaklaştı. İskele kontradayken herkese yol verir, bu Kural 10. Turuncu H aynı hamlede yelkeni tam dolduruyor, öne fırlıyor ve burnu start hattının önüne çıkıyor.', focus: ['S', 'H'] },
+      { t: 12, title: 'İkinci yol: iki tramola', text: 'S tramola atıp W\'ye doğru gidiyor, hemen ikinci tramolayı atıp yelkeni boşaltıyor. Hem yükseldi hem W\'ye yaklaştı. İskele kontradayken herkese yol verir, bu Kural 10. H aynı hamlede yelkeni tam dolduruyor, öne fırlıyor ve burnu start hattının önüne çıkıyor.', focus: ['S', 'H'] },
       { t: 20, title: 'Üçüncü ve dördüncü yol', text: 'Neredeyse duran tekne de tramola atabilir. Ama dümeni ileri geri sallayıp tekneyi itmek yasak, bu Kural 42. Ya da burnu biraz aç, yelkeni doldur, hız alınca orsala. Hız tekneyi yukarı taşır ve S, W\'nin hizasında yeniden durur.', focus: ['S'] },
       { t: 29.9, title: 'Start', text: 'S, W\'nin hemen altında ve start hattına çok yakın, 2 saniye kala dolduruyor. W ile yan yana, temiz havada çıkıyor. H öne fırladıktan sonra geri kaydı, start\'ta yavaş ve geride. Her hareket kısa bitsin, tekne öne fırlamasın.', focus: ['S', 'H'] }
     ],
@@ -2233,7 +2232,7 @@
     id: 'ia8-pin-chaos',
     category: 'İleri Taktik', topic: 'Start · Pin',
     title: 'Pin\'de karmaşa: layline\'ın üstünde kal, altında kalırsan çık',
-    summary: 'Rüzgar sola dönmüş, pin çok avantajlı ve filonun yarısı pin\'e yığılıyor. Yeşil P erken gelir, pin layline\'ının üstünde ve pin\'in bir boy içinde yerini alır, start\'ta pin\'den çıkar. Turuncu L kalabalıkta aşağı itilir ve layline\'ın altında kalır. Start\'ta pin\'e yetişemez, tramola atıp herkese yol vermek zorunda kalır. Mor Y geç gelir, ön sıra dolmuştur ve ikinci sırada, pis havada çıkar.',
+    summary: 'Rüzgar sola dönmüş, pin çok avantajlı ve filonun yarısı pin\'e yığılıyor. P erken gelir, pin layline\'ının üstünde ve pin\'in bir boy içinde yerini alır, start\'ta pin\'den çıkar. L kalabalıkta aşağı itilir ve layline\'ın altında kalır. Start\'ta pin\'e yetişemez, tramola atıp herkese yol vermek zorunda kalır. Y geç gelir, ön sıra dolmuştur ve ikinci sırada, pis havada çıkar.',
     duration: 38,
     baseSpeed: 40,
     tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
@@ -2280,9 +2279,9 @@
       { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 6, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola dönmüş, pin ucu yaklaşık üç boy önde. Filonun yarısı pin\'e toplanıyor. Mavi kesikli çizgi pin\'in layline\'ı. Yeşil P erkenden, sancak kontrada ve layline\'ın üstünden geliyor. Yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. Bekleyenler ona yer açıyor.', focus: ['P', 'L', 'Y'] },
-      { t: 6, title: 'Pin\'e yakın dur, değme', text: 'P pin\'in bir boy içinde ve layline\'ın üstünde. Pin\'e değmiyor, değerse bir tur ceza atar, bu Kural 31. Turuncu L ise P\'nin arkasında yer bulamadıkça kayıyor ve layline\'ın altına düşüyor.', focus: ['P', 'L'] },
-      { t: 13, title: 'Y geç geliyor', text: 'Mor Y son anda girerim diye dışarıda bekledi. Şimdi geliyor ama ön sıra dolmuş. Y ancak ön sıradakilerin arkasına girebilecek ve onların pis havasında kalacak. Arkadaki tekne öndekine yol verir, bu Kural 12.', focus: ['Y'] },
+      { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola dönmüş, pin ucu yaklaşık üç boy önde. Filonun yarısı pin\'e toplanıyor. Kesikli çizgi pin\'in layline\'ı. P erkenden, sancak kontrada ve layline\'ın üstünden geliyor. Yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. Bekleyenler ona yer açıyor.', focus: ['P', 'L', 'Y'] },
+      { t: 6, title: 'Pin\'e yakın dur, değme', text: 'P pin\'in bir boy içinde ve layline\'ın üstünde. Pin\'e değmiyor, değerse bir tur ceza atar, bu Kural 31. L ise P\'nin arkasında yer bulamadıkça kayıyor ve layline\'ın altına düşüyor.', focus: ['P', 'L'] },
+      { t: 13, title: 'Y geç geliyor', text: 'Y son anda girerim diye dışarıda bekledi. Şimdi geliyor ama ön sıra dolmuş. Y ancak ön sıradakilerin arkasına girebilecek ve onların pis havasında kalacak. Arkadaki tekne öndekine yol verir, bu Kural 12.', focus: ['Y'] },
       { t: 26, title: 'L yetişemiyor', text: 'L yelkenini doldurup pin\'e gidiyor ama layline\'ın altında, burnu pin\'in soluna düşecek. Pin\'in dışından geçmek start sayılmaz. L tramola atıyor. Tramola atarken yol verir, bu Kural 13. İskele kontrada da yol verir, bu Kural 10.', focus: ['L'] },
       { t: 28.6, title: 'Start: P pin\'den', text: 'P start hattına çok yakın, bu yüzden bir buçuk saniye kala dolduruyor. Start anında pin\'in yanından, temiz havada çıkıyor. Y yaklaşık 4 saniye, L 6 saniye geç. Layline\'ın altına düştüysen inat etme, erken çık.', focus: ['P', 'L', 'Y'] }
     ],
@@ -2295,7 +2294,7 @@
     id: 'st14-pin-touch',
     category: 'Taktik', topic: 'Start',
     title: 'Pin\'e değdin: hemen bir tur ceza at',
-    summary: 'Start\'tan hemen önce yeşil T pin\'e çok yakın orsalıyor ve teknesinin burnu pin\'e değiyor. Start şamandırasına değmek yasak, bu Kural 31. T hemen filodan uzaklaşıyor ve bir tur ceza atıyor. Bir turda bir tramola ve bir kavança olur, bu Kural 44. Ceza atarken herkese yol verir, bu Kural 21. Sonra start hattını doğru yerden geçip yarışa devam ediyor. Cezayı atmasaydı protesto edilip diskalifiye olabilirdi.',
+    summary: 'Start\'tan hemen önce T pin\'e çok yakın orsalıyor ve teknesinin burnu pin\'e değiyor. Start şamandırasına değmek yasak, bu Kural 31. T hemen filodan uzaklaşıyor ve bir tur ceza atıyor. Bir turda bir tramola ve bir kavança olur, bu Kural 44. Ceza atarken herkese yol verir, bu Kural 21. Sonra start hattını doğru yerden geçip yarışa devam ediyor. Cezayı atmasaydı protesto edilip diskalifiye olabilirdi.',
     duration: 36,
     baseSpeed: 40, tau: 1.0,
     goBefore: 4.0,
@@ -2325,7 +2324,7 @@
       { slot: 0.36, row: 1 }, { slot: 0.60, row: 1 }
     ],
     steps: [
-      { t: 0, title: 'Pin\'e çok yakın', text: 'Yeşil T pin\'in hemen yanında bekliyor. Pin\'den çıkmak istiyor ama pin\'e çok yakın. Gri filo start hattının dibinde.', focus: ['T'] },
+      { t: 0, title: 'Pin\'e çok yakın', text: 'T pin\'in hemen yanında bekliyor. Pin\'den çıkmak istiyor ama pin\'e çok yakın. Filo start hattının dibinde.', focus: ['T'] },
       { t: 15, title: 'Burnu pin\'e değdi', text: 'T pin\'in içinde kalmak için orsalıyor ama fazla yaklaşıyor. Burnu pin\'e değiyor. Start şamandırasına değmek yasak, bu Kural 31.', focus: ['T'] },
       { t: 17.4, title: 'Bir tur ceza', text: 'T önce filodan uzaklaşıyor. Ceza atan tekne herkese yol verir, bu Kural 21. Şamandıraya değmenin cezası bir tur, yani bir kavança ve bir tramola. Bu Kural 44. Bu arada filo start alıyor.', focus: ['T'] },
       { t: 26, title: 'Şimdi start', text: 'T cezasını bitirdi ve start hattını doğru yönde geçiyor, filodan 7 saniye geç. Cezayı atmasaydı protesto edilip diskalifiye olabilirdi. Birkaç saniye kaybetmek her zaman daha iyidir.', focus: ['T'] }
@@ -2339,7 +2338,7 @@
     id: 'ia9-brake-back',
     category: 'İleri Taktik', topic: 'Start · Yer tutma',
     title: 'İA9 · Fren yap: orsala, yelkeni ters bas, geri git',
-    summary: 'Seçtiğin boşluğa hızla geldin ve start hattı çok yakın. Nasıl durursun? Yeşil B önce orsalayıp hızını keser. Yetmeyince bumbayı rüzgara doğru itip yelkeni ters basar ve tekneyi biraz geri götürür, sonra yelken boş bekler. Yelkeni ters basıp geri giden tekne herkese yol verir, bu Kural 21. Turuncu E yalnız orsalar, tekne kayıp start hattını geçer, geri dönmek için dolaşırken yerini kaybeder.',
+    summary: 'Seçtiğin boşluğa hızla geldin ve start hattı çok yakın. Nasıl durursun? B önce orsalayıp hızını keser. Yetmeyince bumbayı rüzgara doğru itip yelkeni ters basar ve tekneyi biraz geri götürür, sonra yelken boş bekler. Yelkeni ters basıp geri giden tekne herkese yol verir, bu Kural 21. E yalnız orsalar, tekne kayıp start hattını geçer, geri dönmek için dolaşırken yerini kaybeder.',
     duration: 40,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman: orsalayınca ~1 boy kayar (2026-12-17)
     wind: 0,
@@ -2383,9 +2382,9 @@
       { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 6, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Hızlı geliyorsun', text: 'Yeşil B ortadaki boşluğu seçmiş ve tam hızla geliyor. Ama start hattı çok yakın, bir şey yapmazsa hattın önüne çıkacak. Turuncu E de aynı durumda.', focus: ['B', 'E'] },
+      { t: 0, title: 'Hızlı geliyorsun', text: 'B ortadaki boşluğu seçmiş ve tam hızla geliyor. Ama start hattı çok yakın, bir şey yapmazsa hattın önüne çıkacak. E de aynı durumda.', focus: ['B', 'E'] },
       { t: 5.6, title: 'Orsala, sonra ters bas', text: 'B burnunu rüzgara verince yelken boşalıyor, ama Optimist hemen durmaz, kayar. Bu yüzden B bumbayı rüzgara doğru itip yelkeni ters basıyor ve yarım boy geri gidiyor. Geri giden tekne herkese yol verir, bu Kural 21. B önce arkasına bakıyor, arkası boş.', focus: ['B'] },
-      { t: 9.4, title: 'E yalnız orsaladı', text: 'Turuncu E de orsaladı ama yelkeni ters basmadı. Tekne kaydı ve burnu start hattının önüne çıktı. E dolaşıp start hattının gerisine dönmek zorunda kalıyor.', focus: ['E'] },
+      { t: 9.4, title: 'E yalnız orsaladı', text: 'E de orsaladı ama yelkeni ters basmadı. Tekne kaydı ve burnu start hattının önüne çıktı. E dolaşıp start hattının gerisine dönmek zorunda kalıyor.', focus: ['E'] },
       { t: 10.4, title: 'Yelken boş bekle', text: 'B yelkeni boş, burnu rüzgarda bekliyor. İskotayı biraz çekmek seni ileri götürür, ters basmak geri. İkisiyle tekneyi istediğin yerde tutabilirsin.', focus: ['B'] },
       { t: 29.3, title: 'Start', text: 'B 3 saniye kala dolduruyor ve kendi boşluğundan temiz havada çıkıyor. E de dönüp yetişti, çünkü start\'a daha 26 saniye vardı. Son saniyelerde olsaydı erken çıkardı. Fren için önce orsala, sonra yelkeni ters bas.', focus: ['B', 'E'] }
     ],
@@ -2398,7 +2397,7 @@
     id: 'ia10-defend-gap',
     category: 'İleri Taktik', topic: 'Start · Yer tutma',
     title: 'Boşluğunu savun: altını kapat, kimse sokulmasın',
-    summary: 'Yer tutmanın ikinci yarısı, hızlanma boşluğunu korumaktır. Yeşil S yukarıdaki komşusu W\'nin hemen altına yerleşmiş. Altında bir tekne sığacak boşluk var. Geç gelen G bu boşluğa sokulmak ister. S burnunu biraz düşürür, yelken boşken yana kayar ve boşluğu kapatır. G yer bulamaz, arkadan dolaşır. Turuncu H ise boşluğunun ortasında bekler. Geç gelen K onun altına sokulur ve H hızlanacak yeri olmadan kalır.',
+    summary: 'Yer tutmanın ikinci yarısı, hızlanma boşluğunu korumaktır. S yukarıdaki komşusu W\'nin hemen altına yerleşmiş. Altında bir tekne sığacak boşluk var. Geç gelen G bu boşluğa sokulmak ister. S burnunu biraz düşürür, yelken boşken yana kayar ve boşluğu kapatır. G yer bulamaz, arkadan dolaşır. H ise boşluğunun ortasında bekler. Geç gelen K onun altına sokulur ve H hızlanacak yeri olmadan kalır.',
     duration: 40,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 0,
@@ -2450,8 +2449,8 @@
       { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 20, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Yerini koru', text: 'Yeşil S erken gelip yukarıdaki komşusu W\'nin hemen altına yerleşti. Altında bir tekne sığacak boş su var, bu S\'nin hızlanma yolu. Turuncu H de yerini almış ama boşluğunun tam ortasında duruyor. Start yaklaştıkça geç kalanlar boş su gördükleri yere sokulur.', focus: ['S', 'H'] },
-      { t: 14, title: 'G ve K geliyor', text: 'Geç kalan iki tekne geliyor. Mor G, S\'nin altındaki boşluğa, gri K de H\'nin altındaki boşluğa bakıyor. Arkadan gelen tekne yan yana gelene kadar öndekine yol verir, bu Kural 12.', focus: ['S', 'H', 'G', 'K'] },
+      { t: 0, title: 'Yerini koru', text: 'S erken gelip yukarıdaki komşusu W\'nin hemen altına yerleşti. Altında bir tekne sığacak boş su var, bu S\'nin hızlanma yolu. H de yerini almış ama boşluğunun tam ortasında duruyor. Start yaklaştıkça geç kalanlar boş su gördükleri yere sokulur.', focus: ['S', 'H'] },
+      { t: 14, title: 'G ve K geliyor', text: 'Geç kalan iki tekne geliyor. G, S\'nin altındaki boşluğa, K de H\'nin altındaki boşluğa bakıyor. Arkadan gelen tekne yan yana gelene kadar öndekine yol verir, bu Kural 12.', focus: ['S', 'H', 'G', 'K'] },
       { t: 17, title: 'S boşluğu kapatıyor', text: 'S burnunu biraz düşürüyor ve yelkeni boş bırakıp yana kayıyor. Hızlanmıyor, sadece boşluğu kapatıyor. G\'ye yer kalmıyor, bordalayıp arkadan dolaşıyor.', focus: ['S', 'G'] },
       { t: 21, title: 'K, H\'nin altına girdi', text: 'H boşluğun ortasında durduğu için iki yanında da boş yer vardı ve K alttaki yere girdi. Şimdi H iki teknenin arasında sıkıştı. Start\'ta hızlanacak yeri kalmadı.', focus: ['H', 'K'] },
       { t: 30, title: 'Start', text: 'S 2 saniye kala altındaki boşluğa düşüp dolduruyor ve temiz havada çıkıyor. H iki teknenin arasında, yavaş hızlanıyor. G ikinci sırada, yaklaşık üç saniye geç. Boşluğun ortasında beklersen yarısını kaptırırsın.', focus: ['S', 'H', 'G', 'K'] }
@@ -2465,7 +2464,7 @@
     id: 'ia11-plan-b',
     category: 'İleri Taktik', topic: 'Start · Orta',
     title: 'B planı: seçtiğin boşluk dolarsa yoldaki ikinci boşluğa gir',
-    summary: 'Yeşil S start\'a 32 saniye kala start hattına bakar. Hakem botu tarafındaki avantajlı geniş boşluğu seçer, bu A planı. Yoldaki orta boşluğu da aklına yazar, bu B planı. Filonun altından giderken gri F gelip A boşluğunu doldurur. S bunu görünce hemen B boşluğuna girer ve rahat çıkar. Turuncu D\'nin B planı yoktur. Dolan boşluğa gitmeye devam eder ve F\'nin arkasında, ikinci sırada kalır.',
+    summary: 'S start\'a 32 saniye kala start hattına bakar. Hakem botu tarafındaki avantajlı geniş boşluğu seçer, bu A planı. Yoldaki orta boşluğu da aklına yazar, bu B planı. Filonun altından giderken F gelip A boşluğunu doldurur. S bunu görünce hemen B boşluğuna girer ve rahat çıkar. D\'nin B planı yoktur. Dolan boşluğa gitmeye devam eder ve F\'nin arkasında, ikinci sırada kalır.',
     duration: 40,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 5,
@@ -2518,9 +2517,9 @@
     ],
     steps: [
       { t: 0, title: 'İki boşluk seç', text: 'Hakem botu ucu biraz avantajlı. S start hattının uzantısından bakıp iki boşluk seçiyor. Yeşil olan avantajlı taraftaki geniş boşluk, bu A planı. Sarı olan yolda kalan orta boşluk, bu B planı.', focus: ['S', 'D', 'F'] },
-      { t: 4, title: 'A planına giderken', text: 'S filonun altından apaz giderek A\'ya gidiyor, gözü B\'de de. Gri F hakem botu tarafından A\'ya geliyor. Oraya daha yakın olduğu için S\'den önce varacak.', focus: ['S', 'F'] },
+      { t: 4, title: 'A planına giderken', text: 'S filonun altından apaz giderek A\'ya gidiyor, gözü B\'de de. F hakem botu tarafından A\'ya geliyor. Oraya daha yakın olduğu için S\'den önce varacak.', focus: ['S', 'F'] },
       { t: 14.5, title: 'A doldu: B planı', text: 'S, F\'nin A boşluğuna girdiğini görüyor. Tam B\'nin altındayken hemen orsalayıp B\'ye giriyor ve yukarıdaki komşusunun altına yerleşiyor. Biraz daha gitseydi B\'yi de kaçırırdı.', focus: ['S', 'F'] },
-      { t: 17.5, title: 'D\'nin B planı yok', text: 'Turuncu D de A\'ya gidiyordu ama yedek planı yok. A dolunca F\'nin arkasında, ikinci sırada kalıyor. Arkadaki tekne öndekine yol verir, bu Kural 12.', focus: ['D', 'F'] },
+      { t: 17.5, title: 'D\'nin B planı yok', text: 'D de A\'ya gidiyordu ama yedek planı yok. A dolunca F\'nin arkasında, ikinci sırada kalıyor. Arkadaki tekne öndekine yol verir, bu Kural 12.', focus: ['D', 'F'] },
       { t: 29.9, title: 'Start', text: 'S 2 saniye kala doldurup start hattının ortasından temiz havada çıkıyor. D, F\'nin pis havasında ve üç buçuk saniye geç. Her zaman iki boşluk seç, A dolarsa hemen B\'ye geç.', focus: ['S', 'D', 'F'] }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
@@ -2532,7 +2531,7 @@
     id: 'ia12-late-port-tack',
     category: 'İleri Taktik', topic: 'Start · Orta',
     title: 'Son saniyelerde iskele kontradan tramola: boşluk yeterli mi?',
-    summary: 'Son saniyelerde filonun altından iskele kontrada gelip bir boşluğa tramola atmak hızlı bir start olabilir. Ama boşluk tramolayı bitirip hızlanacak kadar geniş olmalı. Yeşil X geniş boşluğu seçer, tramolasını komşularından uzakta bitirir ve hızlanarak çıkar. Turuncu P dar boşluğa, bir sancak teknenin dibine tramola atar. Tramola atarken yol vermesi gerekir, bu Kural 13. Sancak kontraya geçince de öbür tekneye kaçacak yer bırakmalıdır, bu Kural 15. Sancak tekne kaçmak zorunda kalır, P protesto edilir ve iki tur ceza atar.',
+    summary: 'Son saniyelerde filonun altından iskele kontrada gelip bir boşluğa tramola atmak hızlı bir start olabilir. Ama boşluk tramolayı bitirip hızlanacak kadar geniş olmalı. X geniş boşluğu seçer, tramolasını komşularından uzakta bitirir ve hızlanarak çıkar. P dar boşluğa, bir sancak teknenin dibine tramola atar. Tramola atarken yol vermesi gerekir, bu Kural 13. Sancak kontraya geçince de öbür tekneye kaçacak yer bırakmalıdır, bu Kural 15. Sancak tekne kaçmak zorunda kalır, P protesto edilir ve iki tur ceza atar.',
     duration: 46,
     baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
     wind: 0,
@@ -2540,7 +2539,7 @@
     startAt: 32,
     committeeLabel: 'upright',
     rungs: { boat: 'X', from: 32.5 },
-    gaps: { from: 14, to: 29.5, items: [
+    gaps: { from: 2, to: 29.5, items: [
       { a: 3, b: 4, label: 'Geniş: tramola + hızlanma yeri', color: '#34d399' },
       { a: 6, b: 7, label: 'Dar', color: '#f87171' }
     ] },
@@ -2583,7 +2582,7 @@
       { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.86, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'İki boşluk', text: 'Filo start hattının dibinde. Ortada yeşil geniş bir boşluk, hakem botu tarafında kırmızı dar bir boşluk var. Yeşil X ve turuncu P dışarıda, iskele kontrada bekliyor. İskele kontrada herkese yol verirler, bu Kural 10.', focus: ['X', 'P'] },
+      { t: 0, title: 'İki boşluk', text: 'Filo start hattının dibinde. Ortada yeşil geniş bir boşluk, hakem botu tarafında kırmızı dar bir boşluk var. X ve P dışarıda, iskele kontrada bekliyor. İskele kontrada herkese yol verirler, bu Kural 10.', focus: ['X', 'P'] },
       { t: 15.1, title: 'Boşluk yeterli mi?', text: 'X 17 saniye kala apaz gelip geniş boşluğa yöneliyor. Boşluk en az üç boy olmalı. Bir boy tramola için, bir boy yukarıdaki komşudan uzak durmak için, bir boy da altında hızlanmak için.', focus: ['X'] },
       { t: 25.9, title: 'X tramola atıyor', text: 'X boşluğun ortasında, komşularından uzakta tramola atıyor. Tramola atarken yol verir, bu Kural 13. Kimse kaçmak zorunda kalmıyor.', focus: ['X'] },
       { t: 28.5, title: 'P dibine tramola atıyor', text: 'P dar boşlukta, yukarıdaki teknenin hemen altında tramola atıyor. Sancak kontraya geçince öbür tekneye kaçacak yer bırakmalıydı, bu Kural 15. Yukarıdaki tekne kaçamıyor ve protesto diye bağırıyor. P hemen iki tur ceza atıyor, bu Kural 44.' },
@@ -2598,7 +2597,7 @@
     id: 'st26-prestart-rules',
     category: 'Kurallar', topic: 'Start',
     title: 'Start öncesi kurallar: alttaki, yavaş orsa, yeni hak',
-    summary: 'Start\'tan önce de yarış kuralları geçerlidir. Aynı kontrada yan yana iki tekneden yukarıdaki yol verir, bu Kural 11. Hakkı olan tekne rotasını değiştirirse öbürüne kaçacak yer bırakır, bu Kural 16. Arkadan gelip altında yan yana gelen tekne hakkı yeni kazanır ve ilk anda yer bırakır, bu Kural 15. Yeşil L yavaşça orsalar, turuncu W yol verir. Mor A arkadan gelip L\'nin altına girer ve L\'ye yer bırakır.',
+    summary: 'Start\'tan önce de yarış kuralları geçerlidir. Aynı kontrada yan yana iki tekneden yukarıdaki yol verir, bu Kural 11. Hakkı olan tekne rotasını değiştirirse öbürüne kaçacak yer bırakır, bu Kural 16. Arkadan gelip altında yan yana gelen tekne hakkı yeni kazanır ve ilk anda yer bırakır, bu Kural 15. L yavaşça orsalar, W yol verir. A arkadan gelip L\'nin altına girer ve L\'ye yer bırakır.',
     duration: 36,
     baseSpeed: 40, tau: 1.0,
     goBefore: 4.0,
@@ -2640,9 +2639,9 @@
       { slot: 0.86, back: 22 }, { slot: 0.94, back: 18 }
     ],
     steps: [
-      { t: 0, title: 'Yukarıdaki yol verir', text: 'Start\'tan önce de yarış kuralları geçerlidir. Yeşil L ile turuncu W aynı kontrada ve yan yana. L altta, W yukarıda. Yukarıdaki yol verir, bu Kural 11.', focus: ['L', 'W'] },
+      { t: 0, title: 'Yukarıdaki yol verir', text: 'Start\'tan önce de yarış kuralları geçerlidir. L ile W aynı kontrada ve yan yana. L altta, W yukarıda. Yukarıdaki yol verir, bu Kural 11.', focus: ['L', 'W'] },
       { t: 6, title: 'L orsalıyor ama yavaşça', text: 'L burnunu rüzgara doğru çeviriyor. Hakkı olan tekne de rotasını değiştirirken öbürüne kaçacak yer bırakır, bu Kural 16. L yavaş döndüğü için W orsalayıp uzaklaşabiliyor.', focus: ['L', 'W'] },
-      { t: 12, title: 'A arkadan geliyor', text: 'Mor A arkada bekliyordu. Şimdi yavaşça gelip L\'nin altına giriyor. Arkadan gelen tekne yan yana gelene kadar öndekine yol verir, bu Kural 12.', focus: ['A', 'L'] },
+      { t: 12, title: 'A arkadan geliyor', text: 'A arkada bekliyordu. Şimdi yavaşça gelip L\'nin altına giriyor. Arkadan gelen tekne yan yana gelene kadar öndekine yol verir, bu Kural 12.', focus: ['A', 'L'] },
       { t: 17.5, title: 'Yeni hak: önce yer bırak', text: 'A, L\'nin altında yan yana geldi, hak artık onun. Hakkı yeni kazanan tekne öbürüne kaçacak yer bırakır, bu Kural 15. A orsalayıp L\'yi sıkıştırmıyor. Şimdi L yukarıdaki tekne ve A\'dan uzak duruyor.', focus: ['A', 'L'] },
       { t: 26, title: 'Start', text: 'Üçü de 4 saniye kala dolduruyor. L ve W tam start\'ta start hattında, A bir saniye sonra. Kimse kimseye çarpmadı, protesto yok.', focus: ['L', 'W', 'A'] }
     ],
@@ -2655,7 +2654,7 @@
     id: 'ia13-black-flag',
     category: 'İleri Taktik', topic: 'Start',
     title: 'Siyah bayrak: son dakikada start hattına değme',
-    summary: 'İlk start\'ta filonun çoğu erken çıktı ve hakem start\'ı tekrarladı. Yeni start siyah bayrakla. Son dakikada hattı geçen tekne diskalifiye olur, start tekrarlansa da o yarışa giremez. Filo temkinli bekler ve ortada yay oluşur. Yeşil S pin ile hakem botunu bir hizaya getirir, yarım boy geride bekler ve tam hızla çıkar. Turuncu B son dakikada burnunu hattın önüne çıkarır ve diskalifiye olur. Mor C hattın önüne son dakikadan önce çıkar, geri çekilir ve ceza almaz.',
+    summary: 'İlk start\'ta filonun çoğu erken çıktı ve hakem start\'ı tekrarladı. Yeni start siyah bayrakla. Son dakikada hattı geçen tekne diskalifiye olur, start tekrarlansa da o yarışa giremez. Filo temkinli bekler ve ortada yay oluşur. S pin ile hakem botunu bir hizaya getirir, yarım boy geride bekler ve tam hızla çıkar. B son dakikada burnunu hattın önüne çıkarır ve diskalifiye olur. C hattın önüne son dakikadan önce çıkar, geri çekilir ve ceza almaz.',
     duration: 86,
     baseSpeed: 40, tau: 1.0,
     prepFlag: 'Siyah',
@@ -2708,9 +2707,9 @@
     ],
     steps: [
       { t: 0, title: 'Siyah bayrak', text: 'İlk start\'ta filonun çoğu hattın önündeydi ve start tekrarlandı. Bu kez hazırlık bayrağı siyah. Son dakikada teknen hattın önüne geçerse diskalifiye olursun. Geri dönmek kurtarmaz, start yine tekrarlansa da giremezsin.', focus: ['S', 'B', 'C'] },
-      { t: 10.5, title: 'C önde ama', text: 'Mor C hattın önüne çıktı. Ama bayrak hâlâ yukarıda. Siyah bayrak kuralı son dakikada başlar. C geri gidiyor ve ceza almıyor.', focus: ['C'] },
-      { t: 15, title: 'Son dakika', text: 'Hazırlık bayrağı indi ve uzun bir ses geldi, siyah bayrak kuralı başladı. Yeşil S pin ile hakem botunu hizaladı, hattın yarım boy gerisinde bekliyor. Filo temkinli, ortadakiler daha da geride. Ortada bir yay oluşuyor.', focus: ['S'] },
-      { t: 31, title: 'B\'nin burnu hattın önünde', text: 'Turuncu B yavaş yavaş ilerledi ve 44 saniye kala burnu hattın önüne geçti. Siyah bayrakta bu kadarı yeter. B geri gitse de diskalifiye. Ama B bunu bilmiyor ve beklemeye devam ediyor.', focus: ['B'] },
+      { t: 10.5, title: 'C önde ama', text: 'C hattın önüne çıktı. Ama bayrak hâlâ yukarıda. Siyah bayrak kuralı son dakikada başlar. C geri gidiyor ve ceza almıyor.', focus: ['C'] },
+      { t: 15, title: 'Son dakika', text: 'Hazırlık bayrağı indi ve uzun bir ses geldi, siyah bayrak kuralı başladı. S pin ile hakem botunu hizaladı, hattın yarım boy gerisinde bekliyor. Filo temkinli, ortadakiler daha da geride. Ortada bir yay oluşuyor.', focus: ['S'] },
+      { t: 31, title: 'B\'nin burnu hattın önünde', text: 'B yavaş yavaş ilerledi ve 44 saniye kala burnu hattın önüne geçti. Siyah bayrakta bu kadarı yeter. B geri gitse de diskalifiye. Ama B bunu bilmiyor ve beklemeye devam ediyor.', focus: ['B'] },
       { t: 72.4, title: 'Start: hattı bilen kazanır', text: 'S 3 saniye kala dolduruyor ve yayın ortasından, komşularından önde çıkıyor. Komşuları bir boy geriden başladı. Start\'tan sonra hakem botu B\'nin numarasını gösterecek ve B yarıştan çıkacak.', focus: ['S', 'B'] }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
@@ -2800,7 +2799,7 @@
         ] }
     ],
     steps: [
-      { t: 0, title: 'Layline\'ın biraz üstünde, orsa', text: 'Yeşil A 14 knot rüzgarda orsa gidiyor. Optimist\'te orsada bumbayı aşağıda tutan şey iskotadır ve palanga gevşektir, ama şamandırada iskotayı kaçırınca bumbayı tutacak tek şey palanga olacak. A layline\'ın biraz üstünden geliyor, çünkü birazdan salmayı kaldırınca biraz kayacak.' },
+      { t: 0, title: 'Layline\'ın biraz üstünde, orsa', text: 'A 14 knot rüzgarda orsa gidiyor. Optimist\'te orsada bumbayı aşağıda tutan şey iskotadır ve palanga gevşektir, ama şamandırada iskotayı kaçırınca bumbayı tutacak tek şey palanga olacak. A layline\'ın biraz üstünden geliyor, çünkü birazdan salmayı kaldırınca biraz kayacak.' },
       { t: 2.8, title: 'Birinci adım: salmayı biraz kaldır', text: 'Sert havada iskotayı çekip palangaya uzanınca tekne yatmak ister, bunu önlemek için salmayı biraz kaldır. Tekne dik kalır ama salma kalkınca biraz aşağı kayar.' },
       { t: 4, title: 'İkinci adım: iskotayı sonuna kadar çek', text: 'İskotayı sonuna kadar çekince bumba en alçak yerine iner ve palanga halatı gevşer. Palanga yüklüyken elle çekilemez, bu yüzden bumbayı önce iskotayla indiriyoruz.' },
       { t: 5.6, title: 'Üçüncü adım: bumbayı aşağı bastır', text: 'İskota elindeyken bumbayı direğe yakın yerinden aşağı bastır, bumba biraz daha iner ve palangada boşluk açılır.' },
