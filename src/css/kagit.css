@@ -1387,3 +1387,11 @@ html.is-phone body.pg-index .timeline input[type=range]::-webkit-slider-thumb { 
 html.is-phone body.pg-index .timeline input[type=range]::-moz-range-thumb { width: 20px; height: 20px; }
 html.is-phone body.pg-index .bottombar .time { font-size: 13px; padding: 0 2px; }
 html.is-phone body.pg-index .bottombar .time .tot { display: inline; }
+/* ==========================================================================
+   Şimdilik gizli (kullanıcı 2026-12-26): "yarışı kaldır, geliştirdikten sonra ekleyeceğiz. Alt kısma gerek yok.
+   Sözlüğü de kaldır." Alt çubuk (Ana sayfa/Dersler/Taktik kur/Yarış/Sözlük) ve Ayarlar'daki Sözlük düğmesi gizli.
+   Taktik oluştur ana sayfadaki kartta, dersler bölüm düğmelerinde. Geri açmak için bu bloğu sil (app.js GIZLI).
+   ========================================================================== */
+html body .kg-tabbar, html body #kgTabbar { display: none !important; }
+html body #btnGloss { display: none !important; }
+html body .sh.phone { padding-bottom: calc(24px + var(--sab, 0px)) !important; }

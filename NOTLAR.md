@@ -502,6 +502,12 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+
+### 2026-12-26 · Yarış, Sözlük ve alt çubuk gizlendi
+- Kullanıcı: "yarışı kaldır, geliştirdikten sonra ekleyeceğiz; alt kısma gerek yok; sözlüğü de kaldır, sonra sözlük ve kuralları ekleyeceğiz".
+- Ana sayfa alt çubuğu, Ayarlar'daki Sözlük düğmesi, ders ⋯ menüsündeki Sözlük, Nasıl kullanılır?'daki Yarış ve Sözlük satırları gizli. Kod duruyor: app.js GIZLI + kagit.css sonundaki "Şimdilik gizli" bloğu.
+- Ders yazısındaki altı noktalı terimler (dokununca açıklama) şimdilik duruyor.
+- Renk: 3 yumuşak yön (tasarim-yumusak/) kullanıcı seçimini bekliyor.
 - **2026-12-26 · Dersleri sadeleştir ve doğrula, 13-25 (uygulamadaki sırayla):** hepsi 5 adım, `focus`. Ölçümle düzeltilenler: 16. derste Y 'bir buçuk boy' değil yaklaşık bir boy geride; 24. derste E dolaşıp yetişiyor ve start'ta B ile neredeyse aynı hizada (eski 'bir boy geride, pis rüzgarda' yanlıştı), metin artık 'start'a 26 saniye vardı, son saniyelerde olsaydı erken çıkardı' diyor; 25. derste kanıtsız 'yarım dakikada iki üç boy kaybedersin' çıktı. Pis hava iddiaları konumdan doğrulandı (tekne öndekinin tam rüzgaraltında).
 - **2026-12-26 · Dersleri sadeleştir ve doğrula, 8-14:** hepsi 4-5 adım, `focus`. Ölçümle düzeltilenler: 6. derste pin avantajı 'beş boy' değil yaklaşık dört (25°, 10 boy hat), P1 pin'in 1,3 boy sağından çıkar; 8. derste Y 'herkesin altında' kalıyor ama aslında 7 sn geç start alıyor, metne yazıldı; 11. derste W 2 sn geç ve L'nin 1,5 boy gerisinde, pis havasında (konumdan doğrulandı).
 - **2026-12-26 · Dersleri sadeleştir ve doğrula, 1-7:** 1-7 dört-beş adıma indi, `focus` eklendi. Ölçümle düzeltilenler: 1. derste A pin ucundan 1,5 boy geride başlar, 10. saniyede 3,5 boy (eski 'yaklaşık iki boy' ve 'pis rüzgarda kalıyor' yanlıştı, A pis havada değil, filonun kıçından dolaştığı için kaybediyor). 3, 4 ve 5. derste `clockScale: 3` kalktı, gerçek zaman (start 34 / 34 / 30. saniyede); eski '72 saniye', '8 saniye kala doldur' sayıları çıktı. 3'te S komşularından 1,5-2 boy önde, 4'te aynı hizada (filoya back +22 verildi, erken çıkıyordu), 5'te filo yarım-bir boy geride. Sıradaki: 8-14.

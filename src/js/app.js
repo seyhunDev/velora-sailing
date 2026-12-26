@@ -2068,7 +2068,10 @@
       tabMark();
     }
   });
-  const REHBER = [
+  // Şimdilik gizli bölümler (kullanıcı 2026-12-26: "yarışı kaldır, geliştirdikten sonra ekleyeceğiz; sözlüğü de kaldır").
+  // Kod duruyor; geri açmak için false yap (index.html alt çubuk ve #btnGloss da buna bakar).
+  const GIZLI = { yaris: true, sozluk: true };
+  const REHBER_TUM = [
     ['Öğren', [
       ['i-play', 'Dersleri izle', 'Parkurda bir bölüme dokun, dersler listelenir; birine dokun, oynar. Yarım kalanı ana sayfada "İzlemeye devam et" ile kaldığın yerden aç.', 'dersler'],
       ['i-boat', 'Şimdi sen dene', 'Ders bitince çıkan kartta bir tekne seç ve kendin sür. Ders açıkken ⚙ Ayarlar → Şimdi sen dene.'],
@@ -2087,6 +2090,8 @@
       ['i-info', 'Hesap', 'Sağ üstteki harf: gizlilik, çıkış.', 'hesap'],
     ]],
   ];
+  const REHBER = REHBER_TUM.filter(([h]) => !(GIZLI.yaris && h === 'Yarış'))
+    .map(([h, rows]) => [h, rows.filter(r => !(GIZLI.sozluk && r[3] === 'sozluk'))]);
   let rehberDlg = null;
   function openRehber(open) {
     if (!rehberDlg) {
@@ -2131,7 +2136,7 @@
     ['btnFull', b => b.classList.contains('fs-exit') ? 'Tam ekrandan çık' : 'Tam ekran'],
     ['btnReport', () => 'Bildir'],
     ['btnAccount', () => 'Hesap'],
-    ['=sozluk', () => 'Sözlük', 'i-book'],          // gerçek düğmesi yok: doğrudan quickGo
+    // '=sozluk' (Sözlük) satırı şimdilik yok: Sözlük gizli (kullanıcı 2026-12-26), geri gelince ['=sozluk', () => 'Sözlük', 'i-book'] eklenir.
     ['=rehber', () => 'Nasıl kullanılır?', 'i-help'],
     ['=sil', () => 'Taktiği sil', 'i-trash'],       // yalnız kendi taktiğinde (kullanıcı 2026-12-17)
     ['=kopya', () => 'Taktik olarak düzenle', 'i-pen'],   // yalnız hazır derste: kopyası Taktik oluştur'da açılır (kullanıcı 2026-12-17)
