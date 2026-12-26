@@ -120,7 +120,7 @@
     const fixed = [];
     if (scn.line) {
       const { pin, boat: cb } = scn.line;
-      fixed.push([{ x: pin.x, y: pin.y }, { x: pin.x, y: pin.y + 28 }], [{ x: cb.x - 20, y: cb.y - 50 }, { x: cb.x + 70, y: cb.y + 64 }]);
+      fixed.push([{ x: pin.x, y: pin.y }, { x: pin.x, y: pin.y + 28 }], [{ x: cb.x - 20, y: cb.y - 50 }, { x: cb.x + (scn.committeeLabel === 'upright' ? 92 : 70), y: cb.y + 64 }]);
       if (scn.prepFlag) fixed.push([{ x: cb.x + 70 + textW(`Hazırlık bayrağı: ${scn.prepFlag}`, 14), y: cb.y - 46 }]);
       if (scn.recall) fixed.push([{ x: cb.x + 70 + textW('X bayrağı: erken çıkan var', 14), y: cb.y - 46 }]);
       if (scn.genelGeri) fixed.push([{ x: cb.x + 76 + textW('Genel geri çağırma', 14), y: cb.y - 46 }]);
@@ -163,7 +163,7 @@
   const genisAt = t => { const c = state.scn, on = r => r && t >= (r.from || 0) && (r.to == null || t <= r.to); return !!(c && c.line && (on(c.ladder) || on(c.pusula) || (c.genis || []).some(g => t >= g[0] && t <= g[1]))); };
   function genisBox(b) {
     const c = state.scn, { pin, boat } = c.line, o = { ...b }, add = (x, y) => { o.x0 = Math.min(o.x0, x); o.x1 = Math.max(o.x1, x); o.y0 = Math.min(o.y0, y); o.y1 = Math.max(o.y1, y); };
-    add(pin.x, pin.y); add(boat.x + 30, boat.y + 50);
+    add(pin.x, pin.y); add(boat.x + (c.committeeLabel === 'upright' ? 90 : 30), boat.y + 50);
     if (c.pusula) add((pin.x + boat.x) / 2, (pin.y + boat.y) / 2 - 150);
     if (c.ladder) { const w = E.windAt(c.wind, state.t), up = E.fwd(w), d = (pin.x - boat.x) * up.x + (pin.y - boat.y) * up.y, lo = d < 0 ? pin : boat; add(lo.x + up.x * Math.abs(d), lo.y + up.y * Math.abs(d)); }
     return o;
@@ -690,7 +690,7 @@
       const ux = dx / L, uy = dy / L;
       el('line', { x1: pin.x - ux * 120, y1: pin.y - uy * 120, x2: boat.x + ux * 160, y2: boat.y + uy * 160, stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '2 6', opacity: .9 }, g);
       el('circle', { cx: pin.x - ux * 120, cy: pin.y - uy * 120, r: 6, fill: 'none', stroke: '#fff', 'stroke-width': 2 }, g);
-      el('text', { x: pin.x - ux * 120 - 10, y: pin.y - uy * 120 - 14, 'text-anchor': 'start', fill: '#fff', 'font-size': 12, 'font-weight': 600 }, g).textContent = scn.sightline.label || 'Transit: pin → hakem botu hizası';
+state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + 14, kind: 'rung', color: '#26262a', text: scn.sightline.label || 'Pin ile hakem botu üst üste: hat burada' });
     }
     /* kıyı + karadan kerteriz (kullanıcı 2026-12-17, start dersi "Karadan kerteriz al"): scn.shore = { x, mark: {x, y}, name }
        sahnenin solunda kara şeridi ve fener; scn.transit = { boat, wins: [[t0, t1], …] } bu aralıklarda teknenin gözünden
@@ -769,11 +769,11 @@
       let deep = null;
       for (const p of bows) { const dep = (p.x - pin.x) * -uy + (p.y - pin.y) * ux; if (!deep || dep > deep.dep) deep = { ...p, dep }; }
       if (deep && deep.dep > 8) {
-        const inside = deep.dep > 2 * HULL;                 // derin yayda etiket taralı alanın içine, sığda teknelerin altına
-        const k = inside ? 0.5 : 0.62, off = inside ? deep.dep * 0.45 : -16;   // derin: hattın ortası, taralı alanın içi · sığ: hattın sağ yarısı, üstü
-        const lx = pin.x + lx0 * k - uy * off, ly = pin.y + ly0 * k + ux * off;
-        const tx = el('text', { x: lx, y: ly, 'text-anchor': 'middle', fill: '#ff8c42', 'font-size': 12, 'font-weight': 700, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.7)', 'stroke-width': 3 }, g);
-        tx.textContent = (scn.sag.label || 'Hat yayı (line sag): ortada {d} boy geride').replace('{d}', (deep.dep / HULL).toFixed(1));
+        // en geride kalan burundan hatta ölçü çizgisi + kutulu yazı (not sistemi yerleştirir, teknelerin üstüne binmez)
+        const nx = uy, ny = -ux, top = { x: deep.x + nx * deep.dep, y: deep.y + ny * deep.dep }, n = (deep.dep / HULL).toFixed(1).replace('.', ',');
+        if (deep.dep > HULL) for (const q of [[deep, top], [{ x: top.x - ux * 8, y: top.y - uy * 8 }, { x: top.x + ux * 8, y: top.y + uy * 8 }], [{ x: deep.x - ux * 8, y: deep.y - uy * 8 }, { x: deep.x + ux * 8, y: deep.y + uy * 8 }]])
+          el('line', { x1: q[0].x, y1: q[0].y, x2: q[1].x, y2: q[1].y, stroke: '#d1453b', 'stroke-width': 2.6, 'data-keep': 1 }, g);
+        state.rungNotes.push({ x: top.x, y: top.y + 14, kind: 'rung', color: '#d1453b', text: (scn.sag.label || 'Orta {d} boy geride').replace('{d}', n) });
       }
     }
     // rüzgar gölgesi (pis rüzgar): HER teknenin rüzgaraltında ~1 boyluk koni (engine.SHADOW).

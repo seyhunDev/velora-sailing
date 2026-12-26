@@ -556,41 +556,40 @@
     summary: 'Uzun bir start hattında ortadaki tekneler hattı göremez, herkes yanındakine göre durur. Bu yüzden filo ortada hattan geride kalır. Buna hat yayı denir. Pin\'in dışından hakem botuna bakan tekne yayı görür. Vakti varsa filonun altından ortaya gelir, bir boşluğa komşularından daha yukarıda yerleşir ve iki boy önde çıkar.',
     duration: 42,
     baseSpeed: 40, tau: 1.0,
+    windKn: 10,
     wind: 0,
-    line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
+    line: { pin: { x: 200, y: 400 }, boat: { x: 800, y: 400 } },
     startAt: 34,
     committeeLabel: 'upright',
     rungs: { boat: 'S', from: 34.5 },
-    sightline: { from: 0, to: 6, label: 'Pin ile hakem botunu hizala: hat burada' },
+    sightline: { from: 0, to: 4.5, label: 'Pin ile hakem botu üst üste: hat burada' },
     sag: { from: 0, to: 31.5 },
+    genis: [[0, 42]],
     boats: [
       { id: 'S', name: 'Yayı gören, ortada yukarı', role: 'dogru', color: '#2a9d8f',
-        start: { x: 88, y: 452, h: 90 }, v0: 2,
+        start: { x: 96, y: 412, h: 90 }, v0: 2,
         segs: [
           { mode: 'hold', h: 90, dur: 4, speed: 0.04, turn: 0 },
-          { mode: 'heading', h: 160, dur: 4.0, turn: 0.8, note: 'Hattın altına iniyor' },
-          { mode: 'heading', h: 90, dur: 5.4, turn: 1.0, note: 'Apaz: hattın altından ortaya' },
-          { mode: 'heading', h: 35, dur: 2.3, turn: 1.0, speed: 1, note: 'Boşluğa gir, komşulardan yukarı' },
-          { mode: 'hold', h: 340, dur: 15.8, speed: 0.012, turn: 1.0, note: 'Hattı biliyorum: 1 boy geride' },
-          { mode: 'closehauled', tack: 'starboard', dur: 9.5, turn: 0.8 }
+          { mode: 'heading', h: 155, dur: 6.0, turn: 0.8, note: 'Filonun altına iniyor' },
+          { mode: 'heading', h: 90, dur: 6.2, turn: 1.0, note: 'İskele kontra: alttan geçiyor' },
+          { mode: 'heading', h: 42, dur: 4.4, turn: 1.0, note: 'Boşluğa giriyor' },
+          { mode: 'hold', twa: -28, dur: 11.0, speed: 0.012, turn: 1.2 },
+          { mode: 'closehauled', tack: 'starboard', dur: 12, turn: 0.8 }
         ] }
     ],
-    // yay: uçlar hatta yakın, orta 2.5-3 boy geride
+    // yay: uçlar hatta yakın, orta 2,5 boy geride; ortada (slot 0,50) S'nin gireceği boşluk
     crowdLife: { gap: 38 },
-    leeway: { from: 0, rate: 1.2, ang: 75 },   // gerçekçi
+    leeway: { from: 0, rate: 0.5, ang: 75 },
+    crowdBack: 14,
     crowd: [
-      { slot: 0.13, back: 0 }, { slot: 0.175, back: 12 }, { slot: 0.20, back: 30 }, { slot: 0.30, back: 118 }, { slot: 0.40, back: 140 },
-      { slot: 0.50, back: 145 }, { slot: 0.60, back: 135 }, { slot: 0.69, back: 95 }, { slot: 0.76, back: 50 },
-      // hakem botu ucu baştan boş: üç tekne dışarıda bekler, filo kaydıkça açılan boşluğa süzülür
-      { slot: 0.905, wait: { x: 878, y: 460, h: 0, until: 23.2, speed: 0.45 } },
-      { slot: 0.83, back: 8, wait: { x: 858, y: 505, h: 345, until: 22.2, speed: 0.45 } },
-      { slot: 0.80, row: 1, wait: { x: 912, y: 498, h: 355, until: 24.4, speed: 0.5 } }
+      { slot: 0.085, back: 4 }, { slot: 0.165, back: 28 }, { slot: 0.225, back: 80 }, { slot: 0.295, back: 128 },
+      { slot: 0.51, back: 135 }, { slot: 0.60, back: 118 }, { slot: 0.69, back: 78 }, { slot: 0.78, back: 34 }, { slot: 0.87, back: 6 }, { slot: 0.94, back: 0 }
     ],
     steps: [
-      { t: 0, title: 'Hattı gör', text: 'Yeşil S pin\'in dışında, start hattının uzantısında duruyor. Pin ile hakem botu bir hizaya gelince hattı görüyor. Uçtaki tekneler start hattına yakın, ortadakiler iki üç boy geride. Ortadaki tekne hattı göremez, yanındakine göre durur. Bu yüzden orta geriye kayar. Buna hat yayı denir.', focus: ['S'] },
-      { t: 4, title: 'Alttan ortaya git', text: 'S önce aşağı iniyor, sonra filonun altından ortaya gidiyor. S iskele kontrada, filo sancak kontrada. İskele kontradaki tekne yol verir, bu Kural 10. Bu yüzden S filoya yaklaşmadan alttan geçiyor.', focus: ['S'] },
-      { t: 15.5, title: 'Boşluğa gir, yukarıda dur', text: 'S yayın en derin yerindeki boşluğa giriyor. Komşuları gibi iki üç boy geride durmuyor. Start hattının bir boy kadar gerisinde duruyor, çünkü hattın yerini biliyor. Son saniyelerde pin ile hakem botunu bir kez daha hizala.' },
-      { t: 31.5, title: 'Doldur ve çık', text: 'S yelkenini dolduruyor ve start anında start hattına tam hızla varıyor. Ortadaki komşuları bir buçuk iki boy geride. Merdiven çizgisi farkı gösteriyor. Hattı bilen tekne, ortada bile önde çıkar.' }
+      { t: 0, title: 'Ortadakiler hattı göremez', text: 'S pin\'in dışında duruyor. Pin ile hakem botu üst üste gelince start hattının yerini görüyor. Ortadaki tekneler bunu göremez, yanındakine göre durur. Bu yüzden orta iki buçuk boy geride kaldı. Buna hat yayı denir.' },
+      { t: 4, title: 'Filonun altından geç', text: 'S önce aşağı iniyor, sonra filonun altından ortaya gidiyor. S iskele kontrada, filo sancak kontrada. İskele kontradaki tekne yol verir, bu Kural 10. S bu yüzden herkesin altından geçiyor.', focus: ['S'] },
+      { t: 16, title: 'Boşluğa gir, yukarıda dur', text: 'S ortadaki boşluğa giriyor ve sancak kontraya dönüyor. Komşuları iki boydan fazla geride duruyor. S ise start hattına bir boydan yakın duruyor, çünkü hattın yerini biliyor.' },
+      { t: 31.5, title: 'Doldur ve çık', text: 'S start anında tam start hattında. Yanındaki tekneler yaklaşık iki boy geride. Önü açık, rüzgarı temiz. Filon ortada geride kalıyorsa hattı bilen sen öne çıkarsın.', focus: ['S'] }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -604,43 +603,39 @@
     summary: 'Bu kez filo start hattının dibine düzgün dizilmiş, yay yok. Pin\'in dışından bakan tekne bunu görür. Önde durmaya çalışmaz, çünkü önde duran erken çıkar. Ortaya gelir, bir teknenin hemen rüzgaraltına herkesle aynı hizada yerleşir. Avantaj altında bıraktığı boş sudan ve zamanlamadan gelir.',
     duration: 42,
     baseSpeed: 40, tau: 1.0,
+    windKn: 10,
     wind: 0,
-    line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
+    line: { pin: { x: 200, y: 400 }, boat: { x: 800, y: 400 } },
     startAt: 34,
     committeeLabel: 'upright',
-    rungs: { boat: 'S', from: 34.5 },
-    sightline: { from: 0, to: 6, label: 'Pin ile hakem botunu hizala: hat burada' },
-    sag: { from: 0, to: 25.5, label: 'Yay yok: filo hattın dibinde (en fazla {d} boy)' },
+    sightline: { from: 0, to: 4.5, label: 'Pin ile hakem botu üst üste: hat burada' },
+    sag: { from: 0, to: 6, label: 'Yay yok: en geride kalan {d} boy' },
+    genis: [[0, 42]],
     boats: [
-      { id: 'S', name: 'Hattı gören, boşlukta aynı hizada', role: 'dogru', color: '#2a9d8f',
-        start: { x: 88, y: 452, h: 90 }, v0: 2,
+      { id: 'S', name: 'Hattı gören, herkesle aynı hizada', role: 'dogru', color: '#2a9d8f',
+        start: { x: 96, y: 412, h: 90 }, v0: 2,
         segs: [
           { mode: 'hold', h: 90, dur: 4, speed: 0.04, turn: 0 },
-          { mode: 'heading', h: 160, dur: 3.2, turn: 0.8, note: 'Hattın altına iniyor' },
-          { mode: 'heading', h: 90, dur: 7.5, turn: 1.0, note: 'Filonun iki boy altından' },
-          { mode: 'heading', h: 35, dur: 1.6, turn: 1.0, speed: 1, note: '4\'ün rüzgaraltına sokul' },
-          { mode: 'hold', h: 340, dur: 15.7, speed: 0.012, turn: 1.0, note: '4\'ün rüzgaraltında, aynı hiza' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10.5, turn: 0.8 }
+          { mode: 'heading', h: 155, dur: 4.6, turn: 0.8, note: 'Filonun altına iniyor' },
+          { mode: 'heading', h: 90, dur: 6.1, turn: 1.0, note: 'İskele kontra: alttan geçiyor' },
+          { mode: 'heading', h: 42, dur: 2.65, turn: 1.0, note: 'Boşluğa giriyor' },
+          { mode: 'hold', twa: -28, dur: 14.3, speed: 0.012, turn: 1.2 },
+          { mode: 'closehauled', tack: 'starboard', dur: 12, turn: 0.8 }
         ] }
     ],
-    // yay yok: herkes hattın dibinde; S için 0.28-0.50 arasında boşluk. S, 4'ün (0.50) hemen rüzgaraltına
-    // sokulur (merkezler ~44 px, aynı hiza) ve 4 ile paralel çıkar; 3 ile arasında rüzgaraltı boşluğu kalır.
+    // yay yok: herkes start hattının dibinde; 4 ile 5 arası geniş boşluk, S 5'in rüzgaraltına yerleşir, altında 4'e kadar boş su kalır
     crowdLife: { gap: 38 },
-    leeway: { from: 0, rate: 1.2, ang: 75 },   // gerçekçi
+    leeway: { from: 0, rate: 0.5, ang: 75 },
+    crowdBack: 20,
     crowd: [
-      { slot: 0.12, back: 22 }, { slot: 0.20, back: 27 }, { slot: 0.28, back: 22 }, { slot: 0.535, back: 27 },
-      { slot: 0.605, back: 22 }, { slot: 0.675, back: 27 }, { slot: 0.745, back: 22 },
-      { slot: 0.57, row: 1, back: 22 }, { slot: 0.71, row: 1, back: 28 },
-      // hakem botu ucu baştan boş: üç tekne dışarıda bekler, filo kaydıkça açılan boşluğa süzülür
-      { slot: 0.905, wait: { x: 878, y: 460, h: 0, until: 23.2, speed: 0.45 } },
-      { slot: 0.83, back: 8, wait: { x: 858, y: 505, h: 345, until: 22.2, speed: 0.45 } },
-      { slot: 0.80, row: 1, wait: { x: 912, y: 498, h: 355, until: 24.4, speed: 0.5 } }
+      { slot: 0.085, back: 4 }, { slot: 0.165, back: 8 }, { slot: 0.245, back: 3 }, { slot: 0.325, back: 8 },
+      { slot: 0.57, back: 6 }, { slot: 0.65, back: 3 }, { slot: 0.73, back: 9 }, { slot: 0.81, back: 4 }, { slot: 0.89, back: 8 }
     ],
     steps: [
-      { t: 0, title: 'Hattı gör', text: 'S yine pin\'in dışında. Pin ile hakem botunu bir hizaya getirip start hattına bakıyor. Bu kez filo start hattının dibine düzgün dizilmiş, yay yok. O zaman önde durmanın faydası yok. Önde duran erken çıkar.', focus: ['S'] },
-      { t: 4, title: 'Alttan geç, boşluğu seç', text: 'S iskele kontrada, filo sancak kontrada. İskele kontradaki tekne yol verir, bu Kural 10. S filonun altından geçerken boşluğa bakıyor. 3 ile 4 arası geniş. S boşluğun ortasına değil, 4\'ün hemen altına gidecek. Böylece altında 3\'e kadar boş su kalır.' },
-      { t: 16.3, title: 'Tramola at, aynı hizada bekle', text: 'S tramola atıp 4\'ün rüzgaraltına giriyor. Tramola atan tekne yol verir, bu Kural 13. Hakkı yeni kazandığı için 4\'e kaçacak yer bırakmalı, bu da Kural 15. Artık S rüzgaraltında, 4 ona yol vermeli. Bu Kural 11.' },
-      { t: 32, title: 'Doldur ve çık', text: 'S yelkenini dolduruyor. Altındaki boş su sayesinde burnunu biraz düşürüp rahatça hızlanıyor. Start anında komşularıyla aynı hizada, tam hızda ve havası temiz. Yay yoksa amaç öne geçmek değil, iyi bir start yapmaktır.' }
+      { t: 0, title: 'Bu kez yay yok', text: 'S yine pin\'in dışından bakıyor. Bu kez bütün filo start hattına bir boydan yakın ve aynı hizada. Yani yay yok. Burada komşularından önde durursan erken çıkarsın.' },
+      { t: 4, title: 'Alttan geç, boşluğu bul', text: 'S iskele kontrada, filo sancak kontrada. İskele kontradaki tekne yol verir, bu Kural 10. S bu yüzden filonun altından geçiyor. Gözü 4 ile 5 arasındaki geniş boşlukta.', focus: ['S', '4', '5'] },
+      { t: 14.5, title: '5\'in yanına, aynı hizaya', text: 'S sancak kontraya dönüp 5\'in rüzgaraltına yerleşiyor. 4 ile arasında yaklaşık iki boy boş su bırakıyor. Dönerken 5\'e yol verir ve yer bırakır, bunlar Kural 13 ve 15. Sonra rüzgarüstündeki 5 ona yol verir, bu Kural 11.' },
+      { t: 31.5, title: 'Aynı anda doldur', text: 'S komşularıyla birlikte doldurdu ve start\'ta onlarla aynı hizada. Altındaki boş su ona hızlanacak yer verdi. Yay yoksa amacın öne geçmek değil, tam zamanında hızlı çıkmaktır.' }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2362,7 +2357,7 @@
           { mode: 'back', h: 0, dur: 1.9, speed: 0.35, turn: 0, note: '2) Yelkeni ters bas: geri git' },
           { mode: 'hold', h: 352, dur: 4.7, speed: 0.004, turn: 0.6, note: '3) Yelken boş, burun rüzgarda' },
           { mode: 'back', h: 352, dur: 0.8, speed: 0.15, turn: 0, note: 'Kısa ters basış: yerini koru' },
-          { mode: 'hold', h: 345, dur: 14.15, speed: 0.004, turn: 0.6, note: 'Hat yarım boy önde, altı boş' },
+          { mode: 'hold', h: 345, dur: 14.3, speed: 0.004, turn: 0.6, note: 'Hat yarım boy önde, altı boş' },
           { mode: 'closehauled', tack: 'starboard', dur: 10.65, turn: 0.8 }
         ] },
       { id: 'E', name: 'Fren yok: hattı geçen', role: 'hata', color: '#e76f51',
