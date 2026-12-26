@@ -246,16 +246,11 @@
       { slot: 0.185, back: 4 }, { slot: 0.47 }, { slot: 0.575, back: 6 }, { slot: 0.68 }, { slot: 0.86, back: 8 }
     ],
     steps: [
-      { t: 0, title: 'Pin ucu avantajlı', text: 'Rüzgar sola dönmüş ve pin\'in tarafından geliyor. Pin ucu hakem botundan yaklaşık beş boy önde. Bu yüzden herkes pin\'e yakın başlamak istiyor. Start\'a 22 saniye var.' },
-      { t: 3, title: 'Pin layline\'ı', text: 'Mavi kesikli çizgi pin\'in layline\'ı. Bu çizginin üstündeki tekne orsa giderek pin\'e yetişir. Altında kalan yetişemez. Yeşil P1 çizginin hemen üstünde, turuncu P2 ise altında.' },
-      { t: 7, title: 'Beklerken kayma', text: 'Yelken boş beklerken tekne yavaş yavaş aşağı kayar. Pin\'e yakın bekliyorsan layline\'ı sık sık kontrol et. Kaydıysan erken düzelt, son saniyeye bırakma.' },
-      { t: 11, title: 'P3 riski almıyor', text: 'Mavi P3 pin\'den üç boy sağda bekliyor. Orada kalabalık daha az ve layline derdi yok. Bunun bedeli küçük: P1\'e göre yaklaşık bir boy geride çıkacak.' },
-      { t: 16, title: 'P2 doldurdu ama yetişemeyecek', text: 'P2 yelkenini erken dolduruyor ama layline\'ın altında olduğu için burnu pin\'in soluna düşüyor. Pin\'in dışından geçmek start sayılmaz.' },
-      { t: 18, title: '4 saniye kala doldur', text: 'P1 yelkenini dolduruyor. Layline\'ın üstünde olduğu için pin\'i rahatça geçecek. P3 ve filo da aynı anda hızlanıyor.' },
-      { t: 20.5, title: 'P2 sıkıştı', text: 'P2 pin\'i dönmek için orsalıyor ama hızı bitiyor. Pin\'e değerse bir tur ceza atar, bu Kural 31. Çıkış yolu yok, geri dolaşmak zorunda.' },
-      { t: 22, title: 'START: P1 pin\'de', text: 'P1 start anında pin\'in hemen yanında ve tam hızda. Avantajlı uçta, temiz havada ve altında kimse yok. P3 bir boy kadar geride ama o da temiz çıktı.' },
-      { t: 26.5, title: 'P2 herkesin arkasından', text: 'P2 filonun geçmesini bekledi. Şimdi kavança atıp geri dönüyor. İskele kontrada, herkesin arkasından start hattını geçecek. Yaklaşık 10 saniye kaybetti, pin\'e sıkışmanın bedeli bu.' },
-      { t: 33, title: 'Özet', text: 'Pin avantajlıysa layline\'ın biraz üstünde bekle ve kaydıkça düzelt. Altına düştüysen erken vazgeç. Emin değilsen pin\'den iki üç boy sağda start al. Yaklaşık bir boy kaybedersin ama riskin olmaz.' }
+      { t: 0, title: 'Pin avantajlı, layline\'a bak', text: 'Rüzgar sola dönmüş, pin ucu hakem botundan yaklaşık dört boy önde. Herkes pin\'e yakın başlamak istiyor. Mavi kesikli çizgi pin\'in layline\'ı. Bu çizginin üstündeki tekne orsa giderek pin\'e yetişir, altındaki yetişemez. Yeşil P1 hemen üstünde, turuncu P2 altında.', focus: ['P1', 'P2', 'P3'] },
+      { t: 7, title: 'Beklerken kayma', text: 'Yelken boş beklerken tekne yavaş yavaş aşağı kayar. Pin\'e yakın bekliyorsan layline\'ı sık sık kontrol et, kaydıysan erken düzelt. Mavi P3 pin\'den üç boy sağda bekliyor. Orada kalabalık az, layline derdi yok.', focus: ['P1', 'P2', 'P3'] },
+      { t: 16, title: 'P2 yetişemeyecek', text: 'P2 yelkenini erken dolduruyor ama layline\'ın altında. Burnu pin\'in soluna düşüyor. Pin\'in dışından geçmek start sayılmaz. Pin\'e değerse ceza dönüşü yapmalı, bu Kural 31.', focus: ['P2'] },
+      { t: 18, title: 'P1 doldurur, start', text: 'P1 start\'a 4 saniye kala dolduruyor. Start anında pin\'in bir boy kadar sağında, tam hızda ve temiz havada. P3 de temiz çıktı ama yaklaşık bir boy geride.', focus: ['P1', 'P3'] },
+      { t: 26.5, title: 'P2 herkesin arkasından', text: 'P2 kavança atıp herkesin arkasından dolaşıyor ve start hattını iskele kontrada geçiyor. 10 saniye geç kaldı. Pin avantajlıysa layline\'ın biraz üstünde bekle. Emin değilsen pin\'den iki üç boy sağda başla.', focus: ['P2'] }
     ],
     addBoat: { pin: { x: 400, y: 590 }, middle: { x: 560, y: 600 }, committee: { x: 660, y: 590 } },
     startSlots: { pin: [0.2], middle: [0.4], committee: [0.6] },
@@ -299,14 +294,10 @@
         ] }
     ],
     steps: [
-      { t: 0, title: 'Hakem botu ucu avantajlı', text: 'Rüzgar hakem botu tarafından geliyor ve hakem botu ucu yaklaşık iki boy önde. Herkes hakem botunun hemen yanından çıkmak istiyor ama orada tek kişilik yer var.' },
-      { t: 1, title: 'Layline ve güvenli yer', text: 'Mavi çizgi hakem botuna giden layline. Yeşil L tam bu çizgide aşağıdan geliyor, o yüzden o yer onun. Mavi C ise hakem botundan dört boy aşağıda, kavganın dışında ve temiz havada bekliyor.' },
-      { t: 2.2, title: 'W araya sokulmaya çalışıyor', text: 'Turuncu W yukarıdan hızla gelip L ile hakem botunun arasına girmek istiyor. Buna barging denir. Aynı kontrada yan yana iki tekneden yukarıdaki yol verir, bu Kural 11. Hakem botunda içerideki tekneye yer verme kuralı start\'ta geçerli değil, yani W yer isteyemez.' },
-      { t: 2.6, title: 'L kapıyı kapatıyor', text: 'L orsalıyor ve yer yok diye bağırıyor. W\'nin girecek yeri kalmıyor. W hakem botuna değerse bir tur ceza atar, bu Kural 31.' },
-      { t: 3.9, title: 'W arkadan geçmek zorunda', text: 'W\'nin tek çaresi sert bordalayıp L\'nin arkasından geçmek. Bu yüzden daha aşağıdan ve geç start alacak, pis havada kalacak.' },
-      { t: 7.5, title: 'START', text: 'L hakem botunun yanından, avantajlı uçtan ve tam hızda çıkıyor. C dört boy aşağıda ama temiz havada. W ise geride kaldı.' },
-      { t: 10, title: 'Kim önde?', text: 'Merdivene bak. L önde, C biraz geride ama kavga etmeden temiz çıktı. En kötüsü W, hem geride hem de L\'nin pis havasında.' },
-      { t: 14, title: 'Sonuç', text: 'Hakem botu ucunu istiyorsan layline\'a erken gel ve altındaki boşluğu koru. Ya da birkaç boy aşağıda güvenli bir yer seç. Yukarıdan araya sokulma, çünkü kapı kapanır ve değersen ceza senin olur.' }
+      { t: 0, title: 'Hakem botu ucu avantajlı', text: 'Rüzgar hakem botu tarafından geliyor, hakem botu ucu yaklaşık iki boy önde. Orada tek kişilik yer var. Mavi çizgi hakem botuna giden layline. Yeşil L tam bu çizgide aşağıdan geliyor, o yer onun. Mavi C ise dört boy aşağıda, kavganın dışında bekliyor.', focus: ['L', 'W', 'C'] },
+      { t: 2.2, title: 'W araya sokulmak istiyor', text: 'Turuncu W yukarıdan gelip L ile hakem botunun arasına girmek istiyor. Buna barging denir. Yan yana iki tekneden yukarıdaki yol verir, bu Kural 11. Hakem botunda yer verme kuralı start\'ta geçerli değil, W yer isteyemez. L orsalayıp kapıyı kapatıyor.', focus: ['L', 'W'] },
+      { t: 3.9, title: 'W arkadan geçiyor', text: 'W\'nin tek çaresi sert bordalayıp L\'nin arkasından geçmek. Hakem botuna değseydi bir tur ceza atacaktı, bu Kural 31.', focus: ['L', 'W'] },
+      { t: 7.5, title: 'Start', text: 'L hakem botunun yanından tam hızda çıkıyor. C bir boy geride ama kavga etmeden temiz çıktı. W iki saniye geç, L\'nin bir buçuk boy gerisinde ve onun pis havasında. Yukarıdan araya sokulma, kapı kapanır.', focus: ['L', 'W', 'C'] }
     ],
     addBoat: { pin: { x: 300, y: 600 }, middle: { x: 420, y: 660 }, committee: { x: 760, y: 640 } },
     startSlots: { pin: [0.12], middle: [0.3], committee: [0.62] },
@@ -538,19 +529,11 @@
       { slot: 0.74, row: 1, wait: { x: 885, y: 525, h: 0, until: 31.6, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 40 saniye: pin grubu', text: 'Pin ucu biraz avantajlı. Gri tekneler pin\'e yakın yerleri almış, iki sıra halinde bekliyor. Hakem botunun dibi boş, üç tekne botun yanında dışarıda bekliyor. Mavi kesikli çizgi pin\'in layline\'ı. Yeşil X kalabalığın dışında, pin\'in solunda bekliyor.' },
-      { t: 4, title: 'Neden dışarıda bekliyor?', text: 'Kalabalığın içinde uzun süre yer tutmak zordur. Yelken boşken tekne kayar ve biri yukarıdan sokulup boşluğunu kapatır. Pin\'in solunda beklersen hattı, layline\'ı ve boşlukları yandan görürsün. Sonra hızlı ve kontrollü girersin.' },
-      { t: 14, title: '26 saniye kala: apaz gel', text: 'X yelkenini doldurdu ve apaz giderek grubun altından yaklaşıyor. İskele kontrada olduğu için herkese yol verir, bu Kural 10. Bu yüzden teknelerin önünü kesmeden altlarından geçiyor.' },
-      { t: 16.5, title: 'Karar anı', text: 'Şimdi kendine iki soru sor. En alttaki teknenin altında bir boy boşluk var mı? Tramola atacağın yer layline\'ın üstünde mi? İkisi de evetse gir. Biri bile hayırsa girme, çünkü pin\'e yetişemezsin.' },
-      { t: 19, title: 'X tramola atıyor', text: 'X layline\'ın üstünde ve en alttaki teknenin altına tramola atıyor. Tramola atarken herkese yol verir, bu Kural 13. Sancak kontraya geçince hak ona geçer ama yukarıdaki tekneye kaçacak yer bırakmalı, bu Kural 15. Bu yüzden yarım boy açığa tramola atıyor.' },
-      { t: 22, title: 'Z\'nin hatası: layline\'ın altında', text: 'Turuncu Z aynı hamleyi layline\'ın altında yaptı. Orsa gitse bile burnu pin\'in soluna düşecek. Boşluk bulsan bile layline\'ın altındaysan girmenin anlamı yok.' },
-      { t: 26, title: 'X yerini tutuyor', text: 'X 20 saniye kala yerine yerleşti. Yelken boş, burun rüzgara yakın bekliyor ve kaydıkça küçük düzeltmeler yapıyor.' },
-      { t: 31.5, title: 'Y\'nin hatası: geç geldi', text: 'Mor Y start\'a 10 saniye kala geliyor. Çok geç, X boşluğu almış ve grup sıkışmış. Y herkesin altından ve pis havada başlayacak.' },
-      { t: 36, title: '4 saniye kala doldur', text: 'X layline\'ın üstünde ve boşluğu da var. Şimdi burnu biraz açıp yelkenini dolduruyor ve hızlanıyor. Öbür uçta filo pin\'e kaydıkça hakem botunun dibi açıldı ve dışarıda bekleyen üç tekne oraya girdi.' },
-      { t: 40, title: 'START', text: 'X pin\'in yakınından, tam hızda ve temiz havada çıkıyor. Z pin\'e yetişemiyor. Y ise hâlâ herkesin altında.' },
-      { t: 41.5, title: 'Z dışarıdan çıkamaz', text: 'Pin\'in dışından geçmek start sayılmaz. Z kavança atıp herkesin arkasından dolaşıyor ve start hattını iskele kontrada geçecek. Bu ona yaklaşık 9 saniye kaybettiriyor.' },
-      { t: 48, title: 'Y ve Z çok geride', text: 'Y boşluk bulamadığı, Z de pin\'e yetişemediği için ikisi de en sonda ve pis havada. Geç gelmenin ve layline\'ın altında tramola atmanın bedeli bu.' },
-      { t: 49.5, title: 'Özet', text: 'Dışarıda bekle, apaz gel, boşluğa ve layline\'a bak. Sonra en alttaki teknenin altına tramola at ve yerini koru. Erken gelirsen kayarsın, geç gelirsen yer kalmaz. Layline\'ın altında tramola atarsan pin\'e yetişemezsin.' }
+      { t: 0, title: 'Dışarıda bekle', text: 'Pin ucu biraz avantajlı, gri tekneler pin\'e yakın yerleri almış. Mavi kesikli çizgi pin\'in layline\'ı. Yeşil X kalabalığın dışında, pin\'in solunda bekliyor. Kalabalıkta uzun süre yer tutmak zordur, tekne kayar. Dışarıdan hattı, layline\'ı ve boşlukları görürsün.', focus: ['X'] },
+      { t: 14, title: '26 saniye kala apaz gel', text: 'X yelkenini doldurup apaz giderek grubun altından yaklaşıyor. İskele kontrada, herkese yol verir, bu Kural 10. Şimdi iki şeye bak: en alttaki teknenin altında boşluk var mı, tramola atacağın yer layline\'ın üstünde mi?', focus: ['X'] },
+      { t: 19.2, title: 'Layline\'ın üstünde tramola', text: 'X en alttaki teknenin altına tramola atıyor. Tramola atarken yol verir, bu Kural 13. Hak kazanınca yukarıdakine kaçacak yer bırakmalı, bu Kural 15. Turuncu Z aynı hamleyi layline\'ın altında yapıyor. Pin\'e yetişemeyecek.', focus: ['X', 'Z'] },
+      { t: 31.5, title: 'Y geç geldi', text: 'Mor Y start\'a 10 saniye kala geliyor. X çoktan yerinde, boşluk kapanmış. Y herkesin altından geçmek zorunda. X ise 4 saniye kala yelkenini dolduracak.', focus: ['X', 'Y'] },
+      { t: 40, title: 'Start', text: 'X pin\'in yakınından tam hızda çıkıyor. Z pin\'e yetişemedi, kavança atıp herkesin arkasından dolaşıyor ve 9 saniye geç start alıyor. Y de 7 saniye geç. Erken gelirsen kayarsın, geç gelirsen yer kalmaz.', focus: ['X', 'Y', 'Z'] }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -898,8 +881,8 @@
     steps: [
       { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola döndü ve pin ucu hakem botundan beş altı boy önde kaldı. Sancak kontrada orsa giden tekneler neredeyse start hattına paralel gidiyor. Yeşil D pin\'in hemen yanından, turuncu Y ise hakem botu tarafından çıkıyor.' },
       { t: 1.2, title: 'D hemen tramola atıyor', text: 'D start\'tan bir saniye sonra tramola atıyor. Rüzgar sola döndüğü için sancak kontra seni şamandıradan uzaklaştırıyor, bu açan rüzgar. İskele kontra ise şamandıraya daha doğru gidiyor, bu çeken rüzgar. Pin\'in yanındaki iki tekne de D ile birlikte tramola atıyor.' },
-      { t: 4, title: 'Herkesin önünden geçiyor', text: 'İskele kontradaki tekne sancak kontradakine yol verir, bu Kural 10. Ama D o kadar önde ki sancak kontradakiler onun yoluna yetişemiyor. Kimse rotasını değiştirmek zorunda kalmıyor.' },
-      { t: 7, title: 'Y geride kaldı', text: 'Y de temiz havada ve aynı hızla gitti ama merdivene bak: D\'nin çok gerisinde. Y şimdi tramola atıp D\'nin arkasından gidiyor.' },
+      { t: 4, focus: ['D'], title: 'Herkesin önünden geçiyor', text: 'İskele kontradaki tekne sancak kontradakine yol verir, bu Kural 10. Ama D o kadar önde ki sancak kontradakiler onun yoluna yetişemiyor. Kimse rotasını değiştirmek zorunda kalmıyor.' },
+      { t: 7, focus: ['D', 'Y'], title: 'Y geride kaldı', text: 'Y de temiz havada ve aynı hızla gitti ama merdivene bak: D\'nin çok gerisinde. Y şimdi tramola atıp D\'nin arkasından gidiyor.' },
       { t: 12, title: 'Özet', text: 'Rüzgar sola döndüyse pin avantajlıdır ve iskele kontra şamandıraya daha doğru gider. Pin\'den çık ve önünden geçebildiğin an tramola at. Geçemeyeceğin bir tekne varsa önce biraz daha sancakta git.' }
     ],
     addBoat: { pin: { x: 300, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 700, y: 600 } }
@@ -1966,16 +1949,11 @@
       { slot: 0.17, row: 1, back: 10 }, { slot: 0.39, row: 1, back: 6 }, { slot: 0.54, row: 1 }, { slot: 0.66, row: 1, back: 10 }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 30 saniye: hakem botu ucu avantajlı', text: 'Rüzgar biraz sağa döndüğü için hakem botu ucu avantajlı ve herkes oradan çıkmak istiyor. Ama turuncu bayrağın yanında tek kişilik yer var. O yer, erken ve doğru yerden gelenin oluyor.' },
-      { t: 1.5, title: 'Erken gel, aşağıdan gel', text: 'Yeşil H erkenden, layline\'dan, yani aşağıdan geliyor. Aynı kontrada yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. Yukarıdaki yol verir.' },
-      { t: 5, title: 'Bayrağın dibinde dur', text: 'H turuncu bayrağın hemen yanında, rüzgara baş vermiş duruyor. Hakem botuyla arasına tekne sığmadığı için yukarıdaki kapı kapalı. Ama hakem botuna değmemeye de dikkat ediyor.' },
-      { t: 9, title: 'Yerini tut, kayma', text: 'Yelken boşken tekne neredeyse duruyor. Burnunu rüzgarda tutmaya çalış. Burun düşerse yelken dolar ve start hattına gidersin. Çok geri kayarsan yukarıda boşluk açılır. Yer tutmak sürekli küçük düzeltmeler demektir.' },
-      { t: 12, title: 'Altındaki boşluğu koru', text: 'H\'nin altında, en yakın tekneye kadar boş su var. Start\'ta oraya doğru hızlanacak. Biri buraya sokulursa H yavaş kalır. Altındaki boşluk da yukarıdaki kapı kadar önemlidir.' },
-      { t: 14, title: 'B geç geliyor ve sokulmak istiyor', text: 'Turuncu B, 16 saniye kala yukarıdan hızla gelip H ile hakem botunun arasına girmek istiyor ama orada yer yok. B yukarıda olduğu için H\'ye yol verir, bu Kural 11. Hakem botuna değerse bir tur ceza atar, bu Kural 31.' },
-      { t: 17, title: 'B arkadan dolaşıyor', text: 'B\'nin tek çaresi sert bordalayıp H\'nin arkasından geçmek. Hem hız hem yer kaybediyor ve ikinci sıraya düşüyor.' },
-      { t: 28.2, title: '2 saniye kala doldur', text: 'H start hattına çok yakın, bu yüzden geç dolduruyor. Burnunu altındaki boşluğa doğru düşürüp hızlanıyor ve hakem botundan uzaklaşıyor.' },
-      { t: 30, title: 'START: avantajlı uçta, temiz', text: 'H hakem botunun hemen yanından ve temiz havada çıkıyor. B ise hem geride hem de H\'nin pis havasında kaldı.' },
-      { t: 34, title: 'Özet', text: 'Hakem botu ucunda erken ve aşağıdan gel, bayrağın dibinde dur ve yukarıda boşluk bırakma. Altındaki boşluğu koru. Geç kaldıysan yukarıdan sokulma, birkaç boy aşağıda temiz bir yer seç.' }
+      { t: 0, title: 'Erken ve aşağıdan gel', text: 'Rüzgar biraz sağa döndü, hakem botu ucu avantajlı. Turuncu bayrağın yanında tek kişilik yer var. Yeşil H erkenden, layline\'dan, yani aşağıdan geliyor. Yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11.', focus: ['H', 'B'] },
+      { t: 5, title: 'Bayrağın dibinde dur', text: 'H bayrağın hemen yanında, rüzgara baş vermiş duruyor. Hakem botuyla arasına tekne sığmıyor, yukarıdaki kapı kapalı. Altında da boş su var, start\'ta oraya doğru hızlanacak. Burnunu rüzgarda tut, kaydıkça küçük düzeltmeler yap.', focus: ['H'] },
+      { t: 14, title: 'B sokulmak istiyor', text: 'Turuncu B 16 saniye kala yukarıdan gelip H ile hakem botunun arasına girmek istiyor ama yer yok. B yukarıda olduğu için yol verir, bu Kural 11. Hakem botuna değerse bir tur ceza atar, bu Kural 31. B bordalayıp H\'nin arkasından dolaşıyor.', focus: ['H', 'B'] },
+      { t: 28.2, title: '2 saniye kala doldur', text: 'H start hattına çok yakın, bu yüzden geç dolduruyor. Burnunu altındaki boşluğa doğru düşürüp hızlanıyor ve hakem botundan uzaklaşıyor.', focus: ['H'] },
+      { t: 30, title: 'Start', text: 'H hakem botunun hemen yanından, temiz havada çıkıyor. B bir boy geride ve H\'nin pis havasında. Geç kaldıysan yukarıdan sokulma, birkaç boy aşağıda temiz bir yer seç.', focus: ['H', 'B'] }
     ],
     addBoat: { pin: { x: 290, y: 580 }, middle: { x: 500, y: 580 }, committee: { x: 720, y: 580 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.8] }
@@ -2340,18 +2318,11 @@
       { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 6, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 30 saniye: pin çok avantajlı', text: 'Rüzgar sola dönmüş ve pin ucu yaklaşık üç boy önde. Bu yüzden filonun yarısı pin\'e toplanıyor. Mavi kesikli çizgi pin\'in layline\'ı. Bu çizginin üstündeysen pin\'e yetişirsin.' },
-      { t: 2, title: 'P erken ve layline\'ın üstünden geliyor', text: 'Yeşil P erkenden, sancak kontrada ve layline\'ın üstünden pin\'e geliyor. Aynı kontrada yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. O yüzden bekleyenler ona yer açıyor.' },
-      { t: 6, title: 'Pin\'e yakın dur ama değme', text: 'P pin\'in bir boy içinde ve layline\'ın üstünde duruyor ama pin\'e hiç değmiyor. Değerse bir tur ceza atar, bu Kural 31.' },
-      { t: 10, title: 'L kalabalıkta aşağı itildi', text: 'Turuncu L, P\'nin arkasında bekliyor. Önünde P, yukarısında filo var. Yer bulamadıkça kayıyor ve sonunda layline\'ın altında kaldı.' },
-      { t: 13, title: 'Y geç geliyor', text: 'Mor Y son anda girerim diye dışarıda bekledi. Şimdi geliyor ama ön sıra çoktan doldu.' },
-      { t: 16, title: 'Layline\'ın altındaysan', text: 'Layline\'ın altındaki tekne orsa gitse de pin\'e yetişemez, burnu pin\'in soluna düşer. Ya erken tramola atıp çıkmalı ya da herkesin arkasından dolaşmalı. Son anda orsalayıp pin\'i dönmeye çalışırsan pin\'e çarparsın.' },
-      { t: 21, title: 'Y ikinci sırada', text: 'Y ön sıradakilerin hemen arkasında, pis havada kaldı ve hızlanacak yeri yok. Arkadaki tekne öndekine yol verir, bu Kural 12.' },
-      { t: 26, title: 'L yetişemeyecek', text: 'L yelkenini doldurup pin\'e gidiyor ama layline\'ın altında olduğu için pin\'in soluna düşecek. Pin\'in dışından geçmek start sayılmaz.' },
-      { t: 27.8, title: 'L tramola atıyor', text: 'L tramola atıyor. Tramola atarken herkese yol verir, bu Kural 13. İskele kontradayken de yol verir, bu Kural 10. Herkesin arkasından dolaşacak ve pis havada kalacak.' },
-      { t: 28.6, title: 'Bir buçuk saniye kala doldur', text: 'P start hattına çok yakın, bu yüzden geç dolduruyor. Burnunu biraz düşürüp hızlanıyor. Layline\'ın üstünde olduğu için pin\'i rahatça geçecek.' },
-      { t: 30, title: 'START: P pin\'den çıkıyor', text: 'P pin\'in yanından, avantajlı uçtan ve temiz havada çıkıyor. Y ikinci sırada ve pis havada. L ise herkesin arkasında.' },
-      { t: 35, title: 'Özet', text: 'Pin avantajlıysa erken gel, layline\'ın üstünde kal ve pin\'e yakın dur ama ona değme. Layline\'ın altına düştüysen inat etme, erken çık. Geç gelirsen ön sıra dolmuş olur.' }
+      { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola dönmüş, pin ucu yaklaşık üç boy önde. Filonun yarısı pin\'e toplanıyor. Mavi kesikli çizgi pin\'in layline\'ı. Yeşil P erkenden, sancak kontrada ve layline\'ın üstünden geliyor. Yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. Bekleyenler ona yer açıyor.', focus: ['P', 'L', 'Y'] },
+      { t: 6, title: 'Pin\'e yakın dur, değme', text: 'P pin\'in bir boy içinde ve layline\'ın üstünde. Pin\'e değmiyor, değerse bir tur ceza atar, bu Kural 31. Turuncu L ise P\'nin arkasında yer bulamadıkça kayıyor ve layline\'ın altına düşüyor.', focus: ['P', 'L'] },
+      { t: 13, title: 'Y geç geliyor', text: 'Mor Y son anda girerim diye dışarıda bekledi. Şimdi geliyor ama ön sıra dolmuş. Y ancak ön sıradakilerin arkasına girebilecek ve onların pis havasında kalacak. Arkadaki tekne öndekine yol verir, bu Kural 12.', focus: ['Y'] },
+      { t: 26, title: 'L yetişemiyor', text: 'L yelkenini doldurup pin\'e gidiyor ama layline\'ın altında, burnu pin\'in soluna düşecek. Pin\'in dışından geçmek start sayılmaz. L tramola atıyor. Tramola atarken yol verir, bu Kural 13. İskele kontrada da yol verir, bu Kural 10.', focus: ['L'] },
+      { t: 28.6, title: 'Start: P pin\'den', text: 'P start hattına çok yakın, bu yüzden bir buçuk saniye kala dolduruyor. Start anında pin\'in yanından, temiz havada çıkıyor. Y yaklaşık 4 saniye, L 6 saniye geç. Layline\'ın altına düştüysen inat etme, erken çık.', focus: ['P', 'L', 'Y'] }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2391,14 +2362,10 @@
       { slot: 0.36, row: 1 }, { slot: 0.60, row: 1 }
     ],
     steps: [
-      { t: 0, title: 'Start\'a 20 saniye', text: 'Yeşil T pin\'in hemen yanında bekliyor. Pin\'den çıkmak istiyor ama pin\'e çok yakın. Gri filo da start hattının dibinde.' },
-      { t: 15, title: 'Pin\'e fazla yakın', text: 'T pin\'in içinde kalmak için orsalıyor ama fazla yaklaştı. Burnu pin\'e değiyor. Start şamandırasına değmek yasak, bu Kural 31.' },
-      { t: 17.4, title: 'Hemen filodan uzaklaş', text: 'Değdiğini fark eden tekne cezayı hemen atar. T önce burnu açıp filodan uzaklaşıyor. Ceza atan tekne herkese yol verir, bu Kural 21.' },
-      { t: 18.8, title: 'Bir tur: kavança', text: 'Şamandıraya değmenin cezası bir tur. Bir turda bir kavança ve bir tramola olur, bu Kural 44. T önce kavança atıyor.' },
-      { t: 23.8, title: 'Bir tur: tramola', text: 'Şimdi de tramola atıyor ve tur tamamlanıyor. Bu arada filo start aldı ve hattan uzaklaşıyor.' },
-      { t: 26, title: 'Şimdi start', text: 'T cezasını bitirdi. Start hattını pin ile hakem botu arasından, doğru yönde geçmesi gerekiyor. Filonun arkasında ama yarışta.' },
-      { t: 30, title: 'Cezayı atmasaydı', text: 'T cezayı atmasaydı başka bir tekne onu protesto edebilirdi. Protestoda haksız bulunursa diskalifiye olur, yani o yarıştan puan alamaz. Birkaç saniye kaybetmek her zaman daha iyidir.' },
-      { t: 34, title: 'Özet', text: 'Pin\'e yakın dur ama değme. Değdiysen hemen filodan uzaklaş, bir kavança ve bir tramola at. Sonra start hattını doğru yerden geç.' }
+      { t: 0, title: 'Pin\'e çok yakın', text: 'Yeşil T pin\'in hemen yanında bekliyor. Pin\'den çıkmak istiyor ama pin\'e çok yakın. Gri filo start hattının dibinde.', focus: ['T'] },
+      { t: 15, title: 'Burnu pin\'e değdi', text: 'T pin\'in içinde kalmak için orsalıyor ama fazla yaklaşıyor. Burnu pin\'e değiyor. Start şamandırasına değmek yasak, bu Kural 31.', focus: ['T'] },
+      { t: 17.4, title: 'Bir tur ceza', text: 'T önce filodan uzaklaşıyor. Ceza atan tekne herkese yol verir, bu Kural 21. Şamandıraya değmenin cezası bir tur, yani bir kavança ve bir tramola. Bu Kural 44. Bu arada filo start alıyor.', focus: ['T'] },
+      { t: 26, title: 'Şimdi start', text: 'T cezasını bitirdi ve start hattını doğru yönde geçiyor, filodan 7 saniye geç. Cezayı atmasaydı protesto edilip diskalifiye olabilirdi. Birkaç saniye kaybetmek her zaman daha iyidir.', focus: ['T'] }
     ],
     addBoat: { pin: { x: 400, y: 590 }, middle: { x: 560, y: 600 }, committee: { x: 700, y: 590 } },
     startSlots: { pin: [0.2], middle: [0.5], committee: [0.8] }
