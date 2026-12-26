@@ -525,7 +525,9 @@
 - **Ders 12-16** (`ia3`, `ia5`, `ia6`, `ia14`, `ia15`): tekne üstü yazılar azaldı, bekleyen tekneler burnu tam rüzgarda değil, erken çıkan filo tekneleri düzeltildi, süre ve boy sayıları ölçüye göre yazıldı. Ders 14'te açılan boşluğa D'den önce giren tekne kalktı.
 - **Ders 17-19** (`ia2c`, `ia11`, `ia12`): boşluk işaretleri gerçek renginde (kırmızı / sarı / yeşil). Ders 19'da "dar" yazısı yanlış boşluğun üstündeydi, X'in "geniş" boşluğu iki boydu ve komşusuna bir boydan yakındı; artık yaklaşık üç boy. "Pis rüzgar" rozeti %8 altındaki kayıpta yazılmaz.
 - `npm run check` parçaları bağımsız: altı betik aynı anda çalıştırılırsa 1,5 dakikada biter.
-- Sonraki: ders 20 `st26-prestart-rules`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
+- **Ders 20** (`st26-prestart-rules`): L ve W orsalarken rüzgarı geçip iskele kontraya düşüyordu (Kural 13 ihlali), A iskele kontrada bekliyordu; ikisi de düzeldi. "4 saniye kala" yazısı 2 olmalıydı. W'nin rolü "hata" değil "yol verir".
+- **Ders 21-24** (`a2`, `st7`, `ia4`, `ia9`): 22'de start hattının 1, 2, 3 boy gerisine ölçü çizgileri (yeni `boyCizgi`). D'nin altında gerçekten boş su var. 24'te E'nin "26 saniye" yazısı düzeldi.
+- Sonraki: ders 25 `ia7-hold-climb`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
 
 ### 2026-12-26 · Yarış, Sözlük ve alt çubuk gizlendi
 - Kullanıcı: "yarışı kaldır, geliştirdikten sonra ekleyeceğiz; alt kısma gerek yok; sözlüğü de kaldır, sonra sözlük ve kuralları ekleyeceğiz".

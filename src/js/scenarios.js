@@ -124,7 +124,7 @@
     rungs: { boat: 'D', from: 20.5 },
     boats: [
       { id: 'D', name: 'Doğru zamanlama', role: 'dogru', color: '#2a9d8f',
-        start: { x: 700, y: 600.0, h: 290 }, v0: 25,
+        start: { x: 716, y: 600.0, h: 290 }, v0: 25,
         segs: [
           { mode: 'heading', h: 290, dur: 4, speed: 0.5, turn: 0 },
           { mode: 'hold', h: 340, dur: 12.0, speed: 0.03, turn: 1.0 },
@@ -150,16 +150,15 @@
     leeway: { from: 0, rate: 0.6, ang: 75 },
     crowdBack: 5,   // filonun başı start'ta çizgide (2026-12-26)
     crowd: [
-      { slot: 0.215, back: 20, drift: 0.3 }, { slot: 0.455, back: 22 }, { slot: 0.70, back: 18 }, { slot: 0.79, back: 24 },
+      { slot: 0.215, back: 20, drift: 0.3 }, { slot: 0.445, back: 22 }, { slot: 0.71, back: 18 }, { slot: 0.79, back: 24 },
       { slot: 0.17, row: 1, back: 20, drift: 0 },
-      { slot: 0.89, back: 22 },
-      { slot: 0.86, row: 1, wait: { x: 862, y: 495, h: 355, until: 11, speed: 0.5 } }
+      { slot: 0.89, back: 22 }
     ],
     steps: [
       { t: 0, title: 'Yerini al, rüzgara baş ver', text: 'Filo start hattının bir boy kadar gerisinde, burunları rüzgarda bekliyor. D de yerine geliyor ve yelkenini boşaltıyor. Altındaki boşluğu koru, hızlanacağın yer orası.', focus: ['D', 'E', 'G'] },
       { t: 11, title: 'Ne zaman doldurmalı?', text: 'Doldurma anı, start hattından ne kadar uzakta olduğuna bağlı. Optimist durduğu yerden birkaç saniyede hızlanır ve bu sürede bir boydan fazla yol alır. Start hattına ne kadar yakınsan o kadar geç doldurursun.', focus: ['D', 'E', 'G'] },
       { t: 16, title: '4 saniye kala doldur', text: 'D yelkenini dolduruyor ve burnunu biraz düşürüp hızlanıyor. E de aynı anda dolduruyor, ama start hattına daha yakın bekliyordu. Bu yüzden E\'nin burnu start işaretinden önce start hattını geçiyor.', focus: ['D', 'E', 'G'] },
-      { t: 20, title: 'Start', text: 'D start işaretinde start hattında ve hızlanmış. E erken çıktı, geri dönüp start hattının gerisinden yeniden çıkmak zorunda. G 2 saniye kala doldurdu, hâlâ yavaş. Antrenmanda ölç: durduğun yerden bir boyu kaç saniyede alıyorsun?', focus: ['D', 'E', 'G'] }
+      { t: 20, title: 'Start', text: 'D start işaretinde start hattında ve hızlanmış. E erken çıktı, geri dönüp start hattının gerisinden yeniden çıkmak zorunda. G 2 saniye kala doldurdu, hâlâ yavaş. Antrenmanda ölç. Durduğun yerden bir boyu kaç saniyede alıyorsun?', focus: ['D', 'E', 'G'] }
     ],
     addBoat: { pin: { x: 290, y: 580 }, middle: { x: 390, y: 640 }, committee: { x: 720, y: 580 } },
     expectEarly: ['E'],
@@ -175,6 +174,8 @@
     summary: 'Durduğun yerden yelkeni doldurunca tekne hemen tam hıza çıkmaz. Start hattından ne kadar uzaktaysan o kadar erken doldurman gerekir. Orta rüzgarda bir Optimist bir boyu yaklaşık 3, iki boyu 5, üç boyu 7 saniyede alır. Yanındakine bakıp onunla aynı anda doldurma, kendi mesafeni bil.',
     duration: 23,
     baseSpeed: 40, tau: 1.0,
+    windKn: 10,
+    boyCizgi: { from: 0, to: 18.3, n: 3 },
     wind: 0,
     line: { pin: { x: 200, y: 420 }, boat: { x: 870, y: 420 } },
     startAt: 18,
@@ -184,26 +185,30 @@
       { id: 'H', name: '3 boy geride, geç dolduran', role: 'hata',
         start: { x: 400, y: 610, h: 340 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 340, dur: 15, speed: 0.03, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 8, turn: 0.8, note: 'Doldur: 3 sn kala' }
+          { mode: 'hold', h: 340, dur: 15.04, speed: 0.03, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 2.4, turn: 0.8, note: '3 saniye kala' },
+          { mode: 'closehauled', tack: 'starboard', dur: 6, turn: 0.8 }
         ] },
       { id: 'A', name: '1 boy geride', role: 'dogru',
         start: { x: 530, y: 504, h: 340 }, v0: 2,
         segs: [
-          { mode: 'hold', h: 340, dur: 15, speed: 0.03, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 8, turn: 0.8, note: 'Doldur: 3 sn kala' }
+          { mode: 'hold', h: 340, dur: 15.04, speed: 0.03, turn: 0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 2.4, turn: 0.8, note: '3 saniye kala' },
+          { mode: 'closehauled', tack: 'starboard', dur: 6, turn: 0.8 }
         ] },
       { id: 'B', name: '2 boy geride', role: 'dogru',
         start: { x: 660, y: 556, h: 340 }, v0: 2,
         segs: [
           { mode: 'hold', h: 340, dur: 13.05, speed: 0.03, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8, note: 'Doldur: 5 sn kala' }
+          { mode: 'closehauled', tack: 'starboard', dur: 2.4, turn: 0.8, note: '5 saniye kala' },
+          { mode: 'closehauled', tack: 'starboard', dur: 8, turn: 0.8 }
         ] },
       { id: 'C', name: '3 boy geride', role: 'dogru',
         start: { x: 790, y: 610, h: 340 }, v0: 2,
         segs: [
           { mode: 'hold', h: 340, dur: 11.05, speed: 0.03, turn: 0 },
-          { mode: 'closehauled', tack: 'starboard', dur: 12, turn: 0.8, note: 'Doldur: 7 sn kala' }
+          { mode: 'closehauled', tack: 'starboard', dur: 2.4, turn: 0.8, note: '7 saniye kala' },
+          { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8 }
         ] }
     ],
     steps: [
@@ -758,44 +763,45 @@
     title: 'Sıkıştıysan çık: boş yerde yukarıdaki teknenin altına yanaş',
     summary: 'S pin tarafındaki kalabalıkta ikinci sırada sıkışmış. Önü kapalı, havası pis. Geri çekilip filonun altından daha boş bir yere gider ve bir teknenin hemen altına, ona yakın yanaşır. Altında boş su kalır, start\'ta oraya doldurup temiz çıkar. H de kalabalıktan çıkar ama bir teknenin hemen üstüne yanaşır. Start\'ta alttaki L orsalar, H yol vermek zorunda kalır ve geride kalır.',
     duration: 36,
-    baseSpeed: 40, tau: 1.0,   // gerçek zaman (2026-12-17)
+    baseSpeed: 40, tau: 1.0,
+    windKn: 10,
     wind: 0,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 27,
     committeeLabel: 'upright',
     rungs: { boat: 'S', from: 27.5 },
     boats: [
-      { id: 'S', name: 'Rüzgarüstündekinin altına', role: 'dogru', color: '#2a9d8f',
+      { id: 'S', name: 'W\'nin altına yanaşan', role: 'dogru', color: '#2a9d8f',
         start: { x: 377, y: 560, h: 340 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 340, dur: 3, speed: 0.04, turn: 0, note: 'Sıkıştı: önü kapalı, hava kirli' },
-          { mode: 'heading', h: 210, dur: 1.5, turn: 0.9, note: 'Geri çekil, kalabalıktan çık' },
-          { mode: 'heading', h: 88, dur: 3.75, turn: 1.0, note: 'Filonun altından boş yere' },
-          { mode: 'heading', h: 40, dur: 2.4, turn: 1.0, speed: 1, note: 'W\'nin rüzgaraltına yanaş' },
-          { mode: 'hold', h: 340, dur: 14.35, speed: 0.04, turn: 1.0, note: 'W\'ye yakın, altı boş' },
-          { mode: 'heading', h: 290, dur: 1.4, turn: 0.8, note: 'Boşluğa doldur, hızlan' },
+          { mode: 'hold', h: 340, dur: 3, speed: 0.04, turn: 0 },
+          { mode: 'heading', h: 210, dur: 1.5, turn: 0.9 },
+          { mode: 'heading', h: 88, dur: 3.75, turn: 1.0 },
+          { mode: 'heading', h: 40, dur: 2.4, turn: 1.0, speed: 1 },
+          { mode: 'hold', h: 340, dur: 14.35, speed: 0.04, turn: 1.0 },
+          { mode: 'heading', h: 290, dur: 1.4, turn: 0.8 },
           { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8 }
         ] },
-      { id: 'L', name: 'Rüzgaraltı · hızlı çıkan', role: 'hak', color: '#1f77b4',
+      { id: 'L', name: 'Altı boş olan', role: 'hak', color: '#1f77b4',
         start: { x: 700, y: 505, h: 340 }, v0: 0,
         segs: [
           { mode: 'hold', h: 340, dur: 25.2, speed: 0.04, turn: 0 },
-          { mode: 'heading', h: 290, dur: 1.4, turn: 0.8, note: 'Altı boş: doldur, hızlan' },
+          { mode: 'heading', h: 290, dur: 1.4, turn: 0.8 },
           { mode: 'closehauled', tack: 'starboard', dur: 1.6, turn: 0.8 },
-          { mode: 'heading', h: 330, dur: 1.2, turn: 0.8, note: 'K11: orsalar, H yol verir' },
+          { mode: 'heading', h: 330, dur: 1.2, turn: 0.8 },
           { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8 }
         ] },
-      { id: 'H', name: 'Rüzgaraltındakinin üstüne', role: 'hata', color: '#e76f51',
+      { id: 'H', name: 'L\'nin üstüne yanaşan', role: 'hata', color: '#e76f51',
         start: { x: 431, y: 587, h: 340 }, v0: 0,
         segs: [
           { mode: 'hold', h: 340, dur: 2, speed: 0.04, turn: 0, note: 'Sıkıştı' },
-          { mode: 'heading', h: 210, dur: 1.0, turn: 0.9, note: 'O da kalabalıktan çıkıyor' },
+          { mode: 'heading', h: 210, dur: 1.0, turn: 0.9 },
           { mode: 'heading', h: 90, dur: 5.5, turn: 1.0 },
-          { mode: 'heading', h: 40, dur: 3.0, turn: 1.0, speed: 1, note: 'L\'nin rüzgarüstüne yanaştı' },
-          { mode: 'hold', h: 345, dur: 13.55, speed: 0.04, turn: 1.0, note: 'L\'ye çok yakın, üstünde' },
-          { mode: 'closehauled', tack: 'starboard', dur: 2.9, turn: 0.8, speed: 0.75, note: 'Altı dolu: düşüp hızlanamıyor' },
-          { mode: 'heading', h: 355, dur: 1.6, speed: 0.6, turn: 1.0, note: 'L orsaladı: yol ver' },
-          { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8, speed: 0.85, note: 'Geride, L\'nin ters rüzgarında' }
+          { mode: 'heading', h: 40, dur: 3.0, turn: 1.0, speed: 1 },
+          { mode: 'hold', h: 345, dur: 13.55, speed: 0.04, turn: 1.0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 2.9, turn: 0.8, speed: 0.75 },
+          { mode: 'heading', h: 355, dur: 1.6, speed: 0.6, turn: 1.0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 10, turn: 0.8, speed: 0.85 }
         ] }
     ],
     // pin tarafında kalabalık (0.06-0.27); 0.36 ile W (0.56) arası boş: S W'nin hemen rüzgaraltına (~44 px)
@@ -805,12 +811,11 @@
     crowd: [
       { slot: 0.05, back: 26, drift: 0.2 }, { slot: 0.13, back: 22, drift: 0.5 }, { slot: 0.21, back: 24 }, { slot: 0.30, back: 22 }, { slot: 0.38, back: 22 }, { slot: 0.08, row: 1, back: 20 },
       { slot: 0.615, back: 30, drift: 0, id: 'W', name: 'Rüzgarüstü komşu' },
-      // hakem botunun dibi baştan boş: iki tekne dışarıda bekler, son 10 sn'de süzülür
-      { slot: 0.925, wait: { x: 880, y: 462, h: 0, until: 15.5, speed: 0.45 } },
-      { slot: 0.84, row: 1, back: 30, wait: { x: 905, y: 508, h: 355, until: 16.5, speed: 0.5 } }
+      // hakem botunun dibi baştan boş: bir tekne dışarıda bekler, son 10 sn'de süzülür
+      { slot: 0.925, wait: { x: 880, y: 462, h: 0, until: 15.5, speed: 0.45 } }
     ],
     steps: [
-      { t: 0, title: 'Sıkıştıysan çık', text: 'Pin tarafı çok kalabalık, S ikinci sırada kalmış. Havası pis, hızlanacak yeri yok. S aşağı dönüp kalabalığın arkasından çıkıyor ve filonun altından apaz giderek ortaya gidiyor. Sıkıştığın yerde inat etme, vaktin varken boş bir yere geç.', focus: ['S', 'H'] },
+      { t: 0, title: 'Sıkıştıysan çık', text: 'Pin tarafı çok kalabalık, S ikinci sırada kalmış. Havası pis, hızlanacak yeri yok. S aşağı dönüp kalabalıktan çıkıyor ve filonun altından ortaya gidiyor. Sıkıştığın yerde inat etme, vaktin varken boş bir yere geç.', focus: ['S', 'H'] },
       { t: 12, title: 'Yukarıdakinin altına yanaş', text: 'Ortada boşluk var. S yukarıdaki komşusu W\'nin hemen altına, yaklaşık bir boy yakınına yanaşıyor. W yukarıda olduğu için S\'ye yol verir, bu Kural 11. S\'nin altında kalan boş su start\'ta hızlanacağı yer olacak.' },
       { t: 15.5, title: 'Hata: aşağıdakinin üstüne yanaşmak', text: 'H de kalabalıktan çıktı ama yanlış tarafa, L\'nin hemen üstüne ve çok yakınına yanaştı. Şimdi hak L\'nin. L orsalarsa H yol vermek zorunda. H\'nin altında hiç boş su yok.', focus: ['H', 'L'] },
       { t: 25, title: '2 saniye kala doldur', text: 'S ve L altlarındaki boşluğa doğru biraz düşüp yelkenlerini dolduruyor. H\'nin düşecek yeri yok, çünkü hemen altında L var.', focus: ['S', 'L', 'H'] },
@@ -2341,7 +2346,8 @@
     title: 'İA9 · Fren yap: orsala, yelkeni ters bas, geri git',
     summary: 'Seçtiğin boşluğa hızla geldin ve start hattı çok yakın. Nasıl durursun? B önce orsalayıp hızını keser. Yetmeyince bumbayı rüzgara doğru itip yelkeni ters basar ve tekneyi biraz geri götürür, sonra yelken boş bekler. Yelkeni ters basıp geri giden tekne herkese yol verir, bu Kural 21. E yalnız orsalar, tekne kayıp start hattını geçer, geri dönmek için dolaşırken yerini kaybeder.',
     duration: 40,
-    baseSpeed: 40, tau: 1.0,   // gerçek zaman: orsalayınca ~1 boy kayar (2026-12-17)
+    baseSpeed: 40, tau: 1.0,
+    windKn: 10,
     wind: 0,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 32,
@@ -2349,28 +2355,28 @@
     rungs: { boat: 'B', from: 32.5 },
     expectEarly: ['E'],
     boats: [
-      { id: 'B', name: 'Orsala, ters bas, geri git', role: 'dogru', color: '#2a9d8f',
+      { id: 'B', name: 'Fren yapan', role: 'dogru', color: '#2a9d8f',
         start: { x: 735, y: 665, h: 315 }, v0: 34,
         segs: [
-          { mode: 'closehauled', tack: 'starboard', dur: 5.6, turn: 0, note: 'Boşluğa hızla geliyor' },
-          { mode: 'hold', h: 0, dur: 2.0, speed: 0.004, turn: 0.6, note: '1) Orsala: hızını kes' },
-          { mode: 'back', h: 0, dur: 1.9, speed: 0.35, turn: 0, note: '2) Yelkeni ters bas: geri git' },
-          { mode: 'hold', h: 352, dur: 4.7, speed: 0.004, turn: 0.6, note: '3) Yelken boş, burun rüzgarda' },
-          { mode: 'back', h: 352, dur: 0.8, speed: 0.15, turn: 0, note: 'Kısa ters basış: yerini koru' },
-          { mode: 'hold', h: 345, dur: 14.3, speed: 0.004, turn: 0.6, note: 'Hat yarım boy önde, altı boş' },
+          { mode: 'closehauled', tack: 'starboard', dur: 5.6, turn: 0 },
+          { mode: 'hold', h: 354, dur: 2.0, speed: 0.004, turn: 0.6, note: 'Orsala' },
+          { mode: 'back', h: 354, dur: 1.9, speed: 0.35, turn: 0, note: 'Yelkeni ters bas' },
+          { mode: 'hold', h: 352, dur: 4.7, speed: 0.004, turn: 0.6 },
+          { mode: 'back', h: 352, dur: 0.8, speed: 0.15, turn: 0, note: 'Kısa ters basış' },
+          { mode: 'hold', h: 345, dur: 14.3, speed: 0.004, turn: 0.6 },
           { mode: 'closehauled', tack: 'starboard', dur: 10.65, turn: 0.8 }
         ] },
-      { id: 'E', name: 'Fren yok: hattı geçen', role: 'hata', color: '#e76f51',
+      { id: 'E', name: 'Yalnız orsalayan', role: 'hata', color: '#e76f51',
         start: { x: 569, y: 630, h: 315 }, v0: 34,
         segs: [
-          { mode: 'closehauled', tack: 'starboard', dur: 5.8, turn: 0, note: 'O da hızla geliyor' },
-          { mode: 'hold', h: 0, dur: 3.4, speed: 0.004, turn: 0.6, note: 'Yalnızca orsaladı: süzülüyor' },
-          { mode: 'hold', h: 0, dur: 1.2, speed: 0.004, turn: 0, note: 'Hattın üstüne çıktı!' },
-          { mode: 'heading', h: 250, dur: 0.8, turn: 0.8, speed: 0.6, note: 'Geri dönmek için dolaşıyor' },
-          { mode: 'heading', h: 160, dur: 3.8, turn: 0.9, speed: 0.6, note: 'Geri dönmek için dolaşıyor' },
-          { mode: 'heading', h: 60, dur: 1.0, turn: 1.0, speed: 0.6, note: 'Tramola, yeniden geliyor' },
-          { mode: 'hold', h: 345, dur: 14.2, speed: 0.01, turn: 1.0, note: 'Yerini kaybetti: geride' },
-          { mode: 'closehauled', tack: 'starboard', dur: 9.8, turn: 0.8, note: 'Kirli havada' }
+          { mode: 'closehauled', tack: 'starboard', dur: 5.8, turn: 0 },
+          { mode: 'hold', h: 354, dur: 3.4, speed: 0.004, turn: 0.6 },
+          { mode: 'hold', h: 354, dur: 1.2, speed: 0.004, turn: 0, note: 'Önde kaldı' },
+          { mode: 'heading', h: 250, dur: 0.8, turn: 0.8, speed: 0.6 },
+          { mode: 'heading', h: 160, dur: 3.8, turn: 0.9, speed: 0.6 },
+          { mode: 'heading', h: 60, dur: 1.0, turn: 1.0, speed: 0.6 },
+          { mode: 'hold', h: 345, dur: 14.2, speed: 0.01, turn: 1.0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.8, turn: 0.8 }
         ] }
     ],
     crowdLife: { gap: 38 },
@@ -2384,10 +2390,10 @@
     ],
     steps: [
       { t: 0, title: 'Hızlı geliyorsun', text: 'B ortadaki boşluğu seçmiş ve tam hızla geliyor. Ama start hattı çok yakın, bir şey yapmazsa hattın önüne çıkacak. E de aynı durumda.', focus: ['B', 'E'] },
-      { t: 5.6, title: 'Orsala, sonra ters bas', text: 'B burnunu rüzgara verince yelken boşalıyor, ama Optimist hemen durmaz, kayar. Bu yüzden B bumbayı rüzgara doğru itip yelkeni ters basıyor ve yarım boy geri gidiyor. Geri giden tekne herkese yol verir, bu Kural 21. B önce arkasına bakıyor, arkası boş.', focus: ['B'] },
+      { t: 5.6, title: 'Orsala, sonra ters bas', text: 'B orsalayınca yelken boşalıyor, ama Optimist hemen durmaz, kayar. B bu yüzden bumbayı rüzgara doğru itip yelkeni ters basıyor ve yarım boy geri gidiyor. Geri giden tekne herkese yol verir, bu Kural 21. Önce arkana bak.', focus: ['B'] },
       { t: 9.4, title: 'E yalnız orsaladı', text: 'E de orsaladı ama yelkeni ters basmadı. Tekne kaydı ve burnu start hattının önüne çıktı. E dolaşıp start hattının gerisine dönmek zorunda kalıyor.', focus: ['E'] },
       { t: 10.4, title: 'Yelken boş bekle', text: 'B yelkeni boş, burnu rüzgarda bekliyor. İskotayı biraz çekmek seni ileri götürür, ters basmak geri. İkisiyle tekneyi istediğin yerde tutabilirsin.', focus: ['B'] },
-      { t: 29.3, title: 'Start', text: 'B 3 saniye kala dolduruyor ve kendi boşluğundan temiz havada çıkıyor. E de dönüp yetişti, çünkü start\'a daha 26 saniye vardı. Son saniyelerde olsaydı erken çıkardı. Fren için önce orsala, sonra yelkeni ters bas.', focus: ['B', 'E'] }
+      { t: 29.3, title: 'Start', text: 'B 3 saniye kala dolduruyor ve kendi boşluğundan temiz havada çıkıyor. E de dönüp yetişti, çünkü start\'a 20 saniyeden fazla vardı. Son saniyelerde olsaydı erken çıkardı. Fren için önce orsala, sonra yelkeni ters bas.', focus: ['B', 'E'] }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2603,6 +2609,7 @@
     summary: 'Start\'tan önce de yarış kuralları geçerlidir. Aynı kontrada yan yana iki tekneden yukarıdaki yol verir, bu Kural 11. Hakkı olan tekne rotasını değiştirirse öbürüne kaçacak yer bırakır, bu Kural 16. Arkadan gelip altında yan yana gelen tekne hakkı yeni kazanır ve ilk anda yer bırakır, bu Kural 15. L yavaşça orsalar, W yol verir. A arkadan gelip L\'nin altına girer ve L\'ye yer bırakır.',
     duration: 36,
     baseSpeed: 40, tau: 1.0,
+    windKn: 10,
     goBefore: 4.0,
     wind: 0,
     line: { pin: { x: 220, y: 440 }, boat: { x: 820, y: 440 } },
@@ -2611,28 +2618,28 @@
     rungs: { boat: 'L', from: 30.5 },
     boats: [
       { id: 'L', name: 'Alttaki, hakkı olan', role: 'hak', color: '#2a9d8f',
-        start: { x: 620, y: 492, h: 345 }, v0: 0,
+        start: { x: 620, y: 492, h: 326 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 345, dur: 6, speed: 0.004, turn: 0, note: 'W\'nin altında, yan yana' },
-          { mode: 'heading', h: 8, dur: 3.5, speed: 0.12, turn: 3.0, note: 'Yavaşça orsalıyor: K16' },
-          { mode: 'hold', h: 0, dur: 18.2, speed: 0.004, turn: 1.0, note: 'Burnu rüzgarda bekliyor' },
+          { mode: 'hold', twa: -34, dur: 6, speed: 0.004, turn: 0 },
+          { mode: 'heading', h: 350, dur: 3.5, speed: 0.12, turn: 0.35, note: 'Yavaşça orsalıyor' },
+          { mode: 'hold', twa: -10, dur: 18.25, speed: 0.004, turn: 1.0 },
           { mode: 'closehauled', tack: 'starboard', dur: 8.3, turn: 0.8 }
         ] },
-      { id: 'W', name: 'Yukarıdaki, yol veren', role: 'hata', color: '#e76f51',
-        start: { x: 666, y: 488, h: 345 }, v0: 0,
+      { id: 'W', name: 'Yukarıdaki, yol veren', role: 'yol', color: '#e76f51',
+        start: { x: 664, y: 490, h: 326 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 345, dur: 6.6, speed: 0.004, turn: 0 },
-          { mode: 'heading', h: 15, dur: 3.2, speed: 0.12, turn: 2.0, note: 'Orsalayıp yol veriyor: K11' },
-          { mode: 'hold', h: 5, dur: 18.05, speed: 0.004, turn: 1.0 },
+          { mode: 'hold', twa: -34, dur: 6.4, speed: 0.004, turn: 0 },
+          { mode: 'heading', h: 352, dur: 3.2, speed: 0.12, turn: 0.5, note: 'Yol veriyor' },
+          { mode: 'hold', twa: -8, dur: 18.25, speed: 0.004, turn: 1.0 },
           { mode: 'closehauled', tack: 'starboard', dur: 8.3, turn: 0.8 }
         ] },
-      { id: 'A', name: 'Arkadan gelip altına giren', role: 'dogru', color: '#c77dff',
-        start: { x: 520, y: 610, h: 20 }, v0: 0,
+      { id: 'A', name: 'Arkadan gelen', role: 'dogru', color: '#c77dff',
+        start: { x: 686, y: 618, h: 332 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 20, dur: 12, speed: 0.004, turn: 0, note: 'Arkada bekliyor' },
-          { mode: 'goto', x: 574, y: 500, speed: 0.45, rate: 60, dur: 7, note: 'Arkadan gelip L\'nin altına giriyor' },
-          { mode: 'hold', h: 350, dur: 8.6, speed: 0.004, turn: 1.0, note: 'Yeni hak: önce yer bırak, K15' },
-          { mode: 'closehauled', tack: 'starboard', dur: 8.4, turn: 0.8 }
+          { mode: 'hold', twa: -28, dur: 11.5, speed: 0.004, turn: 0 },
+          { mode: 'goto', x: 571, y: 503, speed: 0.6, rate: 60, dur: 9 },
+          { mode: 'hold', twa: -26, dur: 8.95, speed: 0.004, turn: 1.0 },
+          { mode: 'closehauled', tack: 'starboard', dur: 9, turn: 0.8 }
         ] }
     ],
     crowdLife: { gap: 38 },
@@ -2645,8 +2652,8 @@
       { t: 0, title: 'Yukarıdaki yol verir', text: 'Start\'tan önce de yarış kuralları geçerlidir. L ile W aynı kontrada ve yan yana. L altta, W yukarıda. Yukarıdaki yol verir, bu Kural 11.', focus: ['L', 'W'] },
       { t: 6, title: 'L orsalıyor ama yavaşça', text: 'L burnunu rüzgara doğru çeviriyor. Hakkı olan tekne de rotasını değiştirirken öbürüne kaçacak yer bırakır, bu Kural 16. L yavaş döndüğü için W orsalayıp uzaklaşabiliyor.', focus: ['L', 'W'] },
       { t: 12, title: 'A arkadan geliyor', text: 'A arkada bekliyordu. Şimdi yavaşça gelip L\'nin altına giriyor. Arkadan gelen tekne yan yana gelene kadar öndekine yol verir, bu Kural 12.', focus: ['A', 'L'] },
-      { t: 17.5, title: 'Yeni hak: önce yer bırak', text: 'A, L\'nin altında yan yana geldi, hak artık onun. Hakkı yeni kazanan tekne öbürüne kaçacak yer bırakır, bu Kural 15. A orsalayıp L\'yi sıkıştırmıyor. Şimdi L yukarıdaki tekne ve A\'dan uzak duruyor.', focus: ['A', 'L'] },
-      { t: 26, title: 'Start', text: 'Üçü de 4 saniye kala dolduruyor. L ve W tam start\'ta start hattında, A bir saniye sonra. Kimse kimseye çarpmadı, protesto yok.', focus: ['L', 'W', 'A'] }
+      { t: 17.5, title: 'Yeni hak: önce yer bırak', text: 'A, L\'nin altında yan yana geldi, hak artık onun. Hakkı yeni kazanan tekne öbürüne kaçacak yer bırakır, bu Kural 15. A orsalayıp L\'yi sıkıştırmıyor. Şimdi L, A\'nın yukarısında, yani yol veren artık L.', focus: ['A', 'L'] },
+      { t: 27, title: 'Start', text: 'Üçü de 2 saniye kala dolduruyor. Üçü de start\'ta start hattında. Kimse kimseye çarpmadı, protesto yok.', focus: ['L', 'W', 'A'] }
     ],
     addBoat: { pin: { x: 300, y: 600 }, middle: { x: 520, y: 620 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }

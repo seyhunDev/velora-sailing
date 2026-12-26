@@ -747,6 +747,15 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
         if (it.label) el('text', { x: (a.x + b.x) / 2 + nx * 8, y: (a.y + b.y) / 2 + ny * 8, 'text-anchor': 'middle', fill: col, 'font-size': 13, 'font-weight': 700, 'paint-order': 'stroke', stroke: 'rgba(255,255,255,.85)', 'stroke-width': 3.5, 'data-keep': 1 }, g).textContent = it.label;
       }
     }
+    // boy çizgileri: start hattının 1, 2, 3 … tekne boyu gerisinde ona paralel ince çizgiler (mesafe ölçüsü)
+    if (scn.boyCizgi && scn.line && inWin(scn.boyCizgi)) {
+      const { pin, boat } = scn.line, L = Math.hypot(boat.x - pin.x, boat.y - pin.y), nx = -(boat.y - pin.y) / L, ny = (boat.x - pin.x) / L;
+      for (let i = 1; i <= (scn.boyCizgi.n || 3); i++) {
+        const dx = nx * HULL * i, dy = ny * HULL * i;
+        el('line', { x1: pin.x + dx, y1: pin.y + dy, x2: boat.x + dx, y2: boat.y + dy, stroke: '#2f6f5e', 'stroke-width': 1.5, 'stroke-dasharray': '3 6', opacity: .8, 'data-keep': 1 }, g);
+        el('text', { x: pin.x + dx + 4, y: pin.y + dy - 5, fill: '#2f6f5e', 'font-size': 13, 'font-weight': 700, 'paint-order': 'stroke', stroke: 'rgba(255,255,255,.85)', 'stroke-width': 3, 'data-keep': 1 }, g).textContent = `${i} boy`;
+      }
+    }
     // yer işareti (spots): sahnede bir noktayı kesikli halkayla gösterir (ör. hakem botu dibinde açılan boşluk);
     // aralığın ilk ve son saniyesinde yumuşakça belirir / kaybolur
     for (const sp of scn.spots || []) {
