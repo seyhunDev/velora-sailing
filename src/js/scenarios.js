@@ -66,37 +66,47 @@
     });
   }
 
-  // ---------- A1b: Hat avantajını ölçme yöntemleri ----------
-  S.push({
-    id: 'a1b-measure',
-    category: 'Taktik', topic: 'Start',
-    title: 'A1b · Hat avantajını ölçmenin 3 yolu',
-    summary: 'Starttan önce hangi ucun avantajlı olduğunu ölç. Birinci yol: start hattının ortasında rüzgara baş ver, omuz hizanın önünde kalan uç avantajlıdır. İkinci yol: hat boyunca iki uca da seyret, hangi uca giderken daha orsa gidiyorsan o uç avantajlıdır. Üçüncü yol: pusulayla hattın ve rüzgarın yönünü ölçüp karşılaştır.',
-    duration: 24,
-    baseSpeed: 48,
-    wind: 15,
-    line: { pin: { x: 300, y: 400 }, boat: { x: 700, y: 400 } },
-    rungs: { boat: 'M', from: 1.5, to: 7.5 },
-    readouts: [{ boat: 'M', from: 7.5, to: 19 }],
-    boats: [
-      { id: 'M', name: 'Ölçüm yapan', color: '#2a9d8f',
-        start: { x: 500, y: 404, h: 15 }, v0: 2,
-        segs: [
-          { mode: 'hold', h: 15, dur: 7.5, speed: 0.02, turn: 0, note: 'Rüzgara karşı duruyor' },
-          { mode: 'heading', h: 270, dur: 3.2, turn: 1.2, note: 'Pin\'e doğru' },
-          { mode: 'heading', h: 90, dur: 6.3, turn: 1.4, note: 'Hakem botuna doğru' },
-          { mode: 'hold', h: 15, dur: 7.0, speed: 0.02, turn: 1.2 }
-        ] }
-    ],
-    steps: [
-      { t: 0, title: 'Birinci yol: rüzgara baş ver', text: 'Start hattının ortasına gel, burnunu rüzgara çevir ve dur.' },
-      { t: 1.5, title: 'Omuz hizana bak', text: 'Kesikli çizgi senin omuz hizan. Bu çizginin önünde kalan uç avantajlıdır. Burada hakem botu önde, yani hakem botu ucu avantajlı.' },
-      { t: 7.5, title: 'İkinci yol: iki uca seyret', text: 'Önce pin\'e, sonra hakem botuna doğru seyret. Teknenin yanındaki yazı rüzgar açısını gösterir. Pin\'e giderken 105 derece, hakem botuna giderken 75 derece. Daha orsa gittiğin uç avantajlıdır.' },
-      { t: 18, title: 'Üçüncü yol: pusula', text: 'Pusulayla hattın yönünü ölç ve ona dik yönü bul. Burada o yön 0 derece, rüzgar ise 15 dereceden esiyor. Rüzgar hangi uca dönmüşse o uç avantajlıdır. Bu sekiz boyluk start hattında 15 derece, yaklaşık iki boy kazanç demek.' },
-      { t: 21, title: 'Pratik', text: 'Üç yolu birlikte kullan. Rüzgar dönebilir, son üç dakikada yeniden ölç.' }
-    ],
-    addBoat: { pin: { x: 380, y: 520 }, middle: { x: 520, y: 560 }, committee: { x: 660, y: 520 } }
-  });
+  // ---------- S2: Hat avantajını ölçme yöntemleri (baştan kuruldu 2026-12-26: rüzgar 345°, pin avantajlı) ----------
+  {
+    const uzak = (id, x, y, h, dur, h2) => ({ id, name: 'Filo', color: '#b8c7d6', crowd: true, start: { x, y, h }, v0: 26,
+      segs: [{ mode: 'heading', h, dur, turn: 0, speed: 0.6 }, { mode: 'heading', h: (h + h2) / 2, dur: 1.2, turn: 1.1, speed: 0.6 }, { mode: 'heading', h: h2, dur: 40, turn: 1.1, speed: 0.6 }] });
+    S.push({
+      id: 'a1b-measure',
+      category: 'Taktik', topic: 'Start',
+      title: 'A1b · Hat avantajını ölçmenin 3 yolu',
+      summary: 'Start\'tan önce hangi ucun avantajlı olduğunu ölç. Birinci yol: start hattının ortasında rüzgara baş ver, omuz hizanın önünde kalan uç avantajlıdır. İkinci yol: start hattı boyunca iki uca da seyret, rüzgara daha yakın gittiğin uç avantajlıdır. Üçüncü yol: pusulayla rüzgarı ve start hattına dik yönü karşılaştır.',
+      duration: 33,
+      baseSpeed: 44, tau: 1.0,
+      windKn: 10,
+      wind: 345,
+      line: { pin: { x: 200, y: 400 }, boat: { x: 800, y: 400 } },
+      rungs: { boat: 'M', from: 0, to: 7 },
+      readouts: [{ boat: 'M', from: 8.6, to: 13 }, { boat: 'M', from: 16, to: 21.4 }],
+      pusula: { from: 22.5, to: 28 },
+      ladder: { from: 28 },
+      genis: [[0, 22.5]],                            // telefonda da iki uç görünsün
+      boats: [
+        { id: 'M', name: 'Ölçüm yapan', color: '#2a9d8f',
+          start: { x: 500, y: 408, h: 344 }, v0: 0,
+          segs: [
+            { mode: 'hold', twa: -1, dur: 7, speed: 0, turn: 0, note: 'Burnu rüzgarda' },
+            { mode: 'heading', h: 270, dur: 6.2, turn: 1.4 },
+            { mode: 'heading', h: 180, dur: 1.4, turn: 1.3, speed: 0.8 },
+            { mode: 'heading', h: 90, dur: 6.6, turn: 1.3 },
+            { mode: 'hold', twa: 1, dur: 13, speed: 0, turn: 1.6 }
+          ] },
+        uzak('1', 130, 575, 90, 13, 270), uzak('2', 760, 680, 270, 15, 90)
+      ],
+      steps: [
+        { t: 0, title: 'Birinci yol: rüzgara baş ver', text: 'M start hattının ortasında, burnunu rüzgara çevirip durdu. Kesikli çizgi M\'nin omuz hizası. Pin bu çizginin önünde, hakem botu arkasında kaldı. Önde kalan uç avantajlıdır. Burada o uç pin.' },
+        { t: 7, title: 'İkinci yol: önce pin\'e git', text: 'M start hattı boyunca pin\'e gidiyor. Kırmızı yay, gittiği yön ile rüzgar arasındaki açıyı gösterir. Bu açı 75 derece, aklında tut.', focus: ['M'] },
+        { t: 13.4, title: 'Dön, hakem botuna git', text: 'M şimdi tam ters yöne, hakem botuna doğru gidiyor. Açı 105 derece oldu. Pin\'e giderken açı daha küçüktü, yani pin rüzgara daha yakın. Açının küçük olduğu uç avantajlıdır.', focus: ['M'] },
+        { t: 22, title: 'Üçüncü yol: pusula', text: 'Siyah kesikli çizgi start hattına tam dik yön, pusulada 0 derece. Rüzgar ise 345 dereceden esiyor, yani 15 derece pin tarafına kaymış. Rüzgar hangi uca kaymışsa o uç avantajlıdır.', focus: ['M'] },
+        { t: 28, title: 'Üç yol da pin dedi', text: 'Hakem botu ucu pin\'den üç basamak, yani üç tekne boyu geride. Start hattı ne kadar uzunsa bu fark o kadar büyür. Rüzgar dönebilir, start\'a yakın bir kez daha ölç.' }
+      ],
+      addBoat: { pin: { x: 300, y: 520 }, middle: { x: 520, y: 540 }, committee: { x: 680, y: 520 } }
+    });
+  }
 
   // ---------- A2: Zamanlama ve hızlanma ----------
   S.push({

@@ -159,6 +159,15 @@
     }
     return a;
   }
+  // ölçü anlatılırken (merdiven, pusula, scn.genis: [[from, to], …]) yakın görünüm de bütün start hattını ve ölçü çizimini içine alır
+  const genisAt = t => { const c = state.scn, on = r => r && t >= (r.from || 0) && (r.to == null || t <= r.to); return !!(c && c.line && (on(c.ladder) || on(c.pusula) || (c.genis || []).some(g => t >= g[0] && t <= g[1]))); };
+  function genisBox(b) {
+    const c = state.scn, { pin, boat } = c.line, o = { ...b }, add = (x, y) => { o.x0 = Math.min(o.x0, x); o.x1 = Math.max(o.x1, x); o.y0 = Math.min(o.y0, y); o.y1 = Math.max(o.y1, y); };
+    add(pin.x, pin.y); add(boat.x + 30, boat.y + 50);
+    if (c.pusula) add((pin.x + boat.x) / 2, (pin.y + boat.y) / 2 - 150);
+    if (c.ladder) { const w = E.windAt(c.wind, state.t), up = E.fwd(w), d = (pin.x - boat.x) * up.x + (pin.y - boat.y) * up.y, lo = d < 0 ? pin : boat; add(lo.x + up.x * Math.abs(d), lo.y + up.y * Math.abs(d)); }
+    return o;
+  }
   function camTarget(box, a, kFix) {
     const bw = Math.max(CAM.minBox, box.x1 - box.x0 + 2 * CAM.pad), bh = Math.max(CAM.minBox * 0.6, box.y1 - box.y0 + CAM.pad + CAM.padTop);
     const k = kFix || Math.min(CAM.maxScale, a.w / bw, a.h / bh);
@@ -185,7 +194,10 @@
       // Yeni bir kamera anahtarına geçilince (yazarın zamanladığı görünüm) elle ayar bırakılır.
       const ki = camKey();
       if (ki !== camKeyI) { camKeyI = ki; camMan = null; }
-      tg = camMan ? { ...camMan } : camBase(a, ki);    } else if (tg.k < CAM.minScale && camWins.length) {
+      tg = camMan ? { ...camMan } : camBase(a, ki);
+    } else if (!dene && genisAt(state.t)) {
+      tg = camTarget(genisBox(boxOf(state.t, state.t)), a);
+    } else if (tg.k < CAM.minScale && camWins.length) {
       // yakınlık: ±3 sn içindeki pencerelerin hepsini sığdıracak kadar (yavaş değişir), en az tüm senaryo kadar;
       // merkez dersin teknelerinin o anki çevresi; senaryo kutusunun dışına boşuna taşmasın
       const i0 = Math.max(0, Math.floor((state.t - 3) / CAM.dt)), i1 = Math.min(camWins.length - 1, Math.ceil((state.t + 3) / CAM.dt));
@@ -786,8 +798,24 @@
       if (state.t < (R.from || 0) || (R.to != null && state.t > R.to)) continue;
       const b = state.boats.find(x => x.id === R.boat); if (!b) continue;
       const s = E.sampleTrack(b.track, state.t), st = E.sailState(s.h, w);
-      const tx = el('text', { x: s.x + 34, y: s.y - 10, fill: '#fff', 'font-size': 13, 'font-weight': 600, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.6)', 'stroke-width': 3 }, g);
-      tx.textContent = `Rota ${Math.round(E.norm360(s.h))}° · Rüzgar açısı ${Math.round(st.abs)}°`;
+      // rüzgar yönü + gidiş yönü çizgileri, aradaki açı ve kutulu değeri (yazı artık not sistemiyle yerleşir, hakem botunun üstüne binmez)
+      const R1 = 92, wv = E.fwd(w), hv = E.fwd(s.h), ink = '#26262a', d0 = E.norm180(s.h - w), ar = 46, p0 = E.fwd(w), p1 = E.fwd(s.h);
+      el('line', { x1: s.x, y1: s.y, x2: s.x + wv.x * R1, y2: s.y + wv.y * R1, stroke: '#2f6f5e', 'stroke-width': 2, 'stroke-dasharray': '6 5', 'data-keep': 1 }, g);
+      el('line', { x1: s.x + hv.x * 26, y1: s.y + hv.y * 26, x2: s.x + hv.x * R1, y2: s.y + hv.y * R1, stroke: ink, 'stroke-width': 1.6, 'stroke-dasharray': '6 5', 'data-keep': 1 }, g);
+      el('path', { d: `M${s.x + p0.x * ar},${s.y + p0.y * ar} A${ar},${ar} 0 0 ${d0 > 0 ? 1 : 0} ${s.x + p1.x * ar},${s.y + p1.y * ar}`, fill: 'none', stroke: '#d1453b', 'stroke-width': 2.6, 'data-keep': 1 }, g);
+      state.rungNotes.push({ x: s.x + wv.x * R1, y: s.y + wv.y * R1 + 14, kind: 'rung', color: '#d1453b', text: `Rüzgar açısı ${Math.round(st.abs)}°` });
+    }
+    // pusula ölçümü (ders 2): scn.pusula {from, to}. Hattın ortasından hatta dik yön + rüzgarın geldiği yön, aradaki açı
+    if (scn.pusula && scn.line && state.t >= (scn.pusula.from || 0) && (scn.pusula.to == null || state.t <= scn.pusula.to)) {
+      const { pin, boat } = scn.line, cx = (pin.x + boat.x) / 2, cy = (pin.y + boat.y) / 2, L = 190, ar = 120;
+      const brg = E.norm360(Math.atan2(boat.x - pin.x, pin.y - boat.y) * 180 / Math.PI), dik = E.norm360(brg - 90), a = E.fwd(dik), b = E.fwd(w), d0 = E.norm180(w - dik);
+      const ray = (v, c, dash) => el('line', { x1: cx, y1: cy, x2: cx + v.x * L, y2: cy + v.y * L, stroke: c, 'stroke-width': 2.4, ...(dash ? { 'stroke-dasharray': '7 5' } : {}), 'data-keep': 1 }, g);
+      ray(a, '#26262a', true); ray(b, '#2f6f5e');
+      el('path', { d: `M${cx + 14 * E.fwd(brg).x},${cy + 14 * E.fwd(brg).y} l${14 * a.x},${14 * a.y} l${-14 * E.fwd(brg).x},${-14 * E.fwd(brg).y}`, fill: 'none', stroke: '#26262a', 'stroke-width': 1.6, 'data-keep': 1 }, g);
+      el('path', { d: `M${cx + a.x * ar},${cy + a.y * ar} A${ar},${ar} 0 0 ${d0 > 0 ? 1 : 0} ${cx + b.x * ar},${cy + b.y * ar}`, fill: 'none', stroke: '#d1453b', 'stroke-width': 3, 'data-keep': 1 }, g);
+      const sd = d0 < 0 ? -1 : 1, nt = (v, dx, c, text) => state.rungNotes.push({ x: cx + v.x * L + dx, y: cy + v.y * L + 40, kind: 'rung', color: c, text });
+      nt(b, sd * 62, '#2f6f5e', `Rüzgar ${Math.round(E.norm360(w))}°`); nt(a, -sd * 62, '#26262a', `Dik yön ${Math.round(dik)}°`);
+      const m = E.fwd(dik + d0 / 2); state.rungNotes.push({ x: cx + m.x * 60 + sd * 60, y: cy + m.y * 60 + 30, kind: 'rung', color: '#d1453b', text: `Fark ${Math.round(Math.abs(d0))}°` });
     }
     if (state.show.trails) {
       for (const b of [...state.boats, ...state.extras]) {

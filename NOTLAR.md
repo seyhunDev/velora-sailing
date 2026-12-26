@@ -509,7 +509,9 @@
 - **Ses kapandı** (v1.395, bkz. Kararlar).
 - **Ders 1 baştan:** rüzgar 0'dan 15 dereceye gözünün önünde döner, yeni `ladder` alanı rüzgara dik basamakları ve geride kalan ucun farkını (3,1 boy) canlı çizer. Tekneler sancak kontrada bekler (`hold` + yeni `twa: -28`), burunlar start anında start hattında (16,04 sn), A 2,48 boy geride başlar, tramoladan sonra 2,91.
 - **Sahne kartın altında kalmıyor (bütün dersler):** `fitViewBox` ders kutusunu (`camStage`) kartın açık bıraktığı alana sığdırır; kadran ve logo için de pay var. Senaryodaki `crowd: true` tekneler artık soluk (`paperColors`).
-- Sonraki: ders 2 `a1b-measure`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
+- **Ders 2 baştan** (`a1b-measure`): rüzgar 345°, pin avantajlı (ders 1'in tersi). Eskiden M sonda hakem botunun üstüne biniyordu. Üç ölçüm çizimle: omuz hizası, gidiş ile rüzgar arasındaki açı (75 / 105), `pusula` (dik yön 0°, rüzgar 345°, fark 15°); sonda merdiven 3,1 boy. `readouts` artık açı yayı + kutulu yazı.
+- **Telefonda ölçü çizimleri ekrana sığıyor:** `ladder` / `pusula` açıkken ve `genis: [[from, to]]` aralıklarında yakın kamera bütün start hattını gösterir (`genisAt`, `genisBox`).
+- Sonraki: ders 3 `ia2-line-sag`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
 
 ### 2026-12-26 · Yarış, Sözlük ve alt çubuk gizlendi
 - Kullanıcı: "yarışı kaldır, geliştirdikten sonra ekleyeceğiz; alt kısma gerek yok; sözlüğü de kaldır, sonra sözlük ve kuralları ekleyeceğiz".
