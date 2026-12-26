@@ -520,7 +520,12 @@
 - **Ders 8** (`ia1-port-approach-pin`): X layline'ın tam üstünde değil yukarısında, filo tek sıra + iki arkada, hakem botunun kıçında dönen üç tekne kalktı (X 40,10; Y 7, Z 9 sn geç).
 - **Ders 9** (`ia8-pin-chaos`): P layline'ın üstünde pin'den iki boy uzakta, start'ta çizgide; filo pin'e toplanmış tek sıra + iki arkada; teknelerin üstündeki yazılar azaldı. Y 4, L 6 sn geç.
 - **Ders 10** (`st14-pin-touch`): metin "filo start hattının dibinde" diyordu ama filo iki boy gerideydi; şimdi yarım boy. T 27,02'de geçiyor (7 sn geç).
-- Sonraki: ders 11 `a4-committee-favored`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
+- **Bütün derslerde:** hakem botunun bayrağı kâğıt tasarımda siyaha dönüyordu, metinler "turuncu bayrak" diyordu; artık turuncu (`data-keep`). "Sarı halka" da gri görünüyordu, artık sarı. Teknenin notu başka teknenin üstünden atlayıp onun notu gibi durmuyor (`drawNotes` → `jumps`, yana yazma).
+- **Ders 11** (`a4-committee-favored`): start'tan 7,5 değil 17,5 sn önce başlar; önce merdiven, sonra layline, sonra barging. W iki boy geride (metin bir buçuk diyordu).
+- **Ders 12-16** (`ia3`, `ia5`, `ia6`, `ia14`, `ia15`): tekne üstü yazılar azaldı, bekleyen tekneler burnu tam rüzgarda değil, erken çıkan filo tekneleri düzeltildi, süre ve boy sayıları ölçüye göre yazıldı. Ders 14'te açılan boşluğa D'den önce giren tekne kalktı.
+- **Ders 17-19** (`ia2c`, `ia11`, `ia12`): boşluk işaretleri gerçek renginde (kırmızı / sarı / yeşil). Ders 19'da "dar" yazısı yanlış boşluğun üstündeydi, X'in "geniş" boşluğu iki boydu ve komşusuna bir boydan yakındı; artık yaklaşık üç boy. "Pis rüzgar" rozeti %8 altındaki kayıpta yazılmaz.
+- `npm run check` parçaları bağımsız: altı betik aynı anda çalıştırılırsa 1,5 dakikada biter.
+- Sonraki: ders 20 `st26-prestart-rules`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
 
 ### 2026-12-26 · Yarış, Sözlük ve alt çubuk gizlendi
 - Kullanıcı: "yarışı kaldır, geliştirdikten sonra ekleyeceğiz; alt kısma gerek yok; sözlüğü de kaldır, sonra sözlük ve kuralları ekleyeceğiz".

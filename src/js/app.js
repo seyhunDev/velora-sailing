@@ -496,7 +496,7 @@
     const dimmed = state.dim && state.dim(b);
     if (s.note && !dimmed) frameNotes.push({ x: s.x, y: s.y, text: s.note, color: b.color });
     const shk = state.shadowed && state.shadowed.get(b.id);
-    if (shk && !dimmed) frameNotes.push({ x: s.x, y: s.y, kind: 'shadow', text: `Pis rüzgar · hız −${Math.round(E.SHADOW.loss * shk * 100)}%` });
+    if (shk && !dimmed && E.SHADOW.loss * shk >= 0.08) frameNotes.push({ x: s.x, y: s.y, kind: 'shadow', text: `Pis rüzgar · hız −${Math.round(E.SHADOW.loss * shk * 100)}%` });   // yanından geçerken %8 altı kayıp yazılmaz
   }
 
   // Tekne notları: kutulu rozet, tekne üstünde. Üst üste binerse yukarı (sonra aşağı) kaydırılır, ince çizgiyle tekneye bağlanır.
@@ -518,8 +518,12 @@
       const fault = /^HATA/.test(n.text), col = n.kind === 'shadow' ? '#c4b5fd' : n.kind === 'rung' ? n.color : fault ? '#f87171' : '#fbbf24';
       const w = Math.ceil(textW(n.text, fs, 700)) + pad * 2;
       const offs = [-50, -74, -98, -122, 52, 76].map(o => o < 0 ? -28 - (-o - 28) * ls : 28 + (o - 28) * ls);
-      let r = null, off = offs[0];
-      for (const o of offs) { const c = { x: n.x - w / 2, y: n.y + o, w, h: H }; if (!hit(c)) { r = c; off = o; break; } }
+      // teknenin notu başka bir teknenin üstünden atlamasın (o teknenin notu sanılır); yukarı ve aşağı kapalıysa yanına yazılır
+      const own = boats.find(p => Math.hypot(p.x - n.x, p.y - n.y) < 1);
+      const jumps = o => own && boats.some(p => p !== own && Math.abs(p.x - n.x) < 30 && (o < 0 ? p.y < n.y && p.y > n.y + o - 10 : p.y > n.y && p.y < n.y + o + H + 10));
+      let r = null, off = offs[0], side = 0;
+      for (const o of offs) { const c = { x: n.x - w / 2, y: n.y + o, w, h: H }; if (!hit(c) && !jumps(o)) { r = c; off = o; break; } }
+      if (!r && own) for (const k of [1, -1]) { const c = { x: k > 0 ? n.x + 34 : n.x - 34 - w, y: n.y - H / 2, w, h: H }; if (!hit(c)) { r = c; side = k; break; } }
       if (!r) {                                                // boş yer yoksa en az örten yeri seç (etiketleri örtmesin)
         const area = (a, q) => Math.max(0, Math.min(a.x + a.w, q.x + q.w) - Math.max(a.x, q.x)) * Math.max(0, Math.min(a.y + a.h, q.y + q.h) - Math.max(a.y, q.y));
         let best = Infinity;
@@ -527,12 +531,13 @@
       }
       placed.push(r);
       const g = el('g', {}, parent);
-      if (off !== offs[0]) {                                   // kaydırıldıysa tekneye ince bağlantı
+      if (side) el('line', { x1: n.x + side * 16, y1: n.y, x2: n.x + side * 34, y2: n.y, stroke: col, 'stroke-width': 1, opacity: .6 }, g);
+      else if (off !== offs[0]) {                              // kaydırıldıysa tekneye ince bağlantı
         const ey = off < 0 ? r.y + H : r.y;
         el('line', { x1: n.x, y1: n.y + (off < 0 ? -22 : 22), x2: n.x, y2: ey, stroke: col, 'stroke-width': 1, opacity: .6 }, g);
       }
       el('rect', { x: r.x, y: r.y, width: w, height: H, rx: H / 2, fill: 'rgba(7,18,30,.86)', stroke: col, 'stroke-width': 1.2 }, g);
-      el('text', { x: n.x, y: r.y + H / 2 + 4.2 * ls, 'text-anchor': 'middle', fill: col, 'font-size': fs.toFixed(1), 'font-weight': 700 }, g).textContent = n.text;
+      el('text', { x: r.x + w / 2, y: r.y + H / 2 + 4.2 * ls, 'text-anchor': 'middle', fill: col, 'font-size': fs.toFixed(1), 'font-weight': 700 }, g).textContent = n.text;
     }
   }
 
@@ -737,9 +742,9 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
       const onLine = (p, sh) => { const u = (p.x - pin.x) * ux + (p.y - pin.y) * uy + sh; return { x: pin.x + ux * u + nx * off, y: pin.y + uy * u + ny * off }; };
       for (const it of scn.gaps.items || []) {
         if (!cr[it.a] || !cr[it.b]) continue;
-        const col = it.color || '#fbbf24', a = onLine(cr[it.a], pad), b = onLine(cr[it.b], -pad);
-        el('path', { d: `M${a.x - nx * tick},${a.y - ny * tick} L${a.x},${a.y} L${b.x},${b.y} L${b.x - nx * tick},${b.y - ny * tick}`, fill: 'none', stroke: col, 'stroke-width': 2, opacity: .9 }, g);
-        if (it.label) el('text', { x: (a.x + b.x) / 2 + nx * 8, y: (a.y + b.y) / 2 + ny * 8, 'text-anchor': 'middle', fill: col, 'font-size': 12, 'font-weight': 700, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.7)', 'stroke-width': 3 }, g).textContent = it.label;
+        const col = { '#f87171': '#d1453b', '#fbbf24': '#d98a00', '#34d399': '#2f6f5e' }[it.color || '#fbbf24'] || it.color, a = onLine(cr[it.a], pad), b = onLine(cr[it.b], -pad);
+        el('path', { d: `M${a.x - nx * tick},${a.y - ny * tick} L${a.x},${a.y} L${b.x},${b.y} L${b.x - nx * tick},${b.y - ny * tick}`, fill: 'none', stroke: col, 'stroke-width': 2.4, 'data-keep': 1 }, g);
+        if (it.label) el('text', { x: (a.x + b.x) / 2 + nx * 8, y: (a.y + b.y) / 2 + ny * 8, 'text-anchor': 'middle', fill: col, 'font-size': 13, 'font-weight': 700, 'paint-order': 'stroke', stroke: 'rgba(255,255,255,.85)', 'stroke-width': 3.5, 'data-keep': 1 }, g).textContent = it.label;
       }
     }
     // yer işareti (spots): sahnede bir noktayı kesikli halkayla gösterir (ör. hakem botu dibinde açılan boşluk);
@@ -747,10 +752,10 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
     for (const sp of scn.spots || []) {
       if (!inWin(sp)) continue;
       const fade = Math.max(0, Math.min(1, (state.t - (sp.from || 0)) / 1, sp.to == null ? 1 : (sp.to - state.t) / 1));
-      const col = sp.color || '#fbbf24', r = sp.r || 26;
+      const col = sp.color || '#e09600', r = sp.r || 26;   // metinler 'sarı halka' der: kâğıtta da sarı kalır (data-keep)
       const sg = el('g', { opacity: fade.toFixed(2) }, g);
-      el('circle', { cx: sp.x, cy: sp.y, r, fill: 'rgba(251,191,36,.10)', stroke: col, 'stroke-width': 2, 'stroke-dasharray': '6 5' }, sg);
-      if (sp.label) el('text', { x: sp.x + (sp.dx || 0), y: sp.y + (sp.dy != null ? sp.dy : r + 15), 'text-anchor': 'middle', fill: col, 'font-size': 12, 'font-weight': 700, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.7)', 'stroke-width': 3 }, sg).textContent = sp.label;
+      el('circle', { cx: sp.x, cy: sp.y, r, fill: 'rgba(255,205,40,.42)', stroke: col, 'stroke-width': 2.4, 'stroke-dasharray': '6 5', 'data-keep': 1 }, sg);
+      if (sp.label) el('text', { x: sp.x + (sp.dx || 0), y: sp.y + (sp.dy != null ? sp.dy : r + 15), 'text-anchor': 'middle', fill: '#8a5300', 'font-size': 13, 'font-weight': 700, 'paint-order': 'stroke', stroke: 'rgba(255,255,255,.85)', 'stroke-width': 3.5, 'data-keep': 1 }, sg).textContent = sp.label;
     }
     // hat yayı (line sag): filonun burunlarından geçen eğri, hat ile arası taralı
     if (scn.sag && scn.line && inWin(scn.sag)) {
