@@ -24,42 +24,47 @@
     });
   }
 
-  // ---------- A1: Start çizgisi avantajı ----------
-  S.push({
-    id: 'a1-line-bias',
-    category: 'Taktik', topic: 'Start',
-    title: 'A1 · Start çizgisi avantajı (line bias)',
-    summary: 'Start hattı rüzgara tam dik değilse bir uç rüzgara daha yakındır. O uçtan çıkan tekne, aynı hızla gitse bile önde başlar. Filo da bunu bildiği için avantajlı uca toplanır. Öbür uçtan çıkan tekne hem bu farkı kaybeder, hem de tramola atınca filonun kıçından dolaşmak zorunda kalır.',
-    duration: 12,
-    baseSpeed: 48,
-    wind: 15,                                     // rüzgar KKD'den → hakem botu (sağ) ucu avantajlı
-    line: { pin: { x: 300, y: 510 }, boat: { x: 700, y: 510 } },
-    startAt: 0,
-    rungs: { boat: 'B', from: 1.5 },
-    boats: [
-      { id: 'A', name: 'Pin ucu', color: '#e4572e',
-        start: { x: 336, y: 524, h: 330 },
-        segs: [
-          { mode: 'closehauled', tack: 'starboard', dur: 5, turn: 0 },
-          { mode: 'heading', h: 100, dur: 4, turn: 1.5, note: 'Filonun kıçından geçiyor' },
-          { mode: 'closehauled', tack: 'port', dur: 3, turn: 1.2 }
-        ], v0: 48 },
-      { id: 'B', name: 'Hakem botu ucu', role: 'dogru', color: '#1f77b4',
-        start: { x: 644, y: 524, h: 330 },
-        segs: [{ mode: 'closehauled', tack: 'starboard', dur: 12, turn: 0 }], v0: 48 }
-    ],
-    steps: [
-      { t: 0, title: 'Rüzgar hakem botu tarafından', text: 'A, B ve gri filo aynı anda, aynı hızla çıkıyor. Rüzgar kadranına bak: rüzgar 15 derece sağdan esiyor. Bu yüzden hakem botu ucu avantajlı, filonun çoğu da orada.', focus: ['A', 'B'] },
-      { t: 1.5, title: 'Merdiven basamağı', text: 'Kesikli çizgi rüzgara dik bir merdiven basamağı gibi. Rüzgara karşı kimin önde olduğunu gösterir. A daha ilk saniyede B\'nin bir buçuk boy gerisinde. Bu farkı yalnız çıktığı uç yaptı.', focus: ['A', 'B'] },
-      { t: 5, title: 'A tramola atıyor', text: 'A iskele kontraya geçiyor. İskele kontradaki tekne sancak kontradakine yol verir, bu Kural 10. Önünde bütün filo var, A burnunu düşürüp hepsinin kıçından geçiyor ve yolu uzuyor.', focus: ['A'] },
-      { t: 10, title: 'Sonuç', text: 'A artık B\'nin üç buçuk boy gerisinde. Bir buçuk boyu avantajlı uçtan, gerisi filonun kıçından dolaşırken geldi. Start\'tan önce hangi ucun avantajlı olduğunu mutlaka ölç.', focus: ['A', 'B'] }
-    ],
-    addBoat: { pin: { x: 400, y: 522 }, middle: { x: 500, y: 522 }, committee: { x: 620, y: 522 } },
-    // Gerçekçi filo (2026-11-27): avantajlı hakem botu ucunda ön sıra ~48 px aralıkla + ikinci sıra; pin tarafı boş.
-    // A iskeleye geçince burnunu düşürüp (100°) hepsinin kıçından geçer (K10), pis rüzgarda ~4 boy geride kalır.
-    crowd: [[446, 525], [495, 522], [543, 526], [592, 523], [520, 578], [570, 574], [620, 580]]
-      .map(([x, y]) => ({ pos: { x, y }, tack: 'starboard', v0: 48 }))
-  });
+  // ---------- S1: Start hattının avantajlı ucu (baştan kuruldu 2026-12-26: rüzgar gözünün önünde döner, merdiven eğilir) ----------
+  {
+    // bekler (sancak kontrada, yelken boşta, rüzgarla birlikte döner), HAREKET anında doldurur, başı tam start'ta çizgide
+    const GO = 14.35, Y = 645;
+    const F = (id, x, dy, go) => ({ id, name: 'Filo', color: '#b8c7d6', crowd: true, start: { x, y: Y + dy, h: 332 }, v0: 0,
+      segs: [{ mode: 'hold', dur: GO + go, speed: 0, turn: 0, twa: -28 }, { mode: 'closehauled', tack: 'starboard', dur: 20, turn: 0.8 }] });
+    S.push({
+      id: 'a1-line-bias',
+      category: 'Taktik', topic: 'Start',
+      title: 'Start hattının avantajlı ucu',
+      summary: 'Rüzgar start hattına tam dik eserse iki uç eşittir. Rüzgar bir uca doğru dönerse o uç rüzgara daha yakın kalır. Oradan çıkan tekne, aynı hızla gitse bile önde başlar.',
+      duration: 28.5,
+      baseSpeed: 40, tau: 1.0,
+      windKn: 10,
+      wind: [{ t: 0, from: 0 }, { t: 4, from: 0 }, { t: 8, from: 15 }],
+      line: { pin: { x: 200, y: 600 }, boat: { x: 800, y: 600 } },
+      startAt: 16,
+      ladder: { from: 0, to: 16 },                 // iki uç arasında rüzgara dik basamaklar + farkın ölçüsü
+      rungs: { boat: 'B', from: 16.5 },
+      boats: [
+        { id: 'A', name: 'Pin ucundan çıkan', color: '#e4572e', start: { x: 262, y: Y, h: 332 }, v0: 0,
+          segs: [
+            { mode: 'hold', dur: GO, speed: 0, turn: 0, twa: -28 },
+            { mode: 'closehauled', tack: 'starboard', dur: 4.15, turn: 0.8 },
+            { mode: 'closehauled', tack: 'port', dur: 3, turn: 1.5, note: 'Tramola' },
+            { mode: 'closehauled', tack: 'port', dur: 14, turn: 0, note: 'Filonun arkasından geçiyor' }
+          ] },
+        { id: 'B', name: 'Hakem botu ucundan çıkan', role: 'dogru', color: '#1f77b4', start: { x: 742, y: Y, h: 332 }, v0: 0,
+          segs: [{ mode: 'hold', dur: GO, speed: 0, turn: 0, twa: -28 }, { mode: 'closehauled', tack: 'starboard', dur: 20, turn: 0.8 }] },
+        F('1', 482, 2, 0.05), F('2', 540, 4, 0.05), F('3', 594, 1, 0.1), F('4', 645, 4, 0.05), F('5', 694, 2, 0.1)
+      ],
+      steps: [
+        { t: 0, title: 'İki uç eşit', text: 'Rüzgar start hattına tam dik esiyor. Yeşil çizgiler merdiven basamakları gibi, hepsi rüzgara dik. Üst basamak rüzgara daha yakındır. Pin ile hakem botu şimdi aynı basamakta, yani iki uç eşit.' },
+        { t: 4, title: 'Rüzgar sağa dönüyor', text: 'Sol üstteki kadrana bak, rüzgar 15 derece sağa dönüyor. Basamaklar da rüzgarla birlikte eğiliyor. Hakem botu yukarıda kaldı, pin üç basamak aşağıda. Her basamak bir tekne boyu, yani hakem botu ucu üç boy avantajlı.' },
+        { t: 14, title: 'Start', text: 'A pin tarafından, B hakem botunun yanından çıkıyor. İkisi de start anında start hattında ve aynı hızda. Ama A, B\'nin iki buçuk boy gerisinde başladı. Bu farkı yalnız çıktığı yer yaptı.', focus: ['A', 'B'] },
+        { t: 18.5, title: 'A tramola atıyor', text: 'A iskele kontraya geçiyor. İskele kontradaki tekne sancak kontradakine yol verir, bu Kural 10. Bütün filo A\'dan daha yukarıdaki basamaklarda. Bu yüzden A hepsinin arkasından geçiyor.' },
+        { t: 25.5, title: 'Sonuç', text: 'A, B\'nin yaklaşık üç boy gerisinde. Bunun iki buçuk boyu çıktığı uçtan geldi, kalanı tramolada gitti. Start\'tan önce rüzgara bak. Hangi uç rüzgara daha yakınsa o uç avantajlıdır.', focus: ['A', 'B'] }
+      ],
+      addBoat: { pin: { x: 340, y: 660 }, middle: { x: 420, y: 660 }, committee: { x: 620, y: 700 } }
+    });
+  }
 
   // ---------- A1b: Hat avantajını ölçme yöntemleri ----------
   S.push({

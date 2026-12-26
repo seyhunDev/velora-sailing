@@ -334,7 +334,7 @@
         }
         else if (seg.mode === 'closehauled') target = tackHeading(w, seg.tack, seg.angle);
         else if (seg.mode === 'run') target = runHeading(w, seg.tack, seg.angle);
-        else if (seg.mode === 'hold') target = seg.h != null ? seg.h : w; // rüzgara karşı dur
+        else if (seg.mode === 'hold') target = seg.h != null ? seg.h : w + (seg.twa || 0); // rüzgara karşı dur; twa: rüzgara göre açı, rüzgarla döner (-28 = sancakta, yelken boşta bekler)
         else if (seg.mode === 'back') target = seg.h != null ? seg.h : hStart;   // yelken ters: rota aynı, tekne geri gider
         else if (seg.mode === 'stop') { const q = Math.min(1, (t - tStart) / stopT), e = q * q * (3 - 2 * q); target = w + stopA0 + (stopA1 - stopA0) * e; }
         else target = seg.h;

@@ -34,6 +34,7 @@
     let k = 0;
     return boats.map(b => {
       if (ROLES[b.role]) return Object.assign(b, { color: ROLES[b.role].color });
+      if (b.crowd) return b;                                             // filo hep soluk kalır, konu teknesiyle karışmaz
       let c = PAPER_FREE[k % PAPER_FREE.length];
       while (used.has(c) && k < PAPER_FREE.length - 1) c = PAPER_FREE[++k];
       k++; used.add(c);
@@ -67,6 +68,17 @@
   function fitViewBox() {
     const svg = $('course');
     const W = svg.clientWidth || 1, H = svg.clientHeight || 1;
+    // ders açıkken (2026-12-26): dersin sahnesi (konu tekneleri + start hattı) kartın AÇIK bıraktığı alana sığar; eskiden parkurun sağ
+    // tarafı (hakem botu, bazen konu teknesi) bilgi kartının altında kalıyordu. Görünüm sabittir, kamera izlemez.
+    if (state.scn && !state.scn.user && camStage) {
+      const a = camArea();
+      const B = camStage, p = 44, k = Math.max(0.42, Math.min(CAM.maxScale, a.w / (B.x1 - B.x0 + 2 * p), a.h / (B.y1 - B.y0 + p + CAM.padTop)));
+      const cx = (B.x0 + B.x1) / 2, bh = (B.y1 - B.y0 + p + CAM.padTop) * k;
+      const top = a.y + Math.min(Math.max(0, a.h - bh), Math.max((a.h - bh) / 2, 116 - a.y));   // yer varsa sahne sol üstteki rüzgar kadranının altından başlar
+      state.vb = { x: cx - (a.x + a.w / 2) / k, y: B.y0 - CAM.padTop - top / k, w: W / k, h: H / k };
+      svg.setAttribute('viewBox', `${state.vb.x.toFixed(1)} ${state.vb.y.toFixed(1)} ${state.vb.w.toFixed(1)} ${state.vb.h.toFixed(1)}`);
+      return;
+    }
     const aspect = W / H, ca = COURSE.w / COURSE.h;
     let w = COURSE.w, h = COURSE.h;
     if (aspect > ca) w = COURSE.h * aspect; else h = COURSE.w / aspect;
@@ -91,7 +103,7 @@
   // o anki çevresini (t-2 … t+4 sn) yumuşakça izler. İzlerken yakınlık SABİT (minScale: tekne ≈ 38 px),
   // yalnız kaydırma yapılır: zoom oynayıp göz yormasın.
   const CAM = { dt: 0.5, floor: 0.5, minScale: 0.85, maxScale: 1.3, pad: 64, padTop: 70, minBox: 340, back: 2, ahead: 4 };
-  let camCur = null, camFull = null, camWins = [];
+  let camCur = null, camFull = null, camStage = null, camWins = [];
   // Taktiklerim (kendi taktiğin, ön izleme dahil): kamera KENDİLİĞİNDEN hareket etmez; görünüm taktiğin kamera ayarından (scn.cam) gelir.
   // elle kamera (camMan: +/−, tekerlek, iki parmak, sürükle) taktiğin kamera anahtarının yerine geçer (kullanıcı 2026-12-17)
   let camMan = null, camKeyI = -2;
@@ -102,16 +114,16 @@
     const add = (x, y) => { if (x < b.x0) b.x0 = x; if (x > b.x1) b.x1 = x; if (y < b.y0) b.y0 = y; if (y > b.y1) b.y1 = y; };
     // izleme penceresinde yalnız dersin tekneleri (filo görünümün dışında kalabilir); tam kutuda herkes.
     // Yazı boyları bilinmediğinden tekne yazıları için kenarlarda CAM.pad payı bırakılır.
-    for (const bt of full ? [...state.boats, ...state.extras] : state.boats.filter(b => !b.crowd)) for (let t = t0; t <= t1 + 1e-6; t += 0.5) { const q = E.sampleTrack(bt.track, t); add(q.x, q.y); }
+    for (const bt of full === true ? [...state.boats, ...state.extras] : state.boats.filter(b => !b.crowd)) for (let t = t0; t <= t1 + 1e-6; t += 0.5) { const q = E.sampleTrack(bt.track, t); add(q.x, q.y); }
     // sabit nesneler (pin, hakem botu + yazısı, şamandıra + yazısı): tam kutuda hepsi; izlemede yalnız teknelere
     // yakın olanlar (ders o uçta geçiyorsa uç görünsün). Hazırlık bayrağı gösterilen senaryoda hat hep görünür.
     const fixed = [];
     if (scn.line) {
       const { pin, boat: cb } = scn.line;
       fixed.push([{ x: pin.x, y: pin.y }, { x: pin.x, y: pin.y + 28 }], [{ x: cb.x - 20, y: cb.y - 50 }, { x: cb.x + 70, y: cb.y + 64 }]);
-      if (scn.prepFlag) fixed.push([{ x: cb.x + 70 + textW(`Hazırlık bayrağı: ${scn.prepFlag}`, 11), y: cb.y - 46 }]);
-      if (scn.recall) fixed.push([{ x: cb.x + 70 + textW('X bayrağı: erken çıkan var', 11), y: cb.y - 46 }]);
-      if (scn.genelGeri) fixed.push([{ x: cb.x + 76 + textW('Genel geri çağırma', 11), y: cb.y - 46 }]);
+      if (scn.prepFlag) fixed.push([{ x: cb.x + 70 + textW(`Hazırlık bayrağı: ${scn.prepFlag}`, 14), y: cb.y - 46 }]);
+      if (scn.recall) fixed.push([{ x: cb.x + 70 + textW('X bayrağı: erken çıkan var', 14), y: cb.y - 46 }]);
+      if (scn.genelGeri) fixed.push([{ x: cb.x + 76 + textW('Genel geri çağırma', 14), y: cb.y - 46 }]);
     }
     for (const m of scn.marks || []) fixed.push([{ x: m.x, y: m.y - 28 }, { x: m.x + 16 + textW(m.label || '', 12) , y: m.y + 6 }]);
     const near = 170, b0 = { ...b };
@@ -128,13 +140,14 @@
     const svg = $('course'), W = svg.clientWidth || 1, H = svg.clientHeight || 1;
     const a = { x: 0, y: 0, w: W, h: H };
     const card = $('infoCard');
+    if (state.scn && !state.scn.user) a.h -= 28;                      // derste alttaki logo satırı boş kalsın (tekne etiketi üstüne binmesin)
     if (state.infoOpen && card) {
       const sr = svg.getBoundingClientRect(), cr = card.getBoundingClientRect();
       // kartın yanındaki en geniş boş alan: solunda, altında ya da üstünde (iPad dikeyde kart sağ üstte geniş durur → altındaki alan;
       // kullanıcı 2026-12-15: "taktik yukarıda, kartın altında kalıyor, aşağısı boş")
       if (cr.width && cr.height) {
         const left = Math.max(0, cr.left - sr.left - 6), below = Math.max(0, sr.bottom - cr.bottom - 6), above = Math.max(0, cr.top - sr.top - 6);
-        const opts = [[left * H, () => { a.w = Math.max(160, left); }], [W * below, () => { a.y = H - below; a.h = Math.max(120, below); }], [W * above, () => { a.h = Math.max(120, above); }]];
+        const opts = [[left * H, () => { a.w = Math.max(160, left); }], [W * below, () => { a.y = H - below; a.h = Math.max(120, below - (H - a.h)); }], [W * above, () => { a.h = Math.max(120, above); }]];
         const best = opts.reduce((m, o) => (o[0] > m[0] ? o : m));
         if (best[0] > 0) best[1]();
       }
@@ -262,8 +275,10 @@
     });
     simulateExtras();
     camFull = boxOf(0, scn.duration, true); camCur = null;
+    camStage = boxOf(0, scn.duration, 'ders');                         // dersin tekneleri + start hattı (filo kenardan taşabilir)
     camWins = [];
     for (let t = 0; t <= scn.duration + 1e-6; t += CAM.dt) camWins.push(boxOf(Math.max(0, t - CAM.back), Math.min(scn.duration, t + CAM.ahead)));
+    if (!camOn()) fitViewBox();                                       // sahne yeni dersin kutusuna göre
     $('scrub').max = scn.duration;
     glText($('scnSummary'), scn.summary);
     const [code, ttl] = splitTitle(scn.title);
@@ -630,8 +645,25 @@
         const up = E.fwd(w);
         const gain = ((so.x - s.x) * up.x + (so.y - s.y) * up.y) / HULL * (scn.rungs.down ? -1 : 1);   // pupada önde olan rüzgaraltındadır
         // kutulu rozet olarak not sistemine (drawNotes) gider: tekne etiketi, pin ve diğer notlarla çakışmaz
-        if (Math.abs(gain) > 0.3) state.rungNotes.push({ x: so.x, y: so.y, kind: 'rung', color: o.color, text: `${gain > 0 ? '+' : ''}${gain.toFixed(1)} tekne boyu` });
+        if (Math.abs(gain) > 0.3) state.rungNotes.push({ x: so.x, y: so.y, kind: 'rung', color: o.color, text: `${Math.abs(gain).toFixed(1).replace('.', ',')} boy ${gain > 0 ? 'önde' : 'geride'}` });
       }
+    }
+    // avantajlı uç merdiveni (2026-12-26, ders 1): scn.ladder { from, to }. Rüzgara dik, bir tekne boyu aralıklı basamaklar rüzgarla
+    // birlikte döner; geride kalan uçtan öndeki ucun basamağına ölçü çizgisi + fark (tekne boyu)
+    if (state.show.rungs && scn.ladder && scn.line && state.t >= (scn.ladder.from || 0) && (scn.ladder.to == null || state.t <= scn.ladder.to)) {
+      const up = E.fwd(w), ac = E.fwd(w + 90), dot = (p, d) => p.x * d.x + p.y * d.y, pt = (a, u) => ({ x: ac.x * a + up.x * u, y: ac.y * a + up.y * u });
+      const { pin, boat } = scn.line, hi = dot(pin, up) > dot(boat, up) ? pin : boat, lo = hi === pin ? boat : pin;
+      const uH = dot(hi, up), uL = dot(lo, up), n = Math.round((uH - uL) / HULL), col = '#2f6f5e';
+      const a0 = Math.min(dot(pin, ac), dot(boat, ac)) - 30, a1 = Math.max(dot(pin, ac), dot(boat, ac)) + 30;
+      for (let i = -2; i <= n + 2; i++) {
+        const p0 = pt(a0, uH - i * HULL), p1 = pt(a1, uH - i * HULL);
+        el('line', { x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y, stroke: col, 'stroke-width': i === 0 ? 2.2 : 1.3, 'stroke-dasharray': '8 6', opacity: i === 0 ? .9 : i < 0 || i > n ? .22 : .5, 'data-keep': 1 }, g);
+      }
+      if (uH - uL > 0.3 * HULL) {
+        const top = pt(dot(lo, ac), uH), tk = p => el('line', { x1: p.x - ac.x * 8, y1: p.y - ac.y * 8, x2: p.x + ac.x * 8, y2: p.y + ac.y * 8, stroke: '#d1453b', 'stroke-width': 3, 'data-keep': 1 }, g);
+        el('line', { x1: lo.x, y1: lo.y, x2: top.x, y2: top.y, stroke: '#d1453b', 'stroke-width': 3, 'data-keep': 1 }, g); tk(lo); tk(top);
+        state.rungNotes.push({ x: (lo.x + top.x) / 2 + (lo.x < hi.x ? 62 : -62), y: (lo.y + top.y) / 2 + 20, kind: 'rung', color: '#d1453b', text: `${lo === pin ? 'Pin' : 'Hakem botu'} ${((uH - uL) / HULL).toFixed(1).replace('.', ',')} boy geride` });
+      } else state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2, kind: 'rung', color: col, text: 'İki uç aynı basamakta' });
     }
     // layline'lar: şamandıradan/uçtan geriye, orsa rotası boyunca
     for (const L of scn.laylines || []) {
@@ -867,7 +899,7 @@
     if (camOn()) camView(!state.playing || opts.snap, opts.dt);
     // yakın görünümde sahne küçük ölçekle sığdıysa tekne etiketleri ve notlar biraz büyür (okunabilsin)
     const upp = state.vb.w / ($('course').clientWidth || state.vb.w);
-    state.ls = camOn() ? Math.max(1, Math.min(follow() ? 1.7 : 1.45, upp * (follow() ? 0.75 : 0.9))) : 1;   // daha küçük yazı (kullanıcı 2026-12-17)
+    state.ls = Math.max(1, Math.min(follow() ? 1.7 : 1.45, upp * (follow() ? 0.75 : 0.9)));   // daha küçük yazı (kullanıcı 2026-12-17)
     $('course').style.setProperty('--ls', state.ls.toFixed(3));
     const w = E.windAt(scn.wind, state.t);
     if (cbNode) cbNode.setAttribute('transform', E.committeeBoatTransform(scn.line.boat.x, scn.line.boat.y, w));
