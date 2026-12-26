@@ -1395,3 +1395,8 @@ html.is-phone body.pg-index .bottombar .time .tot { display: inline; }
 html body .kg-tabbar, html body #kgTabbar { display: none !important; }
 html body #btnGloss { display: none !important; }
 html body .sh.phone { padding-bottom: calc(24px + var(--sab, 0px)) !important; }
+
+/* Ses kapalıyken adım yazısı okunana kadar ders bekler (app.js okuHold): devam düğmesi (2026-12-26) */
+.oku-pill { position: absolute; transform: translate(-50%, -100%); z-index: 6; border: 0; border-radius: 999px; padding: 11px 20px; min-height: 44px;
+  background: #13263f; color: #f4f6fb; font: 600 15px/1.2 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(15,32,56,.25); white-space: nowrap; }
+.oku-pill[hidden] { display: none; }

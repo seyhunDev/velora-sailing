@@ -28,19 +28,22 @@ jobs:
       # Testler kırılırsa yayın yapılmaz, site eski haliyle kalır (senaryo + simülatör + 60 rastgele yarış)
       - run: npm run check
       - run: node scripts/build.mjs
+      # SES KAPALI (kullanıcı 2026-12-26: "artık ses yok, belki daha sonra ekleyeceğiz"): aşağıdaki üç adım çalışmaz.
+      # Geri açmak: `if: false` satırlarını sil + src/js/narration.js SES_ACIK = true.
       # Sesli anlatım MP3'leri (scripts/tts.mjs): metin değişmedikçe önbellekten, anahtar yalnız burada
       - uses: actions/cache@v4
+        if: false
         with:
           path: .tts-cache
           key: tts-${{ github.run_id }}
           restore-keys: tts-
       - name: ffmpeg (Gemini sesini MP3'e çevirmek için)
+        if: false
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Sesli anlatım
+        if: false
         timeout-minutes: 40
-        # Kullanıcı 2026-12-26: "seslendirmeye şimdilik gerek yok". Yeni ses üretilmez, yalnız önbellektekiler kopyalanır;
-        # metni değişen adım cihazın kendi sesiyle okunur. Yeniden açmak için --cache-only'yi kaldır.
-        run: node scripts/tts.mjs --cache-only
+        run: node scripts/tts.mjs
         env:
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
           GEMINI_TTS_KEY: ${{ secrets.GEMINI_TTS_KEY }}

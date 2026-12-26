@@ -65,6 +65,11 @@
   const api = { VOICES, DEFAULT_VOICE, SAMPLE, speechText, key };
   global.SailNarr = api;
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  // SES KAPALI (kullanıcı 2026-12-26: "sesleri kapatalım, artık ses yok, belki daha sonra ekleyeceğiz"): oynatıcı kurulmaz;
+  // düğme, ayar ve cihaz sesi de yoktur, app.js adımları okuma süresi kadar bekletir (okuHold).
+  // Geri açmak: SES_ACIK = true + .github/workflows/deploy.yml'deki ses adımlarının `if: false` satırlarını kaldır.
+  const SES_ACIK = false;
+  if (!SES_ACIK) { delete global.SailNarr; return; }
 
   // ---------- Tarayıcı: oynatıcı ----------
   const LS = 'velora.narr.v1';

@@ -900,7 +900,7 @@
       if (dene) deneTick(Math.min(0.1, (ts - state.lastTs) / 1000));
       else if (state.playing) {
         const dt = Math.min(0.1, (ts - state.lastTs) / 1000);
-        state.t = narrHold(state.t + dt * state.speed);
+        state.t = narrHold(state.t + dt * state.speed, dt * state.speed);
         quizCheck();
         if (state.t >= state.scn.duration) { state.t = state.scn.duration; state.playing = false; updatePlayButton(); deneOffer(true); }
         watchTick();
@@ -1227,7 +1227,7 @@
     if (dene) { deneTogglePause(); return; }
     deneOffer(false);
     if (state.t >= state.scn.duration) { state.t = 0; narrStop(); quizReset(); }
-    state.playing = !state.playing; if (state.playing) { setFollow(true); quizHide(); } updatePlayButton();
+    state.playing = !state.playing; if (state.playing) { setFollow(true); quizHide(); } updatePlayButton(); okuPill(false);
     // ses dokunuşun içinde başlasın (iOS): duraklatılmış anlatım kaldığı yerden, yoksa bu adımın anlatımı
     if (narrActive()) {
       SailNarr.unlock();
@@ -1241,7 +1241,7 @@
   // Oynarken her adımın başlığı + metni okunur. Anlatım bitmeden sonraki adıma gelinirse animasyon
   // o adımın hemen önünde bekler; anlatım bitince sürer. Zaman çubuğu / başa al / adım işareti anlatımı keser.
   function narrActive() { return !!(window.SailNarr && state.scn && state.scn.narration !== false && SailNarr.on); }
-  function narrStop() { narrIdx = -1; if (window.SailNarr) SailNarr.stop(); }
+  function narrStop() { narrIdx = -1; oku.i = -1; okuPill(false); if (window.SailNarr) SailNarr.stop(); }
   function narrSync() {
     if (!narrActive() || !state.playing) return;
     const i = stepAt(state.t);
@@ -1249,7 +1249,31 @@
     narrIdx = i; const s = state.scn.steps[i];
     SailNarr.speak(SailNarr.speechText(s.title, s.text));
   }
-  function narrHold(t) {
+  // Ses kapalıyken: bir adımın yazısı okunacak kadar (1 sn + ~18 harf/sn; 2× hızda yarısı) ekranda kalmadan sonraki adıma geçilmez
+  const oku = { i: -1, t: 0 };
+  function okuHold(t, dt) {
+    const scn = state.scn; if (!scn || scn.user || !scn.steps || !scn.steps.length) return t;
+    const i = stepAt(state.t), s = scn.steps[i], next = scn.steps[i + 1];
+    if (i !== oku.i) { oku.i = i; oku.t = 0; }
+    oku.t += dt;
+    const bekle = !!next && t > next.t - 0.02 && oku.t < 1 + ((s.title || '').length + (s.text || '').length) / 18;
+    okuPill(bekle);
+    return bekle ? Math.max(state.t, next.t - 0.02) : t;
+  }
+  // beklerken sahnede küçük düğme: donmuş gibi görünmesin, okuyan hemen geçebilsin
+  let okuEl = null;
+  function okuPill(on) {
+    if (!okuEl) {
+      if (!on) return;
+      okuEl = document.createElement('button'); okuEl.type = 'button'; okuEl.id = 'okuPill'; okuEl.className = 'oku-pill'; okuEl.textContent = 'Okudum, devam';
+      okuEl.onclick = e => { e.stopPropagation(); oku.t = 1e6; okuPill(false); };
+      $('course').parentNode.appendChild(okuEl);
+    }
+    okuEl.hidden = !on;
+    if (on) { const a = camArea(); okuEl.style.left = (a.x + a.w / 2) + 'px'; okuEl.style.top = (a.y + a.h - 16) + 'px'; }
+  }
+  function narrHold(t, dt) {
+    if (!window.SailNarr) return okuHold(t, dt);
     if (!narrActive() || narrIdx < 0 || !SailNarr.busy()) return t;
     const next = state.scn.steps[narrIdx + 1];
     return next && t > next.t - 0.02 ? Math.max(state.t, next.t - 0.02) : t;
@@ -1308,7 +1332,7 @@
   // ---------- Alt çubuk sığmazsa (kullanıcı 2026-11-27, dar telefonda düğmeler ekran dışına çıkıyordu) ----------
   // Oynat, zaman çubuğu ve süre her zaman kalır; Başa al, Sesli anlatım ve Hız "⋯" (Daha fazla) menüsüne geçer.
   // Telefonda hep; başka cihazda önce hepsi yerine konur, ölçülür; satır taşıyorsa ya da zaman çubuğu çok daralıyorsa toplanır.
-  const BB_MORE = [['btnReset', 'Başa al'], ['btnNarr', 'Sesli anlatım'], ['speedSeg', 'Hız']];
+  const BB_MORE = [['btnReset', 'Başa al'], ...(window.SailNarr ? [['btnNarr', 'Sesli anlatım']] : []), ['speedSeg', 'Hız']];
   const bbMarks = BB_MORE.map(([id]) => { const m = document.createComment(id); $(id).before(m); return m; });
   const bbBtn = document.createElement('button');
   bbBtn.id = 'btnMore'; bbBtn.className = 'tool more-btn hidden'; bbBtn.type = 'button';
@@ -2086,7 +2110,7 @@
       ['i-cup', 'Antrenör yarışları', 'Antrenör yarışı kurar ve kodu verir. Sporcu kodu yazar, yarışır, sıralamayı görür.', 'havuz.html'],
     ]],
     ['Ayarlar ve hesap', [
-      ['i-gear', 'Ayarlar', 'Sağ üstteki ⚙: tekne sınıfı (Optimist / ILCA), sesli anlatım, sahnede neler görünsün.', 'ayarlar'],
+      ['i-gear', 'Ayarlar', 'Sağ üstteki ⚙: tekne sınıfı (Optimist / ILCA), sahnede neler görünsün.', 'ayarlar'],
       ['i-info', 'Hesap', 'Sağ üstteki harf: gizlilik, çıkış.', 'hesap'],
     ]],
   ];
