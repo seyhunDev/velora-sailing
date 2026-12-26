@@ -229,7 +229,7 @@
       if (isStart && s.slot) {
         // geçiş noktasından geriye: hızlanma yolu + bekleme sürüklenmesi kadar
         const f = E.fwd(h0), fh = E.fwd(w0 + (s.tack === 'starboard' ? -25 : 25));
-        const sAcc = accelDistance(base, HOLD_V, scn.startAt - goAt, TAU) + (s.row || 0) * 60 + (s.back || 0);
+        const sAcc = accelDistance(base, HOLD_V, scn.startAt - goAt, TAU) + (s.row || 0) * 60 + (s.back || 0) + (scn.crowdBack || 0);   // crowdBack: bütün filoyu birlikte geri al (baş çizgiye start'ta varsın)
         pos = { x: s.slot.x - f.x * sAcc - fh.x * HOLD_V * goAt, y: s.slot.y - f.y * sAcc - fh.y * HOLD_V * goAt };
       }
       // canlı filo (scn.crowdLife): her teknenin kendi ritmi (sallanma, sürünme, kayma oranı), tohumlu → her açılışta aynı
