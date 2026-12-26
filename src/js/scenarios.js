@@ -2222,58 +2222,58 @@
     id: 'ia8-pin-chaos',
     category: 'İleri Taktik', topic: 'Start · Pin',
     title: 'Pin\'de karmaşa: layline\'ın üstünde kal, altında kalırsan çık',
-    summary: 'Rüzgar sola dönmüş, pin çok avantajlı ve filonun yarısı pin\'e yığılıyor. P erken gelir, pin layline\'ının üstünde ve pin\'in bir boy içinde yerini alır, start\'ta pin\'den çıkar. L kalabalıkta aşağı itilir ve layline\'ın altında kalır. Start\'ta pin\'e yetişemez, tramola atıp herkese yol vermek zorunda kalır. Y geç gelir, ön sıra dolmuştur ve ikinci sırada, pis havada çıkar.',
+    summary: 'Rüzgar sola dönmüş, pin ucu avantajlı ve filonun yarısı pin\'e yığılıyor. P erken gelir, pin layline\'ının üstünde yerini alır, start\'ta pin\'den çıkar. L kalabalıkta aşağı itilir ve layline\'ın altında kalır. Start\'ta pin\'e yetişemez, tramola atıp herkese yol vermek zorunda kalır. Y geç gelir, ön sıra dolmuştur ve ikinci sırada, pis havada çıkar.',
     duration: 38,
     baseSpeed: 40,
     tau: 1.0,   // gerçek zaman (2026-12-17); eski clockScale 4 ile aynı hareket
+    windKn: 10,
     wind: 345,
     line: { pin: { x: 200, y: 440 }, boat: { x: 800, y: 440 } },
     startAt: 30,
     committeeLabel: 'upright',
     rungs: { boat: 'P', from: 30.5 },
-    laylines: [{ x: 200, y: 440, tack: 'starboard', len: 330, from: 0, to: 31, label: 'Pin layline\'ı: bunun ALTINDA pin dönülmez' }],
+    laylines: [{ x: 200, y: 440, tack: 'starboard', len: 330, from: 0, to: 31, at: 1.12, label: 'Pin layline\'ı' }],
     boats: [
       { id: 'P', name: 'Layline üstünde, pin\'den', role: 'dogru', color: '#2a9d8f',
-        start: { x: 410, y: 572, h: 300 }, v0: 25,
+        start: { x: 455, y: 572, h: 300 }, v0: 25,
         segs: [
-          { mode: 'closehauled', tack: 'starboard', dur: 5.4, turn: 0, speed: 0.75, note: 'Erken: layline üstünden pin\'e' },
-          { mode: 'hold', h: 335, dur: 23.35, speed: 0.006, turn: 1.2, note: 'Pin\'in bir boy içinde: yer benim' },
+          { mode: 'closehauled', tack: 'starboard', dur: 5.4, turn: 0, speed: 0.75 },
+          { mode: 'hold', h: 335, dur: 22.72, speed: 0.006, turn: 1.2 },
           { mode: 'closehauled', tack: 'starboard', dur: 9.25, turn: 0.8 }
         ] },
       { id: 'L', name: 'Layline altında kalan', role: 'hata', color: '#e76f51',
         start: { x: 290, y: 540, h: 335 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 335, dur: 14, speed: 0.006, turn: 0, drift: 1, note: 'Kalabalıkta aşağı itildi' },
-          { mode: 'hold', h: 335, dur: 12, speed: 0.006, turn: 0, drift: 1, note: 'Layline\'ın ALTINDA' },
-          { mode: 'closehauled', tack: 'starboard', dur: 1.8, turn: 0.8, note: 'Pin\'i dönemiyor!' },
-          { mode: 'heading', h: 40, dur: 1.3, turn: 0.8, speed: 0.6, note: 'Tramola: herkese yol ver (K13)' },
-          { mode: 'heading', h: 105, dur: 3.6, turn: 1.0, speed: 0.8, note: 'İskele kontra: herkesin arkasından (K10)' },
+          { mode: 'hold', h: 335, dur: 14, speed: 0.006, turn: 0, drift: 1 },
+          { mode: 'hold', h: 335, dur: 12, speed: 0.006, turn: 0, drift: 1 },
+          { mode: 'closehauled', tack: 'starboard', dur: 1.8, turn: 0.8, note: 'Pin\'i geçemiyor' },
+          { mode: 'heading', h: 40, dur: 1.3, turn: 0.8, speed: 0.6 },
+          { mode: 'heading', h: 105, dur: 3.6, turn: 1.0, speed: 0.8, note: 'Herkesin arkasından' },
           { mode: 'closehauled', tack: 'port', dur: 4.3, turn: 1.0 }
         ] },
       { id: 'Y', name: 'Geç gelen, ikinci sırada', role: 'hata', color: '#c77dff',
         start: { x: 700, y: 610, h: 270 }, v0: 10,
         segs: [
-          { mode: 'hold', h: 270, dur: 13, speed: 0.05, turn: 0, note: 'Pin\'e son anda girerim' },
-          { mode: 'heading', h: 290, dur: 6.5, turn: 1.0, speed: 0.75, note: 'Geç: pin\'e doğru' },
-          { mode: 'hold', h: 335, dur: 9, speed: 0.01, turn: 1.0, note: 'Ön sıra dolu: ikinci sırada' },
-          { mode: 'closehauled', tack: 'starboard', dur: 9.5, turn: 0.8, note: 'Pis rüzgarda' }
+          { mode: 'hold', h: 270, dur: 13, speed: 0.05, turn: 0 },
+          { mode: 'heading', h: 290, dur: 6.5, turn: 1.0, speed: 0.75 },
+          { mode: 'hold', h: 335, dur: 9, speed: 0.01, turn: 1.0, note: 'Ön sıra dolu' },
+          { mode: 'closehauled', tack: 'starboard', dur: 9.5, turn: 0.8 }
         ] }
     ],
+    genis: [[0, 38]],
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 1.0, ang: 75 },   // gerçekçi
     crowdBack: 21,   // filonun başı start'ta çizgide (2026-12-26)
     crowd: [
-      { slot: 0.19, drift: 0.3 }, { slot: 0.28, back: 6 }, { slot: 0.37, back: -4 }, { slot: 0.46, back: 8 }, { slot: 0.55 }, { slot: 0.24, row: 1 }, { slot: 0.42, row: 1 },
-      { slot: 0.68, back: 4 },
-      // hakem botunun dibi baştan boş: tekneler dışarıda bekler, filo kaydıkça açılan boşluğa süzülür
-      { slot: 0.905, wait: { x: 878, y: 462, h: 0, until: 21, speed: 0.45 } }, { slot: 0.835, back: 6, wait: { x: 858, y: 512, h: 345, until: 20, speed: 0.45 } }, { slot: 0.80, row: 1, wait: { x: 912, y: 505, h: 355, until: 22, speed: 0.5 } }
+      { slot: 0.23, drift: 0.3 }, { slot: 0.31, back: 6 }, { slot: 0.39, back: 1 }, { slot: 0.47, back: 8 }, { slot: 0.55 }, { slot: 0.66, back: 5 }, { slot: 0.78, back: 2 }, { slot: 0.90, back: 5 },
+      { slot: 0.20, row: 1 }, { slot: 0.44, row: 1 }
     ],
     steps: [
-      { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola dönmüş, pin ucu yaklaşık üç boy önde. Filonun yarısı pin\'e toplanıyor. Kesikli çizgi pin\'in layline\'ı. P erkenden, sancak kontrada ve layline\'ın üstünden geliyor. Yan yana iki tekneden alttakinin hakkı vardır, bu Kural 11. Bekleyenler ona yer açıyor.', focus: ['P', 'L', 'Y'] },
-      { t: 6, title: 'Pin\'e yakın dur, değme', text: 'P pin\'in bir boy içinde ve layline\'ın üstünde. Pin\'e değmiyor, değerse bir tur ceza atar, bu Kural 31. L ise P\'nin arkasında yer bulamadıkça kayıyor ve layline\'ın altına düşüyor.', focus: ['P', 'L'] },
-      { t: 13, title: 'Y geç geliyor', text: 'Y son anda girerim diye dışarıda bekledi. Şimdi geliyor ama ön sıra dolmuş. Y ancak ön sıradakilerin arkasına girebilecek ve onların pis havasında kalacak. Arkadaki tekne öndekine yol verir, bu Kural 12.', focus: ['Y'] },
-      { t: 26, title: 'L yetişemiyor', text: 'L yelkenini doldurup pin\'e gidiyor ama layline\'ın altında, burnu pin\'in soluna düşecek. Pin\'in dışından geçmek start sayılmaz. L tramola atıyor. Tramola atarken yol verir, bu Kural 13. İskele kontrada da yol verir, bu Kural 10.', focus: ['L'] },
-      { t: 28.6, title: 'Start: P pin\'den', text: 'P start hattına çok yakın, bu yüzden bir buçuk saniye kala dolduruyor. Start anında pin\'in yanından, temiz havada çıkıyor. Y yaklaşık 4 saniye, L 6 saniye geç. Layline\'ın altına düştüysen inat etme, erken çık.', focus: ['P', 'L', 'Y'] }
+      { t: 0, title: 'P erken geliyor', text: 'Rüzgar sola dönmüş, pin ucu üç boy avantajlı. Filonun çoğu pin tarafında toplanıyor. Kesikli çizgi pin\'in layline\'ı. P erkenden, bu çizginin üstünden gelip pin\'e en yakın yeri alıyor.', focus: ['P'] },
+      { t: 7, title: 'L layline\'ın altında kaldı', text: 'P layline\'ın üstünde, pin\'den iki boy uzakta bekliyor. Pin\'e değmemeli, değerse bir tur ceza atar. Bu Kural 31. L ise kalabalığın altında, layline\'ın altına kaymış.', focus: ['P', 'L'] },
+      { t: 13, title: 'Y geç geliyor', text: 'Y dışarıda bekledi, şimdi geliyor ama ön sıra dolmuş. Öndekilerin arkasına giriyor ve onların pis havasında kalacak.', focus: ['Y'] },
+      { t: 26, title: 'L pin\'i geçemiyor', text: 'L orsa gidiyor ama burnu pin\'in altını gösteriyor. Mecburen tramola atıyor. Tramola atarken yol verir, bu Kural 13. İskele kontrada da yol verir, bu Kural 10.', focus: ['L', 'P'] },
+      { t: 29.5, title: 'Start', text: 'P tam zamanında ve temiz havada çıkıyor. Y pis havada, yaklaşık dört saniye geç. L herkesin arkasından, altı saniye geç. Layline\'ın altına düştüysen inat etme, erken çık ve yeni yer bul.', focus: ['P', 'L', 'Y'] }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -2285,39 +2285,39 @@
     category: 'Taktik', topic: 'Start',
     title: 'Pin\'e değdin: hemen bir tur ceza at',
     summary: 'Start\'tan hemen önce T pin\'e çok yakın orsalıyor ve teknesinin burnu pin\'e değiyor. Start şamandırasına değmek yasak, bu Kural 31. T hemen filodan uzaklaşıyor ve bir tur ceza atıyor. Bir turda bir tramola ve bir kavança olur, bu Kural 44. Ceza atarken herkese yol verir, bu Kural 21. Sonra start hattını doğru yerden geçip yarışa devam ediyor. Cezayı atmasaydı protesto edilip diskalifiye olabilirdi.',
-    duration: 36,
+    duration: 31,
     baseSpeed: 40, tau: 1.0,
-    goBefore: 4.0,
+    windKn: 10,
     wind: 0,
     line: { pin: { x: 300, y: 440 }, boat: { x: 820, y: 440 } },
     startAt: 20,
     committeeLabel: 'upright',
-    rungs: { boat: 'T', from: 20.5 },
+    genis: [[0, 31]],
     boats: [
       { id: 'T', name: 'Pin\'e değdi, ceza turu attı', role: 'dogru', color: '#2a9d8f', noAvoid: true,   // pin'e değmesi gerekiyor: engelden kaçma kapalı
         start: { x: 324, y: 474, h: 330 }, v0: 0,
         segs: [
-          { mode: 'hold', h: 330, dur: 15, speed: 0.004, turn: 0.6, note: 'Pin\'e çok yakın bekliyor' },
-          { mode: 'heading', h: 330, dur: 2.1, speed: 0.3, turn: 0.6, note: 'Pin\'in içinde kalmak için orsalıyor' },
-          { mode: 'heading', h: 215, dur: 1.4, speed: 0.6, turn: 0.8, note: 'Değdi! Filodan uzaklaşıyor' },
-          { mode: 'heading', h: 160, dur: 1.4, speed: 0.6, turn: 1.0, note: 'Ceza turu: kavança' },
+          { mode: 'hold', h: 330, dur: 15, speed: 0.004, turn: 0.6 },
+          { mode: 'heading', h: 330, dur: 2.1, speed: 0.3, turn: 0.6, note: 'Orsalıyor' },
+          { mode: 'heading', h: 215, dur: 1.4, speed: 0.6, turn: 0.8, note: 'Değdi!' },
+          { mode: 'heading', h: 160, dur: 1.4, speed: 0.6, turn: 1.0, note: 'Kavança' },
           { mode: 'heading', h: 95, dur: 3.0, speed: 0.7, turn: 1.0 },
-          { mode: 'heading', h: 20, dur: 1.4, speed: 0.5, turn: 1.0, note: 'Ceza turu: tramola' },
-          { mode: 'closehauled', tack: 'starboard', dur: 13, turn: 1.0, note: 'Ceza bitti: şimdi start' }
+          { mode: 'heading', h: 20, dur: 1.4, speed: 0.5, turn: 1.0, note: 'Tramola' },
+          { mode: 'closehauled', tack: 'starboard', dur: 13, turn: 1.0, note: 'Ceza bitti' }
         ] }
     ],
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 0.4, ang: 75 },
-    crowdBack: 23,   // filonun başı start'ta çizgide (2026-12-26)
+    crowdBack: 22,   // filonun başı start'ta çizgide (2026-12-26)
     crowd: [
       { slot: 0.20 }, { slot: 0.31, back: 4 }, { slot: 0.42 }, { slot: 0.53, back: 6 }, { slot: 0.66 }, { slot: 0.80, back: 4 },
       { slot: 0.36, row: 1 }, { slot: 0.60, row: 1 }
     ],
     steps: [
-      { t: 0, title: 'Pin\'e çok yakın', text: 'T pin\'in hemen yanında bekliyor. Pin\'den çıkmak istiyor ama pin\'e çok yakın. Filo start hattının dibinde.', focus: ['T'] },
-      { t: 15, title: 'Burnu pin\'e değdi', text: 'T pin\'in içinde kalmak için orsalıyor ama fazla yaklaşıyor. Burnu pin\'e değiyor. Start şamandırasına değmek yasak, bu Kural 31.', focus: ['T'] },
-      { t: 17.4, title: 'Bir tur ceza', text: 'T önce filodan uzaklaşıyor. Ceza atan tekne herkese yol verir, bu Kural 21. Şamandıraya değmenin cezası bir tur, yani bir kavança ve bir tramola. Bu Kural 44. Bu arada filo start alıyor.', focus: ['T'] },
-      { t: 26, title: 'Şimdi start', text: 'T cezasını bitirdi ve start hattını doğru yönde geçiyor, filodan 7 saniye geç. Cezayı atmasaydı protesto edilip diskalifiye olabilirdi. Birkaç saniye kaybetmek her zaman daha iyidir.', focus: ['T'] }
+      { t: 0, title: 'Pin\'e çok yakın', text: 'T pin\'in hemen dibinde bekliyor. Pin\'den çıkmak istiyor ama arada hiç boşluk bırakmamış. Küçük bir dalga ya da orsa bile onu pin\'e değdirir.', focus: ['T'] },
+      { t: 15, title: 'Burnu pin\'e değdi', text: 'T pin\'in doğru tarafından geçmek için orsalıyor ve burnu pin\'e değiyor. Start şamandırasına değmek yasak, bu Kural 31.', focus: ['T'] },
+      { t: 17.4, title: 'Hemen bir tur ceza', text: 'T önce uzaklaşıyor, sonra bir tur dönüyor. Bir turda bir kavança ve bir tramola var. Bu Kural 44. Dönerken herkese yol verir, bu da Kural 21. Bu arada filo start alıyor.', focus: ['T'] },
+      { t: 26, title: 'Şimdi start', text: 'T cezasını bitirdi ve start hattını yedi saniye geç geçiyor. Cezayı atmasaydı protesto edilip diskalifiye olabilirdi. Pin\'le arana her zaman biraz boşluk bırak.', focus: ['T'] }
     ],
     addBoat: { pin: { x: 400, y: 590 }, middle: { x: 560, y: 600 }, committee: { x: 700, y: 590 } },
     startSlots: { pin: [0.2], middle: [0.5], committee: [0.8] }

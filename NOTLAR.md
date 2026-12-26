@@ -518,7 +518,9 @@
 - **Metinlerde tekne rengi yazılmaz (bütün dersler, 172 yer):** kâğıt tasarımda renk rolden gelir (doğru yeşil, hata kırmızı); "Turuncu P2", "Mavi P3" ekranla tutmuyordu. Layline yazıları kutulu (`laylines[].at`: yazının yeri, 1 = çizginin ucu).
 - **Ders 7 baştan** (`a10-pin-tack-start`): artık start'tan 12 sn önce başlıyor (eskiden doğrudan start anında, D pin'in dibinde beliriyordu). Merdiven 6,5 boy, D-Y farkı start'ta 4,2, sonda 4,2 boy; D filonun önünden 43 px açıkla geçiyor.
 - **Ders 8** (`ia1-port-approach-pin`): X layline'ın tam üstünde değil yukarısında, filo tek sıra + iki arkada, hakem botunun kıçında dönen üç tekne kalktı (X 40,10; Y 7, Z 9 sn geç).
-- Sonraki: ders 9 `ia8-pin-chaos`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
+- **Ders 9** (`ia8-pin-chaos`): P layline'ın üstünde pin'den iki boy uzakta, start'ta çizgide; filo pin'e toplanmış tek sıra + iki arkada; teknelerin üstündeki yazılar azaldı. Y 4, L 6 sn geç.
+- **Ders 10** (`st14-pin-touch`): metin "filo start hattının dibinde" diyordu ama filo iki boy gerideydi; şimdi yarım boy. T 27,02'de geçiyor (7 sn geç).
+- Sonraki: ders 11 `a4-committee-favored`, aynı yöntemle (önce `full.cjs` benzeri ölçüm, sonra metin, sonra masaüstü/iPad/telefon görüntüsü).
 
 ### 2026-12-26 · Yarış, Sözlük ve alt çubuk gizlendi
 - Kullanıcı: "yarışı kaldır, geliştirdikten sonra ekleyeceğiz; alt kısma gerek yok; sözlüğü de kaldır, sonra sözlük ve kuralları ekleyeceğiz".
