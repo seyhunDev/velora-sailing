@@ -495,14 +495,14 @@
     startAt: 40,
     rungs: { boat: 'X', from: 41.5 },
     committeeLabel: 'upright',
-    laylines: [{ x: 250, y: 440, tack: 'starboard', len: 330, from: 0, label: 'Pin layline\'ı: tramola bu çizginin üstünde' }],
+    laylines: [{ x: 250, y: 440, tack: 'starboard', len: 330, from: 0, at: 1.12, label: 'Pin layline\'ı' }],
     boats: [
       { id: 'X', name: 'Apaz gel, layline üstünde tramola', role: 'dogru', color: '#2a9d8f',
         start: { x: 205, y: 594, h: 15 }, v0: 2,
         segs: [
           { mode: 'hold', h: 15, dur: 14, speed: 0.05, turn: 0, note: 'Pin\'in solunda bekliyor' },
-          { mode: 'heading', h: 92, dur: 5.2, turn: 1.0, note: 'Apaz: hattın altından grubun dibine' },
-          { mode: 'hold', h: 325, dur: 16.8, speed: 0.03, turn: 1.3, note: 'Tramola: layline üstü, boşluk benim' },
+          { mode: 'heading', h: 92, dur: 5.6, turn: 1.0, note: 'Apaz geliyor' },
+          { mode: 'hold', h: 325, dur: 16.15, speed: 0.03, turn: 1.3 },
           { mode: 'closehauled', tack: 'starboard', dur: 14.9, turn: 0.8 }
         ] },
       { id: 'Z', name: 'Layline altında tramola', role: 'hata', color: '#e76f51',
@@ -510,7 +510,7 @@
         segs: [
           { mode: 'hold', h: 15, dur: 14.6, speed: 0.05, turn: 0 },
           { mode: 'heading', h: 92, dur: 4.6, turn: 1.0, note: 'Apaz ile geliyor' },
-          { mode: 'hold', h: 325, dur: 18.3, speed: 0.05, turn: 1.3, note: 'HATA: layline\'ın altında tramola' },
+          { mode: 'hold', h: 325, dur: 18.3, speed: 0.05, turn: 1.3 },
           { mode: 'closehauled', tack: 'starboard', dur: 1.8, turn: 0.8, note: 'HATA: pin\'i kurtarmıyor!' },
           { mode: 'heading', h: 230, dur: 1.2, turn: 1.5, speed: 0.7, note: 'Kavança: herkesin arkasından' },
           { mode: 'heading', h: 140, dur: 1.6, turn: 1.5, speed: 0.8 },
@@ -518,30 +518,28 @@
           { mode: 'closehauled', tack: 'port', dur: 10, turn: 1.2, note: 'İskele kontrada herkesin arkasından' }
         ] },
       { id: 'Y', name: 'Geç geldi, boşluk kapandı', role: 'hata', color: '#c77dff',
-        start: { x: 80, y: 662, h: 15 }, v0: 2,
+        start: { x: 80, y: 676, h: 15 }, v0: 2,
         segs: [
           { mode: 'hold', h: 15, dur: 30.5, speed: 0.05, turn: 0 },
           { mode: 'heading', h: 93, dur: 5.0, turn: 1.0, note: 'Geç: 10 saniye kala geliyor' },
-          { mode: 'heading', h: 81, dur: 6.4, turn: 0.8, note: 'HATA: boşluk yok, herkesin altından' },
+          { mode: 'heading', h: 81, dur: 6.4, turn: 0.8, note: 'Boşluk yok' },
           { mode: 'closehauled', tack: 'starboard', dur: 12.1, turn: 1.2 }
         ] }
     ],
     crowdLife: { gap: 38 },
     leeway: { from: 0, rate: 1.6, ang: 75 },
     crowd: [
-      { slot: 0.27, drift: 0.5 }, { slot: 0.378, back: 6 }, { slot: 0.485, back: -4 }, { slot: 0.597, back: 8 }, { slot: 0.70, back: 2 },
-      { slot: 0.37, row: 1 }, { slot: 0.44, row: 1, back: 8 }, { slot: 0.565, row: 1 },
-      // hakem botu ucu baştan boş: üç tekne botun sancağında / kıçında bekler, filo pin'e kaydıkça açılan boşluğa süzülür
-      { slot: 0.865, wait: { x: 840, y: 478, h: 5, until: 30.4, speed: 0.45 } },
-      { slot: 0.785, wait: { x: 812, y: 535, h: 350, until: 29.2, speed: 0.45 } },
-      { slot: 0.74, row: 1, wait: { x: 885, y: 525, h: 0, until: 31.6, speed: 0.5 } }
+      { slot: 0.31, drift: 0.5 }, { slot: 0.41, back: 6 }, { slot: 0.51, back: 1 }, { slot: 0.61, back: 8 }, { slot: 0.71, back: 2 }, { slot: 0.81, back: 6 }, { slot: 0.90, back: 2 },
+      { slot: 0.47, row: 1 }, { slot: 0.66, row: 1, back: 6 }
     ],
+    crowdBack: 4,
+    genis: [[0, 50.6]],
     steps: [
-      { t: 0, title: 'Dışarıda bekle', text: 'Pin ucu biraz avantajlı, filodaki tekneler pin\'e yakın yerleri almış. Kesikli çizgi pin\'in layline\'ı. X kalabalığın dışında, pin\'in solunda bekliyor. Kalabalıkta uzun süre yer tutmak zordur, tekne kayar. Dışarıdan hattı, layline\'ı ve boşlukları görürsün.', focus: ['X'] },
-      { t: 14, title: '26 saniye kala apaz gel', text: 'X yelkenini doldurup apaz giderek grubun altından yaklaşıyor. İskele kontrada, herkese yol verir, bu Kural 10. Şimdi iki şeye bak: en alttaki teknenin altında boşluk var mı, tramola atacağın yer layline\'ın üstünde mi?', focus: ['X'] },
-      { t: 19.2, title: 'Layline\'ın üstünde tramola', text: 'X en alttaki teknenin altına tramola atıyor. Tramola atarken yol verir, bu Kural 13. Hak kazanınca yukarıdakine kaçacak yer bırakmalı, bu Kural 15. Z aynı hamleyi layline\'ın altında yapıyor. Pin\'e yetişemeyecek.', focus: ['X', 'Z'] },
-      { t: 31.5, title: 'Y geç geldi', text: 'Y start\'a 10 saniye kala geliyor. X çoktan yerinde, boşluk kapanmış. Y herkesin altından geçmek zorunda. X ise 4 saniye kala yelkenini dolduracak.', focus: ['X', 'Y'] },
-      { t: 40, title: 'Start', text: 'X pin\'in yakınından tam hızda çıkıyor. Z pin\'e yetişemedi, kavança atıp herkesin arkasından dolaşıyor ve 9 saniye geç start alıyor. Y de 7 saniye geç. Erken gelirsen kayarsın, geç gelirsen yer kalmaz.', focus: ['X', 'Y', 'Z'] }
+      { t: 0, title: 'Dışarıda bekle', text: 'Pin ucu biraz avantajlı, filo yerini almış. Kesikli çizgi pin\'in layline\'ı. X kalabalığa girmiyor, pin\'in solunda bekliyor. Oradan start hattını, layline\'ı ve boşlukları görüyor.', focus: ['X'] },
+      { t: 14, title: '26 saniye kala apaz gel', text: 'X yelkenini doldurup filonun altına geliyor. İskele kontrada olduğu için sancak kontradakilere yol verir, bu Kural 10. En alttaki teknenin altında boşluk arıyor.', focus: ['X', '1'] },
+      { t: 19.6, title: 'Layline\'ın üstünde tramola', text: 'X, 1\'in altına tramola atıyor ve layline\'ın üstünde kalıyor. Tramola atarken yol verir, bu Kural 13. Z de tramola atıyor ama layline\'ın altında kaldı. O yüzden pin\'i geçemeyecek.', focus: ['X', 'Z', '1'] },
+      { t: 31, title: 'Y geç kaldı', text: 'Y start\'a 9 saniye kala geliyor. Boşluk çoktan dolmuş, Y herkesin altından geçmek zorunda. X ise 4 saniye kala yelkenini dolduruyor.', focus: ['X', 'Y'] },
+      { t: 40, title: 'Start', text: 'X pin\'in yanından tam zamanında çıkıyor. Z geri dönüp dolaşıyor ve 9 saniye geç kalıyor. Y de 7 saniye geç. Dışarıda bekle ama erken yola çık.', focus: ['X', 'Y', 'Z'] }
     ],
     addBoat: { pin: { x: 290, y: 560 }, middle: { x: 500, y: 560 }, committee: { x: 720, y: 560 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
@@ -853,38 +851,30 @@
     category: 'Taktik', topic: 'Start',
     title: 'Pin çok avantajlı: pin\'den çık, hemen tramola at',
     summary: 'Rüzgar sola dönmüş ve pin ucu çok avantajlı. Pin\'den çıkan tekne start\'tan hemen sonra tramola atar. İskele kontra onu şamandıraya daha doğru götürür. Herkesin önünde olduğu için hakem botu tarafından çıkanların önünden rahatça geçer. Hakem botu tarafından çıkan tekne aynı hızla gitse bile geride kalır.',
-    duration: 16,
-    baseSpeed: 40,
-    wind: 330,                                    // pin çok avantajlı (hat yatay, rüzgar 30° sola dönmüş)
-    line: { pin: { x: 220, y: 500 }, boat: { x: 780, y: 500 } },
-    startAt: 0,
-    rungs: { boat: 'D', from: 2 },
+    duration: 23,
+    baseSpeed: 40, tau: 1.0,
+    windKn: 10,
+    wind: 330,                                    // pin çok avantajlı (start hattı yatay, rüzgar 30° solda)
+    line: { pin: { x: 180, y: 480 }, boat: { x: 830, y: 480 } },
+    startAt: 12,
+    ladder: { from: 0, to: 9 },
+    rungs: { boat: 'D', from: 12.5 },
+    genis: [[0, 17]],
     boats: (() => {
-      const D =
-      { id: 'D', name: 'Pin\'den çık, hemen tramola', role: 'dogru', color: '#2a9d8f',
-        start: { x: 272, y: 508, h: 285 }, v0: 40,
-        segs: [
-          { mode: 'closehauled', tack: 'starboard', dur: 1.0, turn: 0 },
-          { mode: 'closehauled', tack: 'port', dur: 15, turn: 1.4, note: 'Hemen tramola: herkesin önünden' }
-        ] };
-      const Y =
-      { id: 'Y', name: 'Hakem botu tarafından çıkan', role: 'hata', color: '#e76f51',
-        start: { x: 735, y: 512, h: 285 }, v0: 40,
-        segs: [
-          { mode: 'closehauled', tack: 'starboard', dur: 5.0, turn: 0, note: 'Havam temiz ama geride kaldım' },
-          { mode: 'closehauled', tack: 'port', dur: 11, turn: 1.4 }
-        ] };
-      const C = (id, x, t) => ({ id, name: 'Filo', color: '#b8c7d6', crowd: true, start: { x, y: 512, h: 285 }, v0: 40,
-        segs: [{ mode: 'closehauled', tack: 'starboard', dur: t, turn: 0 }, { mode: 'closehauled', tack: 'port', dur: 16 - t, turn: 1.4 }] });
-      // pin grubu: D ile birlikte hemen tramola atar; hakem botu grubu: sancakta gider, filonun arkasında tramola atar
-      return [D, Y, C('1', 345, 3.1), C('2', 405, 3.8), C('3', 515, 5.0), C('4', 570, 5.0), C('5', 625, 5.0), C('6', 680, 5.0)];
+      const GO = 9.4, Yy = 502, W = go => ({ mode: 'hold', twa: -28, dur: go, speed: 0, turn: 0 });
+      const T = (id, x, go, son, ek) => ({ id, start: { x, y: Yy, h: 302 }, v0: 0,
+        segs: [W(go), { mode: 'closehauled', tack: 'starboard', dur: son - go, turn: 0.8 }, { mode: 'closehauled', tack: 'port', dur: 30, turn: 1.5, ...(ek || {}) }], name: 'Filo', color: '#b8c7d6', crowd: true });
+      return [
+        { ...T('D', 352, GO, 13), name: 'Pin\'den çık, hemen tramola', role: 'dogru', color: '#2a9d8f', crowd: false },
+        { ...T('Y', 775, GO, 18.5), name: 'Hakem botu tarafından çıkan', role: 'hata', color: '#e76f51', crowd: false },
+        T('1', 460, GO + 0.1, 18.5), T('2', 526, GO + 0.05, 18.5), T('3', 589, GO + 0.1, 18.5), T('4', 651, GO + 0.05, 18.5), T('5', 713, GO + 0.1, 18.5)
+      ];
     })(),
     steps: [
-      { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola döndü ve pin ucu hakem botundan beş altı boy önde kaldı. Sancak kontrada orsa giden tekneler neredeyse start hattına paralel gidiyor. D pin\'in hemen yanından, Y ise hakem botu tarafından çıkıyor.' },
-      { t: 1.2, title: 'D hemen tramola atıyor', text: 'D start\'tan bir saniye sonra tramola atıyor. Rüzgar sola döndüğü için sancak kontra seni şamandıradan uzaklaştırıyor, bu açan rüzgar. İskele kontra ise şamandıraya daha doğru gidiyor, bu çeken rüzgar. Pin\'in yanındaki iki tekne de D ile birlikte tramola atıyor.' },
-      { t: 4, focus: ['D'], title: 'Herkesin önünden geçiyor', text: 'İskele kontradaki tekne sancak kontradakine yol verir, bu Kural 10. Ama D o kadar önde ki sancak kontradakiler onun yoluna yetişemiyor. Kimse rotasını değiştirmek zorunda kalmıyor.' },
-      { t: 7, focus: ['D', 'Y'], title: 'Y geride kaldı', text: 'Y de temiz havada ve aynı hızla gitti ama merdivene bak: D\'nin çok gerisinde. Y şimdi tramola atıp D\'nin arkasından gidiyor.' },
-      { t: 12, title: 'Özet', text: 'Rüzgar sola döndüyse pin avantajlıdır ve iskele kontra şamandıraya daha doğru gider. Pin\'den çık ve önünden geçebildiğin an tramola at. Geçemeyeceğin bir tekne varsa önce biraz daha sancakta git.' }
+      { t: 0, title: 'Pin çok avantajlı', text: 'Rüzgar sola dönmüş, pin ucu altı buçuk boy avantajlı. D pin tarafında bekliyor. Y ise hakem botunun yanında. Basamaklara bak, Y şimdiden D\'nin dört boy gerisinde.' },
+      { t: 9, title: 'Start', text: 'Herkes aynı anda ve aynı hızda çıkıyor. D pin tarafında, en önde. Rüzgar bu kadar soldayken sancak kontra seni şamandıradan uzaklaştırır.' },
+      { t: 13, title: 'D hemen tramola atıyor', text: 'D start\'tan bir saniye sonra tramola atıyor. İskele kontra şamandıraya daha doğru gidiyor. D sancak kontradakilere yol vermek zorunda, bu Kural 10. Ama o kadar önde ki hepsinin önünden geçiyor.', focus: ['D', '1'] },
+      { t: 18.5, title: 'Sonuç', text: 'Y de tramola attı, ama hâlâ D\'nin dört boy gerisinde. Pin çok avantajlıysa pin\'den çık ve önlerinden geçebildiğin an tramola at. Geçemeyeceksen biraz daha sancakta git.', focus: ['D', 'Y'] }
     ],
     addBoat: { pin: { x: 300, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 700, y: 600 } }
   });
