@@ -1642,3 +1642,34 @@ html:not(#z) body small.dene-kb { color: #b9bec8 !important; }
 html:not(#z):not([data-koyu]) body :is(.picker, .set-panel, .gl-pop, .tk-side, .rep-panel, .home-top, .dlist, #dlist) ::placeholder { color: #8a95a5 !important; opacity: 1; }
 html:not(#z):not([data-koyu]) body .picker input { color: #14213a !important; }
 html:not(#z):not([data-koyu]) body :is(input, textarea)::placeholder { color: #8a95a5 !important; opacity: 1; }
+/* Taktik oluştur seçili nesne paneli (tekne, bölge, sınıf, nokta) açık temada: eski koyu cam kuralları beyaz yazı bırakıyordu (kullanıcı 2026-12-27) */
+html:not(#z):not([data-koyu]) body.taktik .tk-side .tk-sel:not(.hidden) { background: #fff !important; border: 1px solid #e1e6ed !important; box-shadow: 0 10px 30px rgba(15,26,43,.12) !important; color: #14213a !important;
+  --text: #14213a; --text2: #2b3647; --muted: #55637a; --border: #e1e6ed; --hover: #f1f4f8; --raised: #f4f6f9; --bg: #f4f6f9; --accent: #1d5bb5; }
+html:not(#z):not([data-koyu]) body.taktik .tk-side .tk-sel :is(.tk-sel-t, .tk-step b, .tk-sw, .tk-sel-p b) { color: #14213a !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-side .tk-sel .tk-sel-x { background: #f1f4f8 !important; color: #14213a !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-side .tk-sel .tb.danger { background: #fdecea !important; border: 1px solid #f5c2bc !important; color: #b42318 !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-side .tk-sel .tk-name::placeholder { color: #8a95a5 !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-zp-h, html:not(#z):not([data-koyu]) body.taktik .tk-zp-h span { color: #55637a !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-zp-h b { color: #14213a !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-zp-h b small { color: #c2410c !important; }
+html:not(#z):not([data-koyu]) body.taktik :is(.tk-zp-sc, .tk-zp-q), html:not(#z):not([data-koyu]) body.taktik .tk-zp-sc span { color: #55637a !important; }
+html:not(#z):not([data-koyu]) body.taktik :is(.tk-zp-sc, .tk-zp-q) button { background: #f4f6f9 !important; border-color: #e1e6ed !important; color: #14213a !important; }
+html:not(#z):not([data-koyu]) body.taktik :is(.tk-zp-sc, .tk-zp-q) button.on { background: #1d5bb5 !important; border-color: #1d5bb5 !important; color: #fff !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-zp .tk-zb { background: #f4f6f9 !important; border: 1px solid #e1e6ed !important; color: #14213a !important; }
+/* boş sahne ipucu: açık zeminde koyu yazı */
+html:not(#z):not([data-koyu]) body.taktik .tk-hint { color: #14213a !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-hint b { color: #1d5bb5 !important; }
+html:not(#z):not([data-koyu]) body .key .k.i, html:not(#z):not([data-koyu]) body .tk-ev.bad { background: #c93636 !important; color: #fff !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-dial .tk-dr { fill: #f4f6f9; stroke: #cfd6df; }
+html:not(#z):not([data-koyu]) body.taktik .tk-dial .tk-dt { stroke: #b6c0cc; }
+html:not(#z):not([data-koyu]) body.taktik .tk-dial .tk-dt.big { stroke: #55637a; }
+html:not(#z):not([data-koyu]) body.taktik .tk-dial .tk-dg line { stroke: #9aa6b5; } html:not(#z):not([data-koyu]) body.taktik .tk-dial .tk-dg path { fill: #9aa6b5; }
+html:not(#z):not([data-koyu]) body.taktik .tk-dial .tk-da line { stroke: #14213a; } html:not(#z):not([data-koyu]) body.taktik .tk-dial .tk-da path { fill: #14213a; }
+html:not(#z):not([data-koyu]) body.taktik .tk-dial .tk-dk { fill: #1d5bb5; stroke: #fff; }
+html:not(#z):not([data-koyu]) body.taktik .tk-dial:is(:focus-visible, .on) .tk-dr { stroke: #1d5bb5; }
+html:not(#z):not([data-koyu]) body.taktik .tk-rng::-webkit-slider-runnable-track { background: linear-gradient(90deg, #1d5bb5 0 var(--p), #dde3ea var(--p) 100%); }
+html:not(#z):not([data-koyu]) body.taktik .tk-rng::-moz-range-track { background: #dde3ea; }
+html:not(#z):not([data-koyu]) body.taktik .tk-rng::-moz-range-progress { background: #1d5bb5; }
+html:not(#z):not([data-koyu]) body.taktik .tk-rng::-webkit-slider-thumb { background: #fff; box-shadow: 0 1px 4px rgba(15,26,43,.3), 0 0 0 4px rgba(29,91,181,.25); }
+html:not(#z):not([data-koyu]) body.taktik .tk-rng::-moz-range-thumb { background: #fff; box-shadow: 0 1px 4px rgba(15,26,43,.3), 0 0 0 4px rgba(29,91,181,.25); }
+html:not(#z):not([data-koyu]) body.taktik .tk-rng[data-zr="d"]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #dde3ea 0 calc(50% - 1px), #55637a calc(50% - 1px) calc(50% + 1px), #dde3ea calc(50% + 1px)); }

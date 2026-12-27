@@ -505,6 +505,10 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-27 — Taktik oluştur bölge paneli okunurluğu (v1.407)
+- Kullanıcı: "bölge oluşturda bazı yazılar beyaz kaldı". Önceki tarama Taktik oluştur'un seçili nesne panellerini açmamıştı. Eski koyu cam kuralları (kagit.css "seçili nesne şeridi koyu cam kart", .tk-zp-*, .tk-dial, .tk-rng) açık temada beyaz yazı/ok bırakıyordu.
+- Düzeltildi (kagit.css sonu): .tk-sel beyaz kart + koyu değişkenler, bölge paneli yazıları/düğmeleri, pusula (ok koyu, tutamak mavi), çubuklar mavi, boş sahne ipucu. Yeni denetim /tmp/rt/tk-audit.cjs mantığı: Bölge çiz/seç, şamandıra, start, tekne, nokta, sınıf, kamera, zamanla açılarak taranır.
+
 ### 2026-12-27 — Yazı/zemin okunurluk taraması
 - Kullanıcı: "açık zeminde beyaz yazılar okunmuyor". Playwright ile 28 ekran/pencere (ana sayfa, hesap, ayarlar, rehber, taktik seçici, ders listesi, ders, ders seçici, ders sonu, Taktik oluştur + menüleri, Yarışlar, Yelken ayarı, giriş) Mac/iPad/telefonda karşıtlık ölçüldü.
 - Düzeltilen (kagit.css sonu "OKUNURLUK" katmanı): ders seçici paneli lacivertti → beyaz; bilgi kartındaki A/B tekne harfleri beyazdı → koyu; S/İ anahtarı beyaz yazı; Taktik oluştur tekne paneli (Seyir/Rolü/Karşılaşınca, Rotayı geri al/sil) beyaz yazıydı → koyu; arama kutularının yer tutucu yazısı; soluk gri #627188 → #55637a.
