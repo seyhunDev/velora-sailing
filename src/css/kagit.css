@@ -1539,12 +1539,12 @@ html:not(#z) body.home-on .home-top .home-brand svg use { color: var(--dy-ink) !
 /* ==========================================================================
    AÇIK VE SAKİN: ders, Taktik oluştur, pencereler (kullanıcı 2026-12-26 Ders yolu tasarımıyla "yap"). Simülatör (data-koyu) koyu kalır.
    ========================================================================== */
-html:not([data-koyu]) { --t-logof: none; --t-scheme: light; --t-bg: #f4f6f9; --t-surf: #ffffff; --t-surf2: #eef2f6; --t-line: #e1e6ed; --t-tx: #14213a; --t-mu: #627188; --t-acc: #1d5bb5; --t-accs: rgba(42,98,168,.1);
- --t-top: #ffffff; --t-toptx: #14213a; --t-topmu: #627188; --t-topctl: #f1f4f8; --t-topline: #e1e6ed;
+html:not([data-koyu]) { --t-logof: none; --t-scheme: light; --t-bg: #f4f6f9; --t-surf: #ffffff; --t-surf2: #eef2f6; --t-line: #e1e6ed; --t-tx: #14213a; --t-mu: #55637a; --t-acc: #1d5bb5; --t-accs: rgba(42,98,168,.1);
+ --t-top: #ffffff; --t-toptx: #14213a; --t-topmu: #55637a; --t-topctl: #f1f4f8; --t-topline: #e1e6ed;
  --t-pri: #1d5bb5; --t-prtx: #ffffff; --t-sea: #e4eff5; --t-seatx: #14213a; --t-seamu: #4d5d73; --t-kick: #1d5bb5; --t-glass: rgba(255,255,255,.85);
- --t-make: #ffffff; --t-makeline: #e1e6ed; --t-maketx: #14213a; --t-makemu: #627188; --t-mibg: #e8f0fa; --t-mitx: #1d5bb5; --t-plusbg: #1d5bb5; --t-plustx: #fff;
+ --t-make: #ffffff; --t-makeline: #e1e6ed; --t-maketx: #14213a; --t-makemu: #55637a; --t-mibg: #e8f0fa; --t-mitx: #1d5bb5; --t-plusbg: #1d5bb5; --t-plustx: #fff;
  --t-sh: 0 1px 2px rgba(20,33,58,.06); --t-dock: #ffffff;
- --t-panel: #ffffff; --t-pscheme: light; --t-ptx: #14213a; --t-pmu: #627188; --t-pline: #e1e6ed; --t-psurf: #f1f4f8; }
+ --t-panel: #ffffff; --t-pscheme: light; --t-ptx: #14213a; --t-pmu: #55637a; --t-pline: #e1e6ed; --t-psurf: #f1f4f8; }
 /* ortak iskelet: değişkenlerle */
 html:not(#z):not([data-koyu]) body { --text: var(--t-tx); --text2: var(--t-tx); --muted: var(--t-mu); --border: var(--t-line); --accent: var(--t-acc); --accent-ink: var(--t-prtx); --accent-soft: var(--t-accs); --hover: var(--t-surf2); }
 html:not(#z):not([data-koyu]):has(body.home-on), html:not(#z):not([data-koyu]) body.home-on { background: var(--t-bg) !important; color: var(--t-tx) !important; color-scheme: var(--t-scheme); }
@@ -1601,21 +1601,44 @@ html:not(#z):not([data-koyu]) body.home-on .home-top .home-brand svg { filter: v
 
 /* pencereler: açık */
 html:not(#z):not([data-koyu]) body :is(.set-panel, .picker, .gl-pop, .tac-menu, .tk-menu, .acc-menu, .rep-panel) { background: #fff !important; border: 1px solid #e1e6ed !important; color: #14213a !important; box-shadow: 0 24px 60px rgba(15,26,43,.18) !important; color-scheme: light;
-  --text: #14213a; --text2: #2b3647; --muted: #627188; --border: #e1e6ed; --raised: #f1f4f8; --raised2: #e9edf2; --hover: #f1f4f8; --panel: #fff; --panel-solid: #fff; --accent: #1d5bb5; }
+  --text: #14213a; --text2: #2b3647; --muted: #55637a; --border: #e1e6ed; --raised: #f1f4f8; --raised2: #e9edf2; --hover: #f1f4f8; --panel: #fff; --panel-solid: #fff; --accent: #1d5bb5; }
 html:not(#z):not([data-koyu]) body .set-body :is(.scn-act, .row-sw), html:not(#z):not([data-koyu]) body .gl-row, html:not(#z):not([data-koyu]) body .set-panel :is(.tb, .btn):not(.danger):not(.del-ok) { background-color: #f4f6f9 !important; color: #14213a !important; border-color: #e1e6ed !important; }
 html:not(#z):not([data-koyu]) body .set-body .scn-act > svg { background: #eaf1fb; color: #1d5bb5; } html:not(#z):not([data-koyu]) body .set-body .scn-act.on > svg { background: #1d5bb5; color: #fff; }
 html:not(#z):not([data-koyu]) body .set-head .btn-round { background: #f1f4f8 !important; color: #14213a !important; }
 html:not(#z):not([data-koyu]) body .set-panel :is(input, select, textarea), html:not(#z):not([data-koyu]) body .picker input, html:not(#z):not([data-koyu]) body .gl-search input { background: #f4f6f9 !important; border-color: #e1e6ed !important; color: #14213a !important; }
 html:not(#z):not([data-koyu]) body .set-panel :is(.tb.primary, .btn.primary, .tb.on) { background-color: #1d5bb5 !important; border-color: #1d5bb5 !important; color: #fff !important; }
-html:not(#z):not([data-koyu]) body .acc-menu :is(a, button, b, span) { color: #14213a; } html:not(#z):not([data-koyu]) body .acc-menu small { color: #627188; }
+html:not(#z):not([data-koyu]) body .acc-menu :is(a, button, b, span) { color: #14213a; } html:not(#z):not([data-koyu]) body .acc-menu small { color: #55637a; }
 html:not(#z):not([data-koyu]) body .set-dlg { background: rgba(15,26,43,.35); }
 /* Taktik oluştur seçimi: açık */
 html body .tp-dlg { background: #fff; color: #14213a; border-color: #e1e6ed; box-shadow: 0 30px 80px rgba(15,26,43,.25); }
 html body .tp-dlg::backdrop { background: rgba(15,26,43,.4); }
-html body .tp-p { color: #627188; }
+html body .tp-p { color: #55637a; }
 html body :is(.tp-o, .tp-r, .tp-t) { background: #fff; border-color: #e1e6ed; color: #14213a; }
 html body :is(.tp-o, .tp-r, .tp-t):hover { background: #f4f6f9; }
-html body :is(.tp-o, .tp-t, .tp-r) small { color: #627188; }
+html body :is(.tp-o, .tp-t, .tp-r) small { color: #55637a; }
 html body .tp-o.main { background: #1d5bb5; border-color: #1d5bb5; color: #fff; } html body .tp-o.main small { color: #d6e4f7; }
 html body .tp-oi { background: #eaf1fb; color: #1d5bb5; } html body .tp-o.main .tp-oi { background: rgba(255,255,255,.16); color: #fff; }
 html body .tp-back { background: #f1f4f8; color: #14213a; } html body .tp-x { border-color: #e1e6ed; color: #14213a; }
+
+/* ===== OKUNURLUK (2026-12-27): açık zeminde kalan beyaz yazılar ve koyu zeminde koyu yazılar ===== */
+/* Ders seçici: arka perde hafif koyu, panel beyaz */
+html:not(#z):not([data-koyu]) body .picker { background: rgba(15,26,43,.28) !important; border: 0 !important; box-shadow: none !important; }
+html:not(#z):not([data-koyu]) body .picker .picker-panel { background: #fff !important; color: #14213a !important; border: 1px solid #e1e6ed !important; box-shadow: 0 24px 60px rgba(15,26,43,.18) !important; }
+html:not(#z):not([data-koyu]) body .picker .picker-panel :is(h2, .ttl, .picker-topic, label, p, span:not(.count)) { color: #14213a !important; }
+html:not(#z):not([data-koyu]) body .picker .picker-panel :is(.picker-topic, .sub, .meta, .dur) { color: #5f6b7c !important; }
+html:not(#z):not([data-koyu]) body .picker .picker-tabs button { color: #5f6b7c !important; }
+html:not(#z):not([data-koyu]) body .picker .picker-tabs button.active { color: #1d5bb5 !important; }
+/* Ders bilgi kartı: tekne harfleri ve S/İ anahtarı */
+html:not(#z):not([data-koyu]) body .info-card .boat-row:not(.crowd-row) .boat-id { color: #14213a !important; }
+html:not(#z):not([data-koyu]) body .key .k { color: #fff !important; }
+/* Taktik oluştur: tekne / bölge ayar paneli (beyaz zemin) */
+html:not(#z):not([data-koyu]) body.taktik .tk-side .tk-sel { color: #14213a !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-side .tk-sel :is(.tk-lbl, .tk-muted, .tk-sel-p, .tk-pick-l, .tk-pick-c) { color: #5f6b7c !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-side .tk-sel :is(.tk-pick, .tk-ic, .tb:not(.danger):not(.on), .tk-name) { background: #f4f6f9 !important; border: 1px solid #e1e6ed !important; color: #14213a !important; }
+html:not(#z):not([data-koyu]) body.taktik .tk-side .tk-sel :is(.tk-pick, .tb:not(.danger):not(.on), .tk-name) * { color: inherit; }
+html:not(#z):not([data-koyu]) body.taktik .tk-side .tk-sel .tb.danger { color: #b42318 !important; }
+html:not(#z):not([data-koyu]) body .key .k.i { background: #d64545 !important; }
+html:not(#z) body small.dene-kb { color: #b9bec8 !important; }
+html:not(#z):not([data-koyu]) body :is(.picker, .set-panel, .gl-pop, .tk-side, .rep-panel, .home-top, .dlist, #dlist) ::placeholder { color: #8a95a5 !important; opacity: 1; }
+html:not(#z):not([data-koyu]) body .picker input { color: #14213a !important; }
+html:not(#z):not([data-koyu]) body :is(input, textarea)::placeholder { color: #8a95a5 !important; opacity: 1; }

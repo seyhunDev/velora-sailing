@@ -505,6 +505,11 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-27 — Yazı/zemin okunurluk taraması
+- Kullanıcı: "açık zeminde beyaz yazılar okunmuyor". Playwright ile 28 ekran/pencere (ana sayfa, hesap, ayarlar, rehber, taktik seçici, ders listesi, ders, ders seçici, ders sonu, Taktik oluştur + menüleri, Yarışlar, Yelken ayarı, giriş) Mac/iPad/telefonda karşıtlık ölçüldü.
+- Düzeltilen (kagit.css sonu "OKUNURLUK" katmanı): ders seçici paneli lacivertti → beyaz; bilgi kartındaki A/B tekne harfleri beyazdı → koyu; S/İ anahtarı beyaz yazı; Taktik oluştur tekne paneli (Seyir/Rolü/Karşılaşınca, Rotayı geri al/sil) beyaz yazıydı → koyu; arama kutularının yer tutucu yazısı; soluk gri #627188 → #55637a.
+- Sonuç: 3:1 altında hiç yazı kalmadı (3 cihaz). Sonraki: gerçek cihazda bakılmadı.
+
 ### 2026-12-27 · Ders yolu ana sayfa + açık renkler (kullanıcı "yap")
 - Kullanıcı renk değişikliğini yetersiz buldu ("daha farklı, profesyonel, kullanıcı dostu"); 3 düzen taslağı (tasarim-yeni-duzen/), "sade ama bir şeyler eksik" → zenginleştirilmiş Ders yolu → "yap".
 - app.js buildRota artık `.rota.dy`: iPad/bilgisayar solda menü (Ana sayfa, Dersler, Taktiklerim, Nasıl kullanılır?, Ayarlar), telefonda üstte kayan düğmeler. Koyu kartta canlı sahne + sıradaki ders + lime "İzlemeye başla"; Taktik oluştur kartı (örnek Start taktiği oynar; Boş sahne / Hazır sahne / Taktiklerim); Günün ipucu (her gün bir dersin kısa özeti); İlerleme (halka, seri, 5 rozet); Dersler: bölüm sekmeleri, konu satırları, açık konu ders kartlarıyla.
