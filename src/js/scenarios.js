@@ -878,9 +878,9 @@
       const T = (id, x, go, son, ek) => ({ id, start: { x, y: Yy, h: 302 }, v0: 0,
         segs: [W(go), { mode: 'closehauled', tack: 'starboard', dur: son - go, turn: 0.8 }, { mode: 'closehauled', tack: 'port', dur: 30, turn: 1.5, ...(ek || {}) }], name: 'Filo', color: '#b8c7d6', crowd: true });
       return [
-        { ...T('D', 352, GO, 13), name: 'Pin\'den çık, hemen tramola', role: 'dogru', color: '#2a9d8f', crowd: false },
-        { ...T('Y', 775, GO, 18.5), name: 'Hakem botu tarafından çıkan', role: 'hata', color: '#e76f51', crowd: false },
-        T('1', 460, GO + 0.1, 18.5), T('2', 526, GO + 0.05, 18.5), T('3', 589, GO + 0.1, 18.5), T('4', 651, GO + 0.05, 18.5), T('5', 713, GO + 0.1, 18.5)
+        { ...T('D', 352, GO, 13), name: 'Pin\'den çıkan', role: 'dogru', color: '#2a9d8f', crowd: false },
+        { ...T('Y', 775, GO, 18.5), name: 'Hakem botundan çıkan', role: 'hata', color: '#e76f51', crowd: false },
+        T('1', 512, GO + 0.1, 18.5), T('2', 565, GO + 0.05, 18.5), T('3', 618, GO + 0.1, 18.5), T('4', 670, GO + 0.05, 18.5), T('5', 722, GO + 0.1, 18.5)
       ];
     })(),
     steps: [
@@ -2053,7 +2053,7 @@
       { t: 0, title: 'Sert rüzgar', text: 'Sol üstte rüzgar 18 knot, yani sert. Hakem botu ucu avantajlı, filo oraya toplanıyor. Y erken gelip bayrağın dibine park ediyor. D ise hakem botunun sağında, dışarıda bekliyor.', focus: ['D', 'Y'] },
       { t: 11, title: 'Sert rüzgarda durmak zor', text: 'Yelken boşken rüzgar gövdeyi ve direği iter, tekne yana ve geriye kayar. Y ile yanındakiler yavaş yavaş pin tarafına kayıyor. Hakem botunun dibi boşalıyor.' },
       { t: 21.6, title: 'D yavaşça geliyor', text: 'D boşluğun açılacağını bildiği için yola çıkıyor. Yelkenini yarım doldurup yavaşça hakem botunun arkasına geliyor. Hızlı gelirse erken varıp beklemek zorunda kalır.', focus: ['D'] },
-      { t: 24.5, title: 'Boşluk açıldı', text: 'Sarı halkanın gösterdiği yerde bir tekne sığacak boşluk açıldı. D botun arkasından dolaşıp oraya hareket halinde giriyor. Bekleyenler sıfırdan hızlanacak, D\'nin ise biraz hızı var.', focus: ['D', 'Y'] },
+      { t: 24.5, title: 'Boşluk açıldı', text: 'Sarı halkanın gösterdiği yerde bir tekne sığacak boşluk açıldı. D botun arkasından dolaşıp oraya giriyor. D yukarıdaki tekne, yani yol veren o, bu Kural 11. Boşluk açılmasaydı giremezdi. D\'nin biraz hızı da var.', focus: ['D', 'Y'] },
       { t: 31, title: 'Start', text: 'D bir saniye kala doldurup orsaya dönüyor. Sert rüzgarda Optimist çabuk hızlanır. D hakem botunun yanından temiz havada çıkıyor. Kayan Y bir buçuk boy geride. Sert rüzgarda bayrağın dibine erken park etme.', focus: ['D', 'Y'] }
     ],
     addBoat: { pin: { x: 290, y: 580 }, middle: { x: 500, y: 580 }, committee: { x: 720, y: 610 } },
@@ -2112,7 +2112,7 @@
     steps: [
       { t: 0, title: 'Hakem botu kapalı', text: 'Hakem botu ucu avantajlı, ön sıra dolu ve aralarda boşluk yok. D geç kaldı. Ön sıranın hemen arkasında bekliyor ve gözü teknelerin arasında. Y de arkada ama önüne bakmıyor.', focus: ['D', 'Y', 'K'] },
       { t: 9, title: 'K çıkıyor', text: 'Ön sıradaki K iki teknenin arasında sıkıştı. Yelkenini dolduramıyor ve kayıyor, bu yüzden yerinden çıkıyor. K çıkınca sarı halkanın olduğu yerde bir teknelik boşluk açılıyor. Böyle bir boşluk birkaç saniye açık kalır.', focus: ['K', 'D'] },
-      { t: 15.2, title: 'D hemen giriyor', text: 'D hiç beklemeden yelkenini biraz dolduruyor ve yavaşça boşluğa giriyor. Hızlı girmiyor, çünkü start hattına çok yakın. Girince burnunu rüzgara verip duruyor. Yer artık onun.', focus: ['D'] },
+      { t: 15.2, title: 'D hemen giriyor', text: 'D hemen yelkenini biraz dolduruyor ve yavaşça boşluğa giriyor. Arkadan gelen tekne öndekilere yol verir, bu Kural 12. İçeri girince burnunu rüzgara verip duruyor. Yer artık onun.', focus: ['D'] },
       { t: 22, title: 'Y fırsatı kaçırdı', text: 'Y boşluğu fark etmedi. Hâlâ ön sıradaki teknelerin hemen arkasında bekliyor. Start\'ta onların pis havasında kalacak.', focus: ['Y'] },
       { t: 28, title: 'Start', text: 'D 2 saniye kala dolduruyor ve ön sıradan temiz havada çıkıyor. Y ikinci sırada kaldı, yaklaşık üç saniye geç çıktı. Arkada kaldıysan gözünü ön sıradaki boşluklarda tut.', focus: ['D', 'Y'] }
     ],
@@ -2164,7 +2164,7 @@
     steps: [
       { t: 0, title: 'Sıkışınca kayarsın', text: 'Hakem botu ucunda ön sıra tıklım tıklım. K ile Y iki teknenin arasında sıkışmış. Sıkışan tekne yelkenini dolduramaz, çünkü yanındakine çarpar. Yelken boş kalınca tekne yavaş yavaş aşağı kayar.', focus: ['K', 'Y'] },
       { t: 7, title: 'Hemen çık', text: 'K her saniye biraz daha aşağı indiğini görüyor. Beklemeden bordalıyor ve sıranın arkasına çıkıyor. Start\'a 23 saniye var, yeni yer aramaya zamanı var.', focus: ['K'] },
-      { t: 10, title: 'Boş yeri bul', text: 'K filonun arkasından ortaya gidiyor. Sarı halkanın olduğu yerde iki teknelik boş su var. K orsalayıp yavaşça oraya giriyor, altında hızlanma yeri bırakıp bekliyor.', focus: ['K'] },
+      { t: 10, title: 'Boş yeri bul', text: 'K filonun arkasından ortaya gidiyor. Sarı halkanın olduğu yerde iki teknelik boş su var. K yavaşça oraya giriyor, altında hızlanma yeri bırakıp bekliyor. Arkadan girerken öndekilere yol verir, bu Kural 12.', focus: ['K'] },
       { t: 23, title: 'Y inat etti', text: 'Y yerini bırakmak istemedi. Kaydıkça ön sıradan düştü ve şimdi öndeki teknelerin arkasında kaldı.', focus: ['Y'] },
       { t: 28.2, title: 'Start', text: 'K 2 saniye kala dolduruyor ve tam zamanında, temiz havada çıkıyor. Y öndekiler gidince hareket edebildi. İki buçuk saniye geç ve yaklaşık bir boy geride. Sıkıştıysan inat etme, erken çık.', focus: ['K', 'Y'] }
     ],
@@ -2725,7 +2725,7 @@
       { t: 10.5, title: 'C önde ama ceza yok', text: 'C hattın önüne çıktı. Ama bayrak hâlâ yukarıda. Siyah bayrak kuralı son dakikada başlar. C geri gidiyor ve ceza almıyor.', focus: ['C'] },
       { t: 15, title: 'Son dakika', text: 'Hazırlık bayrağı indi ve uzun bir ses geldi, siyah bayrak kuralı başladı. S pin ile hakem botunu hizaladı, hattın yarım boy gerisinde bekliyor. Filo temkinli, ortadakiler daha da geride. Ortada bir yay oluşuyor.', focus: ['S'] },
       { t: 31, title: 'B\'nin burnu hattın önünde', text: 'B yavaş yavaş ilerledi ve 44 saniye kala burnu hattın önüne geçti. Siyah bayrakta bu kadarı yeter. B geri gitse de diskalifiye. Ama B bunu bilmiyor ve beklemeye devam ediyor.', focus: ['B'] },
-      { t: 72.4, title: 'Start: hattı bilen kazanır', text: 'S 3 saniye kala dolduruyor ve yayın ortasından, komşularından önde çıkıyor. Komşuları bir boy geriden başladı. Start\'tan sonra hakem botu B\'nin numarasını gösterecek ve B yarıştan çıkacak.', focus: ['S', 'B'] }
+      { t: 72.4, title: 'Start: hattı bilen kazanır', text: 'S 3 saniye kala dolduruyor ve yayın ortasından, komşularından önde çıkıyor. Komşuları bir boy geriden başladı. Hakem B\'nin numarasını yazdı, B yarışa devam etse de diskalifiye.', focus: ['S', 'B'] }
     ],
     addBoat: { pin: { x: 290, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 720, y: 600 } },
     startSlots: { pin: [0.1], middle: [0.5], committee: [0.9] }
