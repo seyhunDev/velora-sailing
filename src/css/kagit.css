@@ -1501,6 +1501,10 @@ html:not(#z) body.home-on .home-top .acc-chip * { color: #fff !important; }
 .dy-th { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 11px; background: var(--dy-sea); border: 1px solid var(--dy-line); overflow: hidden; }
 .dy-th > :first-child:not(em):not(span) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .dy-th em { position: absolute; left: 8px; top: 8px; z-index: 1; background: #fff; font-style: normal; font-size: 11.5px; font-weight: 700; border-radius: 7px; padding: 2px 7px; color: var(--dy-ink); }
+/* pakete kilitli ders (2026-12-30): soluk küçük resim + kilit rozeti */
+.dy-ls.locked .dy-th svg:not(.dy-lk svg) { opacity: .45; }
+.dy-lk { display: inline-flex; align-items: center; gap: 4px; background: rgba(15,23,42,.78); }
+.dy-lk svg { width: 12px; height: 12px; }
 .dy-nx { position: absolute; right: 8px; bottom: 8px; z-index: 1; background: var(--dy-acc); color: #fff; font-size: 11.5px; font-weight: 650; border-radius: 7px; padding: 3px 8px; }
 .dy-ok { position: absolute; right: 8px; bottom: 8px; z-index: 1; width: 22px; height: 22px; border-radius: 50%; background: #16a34a; color: #fff; display: grid; place-items: center; } .dy-ok svg { width: 13px; height: 13px; }
 .dy-ls b { display: block; font-size: 13.5px; font-weight: 600; margin-top: 7px; line-height: 1.3; color: var(--dy-ink); } .dy-ls small { color: var(--dy-mu); font-size: 12px; }
