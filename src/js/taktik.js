@@ -1366,7 +1366,7 @@
   // ⋯ menüsü: Notlar, Taktiklerim, Paylaş (seçince kapanır; dışarı dokununca ya da Esc ile kapanır)
   const menu = $('tkMenu'), menuBtn = $('tkMoreBtn');
   const menuOpen = o => {
-    if (o) { $('tkAi').classList.toggle('hidden', !aiOn() || !aiP.classList.contains('hidden')); $('tkLive').classList.toggle('hidden', !T.isOwner()); const r = menuBtn.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.right = `${Math.max(8, innerWidth - r.right)}px`; }
+    if (o) { $('tkAi').classList.toggle('hidden', !aiOn() || !aiP.classList.contains('hidden')); $('tkLive').classList.toggle('hidden', !(T.isOwner() && localStorage.getItem('ps.sim.acik') === '1'));   /* simülatör kapalı (2026-12-30) */ const r = menuBtn.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.right = `${Math.max(8, innerWidth - r.right)}px`; }
     menu.classList.toggle('hidden', !o); menuBtn.setAttribute('aria-expanded', o); };
   menuBtn.onclick = e => { e.stopPropagation(); menuOpen(menu.classList.contains('hidden')); };
   menu.addEventListener('click', () => menuOpen(false));
