@@ -429,3 +429,76 @@ html{background:#0b1424}
     addEventListener('pageshow', e => { if (e.persisted) { d.remove(); finish(); } });
   })();
 })();
+
+// OKUNURLUK BEKÇİSİ (kullanıcı 2026-12-29: "arka plan açıksa önündeki yazı koyu olur, bütün projede"):
+// CSS katmanları üst üste bindiği için bazı yerlerde açık zeminde beyaz (ya da koyu zeminde koyu) yazı kalabiliyor.
+// Sayfa değiştikçe görünen yazıların gerçek zeminini (üstteki dolu renkler) bulur; karşıtlık 3:1'in altındaysa yazıyı
+// zemine göre koyu (#14213a) ya da açık (#f4f6fb) yapar. Arama kutularının yer tutucu yazısı da aynı kuralla düzelir.
+(function () {
+  if (window.SailKontrast) return;
+  const INK = '#14213a', LIGHT = '#f4f6fb', MIN = 3;
+  const parse = c => { const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] == null ? 1 : p[3]]; };
+  const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+  const lum = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+  const mix = (t, b) => { const a = t[3]; return [t[0] * a + b[0] * (1 - a), t[1] * a + b[1] * (1 - a), t[2] * a + b[2] * (1 - a), 1]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  let cache = new Map();
+  function bgOf(el) {
+    const stack = []; let e = el, base = null;
+    while (e && e.nodeType === 1 && e !== document.documentElement) {
+      if (cache.has(e)) { base = cache.get(e); break; }
+      const s = getComputedStyle(e); let c = parse(s.backgroundColor);
+      if ((!c || c[3] === 0) && s.backgroundImage.indexOf('gradient') >= 0) {   // geçişli zemin: duraklarının ortalaması
+        const all = (s.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse).filter(Boolean);
+        if (all.length) c = [0, 1, 2, 3].map(k => all.reduce((a, x) => a + x[k], 0) / all.length);
+      }
+      if (c && c[3] > 0) { stack.push([e, c]); if (c[3] >= .95) { base = [255, 255, 255, 1]; break; } }
+      e = e.parentElement;
+    }
+    if (!base) base = document.documentElement.hasAttribute('data-koyu') ? [14, 31, 54, 1] : [255, 255, 255, 1];
+    for (let i = stack.length - 1; i >= 0; i--) { base = mix(stack[i][1], base); cache.set(stack[i][0], base); }
+    return base;
+  }
+  let phCss = null;
+  function placeholders() {
+    document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(i => {
+      if (!i.offsetWidth) return;
+      i.classList.remove('k-ph-ink', 'k-ph-light');
+      const fg = parse(getComputedStyle(i, '::placeholder').color); if (!fg || fg[3] === 0) return;
+      const bg = bgOf(i), f = mix(fg, bg);
+      if (ratio(f, bg) < 2.5) i.classList.add(lum(bg) > .35 ? 'k-ph-ink' : 'k-ph-light');
+    });
+    if (!phCss) { phCss = document.createElement('style'); phCss.textContent = 'html .k-ph-ink::placeholder{color:#7b8797!important;opacity:1}html .k-ph-light::placeholder{color:rgba(244,246,251,.6)!important;opacity:1}'; document.head.appendChild(phCss); }
+  }
+  function pass() {
+    if (!document.body) return;
+    cache = new Map();
+    const W = innerWidth, H = innerHeight, seen = new Set();
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) {
+      const t = tw.currentNode; if (!t.nodeValue.trim()) continue;
+      const el = t.parentElement; if (!el || seen.has(el)) continue; seen.add(el);
+      if (el.closest('svg, canvas, script, style, [data-kontrast-yok]')) continue;
+      const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.bottom < -200 || r.top > H + 400 || r.right < 0 || r.left > W) continue;
+      if (el.dataset.kfix) { el.style.removeProperty('color'); delete el.dataset.kfix; }
+      const s = getComputedStyle(el); if (s.visibility === 'hidden') continue;
+      const fg = parse(s.color); if (!fg || fg[3] < .15) continue;
+      const bg = bgOf(el), f = mix(fg, bg);
+      if (ratio(f, bg) >= MIN) continue;
+      el.style.setProperty('color', lum(bg) > .35 ? INK : LIGHT, 'important'); el.dataset.kfix = '1';
+    }
+    placeholders();
+  }
+  // en sık 400 ms'de bir; sahne çizimi (svg içi) değişiklikleri sayılmaz
+  let timer = 0, lastRun = 0;
+  const run = () => { timer = 0; lastRun = Date.now(); try { pass(); } catch (e) { /* okunurluk denetimi sessizce geçer */ } };
+  const later = () => { if (!timer) timer = setTimeout(run, Math.max(120, 400 - (Date.now() - lastRun))); };
+  const onMut = recs => { for (const r of recs) { const n = r.target.nodeType === 1 ? r.target : r.target.parentElement; if (n && !n.closest('svg, canvas')) return later(); } };
+  function start() {
+    later();
+    new MutationObserver(onMut).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'open', 'aria-hidden', 'data-koyu'] });
+    addEventListener('resize', later); addEventListener('scroll', later, { passive: true, capture: true });
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  window.SailKontrast = { pass };
+})();

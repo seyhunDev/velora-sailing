@@ -505,6 +505,10 @@
 
 ## Oturum günlüğü (en yeni üstte)
 
+### 2026-12-29 — Okunurluk bekçisi (v1.408)
+- Kullanıcı (iPhone): ana sayfada yazı/zemin renkleri görünmüyor; "arka plan açıksa yazı koyu olur, bütün projede düzelt". Playwright (Chromium) ile sahip hesabı, izleme kaydı, kayıtlı taktik, Arvoyo iframe'i, koyu mod, telefon dikey/yatay, iPad denendi: sorun çıkmadı (gerçek cihaz WebKit farkı olabilir, ekran görüntüsü istenmedi).
+- Genel çözüm: app-shell.js sonunda `SailKontrast` (her sayfada ilk betik). DOM değişince (en sık 400 ms; svg içi sayılmaz) görünen yazıların gerçek zeminini bulur, 3:1 altındaysa yazıyı koyu #14213a / açık #f4f6fb yapar (`data-kfix`); yer tutucular `k-ph-ink`/`k-ph-light`. Hariç tutmak için `data-kontrast-yok`. Normal durumda hiçbir yazıya dokunmuyor (denetimde KFIX boş); bir tur ~2 ms.
+
 ### 2026-12-27 — Taktik oluştur bölge paneli okunurluğu (v1.407)
 - Kullanıcı: "bölge oluşturda bazı yazılar beyaz kaldı". Önceki tarama Taktik oluştur'un seçili nesne panellerini açmamıştı. Eski koyu cam kuralları (kagit.css "seçili nesne şeridi koyu cam kart", .tk-zp-*, .tk-dial, .tk-rng) açık temada beyaz yazı/ok bırakıyordu.
 - Düzeltildi (kagit.css sonu): .tk-sel beyaz kart + koyu değişkenler, bölge paneli yazıları/düğmeleri, pusula (ok koyu, tutamak mavi), çubuklar mavi, boş sahne ipucu. Yeni denetim /tmp/rt/tk-audit.cjs mantığı: Bölge çiz/seç, şamandıra, start, tekne, nokta, sınıf, kamera, zamanla açılarak taranır.
