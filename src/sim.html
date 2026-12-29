@@ -2,6 +2,10 @@
 <html lang="tr" data-yatay data-koyu>
 <head>
   <meta charset="utf-8">
+  <!-- SİMÜLATÖR KAPALI (kullanıcı 2026-12-30: "simülatör olmayacak, uygulamada da erişim kapalı olmalı, daha hazır değil"): sayfa kimseye
+       açılmaz (bağlantı, kod ya da eski kısayolla da), ana sayfaya döner. Geliştirme ve testte localStorage ps.sim.acik = '1' ile açılır.
+       Yeniden açmak: sim.html ve havuz.html'deki bu betiği, taktik.js #tkLive koşulunu ve app.js GIZLI.yaris'i geri al. -->
+  <script>try { if (localStorage.getItem('ps.sim.acik') !== '1') throw 0; } catch (e) { document.documentElement.style.display = 'none'; location.replace('index.html' + (/(^#|&)t=/.test(location.hash) ? location.hash : '')); }</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0a1322">
   <meta name="apple-mobile-web-app-capable" content="yes">
