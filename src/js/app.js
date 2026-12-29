@@ -1529,7 +1529,12 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
   if (TEK_ID === 'taktik' && window.SailTaktik) {
     try { const d = SailTaktik.decode(new URLSearchParams(location.search).get('t') || ''); if (d && d.boats.length) TEK = SailTaktik.compile(d, { id: 'izle-taktik', code: 'Taktik', topic: 'Paylaşılan taktik' }); } catch (e) { TEK = null; }
   }
-  const lockedScn = x => !(TEK && x === TEK) && x.lock && window.SailAccess && !SailAccess.can('scn.ileri');
+  // Kilit: giriş gerektiren (x.lock) ya da pakete bağlı (Başlangıç'ta yalnız birkaç senaryo açık, 2026-12-30; SailAccess.scnPaket).
+  // Kullanıcının kendi taktiklerinden derlenen sahneler (x.user) ve paylaşılan tek senaryo bağlantısı kilitlenmez.
+  const paketScn = x => !!x && !x.user && !(TEK && x === TEK) && !!window.SailAccess && !!SailAccess.scnPaket && SailAccess.scnPaket(x.id);
+  const lockedScn = x => !!x && !(TEK && x === TEK) && ((x.lock && window.SailAccess && !SailAccess.can('scn.ileri')) || paketScn(x));
+  const scnKilit = x => (paketScn(x) ? SailAccess.scnPaketGate() : SailAccess.guard('scn.ileri'));
+  const kilitAd = x => (paketScn(x) ? 'Paket' : 'Kaydol');
   const norm = t => t.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   function scenarioCard(x) {
     const [code, ttl] = splitTitle(x.title);
@@ -1543,11 +1548,11 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
     const th = window.SailThumbs ? SailThumbs.make(x) : document.createElement('div');
     th.classList.add('thumb');
     th.insertAdjacentHTML('beforeend', `<span class="code-badge">${esc(code)}</span>` +
-      (active ? '<span class="now">Açık</span>' : '') + (locked ? '<span class="lock">Kaydol</span>' : !active && isYeni(x) ? '<span class="now yeni">Yeni</span>' : '') + seenBadge(x, 'seen-tag') + progBar(x));
+      (active ? '<span class="now">Açık</span>' : '') + (locked ? `<span class="lock">${kilitAd(x)}</span>` : !active && isYeni(x) ? '<span class="now yeni">Yeni</span>' : '') + seenBadge(x, 'seen-tag') + progBar(x));
     c.appendChild(th); c.classList.toggle('seen', !x.user && isSeen(x.id));
     c.insertAdjacentHTML('beforeend', `<div class="ttl">${esc(ttl)}</div>`);
     c.onclick = () => {
-      if (lockedScn(x)) { SailAccess.guard('scn.ileri'); return; }
+      if (lockedScn(x)) { scnKilit(x); return; }
       goHash(x.id); openPicker(false);
     };
     addDel(c, x);
@@ -1566,10 +1571,10 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
     const mins = Math.floor(x.duration / 60), secs = Math.round(x.duration % 60);
     r.insertAdjacentHTML('beforeend', `<span class="row-t"><b><span class="row-code">${esc(code)}</span>${esc(ttl)}${x.ileri ? '<span class="row-lvl">İleri</span>' : ''}</b>
       <small>${esc(x.short || firstSentence(x.summary))}</small></span>
-      <span class="row-r">${seenBadge(x, 'row-tag seen')}${isYeni(x) ? '<span class="row-tag yeni">Yeni</span>' : ''}${locked ? '<span class="row-tag lock">Kaydol</span>' : active ? '<span class="row-tag">Açık</span>' : `<span class="row-dur">${mins}:${String(secs).padStart(2, '0')}</span>`}</span>
+      <span class="row-r">${seenBadge(x, 'row-tag seen')}${isYeni(x) ? '<span class="row-tag yeni">Yeni</span>' : ''}${locked ? `<span class="row-tag lock">${kilitAd(x)}</span>` : active ? '<span class="row-tag">Açık</span>' : `<span class="row-dur">${mins}:${String(secs).padStart(2, '0')}</span>`}</span>
       <svg class="row-chev"><use href="#i-next"/></svg>`);
     r.onclick = () => {
-      if (lockedScn(x)) { SailAccess.guard('scn.ileri'); return; }
+      if (lockedScn(x)) { scnKilit(x); return; }
       goHash(x.id); openPicker(false);
     };
     addDel(r, x);
@@ -1707,7 +1712,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
   const havaOk = x => !homeHava || havaOf(x).includes(homeHava);
   let homeCat = 'Start', homeQuery = '', homeAll = null, homeOn = null, fromHome = false;
   let heroIdx = 0, heroTimer = 0, heroPaused = false;
-  const openScn = x => { if (lockedScn(x)) { SailAccess.guard('scn.ileri'); return; } goHash(x.id); openPicker(false); };
+  const openScn = x => { if (lockedScn(x)) { scnKilit(x); return; } goHash(x.id); openPicker(false); };
   const durTxt = x => `${Math.floor(x.duration / 60)}:${String(Math.round(x.duration % 60)).padStart(2, '0')}`;
   // öneriler: izlenmemiş, açık senaryolar; her gruptan sırayla (grup içinde katalog sırası), izlenenler en sonda
   function suggestions(n) {
@@ -1775,7 +1780,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
     const c = document.createElement('button'); c.type = 'button'; c.className = 'nx-card'; c.classList.toggle('locked', locked);
     const th = window.SailThumbs ? SailThumbs.make(x, { still: true }) : document.createElement('div');
     th.classList.add('nx-thumb');
-    th.insertAdjacentHTML('beforeend', `<span class="nx-badge">${esc(code)}</span>${seenBadge(x, 'nx-seen')}${isYeni(x) ? '<span class="nx-yb">Yeni</span>' : ''}${x.ileri ? '<span class="nx-lvl">İleri</span>' : ''}${locked ? '<span class="nx-lock">Kaydol</span>' : `<span class="nx-time">${durTxt(x)}</span>`}<span class="nx-hov"><svg><use href="#i-play"/></svg></span>${progBar(x)}`);
+    th.insertAdjacentHTML('beforeend', `<span class="nx-badge">${esc(code)}</span>${seenBadge(x, 'nx-seen')}${isYeni(x) ? '<span class="nx-yb">Yeni</span>' : ''}${x.ileri ? '<span class="nx-lvl">İleri</span>' : ''}${locked ? `<span class="nx-lock">${kilitAd(x)}</span>` : `<span class="nx-time">${durTxt(x)}</span>`}<span class="nx-hov"><svg><use href="#i-play"/></svg></span>${progBar(x)}`);
     c.appendChild(th); c.classList.toggle('seen', !x.user && isSeen(x.id));
     c.insertAdjacentHTML('beforeend', `<b>${esc(ttl)}</b><small>${esc(x.topic || x.category)}${havaTxt(x) ? ' · ' + esc(havaTxt(x)) : ''}</small>`);
     c.title = x.short || firstSentence(x.summary);
@@ -1893,7 +1898,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
     box.querySelectorAll('.dl-r').forEach(b => b.onclick = () => {
       const x = SCENARIOS.find(q => q.id === b.dataset.id); if (!x) return;
       if (dlPhone()) document.body.classList.remove('dl-on');
-      if (homeOn) openScn(x); else if (lockedScn(x)) SailAccess.guard('scn.ileri'); else goHash(x.id);
+      if (homeOn) openScn(x); else if (lockedScn(x)) scnKilit(x); else goHash(x.id);
     });
   }
   // ana sayfa = CANLI SAHNE (kullanıcı 2026-12-19 "sen olsan nasıl ana sayfa yapardın" örneğini seçti, "Bunu yap"):
@@ -2003,7 +2008,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
     const badges = [['star', 'İlk ders', seenN >= 1], ['flag', 'Bir konuyu bitirdin', topDone], ['fire', '3 gün üst üste', streak >= 3], ['route', 'İlk taktiğin', mine.length > 0], ['star', '10 ders', seenN >= 10]];
     const zTabs = zones.filter(z => z.xs.length);
     const soon = zones.filter(z => !z.xs.length);
-    const lessonCard = (x, nx) => `<button type="button" class="dy-ls${isSeen(x.id) ? ' seen' : ''}" data-id="${esc(x.id)}"><span class="dy-th"><em>${all.indexOf(x) + 1}</em>${nx ? '<span class="dy-nx">Sıradaki</span>' : isSeen(x.id) ? `<span class="dy-ok">${DL_IC.ok}</span>` : ''}</span><b>${esc(splitTitle(x.title)[1])}</b><small>${durTxt(x)}</small></button>`;
+    const lessonCard = (x, nx) => `<button type="button" class="dy-ls${isSeen(x.id) ? ' seen' : ''}${lockedScn(x) ? ' locked' : ''}" data-id="${esc(x.id)}"><span class="dy-th"><em>${all.indexOf(x) + 1}</em>${lockedScn(x) ? `<span class="dy-nx dy-lk">${I.lock}${kilitAd(x)}</span>` : nx ? '<span class="dy-nx">Sıradaki</span>' : isSeen(x.id) ? `<span class="dy-ok">${DL_IC.ok}</span>` : ''}</span><b>${esc(splitTitle(x.title)[1])}</b><small>${durTxt(x)}</small></button>`;
     const mods = tops.map((g, k) => {
       const n = g.xs.length, sn = g.xs.filter(x => isSeen(x.id)).length, open = g.t === dyOpen;
       const nxt = g.xs.find(x => !isSeen(x.id) && ok(x));
@@ -2534,7 +2539,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
   const fromHash = () => {
     if (TEK) return TEK;
     const s = SCENARIOS.find(s => s.id === location.hash.slice(1)) || SCENARIOS[0];
-    if (lockedScn(s)) { SailAccess.guard('scn.ileri'); return state.scn || SCENARIOS.find(x => !lockedScn(x)); }
+    if (lockedScn(s)) { scnKilit(s); return state.scn || SCENARIOS.find(x => !lockedScn(x)); }
     return s;
   };
   const hasScn = () => SCENARIOS.some(s => s.id === location.hash.slice(1));
@@ -2542,19 +2547,21 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
     if (TEK_ID) { history.replaceState(null, '', location.pathname + location.search); return; }   // başka senaryoya geçilmez
     if (!hasScn()) { fromHome = false; setHome(true); return; }
     if (homeOn && lockedScn(SCENARIOS.find(s => s.id === location.hash.slice(1)))) {
-      SailAccess.guard('scn.ileri'); history.replaceState(null, '', location.pathname + location.search); return;
+      scnKilit(SCENARIOS.find(s => s.id === location.hash.slice(1))); history.replaceState(null, '', location.pathname + location.search); return;
     }
     const s = fromHash(); if (s !== state.scn) loadScenario(s);
     if (homeOn) { fromHome = true; setHome(false); }
   });
-  // giriş/kayıt sonrası kilitler değişir: seçici açıksa yenile, adresteki kilitli senaryoyu aç
-  document.addEventListener('sail-access', () => {
+  // giriş/kayıt sonrası (ve paket hakları gelince) kilitler değişir: seçici açıksa yenile, adresteki kilitli senaryoyu aç
+  const kilitYenile = () => {
     if (!$('picker').classList.contains('hidden')) buildPicker();
     if (homeOn) buildHome();
     updateScnNav();
     const s = SCENARIOS.find(s => s.id === location.hash.slice(1));
     if (s && s !== state.scn && !lockedScn(s)) loadScenario(s);
-  });
+  };
+  document.addEventListener('sail-access', kilitYenile);
+  document.addEventListener('sail-hak', kilitYenile);
   // Taktiklerim hesaba bağlı (js/user-data.js): hesap değişince ya da buluttan yeni taktik gelince listeler yenilenir
   document.addEventListener('sail-userdata', e => {
     if (e.detail.kind !== 'tactics' || !window.SailTaktik || TEK_ID) return;

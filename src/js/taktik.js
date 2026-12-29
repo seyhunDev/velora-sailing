@@ -88,7 +88,7 @@
     try { if (dirty()) localStorage.setItem(DRAFT, JSON.stringify(T.clean(doc))); else localStorage.removeItem(DRAFT); } catch (e) { /* yok */ }
   }
   function saveState(msg) {
-    $('tkAiB').classList.toggle('hidden', !T.isOwner());
+    $('tkAiB').classList.toggle('hidden', !aiOn());
     const d = dirty();
     $('tkSave').classList.toggle('dirty', d);
     $('tkSave').title = d ? 'Kaydet (kaydedilmemiş değişiklik var)' : savedSig ? 'Kaydedildi' : "Kaydet (Taktiklerim'e)";
@@ -909,7 +909,7 @@
         const tb = e.target.closest('[data-tpl]'); if (!tb) return;
         const tpl = tb.dataset.tpl;
         if (tpl === '_devam') { closeDlg(); return; }
-        if (tpl === '_yz') { guard(() => { setDoc(T.fromTemplate('bos')); history.replaceState(null, '', location.pathname); changed({ now: true }); aiOpen(true); }); return; }
+        if (tpl === '_yz') { if (hakBitti()) { closeDlg(); paketAc(); return; } guard(() => { setDoc(T.fromTemplate('bos')); history.replaceState(null, '', location.pathname); changed({ now: true }); aiOpen(true); }); return; }
         guard(() => { setDoc(T.fromTemplate(tpl)); history.replaceState(null, '', location.pathname); closeDlg(); changed({ now: true }); });
       };
     });
@@ -918,8 +918,19 @@
 
   // ---------- Yapay zekaya anlat (kullanıcı 2026-12-16: "bir şey anlatacağım, onunla ilgili taktik oluşturacak") ----------
   // Velora'nın yapay zekası (sesliasistan /api/sailing-taktik) anlatımdan sahne kurar; mevcut taktik varsa onu değiştirebilir.
-  // Deneme: yalnız site sahibi görür (maliyet + çocuk hesapları); herkese açmak için aiOn() → giriş yapmış herkes.
-  function aiOn() { return T.isOwner(); }
+  // Kimler kullanır (2026-12-30 paket hakları): site sahibi ve Arvoyo'nun hak verdiği herkes (antrenör, kulüp; Başlangıç'ta 1 hak).
+  // Sporcu tarafında (hak.taktik null) görünmez. Sayaç ve sınır Arvoyo sunucusunda (sesliasistan /api/sailing-taktik).
+  function HAK() { return window.SailAccess && SailAccess.hak ? SailAccess.hak() : null; }
+  function aiOn() { return T.isOwner() || !!(HAK() && HAK().taktik); }
+  // kalan hak yazısı ("Kalan hak: 1", "Bu ay 12 hak kaldı"); sınırsızda boş
+  function hakYazi() {
+    const t = HAK() && HAK().taktik;
+    if (!t || t.kalan == null) return '';
+    if (!t.kalan) return 'Taktik hakkın kalmadı';
+    return t.paketli ? `${t.kalan} taktik hakkın var` : `${t.kalan} taktik hakkın var · Başlangıç`;
+  }
+  function hakBitti() { const t = HAK() && HAK().taktik; return !T.isOwner() && !!t && t.kalan === 0; }
+  const paketAc = () => window.SailAccess && SailAccess.paketGate && SailAccess.paketGate('Taktik hakkın bitti', 'Başlangıç paketinde 1 taktik hakkı var. Arvoyo\'da paket alınca yılda 100 taktik kurabilirsin.');
   const AI_EX = [
     'Start hattında pin avantajlı. Üç tekne pine gider, biri hakem botundan çıkar ve geride kalır.',
     'İki tekne orsada karşılaşıyor: A sancak kontra, B iskele kontra. B, A\'nın kıçından bordalayarak geçer.',
@@ -948,7 +959,8 @@
     aiList.scrollTop = aiList.scrollHeight;
     aiTa.disabled = !!ai.busy;
     aiTa.placeholder = aiP.classList.contains('mini') ? 'Değişiklik iste…' : doc.boats.length ? 'Ne değişsin? Ör. B daha geç tramola atsın' : 'Durumu anlat…';
-    $('tkAiSub').textContent = doc.boats.length ? `${doc.title || 'Adsız taktik'} · ${doc.boats.length} tekne` : 'Taktiği birlikte kuralım';
+    const hy = hakYazi();
+    $('tkAiSub').textContent = (doc.boats.length ? `${doc.title || 'Adsız taktik'} · ${doc.boats.length} tekne` : 'Taktiği birlikte kuralım') + (hy ? ` · ${hy}` : '');
     aiComp();
   }
   // yazı kutusu: içeriğe göre büyür (en çok 6 satır); gönder düğmesi yazı varken yeşil
@@ -988,10 +1000,10 @@
     const req = (before.length ? `Daha önce istediklerim (taktiğe uygulandı):\n${before.join('\n')}\n\nŞİMDİKİ İSTEĞİM: ` : '') + text;
     ai.msgs.push({ who: 'sen', text }); aiTa.value = ''; ai.busy = true; aiDraw();
     if (window.SailTrack) SailTrack.log('taktik_ai', { edit: editIt, n: text.length, turn: ai.msgs.length });
-    let r = null, err = '';
-    try { r = await T.aiBuild(req.slice(-1500), editIt ? doc : null); } catch (e) { err = e.message || 'Olmadı, tekrar dene.'; }
+    let r = null, err = '', doldu = false;
+    try { r = await T.aiBuild(req.slice(-1500), editIt ? doc : null, text); } catch (e) { err = e.message || 'Olmadı, tekrar dene.'; doldu = !!e.doldu; }
     ai.busy = false;
-    if (err || !r.doc) { ai.msgs.push({ who: 'yz', text: err || r.say, err: true }); aiDraw(); return; }
+    if (err || !r.doc) { ai.msgs.push({ who: 'yz', text: err || r.say, err: true }); aiDraw(); if (doldu) paketAc(); return; }
     if (editIt) { r.doc.updated = doc.updated; doc = r.doc; sel = null; changed({ now: true }); fitAll(); }
     else { setDoc(r.doc); touched = true; history.replaceState(null, '', location.pathname); changed({ now: true }); }
     ai.id = doc.id;
@@ -1061,6 +1073,8 @@
   $('tkAiCancel').onclick = () => { const rec = ai.rec; if (!rec) return; rec.mr.onstop = null; try { rec.mr.stop(); } catch (e) { /* yok */ } recEnd(); aiComp(); };
   $('tkAiX').onclick = aiClose;
   $('tkAi').onclick = () => aiOpen(false);
+  // Arvoyo'dan hak durumu gelince yapay zeka düğmesi ve kalan hak yazısı yenilenir
+  document.addEventListener('sail-hak', () => { saveState(); if (!aiP.classList.contains('hidden')) aiDraw(); });
   $('tkAiB').onclick = () => (aiP.classList.contains('hidden') ? aiOpen(false) : aiP.classList.contains('mini') ? aiGrow() : aiClose());
 
   const rotWind = d => { doc.wind = E.norm360(doc.wind + d); (doc.zones || []).forEach(z => { z.d = E.norm360(z.d + d); }); doc.boats.forEach(b => T.resnap(b, doc)); changed(); };

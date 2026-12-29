@@ -205,6 +205,7 @@
       notes: (d.notes || []).filter(n => n && String(n.text || '').trim()).slice(0, MAX_NOTES)
         .map(n => ({ t: Math.max(0, Math.min(120, Math.round((+n.t || 0) * 2) / 2)), text: String(n.text).trim().slice(0, 200) })).sort((a, b) => a.t - b.t),
       ref: d.ref !== false, quiz: !!d.quiz, cls: clsOf(d),
+      ai: /^[a-z0-9]{6,24}$/.test(d.ai || '') ? d.ai : undefined,   // yapay zekanın kurduğu taktiğin anahtarı (Arvoyo hak sayacı: düzeltmeler)
       src: /^[A-Z0-9]{6}$/.test(d.src || '') ? d.src : undefined, by: d.by ? String(d.by).slice(0, 40) : undefined,
       pub: d.pub ? true : undefined, showName: d.showName ? true : undefined,   // herkese açık / adım görünsün (yalnız sahibinin kaydında)
       shifts: shiftsOf(d), cam: camOf(d),
@@ -898,18 +899,25 @@
     return String(j.text || '').trim();
   }
   // text: kullanıcının anlatımı; current: değiştirilecek taktik (yoksa yeni). Döner: { doc, say } ya da hata fırlatır (mesajı Türkçe).
-  async function aiBuild(text, current) {
+  // ask: yalnız şimdiki istek (Arvoyo aynı isteği ikinci kez kurmaz, kayıtlı taktiği verir). Hak (2026-12-30): cevaptaki hak durumu
+  // SailAccess'e yazılır; hak bitince hata { doldu: true } ile fırlatılır.
+  async function aiBuild(text, current, ask) {
     const tok = await veloraToken();
     let res;
     try {
       res = await fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok },
-        body: JSON.stringify({ text, current: current ? clean(current) : null, maxBoats: lim('boats') }) });
+        body: JSON.stringify({ text, ask: ask || text, kid: current && current.ai ? current.ai : undefined, current: current ? clean(current) : null, maxBoats: lim('boats') }) });
     } catch (e) { throw new Error('Bağlantı kurulamadı. İnternetini kontrol et.'); }
     let j = {}; try { j = await res.json(); } catch (e) { /* boş */ }
-    if (!res.ok) throw new Error(j.error || 'Yapay zeka cevap veremedi, tekrar dene.');
+    const A = global.SailAccess;
+    const hakYaz = h => { if (h && A && A.hakSet && A.hak()) A.hakSet({ ...A.hak(), taktik: h }); };
+    hakYaz(j.hak);
+    if (!res.ok) { const e = new Error(j.error || 'Yapay zeka cevap veremedi, tekrar dene.'); e.doldu = !!j.doldu; throw e; }
     const p = j.plan || {};
     if (!p.boats || !p.boats.length) return { doc: null, say: p.say || 'Anlatımdan bir sahne çıkaramadım. Biraz daha ayrıntı yazar mısın?' };
-    return { doc: fromPlan(p, current), say: p.say || '' };
+    const doc = fromPlan(p, current);
+    if (j.kid) doc.ai = j.kid;
+    return { doc, say: p.say || '', tekrar: !!j.tekrar };
   }
 
   const api = { _fs: (a, b) => { SLOW = a; OVER = b; }, fromScenario, CAM_VIEWS, camOf, CLASSES, CLASS_NAMES, clsOf, prefCls, watchUrl, shiftsOf, cloud, windPt, zonesOf, cleanZone, STOP_KINDS, STOP_SECS, stopKind, TEMPLATES, fromTemplate, fromPlan, aiBuild, aiTranscribe, AI_URL, isOwner, referee, SAILS, ROLES, snap, resnap, sailHeading, KEY, CAT, COLORS, LETTERS, blank, list, get, save, remove, clean, reinject, encode, decode, shareUrl, compile, preview, inject, legs, bearing, LIMITS, HARD, lim, canAdd };

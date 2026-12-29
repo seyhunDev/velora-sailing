@@ -358,6 +358,68 @@
     document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3100);
   }
 
+  // ---------- Paket hakları (kullanıcı 2026-12-30; kurallar Arvoyo'da: sesliasistan src/lib/paket.js SAILING) ----------
+  // Başlangıç paketinde yalnız birkaç senaryo açık ve 1 taktik oluşturma hakkı; herhangi bir ücretli paket bütün senaryoları açar.
+  // Arvoyo /api/sailing-taktik GET → { paketli, senaryo (açık kimlikler, null = hepsi), taktik (hak durumu, null = sporcu), duzeltme }.
+  // Son cevap bu cihazda saklanır (ps.hak.v1, hesaba göre); hiç cevap yoksa ACIK_YEDEK açık kalır. Asıl sınır Arvoyo sunucusunda.
+  const HAK = 'ps.hak.v1', HAK_URL = 'https://sesliasistan.netlify.app/api/sailing-taktik';
+  const ACIK_YEDEK = ['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit'];   // ders yolunun ilk 5'i (Hattı oku)
+  const PAKET_URL = VELORA + '/settings/paket';
+  let hak = (() => { try { return JSON.parse(localStorage.getItem(HAK)) || null; } catch (e) { return null; } })();
+  const hakNow = () => (hak && acc && hak.uid === acc.uid ? hak : null);
+  function hakSet(h) {
+    hak = h ? { ...h, uid: acc && acc.uid, at: Date.now() } : null;
+    try { hak ? localStorage.setItem(HAK, JSON.stringify(hak)) : localStorage.removeItem(HAK); } catch (e) { /* yok */ }
+    document.dispatchEvent(new CustomEvent('sail-hak', { detail: hakNow() }));
+  }
+  let hakBusy = null;
+  function hakYenile() {
+    if (!signedIn() || !acc || acc.via !== 'velora') return Promise.resolve(null);
+    if (hakBusy) return hakBusy;
+    hakBusy = (async () => {
+      try {
+        const VA = window.VeloraAuth;
+        if (VA && VA.ready) await VA.ready();
+        const tok = VA && VA.idToken ? await VA.idToken() : null;
+        if (!tok) return null;
+        const res = await fetch(HAK_URL, { headers: { authorization: 'Bearer ' + tok } });
+        if (!res.ok) return null;
+        const j = await res.json();
+        hakSet({ paketli: !!j.paketli, senaryo: Array.isArray(j.senaryo) ? j.senaryo : null, taktik: j.taktik || null, duzeltme: +j.duzeltme || 0 });
+        return hakNow();
+      } catch (e) { return null; } finally { hakBusy = null; }
+    })();
+    return hakBusy;
+  }
+  // senaryo pakete mi kilitli (sahip ve kendi taktiklerinden derlenen sahneler hiç kilitlenmez)
+  function scnPaket(id) {
+    if (role() === 'sahip') return false;
+    const h = hakNow();
+    const acik = h ? h.senaryo : ACIK_YEDEK;
+    return Array.isArray(acik) && !acik.includes(id);
+  }
+  // Paket kilidi ekranı: neyin açılacağı + Arvoyo'da Paketim
+  function paketGate(name, text) {
+    T.log('locked', { feature: 'paket', name });
+    const d = el(`<div class="gate" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="gate-card">
+      <div class="gate-hero"><span class="gate-logo lock">${LOCK}</span><h2 id="pkTitle">${esc(name)}</h2><p>${esc(text)}</p></div>
+      <div class="gate-btns"><button class="gate-btn primary" id="pkGo">Paketime bak</button>
+      <button class="gate-btn ghost" id="pkBack">Şimdi değil</button></div></div></div>`);
+    const close = () => { d.remove(); document.documentElement.classList.remove('gate-open'); };
+    d.querySelector('#pkBack').onclick = close;
+    // Arvoyo › Paketim: Arvoyo uygulamasının içindeyse (çerçeve) o pencere oraya gider, değilse yeni sekme
+    d.querySelector('#pkGo').onclick = () => {
+      T.log('locked', { feature: 'paket', answer: 'paket' }); close();
+      try { if (embedded()) { window.top.location.href = PAKET_URL; return; } } catch (e) { /* olmadı: yeni sekme */ }
+      window.open(PAKET_URL, '_blank', 'noopener');
+    };
+    d.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    document.body.appendChild(d); document.documentElement.classList.add('gate-open');
+    setTimeout(() => d.querySelector('#pkGo').focus(), 30);
+  }
+  const scnPaketGate = () => paketGate('Bütün senaryolar', 'Başlangıç paketinde birkaç senaryo açık. Arvoyo\'da bir paket alınca hepsi açılır.');
+  document.addEventListener('sail-access', () => { if (hak && (!acc || hak.uid !== acc.uid)) hakSet(null); setTimeout(hakYenile, 600); });
+
   // Kilitli özelliği deneyince çağrılır: izin varsa true, yoksa giriş ekranını açar ve false döner.
   function guard(feature) {
     if (can(feature)) return true;
@@ -366,7 +428,8 @@
     return false;
   }
 
-  window.SailAccess = { FEATURES, role, can, guard, account: () => acc, open: openGate, isOwner: () => role() === 'sahip', OWNER_UID, veloraLogin, veloraFail, ROLE_NAMES, closeMenu: () => menu && toggleMenu(false), logout, fromVelora, settings: null };
+  window.SailAccess = { FEATURES, role, can, guard, account: () => acc, open: openGate, isOwner: () => role() === 'sahip', OWNER_UID, veloraLogin, veloraFail, ROLE_NAMES, closeMenu: () => menu && toggleMenu(false), logout, fromVelora, settings: null,
+    hak: hakNow, hakSet, hakYenile, scnPaket, scnPaketGate, paketGate, PAKET_URL };
 
   // ---------- açılış ----------
   if (T.newSession) T.log('visit', T.context());
@@ -388,4 +451,5 @@
     setTimeout(() => { if (veloraWait && !signedIn()) openGate('home'); veloraWait = false; }, 12000);
   } else if (!signedIn() && !document.documentElement.classList.contains('tek')) openGate('home');   // paylaşılan senaryo: girişsiz izlenir
   askConsent();
+  if (signedIn()) setTimeout(hakYenile, 800);
 })();
