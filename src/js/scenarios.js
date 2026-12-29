@@ -892,6 +892,49 @@
     addBoat: { pin: { x: 300, y: 600 }, middle: { x: 500, y: 600 }, committee: { x: 700, y: 600 } }
   });
 
+  // ---------- Hakem botundan çık, hemen sağa tramola (yeni ders, 2026-12-29) ----------
+  S.push({
+    id: 'st36-committee-tack',
+    category: 'Taktik', topic: 'Start',
+    title: 'Hakem botundan çık, hemen sağa tramola',
+    summary: 'Rüzgar sağa dönecekse parkurun sağı avantajlıdır. Sağa ilk gitmek istiyorsan hakem botunun yanından çık. Orada sağında tekne olmaz, start\'tan hemen sonra tramola atabilirsin. D bunu yapar, rüzgar dönünce sancağa döner ve öne geçer. Y start hattının ortasından çıkar, sağındaki tekneler yüzünden tramola atamaz ve solda kalır.',
+    duration: 34,
+    baseSpeed: 24, tau: 1.0,
+    windKn: 10,
+    goBefore: 3,
+    wind: [
+      { t: 0, from: 0 }, { t: 20, from: 0 }, { t: 23, from: 20 }, { t: 40, from: 20 }
+    ],
+    line: { pin: { x: 180, y: 540 }, boat: { x: 720, y: 540 } },
+    startAt: 10,
+    committeeLabel: 'right',
+    rungs: { boat: 'D', from: 26 },
+    marks: [{ x: 705, y: 60, label: 'Orsa şamandırası', zone: false }],
+    boats: (() => {
+      const T = (id, x, go, ek) => ({ id, name: 'Filo', crowd: true, color: '#b8c7d6', start: { x, y: 588, h: 332 }, v0: 0,
+        segs: [{ mode: 'hold', twa: -28, dur: go, speed: 0, turn: 0 }, { mode: 'closehauled', tack: 'starboard', dur: 34 - go, turn: 0.8 }], ...(ek || {}) });
+      return [
+        { ...T('D', 696, 7.05), name: 'Sağa giden', role: 'dogru', color: '#2a9d8f', crowd: false,
+          segs: [
+            { mode: 'hold', twa: -28, dur: 7.05, speed: 0, turn: 0 },
+            { mode: 'closehauled', tack: 'starboard', dur: 4.15, turn: 0.8 },
+            { mode: 'closehauled', tack: 'port', dur: 12.3, turn: 1.4 },
+            { mode: 'closehauled', tack: 'starboard', dur: 10.5, turn: 1.4 }
+          ] },
+        T('Y', 468, 7.05, { name: 'Ortada kalan', role: 'hata', color: '#e76f51', crowd: false }),
+        T('1', 300, 7.1), T('2', 356, 7.05), T('3', 412, 7.1), T('4', 524, 7.05), T('5', 580, 7.1), T('6', 636, 7.05)
+      ];
+    })(),
+    steps: [
+      { t: 0, title: 'Hangi taraf iyi?', text: 'D start\'tan önce rüzgarı izledi. Birazdan sağa döneceğini düşünüyor. Rüzgar hangi tarafa dönerse, o tarafa ilk giden öne geçer. D bu yüzden hakem botunun yanında bekliyor. Y ise ortada.', focus: ['D', 'Y'] },
+      { t: 10, title: 'Start: D tramola atıyor', text: 'İkisi aynı anda çıktı. D omzunun üstünden bakıyor, sağında kimse yok. Hemen tramola atıyor. Tramola atarken herkese yol verirsin, bu Kural 13. İskele kontrada sancak teknelere de yol verirsin, bu Kural 10.', focus: ['D'] },
+      { t: 15, title: 'Y tramola atamıyor', text: 'Y de sağa gitmek istiyor ama sağında üç tekne var. Tramola atsa onlara çarpar. Filoyla birlikte sola gitmek zorunda kalıyor.', focus: ['Y'] },
+      { t: 22.5, title: 'Rüzgar sağa döndü', text: 'Rüzgar 20 derece sağa döndü. İskele kontradaki D\'nin burnu şamandıradan uzaklaştı. D tramola atıp sancağa dönüyor, şimdi burnu şamandıraya bakıyor.', focus: ['D'] },
+      { t: 27, title: 'Kim önde?', text: 'Merdiven çizgisine bak. Y, D\'nin üç boydan fazla gerisinde. Sağa gitmek istiyorsan hakem botunun yanından çık. Orada sağın boş kalır, hemen tramola atabilirsin.', focus: ['D', 'Y'] }
+    ],
+    addBoat: { pin: { x: 260, y: 640 }, middle: { x: 440, y: 640 }, committee: { x: 640, y: 640 } }
+  });
+
   // ---------- A9c: pin'den çıktın, rüzgar çekti → tramola atma; ilk açışta at (kullanıcı 2026-11-27) ----------
   S.push({
     id: 'a9c-lift-hold',
@@ -2881,6 +2924,7 @@
     ['ia6-committee-gap', 'Start', 'Hakem botu ucu', 'Kuvvetli rüzgar: açılan boşluğa gir', 'Bekleyenler aşağı kayar; botun dibinde açılan boşluğa gir.'],
     ['ia14-committee-slip-in', 'Start', 'Hakem botu ucu', 'Kapalı sırada açılan boşluğa gir', 'Arkadaysan boşluğu kolla; açılınca hemen gir ve orada bekle.'],
     ['ia15-committee-escape', 'Start', 'Hakem botu ucu', 'Sıkıştın, kayıyorsun: hemen çık', 'Kaymaya başladıysan inat etme; arkadan dolaş, boş yer bul.'],
+    ['st36-committee-tack', 'Start', 'Hakem botu ucu', 'Hakem botundan çık, sağa tramola', 'Sağ taraf iyiyse hakem botundan çık, hemen tramola at.'],
     ['ia2c-pick-gap', 'Start', 'Boşluk seçme', 'Boşluk seç: dar mı, geniş mi?', '2 dakika kala bak, geniş ve avantajlı boşluğu seç.'],
     ['ia11-plan-b', 'Start', 'Boşluk seçme', 'B planı: ikinci boşluğu aklında tut', 'Seçtiğin boşluk dolarsa yoldaki ikinci boşluğa gir.'],
     ['ia12-late-port-tack', 'Start', 'Boşluk seçme', 'Son saniyede tramola: boşluk yeter mi?', 'İskele kontradan geliyorsan yalnız geniş boşluğa tramola at.'],
@@ -2944,7 +2988,7 @@
      Yalnız YAYINDA listesindeki dersler görünür. Ötekilerin tanımı bu dosyada aynen durur (yedek), listede ve bağlantılarda yok.
      Bir dersi yeniden yazıp yayına almak: kontrol listesinden geçir (NOTLAR → Senaryo yenileme 2026-12-17), id'sini buraya ekle.
      Yedekleri görmek için (yalnız bakmak, eski haliyle): adres sonuna ?yedek=1. */
-  const YAYINDA = new Set(['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack','a9b-foot-out','a9c-lift-hold','st34-light-air','st35-current']);
+  const YAYINDA = new Set(['st36-committee-tack', 'a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit', 'a2-timing', 'st7-accel', 'ia9-brake-back', 'ia7-hold-climb', 'a3-pin-favored', 'a10-pin-tack-start', 'ia1-port-approach-pin', 'ia8-pin-chaos', 'st14-pin-touch', 'a4-committee-favored', 'ia3-committee-hold', 'ia5-committee-crowd', 'ia6-committee-gap', 'ia14-committee-slip-in', 'ia15-committee-escape', 'ia2c-pick-gap', 'ia11-plan-b', 'ia10-defend-gap', 'ia4-leeward-of-windward', 'ia12-late-port-tack', 'st26-prestart-rules','a12-flags','ia13-black-flag','a13-ocs-return','st30-general-recall','a9-clear-air-tack','a9b-foot-out','a9c-lift-hold','st34-light-air','st35-current']);
   const yedekGoster = typeof location !== 'undefined' && /[?&]yedek=1/.test(location.search || '');
   global.SCENARIOS_YEDEK = S.filter(x => !YAYINDA.has(x.id));
   if (!yedekGoster) S.splice(0, S.length, ...S.filter(x => YAYINDA.has(x.id)));
@@ -2958,6 +3002,7 @@
      Kişi "Tamam ✕"e basınca o an görünenler görülmüş sayılır (localStorage ps.yeni.v1, kişiye göre); izlenen senaryo da yeni değildir.
      YENI_GUN günden eski satırlar kendiliğinden yeni sayılmaz (silmeye gerek yok, istenirse temizlenir). */
   const YENILER = [
+    { t: '2026-12-29', id: 'st36-committee-tack' },
     { t: '2026-12-17', id: 'st35-current' },
     { t: '2026-12-17', id: 'st34-light-air' },
     { t: '2026-12-17', id: 'st30-general-recall' },

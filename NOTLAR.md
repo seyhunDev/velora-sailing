@@ -557,7 +557,7 @@
   - Ders 32-33 (`st34`, `st35`): boşluklar açıldı; A 18. saniyede bir buçuk boy geride (yazıda bir boydu)
   - Ders 34 (`a9c`): orsa şamandırası sola alındı (x 380): önceki yerinde H aslında şamandıraya yaklaşıyordu, yazı yanlıştı
   - Ders 35 (`a13`): E dönüşte daha dik iner, iki uç arasından rahat geçer
-  - 2026-12-29 kontrol (Seyhun: "yanlış ya da eksik var mı"): ders 7'de D sancak teknenin çeyrek boy önünden geçiyordu, filo kaydırıldı (bir boydan fazla). Ders 14, 15, 16'ya boşluğa girenin yol verdiği eklendi (Kural 11 / 12). Ders 28: siyah bayrakta numara yalnız start tekrarlanırsa gösterilir, yazı düzeltildi. Önerilen eksik ders: hakem botundan çıkıp hemen sağa tramola (Seyhun'un cevabı bekleniyor)
+  - 2026-12-29 kontrol (Seyhun: "yanlış ya da eksik var mı"): ders 7'de D sancak teknenin çeyrek boy önünden geçiyordu, filo kaydırıldı (bir boydan fazla). Ders 14, 15, 16'ya boşluğa girenin yol verdiği eklendi (Kural 11 / 12). Ders 28: siyah bayrakta numara yalnız start tekrarlanırsa gösterilir, yazı düzeltildi. Eksik ders eklendi (Seyhun: "ekle"): `st36-committee-tack` Hakem botundan çık, sağa tramola. Liste sırası 17, sonraki dersler bir kaydı; toplam 36 start dersi
   - İkinci tur bitti (35 start dersi). Sonraki: Seyhun'un geri bildirimi, sonra yedekteki start dışı dersler
 
 ### 2026-12-26 · Yarış, Sözlük ve alt çubuk gizlendi
