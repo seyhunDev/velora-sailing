@@ -83,7 +83,7 @@ html body.taktik.taktik .tk-side .tk-g-run .tk-prev { flex-grow: 1.15; }
 html body.taktik.taktik .tk-side .tk-body { padding: 0 0 8px; border: 0 !important; }
 html body.taktik.taktik .tk-side .tk-hint:not(.hidden) { justify-self: start; width: fit-content; max-width: 100%; padding: 8px 14px; border-radius: 12px;
   background: var(--cam-bg) !important; border: 1px solid var(--cam-brd); box-shadow: var(--cam-sh); color: #f4f6fb !important; font-size: 13px; line-height: 1.35; }
-html body.taktik.taktik .tk-side .tk-hint b { color: #ffb38a; font-weight: 600; }
+html body.taktik.taktik .tk-hint b { color: var(--accent, #1d5bbf); font-weight: 600; }
 /* dik telefon: iki sıra */
 @media (max-width: 600px) {
   html body.taktik.taktik .tk-side { flex-wrap: wrap; row-gap: 0; left: calc(8px + var(--sal)); right: calc(8px + var(--sar)); }
@@ -103,3 +103,126 @@ html body.taktik.taktik .tk-side .tk-hint b { color: #ffb38a; font-weight: 600; 
 }
 @media (max-width: 900px) { html body.taktik.taktik .tk-side .tk-zb { display: none !important; } }   /* iki parmakla yakınlaştırılır */
 html body.taktik.taktik .tk-side .tk-hint:not(.hidden) { border-radius: 12px !important; width: fit-content !important; }
+
+/* ---------- Alt yönetim alanı: sabit yükseklik, sahne üstünde biter (kullanıcı 2026-12-29) ----------
+   "Alt tarafı sahnenin önüne getirmeyelim, sahne alt tarafta bitsin; üstte belirme kötü; alt kısım tamamen yönetim;
+    seçim yapılınca ilgili seçimin işlemleri; yüksekliği sabit, içeriğe göre oynamasın."
+   - Panelin yüksekliği ekrana göre SABİT (--tkpanel); içerik ne olursa olsun değişmez → harita zıplamaz.
+   - Harita panelin üst kenarında biter (taktik.js barH: sahnenin altından panelin üstüne kadar olan mesafe).
+   - Bir şey seçiliyken genel düğmeler gizlenir, panelin içinde o seçimin ayarları durur; sığmazsa panelin içinde kayar.
+   - İpucu (Tekne ekle…) haritanın sol üstünde, rüzgar kutusunun karşısında. */
+html body.taktik.taktik { --tkpanel: 112px; }
+@media (max-width: 600px) { html body.taktik.taktik { --tkpanel: 150px; } }
+@media (max-height: 460px) and (orientation: landscape) { html body.taktik.taktik { --tkpanel: 62px; } }
+html body.taktik.taktik .tk-side { height: var(--tkpanel) !important; box-sizing: border-box; overflow: hidden; align-content: stretch; }
+/* genel düğmeler paneli doldurur */
+html body.taktik.taktik .tk-side .tk-b { height: auto; align-self: stretch; }
+html body.taktik.taktik .tk-side .tk-b svg { width: 26px; height: 26px; }
+html body.taktik.taktik .tk-side .tk-b span { font-size: 13px; }
+@media (max-width: 600px) {
+  html body.taktik.taktik .tk-side { align-content: stretch; }
+  html body.taktik.taktik .tk-side .tk-b { height: calc((var(--tkpanel) - 10px - 9px) / 2) !important; }
+  html body.taktik.taktik .tk-side .tk-b svg { width: 22px; height: 22px; }
+  html body.taktik.taktik .tk-side .tk-b span { font-size: 11.5px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  html body.taktik.taktik .tk-side .tk-b svg { width: 18px; height: 18px; }
+  html body.taktik.taktik .tk-side .tk-b span { font-size: 10.5px; }
+}
+/* ipucu ve bölge listesi gövdesi artık panelin içinde (üstte belirmez) */
+html body.taktik.taktik .tk-side .tk-body { position: static; order: -1; flex: 1 1 100%; min-width: 0; height: 100%; max-height: none !important; padding: 0 !important;
+  margin: 0; background: none !important; border: 0 !important; box-shadow: none !important; overflow: auto; overscroll-behavior: contain; display: none; }
+html body.taktik.taktik .tk-side:has(.tk-sel:not(.hidden)) .tk-body { display: block; }
+html body.taktik.taktik .tk-side:has(.tk-sel:not(.hidden)) :is(.tk-g, .tk-b) { display: none !important; }
+html body.taktik.taktik .tk-side:has(.tk-sel:not(.hidden))::before { content: none !important; }
+html body.taktik.taktik .tk-side .tk-body .tk-zl { display: none !important; }
+/* ipucu: haritanın sol üstünde küçük kart */
+html body.taktik.taktik .tk-hint { position: absolute !important; left: calc(12px + var(--sal)); top: calc(76px + var(--sat)); right: auto; bottom: auto; z-index: 5; transform: none;
+  max-width: min(420px, calc(100% - 200px)); }
+@media (max-width: 600px) { html body.taktik.taktik .tk-hint { max-width: calc(100% - 210px); font-size: 12px !important; } }
+@media (max-height: 460px) and (orientation: landscape) { html body.taktik.taktik .tk-hint { top: calc(58px + var(--sat)); } }
+/* seçim ayarları panelin içinde: zemin ve çerçeve panelin, kart kendi kutusunu çizmez */
+html body.taktik.taktik .tk-side .tk-sel:not(.hidden) { position: relative; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-radius: 0 !important; min-height: 100%; box-sizing: border-box; padding: 6px 52px 6px 8px !important; margin: 0;
+  display: flex !important; flex-wrap: wrap; align-items: center; align-content: center; gap: 8px 10px; }
+html body.taktik.taktik .tk-side .tk-sel > :is(.tk-sel-info, .tk-sel-ctl) { display: contents; }
+html body.taktik.taktik .tk-side .tk-sel .tk-sel-h { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+html body.taktik.taktik .tk-side .tk-sel .tk-sel-p { display: none; }
+html body.taktik.taktik .tk-side .tk-sel :is(.tk-grp, .tk-sel-a) { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+html body.taktik.taktik .tk-side .tk-sel .tk-sel-x { position: absolute; top: 50% !important; right: 8px !important; transform: translateY(-50%); }
+@media (max-width: 1300px) { html body.taktik.taktik .tk-side .tk-sel .tk-pick-l { display: none; } }
+/* bölge: yatay sıra (başlık · pusula · yön · hız) */
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp { display: flex; align-items: center; gap: 16px; flex-wrap: nowrap; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-dir { display: flex; align-items: center; gap: 12px; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-dial { width: 84px; height: 84px; flex: 0 0 auto; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] :is(.tk-zp-col, .tk-zp-kn) { min-width: 200px; }
+@media (max-width: 600px) {
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp { flex-wrap: wrap; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  html body.taktik.taktik .tk-side .tk-sel:not(.hidden) { flex-wrap: nowrap; overflow-x: auto; padding: 2px 46px 2px 4px !important; }
+  html body.taktik.taktik .tk-side .tk-body { overflow: hidden; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] :is(.tk-zp-sc, .tk-zp-q, .tk-zp-h) { display: none; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-dial { width: 48px; height: 48px; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] :is(.tk-zp-col, .tk-zp-kn) { min-width: 170px; }
+}
+html body.taktik.taktik .tk-hint:not(.hidden) { padding: 8px 12px; border-radius: 12px !important; background: var(--cam-bg) !important; border: 1px solid var(--cam-brd); box-shadow: var(--cam-sh); font-size: 13px; line-height: 1.35; }
+html body.taktik.taktik .tk-hint.hidden { display: none; }
+/* açık temanın (kagit.css, html:not(#z)) seçim kartı kutusunu panelin içinde kaldır */
+html:not(#z):not(#y) body.taktik.taktik .tk-side .tk-sel:not(.hidden) { background: none !important; border: 0 !important; box-shadow: none !important; }
+html:not(#z):not(#y) body.taktik.taktik .tk-side .tk-sel .tk-sel-x { top: 50% !important; right: 8px !important; }
+/* etiketler (Seyir, Rolü…) yalnız yatay telefonda gizli */
+html body.taktik.taktik .tk-side .tk-sel .tk-pick-l { display: inline !important; }
+@media (max-width: 900px), (max-height: 460px) and (orientation: landscape) { html body.taktik.taktik .tk-side .tk-sel .tk-pick-l { display: none !important; } }
+/* bölge geniş ekranda panele sığsın: ölçek yazıları yok, sıra düğmeleri küçük */
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-sc { display: none; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] :is(.tk-zp-col, .tk-zp-kn) { display: grid; gap: 4px; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp .tk-zb { width: 38px; height: 38px; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-q button { height: 26px; padding: 0 10px; font-size: 12px; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-h { line-height: 18px; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-dial { width: 92px; height: 92px; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-kn { grid-template-columns: minmax(170px, 1fr) auto; column-gap: 10px; align-items: center; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-kn .tk-zp-h { grid-column: 1 / -1; }
+html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-q { margin: 0; display: flex; gap: 4px; }
+/* ✕ kaydırılan şeritle birlikte kaymasın: konumu .tk-body'ye göre */
+html body.taktik.taktik .tk-side .tk-body { position: relative; inset: auto !important; transform: none !important; overflow: hidden; }
+html body.taktik.taktik .tk-side .tk-sel:not(.hidden) { position: static; height: 100%; }
+/* dar ekran (iPad dikey ve altı): bölge ayarları tek sıra, yana kayar */
+@media (max-width: 1100px) {
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"]:not(.hidden) { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; justify-content: flex-start; scrollbar-width: none; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] > * { flex: 0 0 auto; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp { flex-wrap: nowrap; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-dial { width: 84px; height: 84px; }
+}
+/* telefon dikey: üstte başlık, altta yana kayan ayar şeridi */
+@media (max-width: 600px) {
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"]:not(.hidden) { flex-wrap: wrap; overflow: hidden; align-content: space-between; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 12px; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp > * { flex: 0 0 auto; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-dial { width: 70px; height: 70px; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] :is(.tk-zp-col, .tk-zp-kn) { min-width: 0; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-kn { grid-template-columns: 150px auto; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-col { width: 190px; }
+}
+/* telefon yatay: tek ince sıra */
+@media (max-height: 460px) and (orientation: landscape) {
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"]:not(.hidden) { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; align-items: center; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] :is(.tk-zp-h, .tk-zp-sc) { display: none !important; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-dial { width: 48px; height: 48px; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-kn { grid-template-columns: 160px auto; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] :is(.tk-zp-col, .tk-zp-kn) { min-width: 0; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-col { width: 170px; }
+}
+/* .tk-zb yakınlaştırma düğmeleriyle aynı sınıf: dar ekranda gizlenmesin */
+html body.taktik.taktik .tk-side .tk-sel .tk-zp .tk-zb { display: inline-flex !important; }
+/* kayan şerit ✕'in altından geçerken görünmesin */
+html:not(#z):not(#y) body.taktik.taktik .tk-side .tk-sel .tk-sel-x { z-index: 2; background: #f1f4f8 !important; box-shadow: 0 0 0 6px #fff, -14px 0 12px 4px #fff; }
+/* bölge: başlık yerinde kalır, yalnız ayar şeridi (.tk-zp) ✕'in solunda yana kayar */
+@media (max-width: 1100px), (max-height: 460px) and (orientation: landscape) {
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"]:not(.hidden) { overflow: hidden; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp { flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp > * { flex: 0 0 auto; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-col { width: auto !important; }
+  html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp-row .tk-rng { width: 130px; flex: 0 0 130px; }
+}
+@media (max-width: 600px) { html body.taktik.taktik .tk-side .tk-sel[data-kind="zone"] .tk-zp { flex: 1 1 100%; } }

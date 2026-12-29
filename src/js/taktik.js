@@ -445,7 +445,9 @@
   }
   $('tkFold').onclick = () => setFold(!folded);
   // alt çubuğun yüksekliği (dar ekranda iki sıra olur) → harita onun üstünde biter
-  const barH = () => { document.body.style.setProperty('--tkbar', $('tkSide').offsetHeight + 'px'); };
+  // harita panelin üst kenarında biter (kullanıcı 2026-12-29: alt panel sahnenin önüne gelmesin); panel yüksekliği CSS'te sabit
+  const barH = () => { const st = $('tkStage').getBoundingClientRect(), sd = $('tkSide').getBoundingClientRect(); document.body.style.setProperty('--tkbar', Math.max(0, Math.round(st.bottom - sd.top + 6)) + 'px'); };
+  addEventListener('resize', () => { barH(); });
   if (window.ResizeObserver) new ResizeObserver(() => { barH(); render(); }).observe($('tkSide')); else barH();
   barH();
   setFold(folded);

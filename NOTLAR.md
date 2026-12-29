@@ -330,6 +330,7 @@
 - 2026-12-26 · **Filo başı start'ta çizgide:** kalabalık modeli (`rules.js` → `sAcc`) teknenin merkezini start anında çizgiye getirir, baş yarım boy öndedir. Ders filosu erken görünmesin diye `scn.crowdBack` (px) eklendi; yeni derste `ocs.cjs` ile filonun başını ölç ve gerekirse crowdBack ver.
 - 2026-12-26 · **Sesli anlatım kapalı (kullanıcı: "sesleri kapatalım, artık ses yok, belki daha sonra ekleyeceğiz"):** `narration.js` → `SES_ACIK = false` (oynatıcı, düğme, ayar ve cihaz sesi hiç kurulmaz), `deploy.yml` ses adımları `if: false` (yeni ses üretilmez, dosyalar siteye konmaz). Geri açmak: ikisini geri al. Ses yokken adım yazısı okunana kadar (1 sn + 18 harf/sn) ders bir sonraki adımın önünde bekler, sahnede "Okudum, devam" düğmesi çıkar (`app.js` okuHold / okuPill).
 - 2026-12-26 · **Ders adımları sade ve ölçülü (kullanıcı: "çok fazla adım olmasın, anlatımlar yüzde yüz doğru olmalı, daha güzel göstermeliyiz, seslendirmeye şimdilik gerek yok"):** her ders en çok 4-5 adım. Adımdaki her sayı motordan ölçülür (merdiven farkı, başın çizgiye vardığı saniye, doldurma anı); ekranda görünmeyen iddia yazılmaz. Yeni alan `step.focus: ['A','B']`: o adımda listede olmayan tekneler soluk (0.32) çizilir, notları ve pis rüzgar yazıları gizlenir; kalabalık karşılaştırması gereken adımda `focus` verilmez. Seslendirme sonradan tamamen kapandı (üstteki karar).
+- 2026-12-29 · **Taktik oluştur alt paneli = yönetim alanı (kullanıcı: "alt tarafı sahnenin önüne getirmeyelim, sahne alt tarafta bitsin; seçim yapılınca ilgili seçimin işlemleri; yükseklik sabit"):** harita panelin üst kenarında biter (`barH` → `--tkbar` = sahne altı − panel üstü). Panel yüksekliği cihaza göre sabit (`--tkpanel`: 112 px geniş/iPad, 150 px telefon dikey, 62 px telefon yatay), içerik değişince oynamaz. Seçim varken genel düğmeler gizlenir, seçimin ayarları panelin içinde (`.tk-body`); haritanın üstünde kart açılmaz. Sığmayan ayar (bölge, dar ekran) yana kayar, ✕ yerinde kalır. İpucu (`#tkHint`) haritanın sol üstünde. Yeni seçim ayarları bu yüksekliğe sığmalı (cam.css sonu).
 
 ## Açık sorular (kullanıcıya)
 - İleri Teknik (İT1/İT1b) misafire açık; İleri Taktik gibi kayıtlılara kilitlensin mi? Palanga miktarı (orta-sert 'belirgin sıkı', hafif 'yalnız boşluk') kulübün halat işaretiyle sayısal verilebilir mi?
@@ -504,6 +505,11 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+
+### 2026-12-29 — Taktik oluştur: sabit yükseklikli alt yönetim alanı
+- Kullanıcı (iPad yatay): tekne alt panelin arkasında kalıyor. Harita artık panelin üstünde bitiyor; panel yüksekliği sabit; seçimde genel düğmeler yerine seçimin ayarları panelde; ipucu haritanın sol üstünde.
+- Kontrol: Playwright 4 görünüm (telefon dikey/yatay, iPad dikey/yatay) × boş, genel, tekne, şamandıra, bölge: panel yüksekliği ve harita alt kenarı hiç değişmiyor, sayfa hatası yok.
+- Sonraki: gerçek iPad'de bölge şeridinin yana kaydırılması denenmeli.
 
 ### 2026-12-29 — Okunurluk bekçisi (v1.408)
 - Kullanıcı (iPhone): ana sayfada yazı/zemin renkleri görünmüyor; "arka plan açıksa yazı koyu olur, bütün projede düzelt". Playwright (Chromium) ile sahip hesabı, izleme kaydı, kayıtlı taktik, Arvoyo iframe'i, koyu mod, telefon dikey/yatay, iPad denendi: sorun çıkmadı (gerçek cihaz WebKit farkı olabilir, ekran görüntüsü istenmedi).
