@@ -715,7 +715,7 @@
   // Velora sunucusu (sesliasistan /api/sailing-taktik, Gemini) anlatımdan plan döner. Rota adımı ya bacak { m, s, len }
   // (seyir + kontra + mesafe; burada o yerin rüzgarına göre noktaya çevrilir) ya da nokta { x, y (, m, s) }; stop → noktada durma.
   // base verilirse (mevcut taktiği değiştirme) id, sınıf ve yayın bilgisi korunur.
-  const AI_URL = 'https://sesliasistan.netlify.app/api/sailing-taktik';
+  const AI_URL = 'https://arvoyo.netlify.app/api/sailing-taktik';
   function fromPlan(p, base) {
     const d = Object.assign(base ? { ...base } : blank(), {
       title: p.title || (base && base.title) || '', text: p.text || '', wind: +p.wind || 0, kn: +p.kn || 8, quiz: !!p.quiz,
@@ -879,7 +879,7 @@
     return clean(d);
   }
   // Sesli kayıt → yazı (Velora /api/transcribe, kullanıcı 2026-12-17). Döner: metin; olmazsa Türkçe hata fırlatır.
-  const STT_URL = 'https://sesliasistan.netlify.app/api/transcribe';
+  const STT_URL = 'https://arvoyo.netlify.app/api/transcribe';
   async function veloraToken() {
     const VA = global.VeloraAuth; let tok = null;
     try { if (VA && VA.ready) await VA.ready(); tok = VA && VA.idToken ? await VA.idToken() : null; } catch (e) { tok = null; }
