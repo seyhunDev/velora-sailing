@@ -25,7 +25,7 @@
 
   // Giriş: Velora hesabı (seyhunDev/sesliasistan). Kaydol / şifremi unuttum Velora'nın sayfasında yapılır, Velora işi bitince
   // kişiyi /api/sailing-giris anahtarıyla buradaki aynı adrese geri gönderir (Velora: src/lib/sailingReturn.js, 2026-11-24).
-  const VELORA = 'https://sesliasistan.netlify.app';
+  const VELORA = 'https://arvoyo.netlify.app';
   // Misafir seçeneği (2026-11-24: "kayıtlı değilse önce Velora'ya kaydolsun"). Tek senaryo bağlantısı (?izle) yine girişsiz.
   const GUEST = false;
 
@@ -362,7 +362,7 @@
   // Başlangıç paketinde yalnız birkaç senaryo açık ve 1 taktik oluşturma hakkı; herhangi bir ücretli paket bütün senaryoları açar.
   // Arvoyo /api/sailing-taktik GET → { paketli, senaryo (açık kimlikler, null = hepsi), taktik (hak durumu, null = sporcu), duzeltme }.
   // Son cevap bu cihazda saklanır (ps.hak.v1, hesaba göre); hiç cevap yoksa ACIK_YEDEK açık kalır. Asıl sınır Arvoyo sunucusunda.
-  const HAK = 'ps.hak.v1', HAK_URL = 'https://sesliasistan.netlify.app/api/sailing-taktik';
+  const HAK = 'ps.hak.v1', HAK_URL = 'https://arvoyo.netlify.app/api/sailing-taktik';
   const ACIK_YEDEK = ['a1-line-bias', 'a1b-measure', 'ia2-line-sag', 'ia2b-no-sag', 'st5-transit'];   // ders yolunun ilk 5'i (Hattı oku)
   const PAKET_URL = VELORA + '/settings/paket';
   let hak = (() => { try { return JSON.parse(localStorage.getItem(HAK)) || null; } catch (e) { return null; } })();
