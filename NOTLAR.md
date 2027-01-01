@@ -508,6 +508,7 @@
 | T1-T2 | İT1, İT1b | ✅ | Donanım dersi; metin kontrolü. |
 
 ## Oturum günlüğü (en yeni üstte)
+- 2027-01-01 · **Ana sayfa arama kutusu kaldırıldı.** Telefonda (dik) 40 px daireye küçülen arama düğmesinde büyüteç kayıyor, yazı kutusu dışarı taşıyordu (kâğıt tasarımının 12 px iç boşluğu yüzünden). Kullanıcı: "kaldıralım onu". index.html'den çıktı, app.js homeSearch yoksa atlar (aramanın kodu duruyor). Her cihazda kaldırıldı.
 - 2026-12-31 · **Arvoyo adresi.** Arvoyo sitesi arvoyo.netlify.app oldu (eski sesliasistan.netlify.app 404). access.js (giriş/kayıt, paket hakları) ve taktik-core.js (yapay zeka, ses) artık arvoyo.netlify.app'e gider.
 - 2026-12-30 · **Paket hakları** (Arvoyo "Belirle paketler ve kullanım sınırları" sohbetinden). Yapılan: access.js hak durumu + Paket kilidi ekranı, app.js ders/senaryo kilitleri ("Paket" rozeti), taktik.js yapay zeka herkese (hakla) + kalan hak yazısı + hak bitince Paketim. Yarım: telefonda denenmedi; yapay zeka akışı sahte sunucuyla denenmedi (Firebase bu ortamda yüklenmiyor).
 - 2026-12-30 · **Simülatöre erişim kapatıldı** (Arvoyo ürünler sayfası sohbetinden). Yapılan: sim.html + havuz.html giriş betiği, taktik.js #tkLive, ziyaret.html, smoke izni. Arvoyo tarafında ürünler sayfası ve kısa tanıtımdan simülatör çıkarıldı. Yarım kalan yok; açmak için sim.html başındaki nota bak.

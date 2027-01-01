@@ -1800,7 +1800,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
     sec.querySelector('.nx-arr.l').onclick = () => tr.scrollBy({ left: -tr.clientWidth * 0.85, behavior: 'smooth' });
     sec.querySelector('.nx-arr.r').onclick = () => tr.scrollBy({ left: tr.clientWidth * 0.85, behavior: 'smooth' });
     if (tool) sec.querySelector('[data-tool]').onclick = tool[1];
-    if (allCat) sec.querySelector('.nx-more').onclick = () => { homeAll = allCat; homeQuery = ''; $('homeSearch').value = ''; buildHome(); $('homePage').scrollTop = 0; };
+    if (allCat) sec.querySelector('.nx-more').onclick = () => { homeAll = allCat; homeQuery = ''; if ($('homeSearch')) $('homeSearch').value = ''; buildHome(); $('homePage').scrollTop = 0; };
     return sec;
   }
   // Taktik oluştur kartının ön izlemesi: gerçek motorla hesaplanan bir taktik (kullanıcı 2026-11-24 "uydurma animasyon olmasın").
@@ -2166,7 +2166,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
   }
   $('nxHero').addEventListener('pointerenter', () => { heroPaused = true; });
   $('nxHero').addEventListener('pointerleave', () => { heroPaused = false; });
-  $('nxBack').onclick = () => { homeAll = null; homeQuery = ''; $('homeSearch').value = ''; buildHome(); };
+  $('nxBack').onclick = () => { homeAll = null; homeQuery = ''; if ($('homeSearch')) $('homeSearch').value = ''; buildHome(); };
   // Kokpitteki "Taktik oluştur" düğmesinde kayıtlı taktik sayısı
   function mineSub() {
     const n = window.SailTaktik ? SCENARIOS.filter(x => x.category === SailTaktik.CAT).length : 0;
@@ -2179,7 +2179,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
   if ($('btnMine')) $('btnMine').onclick = () => {
     const n = window.SailTaktik ? SCENARIOS.filter(x => x.category === SailTaktik.CAT).length : 0;
     if (!n) { location.href = 'taktik.html?liste=1'; return; }
-    homeAll = SailTaktik.CAT; homeQuery = ''; $('homeSearch').value = ''; buildHome(); const pg = $('homePage'); if (pg) pg.scrollTop = 0; scrollTo(0, 0);
+    homeAll = SailTaktik.CAT; homeQuery = ''; if ($('homeSearch')) $('homeSearch').value = ''; buildHome(); const pg = $('homePage'); if (pg) pg.scrollTop = 0; scrollTo(0, 0);
   };
   function setHome(on) {
     if (on === homeOn) return;
@@ -2200,7 +2200,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
     } else { seenScn = true; clearTimeout(heroTimer); if (window.SailThumbs) SailThumbs.reset(); }
     document.title = on ? 'Arvoyo Sailing' : `${state.scn ? state.scn.title + ' · ' : ''}Arvoyo Sailing`;
   }
-  $('homeSearch').addEventListener('input', e => { homeQuery = e.target.value; e.target.parentElement.classList.toggle('has-q', !!homeQuery); if (!homeQuery.trim()) homeAll = null; buildHome(); });
+  $('homeSearch')?.addEventListener('input', e => { homeQuery = e.target.value; e.target.parentElement.classList.toggle('has-q', !!homeQuery); if (!homeQuery.trim()) homeAll = null; buildHome(); });
   // Ana sayfaya dön: senaryoya ana sayfadan gelindiyse tarayıcı geri (geçmiş temiz kalır), değilse adresi temizle
   $('btnHome').onclick = () => {
     if (fromHome) { history.back(); return; }
@@ -2237,7 +2237,7 @@ state.rungNotes.push({ x: (pin.x + boat.x) / 2, y: (pin.y + boat.y) / 2 + (scn.g
       e.preventDefault();
       if (b.dataset.t === 'dersler') { dlSet(!document.body.classList.contains('dl-on')); return; }
       if (b.dataset.t === 'taktik') { tacPick(); return; }
-      if (b.dataset.t === 'home') { homeAll = ''; homeQuery = ''; $('homeSearch').value = ''; buildHome(); const pg = $('homePage'); if (pg) pg.scrollTop = 0; }
+      if (b.dataset.t === 'home') { homeAll = ''; homeQuery = ''; if ($('homeSearch')) $('homeSearch').value = ''; buildHome(); const pg = $('homePage'); if (pg) pg.scrollTop = 0; }
       else quickGo(b.dataset.t);
       tabMark();
     }
