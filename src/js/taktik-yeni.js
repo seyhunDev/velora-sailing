@@ -50,7 +50,7 @@
     if (n < 2) { U.toast('Yerini değiştirmek için sürükle.', 2200); try { localStorage.setItem(onceKey, n + 1); } catch (e) { /* yok */ } }
   }
   $('tyRail').addEventListener('click', e => {
-    const b = e.target.closest('[data-add]'); if (!b || sending) return;
+    const b = e.target.closest('[data-add]'); if (!b || sending || playing) return;
     const d = U.doc(), k = b.dataset.add;
     if (k === 'boat') {
       if (d.boats.length >= T.MAX_BOATS) { U.toast(`En çok ${T.MAX_BOATS} tekne olur.`); return; }
@@ -66,7 +66,7 @@
 
   // ---------- rüzgar kartı: yön + hız; dokununca pencere ----------
   $('tyWind').onclick = () => {
-    if (sending) return;
+    if (sending || playing) return;
     U.openDlg('Rüzgar', '<div id="tyWBox"></div>', bx => {
       const box = bx.querySelector('#tyWBox');
       const draw = () => {
@@ -104,6 +104,7 @@
     const item = (id, ic, txt, fn) => { const b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.id = id; b.innerHTML = `<svg><use href="#${ic}"/></svg><span>${txt}</span>`; b.onclick = fn; return b; };
     const first = [
       item('tyMPlay', 'i-play', 'Oynat', () => play()),
+      item('tyMFull', 'i-play', 'Tam oynatıcı (notlar, kamera)', () => { playEnd(); U.pvFull(); }),
       item('tyMShare', 'i-share', 'Paylaş', () => click('tkShare')),
       item('tyMRef', 'i-check', 'Kural hakemi', () => $('tkRef').click()),
       item('tyMShift', 'i-clock', 'Rüzgar değişimleri', () => click('tkShift')),
@@ -114,15 +115,38 @@
     first.reverse().forEach(b => m.insertBefore(b, m.firstChild));
     m.appendChild(item('tyMClose', 'i-close', 'Kapat', () => document.querySelector('.tk-top .tk-close').click()));
   }
-  $('tyUndo').onclick = () => click('tkUndo');
+  $('tyUndo').onclick = () => { if (!playing) click('tkUndo'); };
 
   // ---------- tek iş düğmesi ----------
   let playedSig = null, sending = false;
   const sigNow = () => JSON.stringify(T.clean(U.doc()));
+  // ---------- yerinde oynatma: kısa iz, ince ilerleme çubuğu, karşılaşmada ağır çekim, başlıkta tek cümle kural ----------
+  let playing = false, endTm = 0, lastDur = 10;
   function play() {
-    if (!U.doc().boats.some(b => b.route.length)) { U.toast('Önce bir tekneye rota çiz.'); return; }
-    U.select(null); playedSig = sigNow(); $('tkPrev').disabled = false; $('tkPrev').click();
+    if (sending) return;
+    playedSig = sigNow();
+    if (!U.player.start()) return;
+    playing = true; body.classList.add('ty-playing'); $('tyTitle2').classList.remove('hidden'); update();
   }
+  function playEnd() { clearTimeout(endTm); if (!playing) return; playing = false; U.player.stop(); body.classList.remove('ty-playing'); $('tyTitle2').classList.add('hidden'); delete $('tyTitle2').dataset.t; update(); }
+  const SPEEDS = [0.5, 1, 2];
+  U.onPlay = st => {
+    if (!playing) return;
+    lastDur = st.dur || 10;
+    swap($('tyTitle2'), st.txt || U.doc().title || 'Taktik');
+    $('tyTitle2').classList.toggle('ty-rule', !!st.txt);
+    const k = st.dur ? st.t / st.dur : 0;
+    $('tyPFill').style.transform = `scaleX(${k.toFixed(4)})`;
+    if (document.activeElement !== $('tyPR')) $('tyPR').value = Math.round(k * 1000);
+    $('tyPPi').setAttribute('d', st.paused ? 'M8 5v14l11-7z' : 'M8 5h3v14H8zM13 5h3v14h-3z');
+    $('tyPP').setAttribute('aria-label', st.paused ? 'Oynat' : 'Duraklat');
+    $('tySp').textContent = (st.rate === 0.5 ? '½' : st.rate) + '×';
+    clearTimeout(endTm); if (st.done) endTm = setTimeout(playEnd, 1400);   // bitince kısa bekleyip düzenleyiciye döner: düğme "Sporcuna yolla"
+  };
+  $('tyPP').onclick = () => U.player.toggle();
+  $('tyPX').onclick = () => playEnd();
+  $('tySp').onclick = () => { const r = parseFloat($('tySp').textContent.replace('½', '0.5')) || 1; U.player.speed(SPEEDS[(SPEEDS.indexOf(r) + 1) % SPEEDS.length]); };
+  $('tyPR').addEventListener('input', e => { U.player.seek(+e.target.value / 1000 * lastDur); });
   function phase() {
     const d = U.doc(), s = U.sel(), n = d.boats.length;
     if (U.drawing()) { const b = d.boats[s.i]; if (!b || !b.route.length) return { txt: 'Yolu çiz', text: true }; }
@@ -138,13 +162,14 @@
     const s = U.sel(), sheet = !!s && !U.drawing();
     body.classList.toggle('ty-sheet', sheet);
     body.classList.toggle('ty-drawing', U.drawing());
-    $('tyUndo').classList.toggle('hidden', !U.canUndo() || sending);
+    $('tyUndo').classList.toggle('hidden', !U.canUndo() || sending || playing);
     // rüzgar kartı
     const d = U.doc();
     $('tyWindArrow').setAttribute('transform', `rotate(${d.wind})`);
     const shn = (d.shifts || []).length;
     $('tyWindT').textContent = `${d.kn} kn${shn ? ' · ' + shn + ' değişim' : ''}`;
     if (sending) { sendDraw(); return; }
+    if (playing) return;
     cur = phase();
     swap($('tyGoT'), cur.txt);
     $('tyGo').classList.toggle('ty-text', !!cur.text);
@@ -205,7 +230,7 @@
     }
     busy = false; sendDraw();
   }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sending) sendClose(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sending) sendClose(); else if (e.key === 'Escape' && playing) playEnd(); });
 
   // ---------- akan rüzgar çizgileri (soluk; sayfa gizliyken ve oynatıcı açıkken durur) ----------
   const cv = $('tyFlow'), cx = cv.getContext('2d');

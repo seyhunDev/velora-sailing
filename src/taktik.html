@@ -159,6 +159,12 @@
     </div>
     <div class="ty-bot" id="tyBot">
       <button class="ty-go" id="tyGo"><span id="tyGoT">Tekne ekle</span></button>
+      <div class="ty-player" id="tyPlayer" role="group" aria-label="Oynatıcı">
+        <button class="ty-pb" id="tyPP" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="tyPPi" d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></svg></button>
+        <div class="ty-prog"><div class="ty-pfill" id="tyPFill"></div><input type="range" id="tyPR" min="0" max="1000" value="0" step="1" aria-label="Oynatma yeri"></div>
+        <button class="ty-pb ty-sp" id="tySp" aria-label="Hız">1×</button>
+        <button class="ty-pb" id="tyPX" aria-label="Oynatmayı kapat"><svg><use href="#i-close"/></svg></button>
+      </div>
     </div>
     <div class="ty-send hidden" id="tySend" aria-live="polite">
       <div class="ty-ways" id="tyWays"></div>

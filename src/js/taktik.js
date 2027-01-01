@@ -1630,6 +1630,96 @@
   window.addEventListener('pagehide', leave);
   if (window.SailReport) SailReport.source('taktik', () => ({ ozet: `taktik ${doc.id} · ${doc.boats.length} tekne · rüzgar ${doc.wind}°`, doc: T.clean(doc) }));
   if (window.SailTrack) SailTrack.log('taktik', { id: doc.id });
+  // ---------- Yerinde oynatma (kullanıcı 2026-12-31 örneği, "yap"): düzenleyicinin denizinde, aynı görünümde ----------
+  // Yollar ve kural hakemi T.preview'den (oynatıcıyla aynı: pis rüzgar, yol verme). Karşılaşmada zaman yavaşlar,
+  // yol hakkı olan teknenin çevresinde halka, başlıkta tek cümle kural. Kural yalnız hakem kesin karar verdiyse yazılır.
+  const PLAY_TXT = { 10: 'Sancak kontra geçer', 11: 'Rüzgaraltı tekne geçer', 12: 'Öndeki tekne geçer', 13: 'Tramola atan yol verir' };
+  const pl = { on: false, t: 0, rate: 1, paused: false, raf: 0, last: 0, g: null, boats: [], evs: [], dur: 10, frame: 0, done: false };
+  function playEvents(scn, tracks) {
+    const at = (i, t) => E.sampleTrack(tracks[i], t), idx = id => scn.boats.findIndex(b => b.id === id);
+    return (scn.refEvents || []).map(ev => {
+      const i = ev.contact ? ev.ci : idx(ev.pair ? ev.pair[0] : ''), j = ev.contact ? ev.cj : idx(ev.pair ? ev.pair[1] : '');
+      if (i == null || j == null || i < 0 || j < 0) return null;
+      let end = ev.t + 3.5;                                  // karşılaşma, tekneler açılınca biter
+      for (let t = ev.t + 0.8; t < ev.t + 3.5; t += 0.1) { const a = at(i, t), b = at(j, t); if (Math.hypot(a.x - b.x, a.y - b.y) > 100) { end = t; break; } }
+      const give = ev.contact ? null : idx(ev.give), hak = give == null ? null : give === i ? j : i;
+      return { t0: Math.max(0, ev.t - 0.7), t1: Math.min(scn.duration, end), txt: ev.contact ? 'Temas!' : PLAY_TXT[ev.rule] || null, hak, give, contact: !!ev.contact, i, j };
+    }).filter(e => e && (e.txt || e.contact));
+  }
+  function playBuild() {
+    if (!prev) prev = T.preview(doc);
+    const scn = prev.scn, tracks = prev.tracks || [];
+    pl.dur = scn.duration; pl.evs = playEvents(scn, tracks);
+    const g = pl.g = el('g', { id: 'tkPlay', 'pointer-events': 'none' }, svg); g.innerHTML = '';
+    const tg = el('g', {}, g), rg = el('g', {}, g), bgp = el('g', {}, g);
+    pl.boats = scn.boats.map((sb, i) => {
+      const tr = tracks[i]; if (!tr || !tr.length) return null;
+      const trail = el('polyline', { fill: 'none', stroke: sb.color, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .85 }, tg);
+      const ring = el('circle', { r: 40, fill: 'none', stroke: '#d4ff3a', 'stroke-width': 3.5, opacity: 0 }, rg);
+      const bg = el('g', {}, bgp), sw = el('g', {}, bg), seed = E.seedOf(sb.id);
+      const p0 = tr[0], w0 = E.windHere(scn, p0.x, p0.y, 0).from;
+      const r = BoatDraw.draw(sw, doc.cls, { color: sb.color, pose: E.sailPose(p0.h, w0, { v: p0.v, base: 50, t: 0, seed }), t: 0, seed, heading: p0.h, speed: (p0.v || 0) / 50 });
+      const lbl = sb.name && sb.name !== `Tekne ${sb.id}` ? sb.name : sb.id, lw = Math.max(22, lbl.length * 7.4 + 12);
+      const tagg = el('g', {}, bgp);
+      el('rect', { x: -lw / 2, y: 30, width: lw, height: 19, rx: 9.5, fill: 'rgba(2,21,38,.78)', stroke: sb.color, 'stroke-width': 1.5 }, tagg);
+      el('text', { x: 0, y: 43.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff' }, tagg).textContent = lbl;
+      return { tr, trail, ring, bg, tagg, sail: r && r.sail, boom: r && r.boom, L: r && r.L, my: r && r.my, seed };
+    });
+    playDraw();
+  }
+  function playState(t) { return pl.evs.find(e => t >= e.t0 && t <= e.t1) || null; }
+  function playDraw() {
+    const t = pl.t, scn = prev.scn, ev = playState(t);
+    pl.boats.forEach((b, i) => {
+      if (!b) return;
+      const p = E.sampleTrack(b.tr, t), w = E.windHere(scn, p.x, p.y, t).from;
+      b.bg.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.h.toFixed(1)})`);
+      b.tagg.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
+      if (b.sail) {
+        const pose = E.sailPose(p.h, w, { v: p.v, base: 50, t, seed: b.seed, back: p.back });
+        const sh = E.sailShape(pose, t, b.seed, b.L, b.my);
+        b.sail.setAttribute('d', sh.d);
+        if (b.boom) { b.boom.setAttribute('x2', sh.tip.x.toFixed(1)); b.boom.setAttribute('y2', sh.tip.y.toFixed(1)); }
+      }
+      let pts = '';                                          // kısa iz: son 1,6 sn
+      for (let k = Math.max(0, t - 1.6); k <= t; k += 0.1) { const q = E.sampleTrack(b.tr, k); pts += `${q.x.toFixed(1)},${q.y.toFixed(1)} `; }
+      b.trail.setAttribute('points', pts + `${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+      const on = ev && (ev.contact ? (i === ev.i || i === ev.j) : i === ev.hak);
+      b.ring.setAttribute('cx', p.x.toFixed(1)); b.ring.setAttribute('cy', p.y.toFixed(1));
+      b.ring.setAttribute('stroke', ev && ev.contact ? '#f87171' : '#d4ff3a');
+      b.ring.setAttribute('opacity', on ? .95 : 0);
+    });
+    if (window.SailTaktikUI && SailTaktikUI.onPlay) try { SailTaktikUI.onPlay({ t, dur: pl.dur, txt: ev ? ev.txt : null, paused: pl.paused, rate: pl.rate, done: pl.done, slow: !!ev }); } catch (e) { /* yok */ }
+  }
+  function playTick(ts) {
+    pl.raf = 0;
+    if (!pl.on || pl.paused || document.hidden) { pl.last = 0; return; }
+    const dt = pl.last ? Math.min(0.1, (ts - pl.last) / 1000) : 0; pl.last = ts;
+    const slow = playState(pl.t) ? 0.35 : 1;                 // karşılaşmada ağır çekim
+    pl.t = Math.min(pl.dur, pl.t + dt * pl.rate * slow);
+    if (pl.t >= pl.dur) { pl.done = true; pl.paused = true; }
+    playDraw();
+    if (!pl.paused) pl.raf = requestAnimationFrame(playTick);
+  }
+  function playGo() { if (!pl.raf && pl.on && !pl.paused) { pl.last = 0; pl.raf = requestAnimationFrame(playTick); } }
+  const player = {
+    start() {
+      if (!doc.boats.some(b => b.route.length)) { toast('Önce bir tekneye rota çiz.'); return false; }
+      if (pl.on) player.stop();
+      sel = null; drawBoat = -1; zoneMode = false; render();
+      pl.on = true; pl.t = 0; pl.paused = false; pl.done = false;
+      svg.classList.add('tk-playing'); playBuild(); playGo();
+      try { if (window.SailTrack) SailTrack.log('taktik_onizle', { id: doc.id, how: 'yerinde' }); } catch (e) { /* yok */ }
+      return true;
+    },
+    stop() { pl.on = false; if (pl.raf) cancelAnimationFrame(pl.raf); pl.raf = 0; if (pl.g) pl.g.remove(); pl.g = null; svg.classList.remove('tk-playing'); render(); },
+    toggle() { if (!pl.on) return; if (pl.done) { pl.t = 0; pl.done = false; } pl.paused = !pl.paused; playDraw(); playGo(); },
+    seek(t) { if (!pl.on) return; pl.t = Math.max(0, Math.min(pl.dur, t)); pl.done = pl.t >= pl.dur; playDraw(); },
+    speed(r) { pl.rate = r; playDraw(); },
+    on: () => pl.on,
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) playGo(); });
+
   // Yeni düzen (kullanıcı 2026-12-31 "yap"): taktik-yeni.js bu köprüyle durumu okur, aynı işleri çağırır
   window.SailTaktikUI = {
     doc: () => doc, sel: () => sel, drawing, canUndo: () => undo.length > 0, pvOpen: () => pv.open,
@@ -1643,7 +1733,7 @@
       doc.zones.push({ sh: zShape === 'r' ? 'r' : 'c', x: c[0], y: c[1], ...(zShape === 'r' ? { w: 260, h: 180 } : { r: 120 }), d: E.norm360(doc.wind + 15) });
       zoneMode = false; sel = { kind: 'zone', i: doc.zones.length - 1 }; drawBoat = -1; changed(); return true;
     },
-    changed, render, toast, fit: () => fitAll(), shareLink, esc, openDlg, closeDlg,
+    changed, render, toast, fit: () => fitAll(), shareLink, esc, openDlg, closeDlg, player, pvFull: () => preview(doc, 'onizle'),
   };
   render();
   // hazır senaryodan kopya (app.js copyToTactic): bir şey değiştirince Taktiklerim'e kendi taktiği olarak girer
