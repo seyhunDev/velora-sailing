@@ -203,6 +203,7 @@
     clearTimeout(endTm); if (st.done) endTm = setTimeout(playEnd, 1400);   // bitince kısa bekleyip düzenleyiciye döner: düğme "Sporcuna yolla"
   };
   $('tyPP').onclick = () => U.player.toggle();
+  $('tyPlayB').onclick = () => play();
   $('tyPX').onclick = () => playEnd();
   $('tySp').onclick = () => { const r = parseFloat($('tySp').textContent.replace('½', '0.5')) || 1; U.player.speed(SPEEDS[(SPEEDS.indexOf(r) + 1) % SPEEDS.length]); };
   $('tyPR').addEventListener('input', e => { U.player.seek(+e.target.value / 1000 * lastDur); });
@@ -213,13 +214,76 @@
     const free = d.boats.findIndex(b => !b.route.length);
     if (free >= 0) return { txt: 'Rotayı çiz', go: () => U.draw(free) };
     if (playedSig && playedSig === sigNow()) return { txt: 'Sporcuna yolla', go: () => { if (U.drawing()) U.stopDraw(); sendOpen(); } };
-    return { txt: 'Oynat', go: () => play() };
+    return { txt: '', none: true };                         // Oynat üstte (kullanıcı 2027-01-01: "altta Oynat çıkmasın")
   }
   let cur = null;
   $('tyGo').onclick = () => { if (sending) return sendGo(); if (cur && cur.go) cur.go(); };
+  // ---------- tekne seçilince: yanında hızlı işlemler; ince ayarlar (seyir, rol…) yalnız ⚙ ile ----------
+  // Kart ve çubuk seçilen nesneyi kapatmaz: çubuk teknenin üstünde ya da altında, kart nesnenin karşı tarafında açılır.
+  let fine = false, selSig = '';
+  const svgEl = $('tkSvg'), quick = $('tyQuick');
+  function anchorOf(s) {
+    const d = U.doc(); if (!s) return null;
+    if (s.kind === 'boat' || s.kind === 'pt') { const b = d.boats[s.i]; if (!b) return null; return s.kind === 'pt' && b.route[s.j] ? b.route[s.j] : b; }
+    if (s.kind === 'mark') return d.marks[s.i] || null;
+    if (s.kind === 'zone') return (d.zones || [])[s.i] || null;
+    if (s.kind === 'pin') return d.line ? d.line.pin : null;
+    return null;
+  }
+  function toScreen(p) {
+    const m = svgEl.getScreenCTM(); if (!m || !p) return null;
+    const q = svgEl.createSVGPoint(); q.x = p.x; q.y = p.y; const r = q.matrixTransform(m), st = stage.getBoundingClientRect();
+    return { x: r.x - st.left, y: r.y - st.top, k: m.a };
+  }
+  function place(s, sheet, showQ) {
+    const a = toScreen(anchorOf(s)), W = stage.clientWidth, H = stage.clientHeight;
+    body.classList.remove('ty-at-l', 'ty-at-r', 'ty-at-t', 'ty-at-b');
+    if (sheet) {
+      const narrow = W <= 600;
+      if (!a) body.classList.add(narrow ? 'ty-at-b' : 'ty-at-r');
+      else if (narrow) body.classList.add(a.y > H * 0.5 ? 'ty-at-t' : 'ty-at-b');
+      else body.classList.add(a.x > W * 0.5 ? 'ty-at-l' : 'ty-at-r');
+    }
+    if (showQ && a) {
+      const qw = quick.offsetWidth, qh = quick.offsetHeight, gap = Math.max(46, 40 * (a.k || 1) + 18);
+      const top = parseFloat(getComputedStyle(body).getPropertyValue('--tyhead')) || 100;
+      let y = a.y - gap - qh; if (y < top + 4) y = a.y + gap;   // üstte yer yoksa altında
+      y = Math.max(top + 4, Math.min(H - qh - 8, y));
+      const x = Math.max(8, Math.min(W - qw - 8, a.x - qw / 2));
+      quick.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+    }
+  }
+  function quickDraw(s) {
+    const d = U.doc(), b = d.boats[s.i], n = b ? b.route.length : 0, st = U.stopOf(s.i), dr = U.drawing();
+    const set = (q, txt, on, dis) => { const e = quick.querySelector(`[data-q="${q}"]`); if (txt) e.querySelector('span').textContent = txt; e.classList.toggle('on', !!on); e.disabled = !!dis; };
+    set('draw', dr ? 'Bitti' : n ? 'Devam' : 'Rota çiz', dr);
+    set('ruzgar', null, st === 'ruzgar', !n || dr);
+    set('auto', null, st === 'auto', !n || dr);
+    set('undo', null, false, !n);
+  }
+  quick.addEventListener('click', e => {
+    const b = e.target.closest('[data-q]'); if (!b || b.disabled) return;
+    const s = U.sel(); if (!s || s.kind !== 'boat') return;
+    const q = b.dataset.q;
+    if (q === 'draw') { if (U.drawing()) U.select({ kind: 'boat', i: s.i }); else U.draw(s.i); }
+    else if (q === 'ruzgar' || q === 'auto') { const on = U.stopEnd(s.i, q); if (on) U.toast(q === 'ruzgar' ? 'Rotanın sonunda rüzgara dönüp 3 sn durur.' : 'Rotanın sonunda 3 sn durur.', 2600); }
+    else if (q === 'undo') U.routeUndo(s.i);
+    else if (q === 'set') { fine = true; update(); }
+    else if (q === 'del') U.delBoat(s.i);
+  });
+
   function update() {
-    const s = U.sel(), sheet = !!s && !U.drawing();
+    const s = U.sel(), sg = s ? `${s.kind}:${s.i}` : '';
+    if (sg !== selSig) { selSig = sg; fine = false; }
+    const sheet = !!s && !U.drawing() && (s.kind !== 'boat' || fine) && !playing && !sending;
+    const showQ = !!s && s.kind === 'boat' && !fine && !playing && !sending;
     body.classList.toggle('ty-sheet', sheet);
+    body.classList.toggle('ty-quick-on', showQ);
+    quick.classList.toggle('hidden', !showQ);
+    if (showQ) quickDraw(s);
+    place(s, sheet, showQ);
+    const canPlay = U.doc().boats.some(b => b.route.length);
+    $('tyPlayB').classList.toggle('hidden', !canPlay || playing || sending);
     body.classList.toggle('ty-drawing', U.drawing());
     $('tyUndo').classList.toggle('hidden', !U.canUndo() || sending || playing);
     // rüzgar kartı

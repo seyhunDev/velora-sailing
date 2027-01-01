@@ -1733,6 +1733,23 @@
       doc.zones.push({ sh: zShape === 'r' ? 'r' : 'c', x: c[0], y: c[1], ...(zShape === 'r' ? { w: 260, h: 180 } : { r: 120 }), d: E.norm360(doc.wind + 15) });
       zoneMode = false; sel = { kind: 'zone', i: doc.zones.length - 1 }; drawBoat = -1; changed(); return true;
     },
+    // tekne hızlı işlemleri (kullanıcı 2027-01-01: "tekneyi seçince işlemleri çok hızlıca yapabilmeliyim, tekneyi kapatmamalı")
+    routeUndo(i) {
+      const b = doc.boats[i]; if (!b) return;
+      const h = rhist[b.id] || [];
+      if (h.length) { b.route = JSON.parse(h.pop()); rlast[b.id] = rsig(b); }
+      else if (b.route.length) { b.route.pop(); rlast[b.id] = rsig(b); }
+      else return;
+      changed();
+    },
+    stopEnd(i, k) {                                          // rotanın son noktasında dur (k: auto | ruzgar); aynısı varsa kaldırır
+      const b = doc.boats[i]; if (!b || !b.route.length) return null;
+      const p = b.route[b.route.length - 1], on = p.st && p.st.k === k;
+      if (on) delete p.st; else p.st = { d: 3, k };
+      changed(); return !on;
+    },
+    stopOf(i) { const b = doc.boats[i], p = b && b.route[b.route.length - 1]; return p && p.st ? p.st.k : null; },
+    delBoat(i) { if (!doc.boats[i]) return; doc.boats.splice(i, 1); sel = null; drawBoat = -1; changed(); },
     changed, render, toast, fit: () => fitAll(), shareLink, esc, openDlg, closeDlg, player, pvFull: () => preview(doc, 'onizle'),
   };
   render();
