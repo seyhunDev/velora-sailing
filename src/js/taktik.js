@@ -480,6 +480,7 @@
     $('tkPrev').disabled = !doc.boats.some(b => b.route.length);
     $('tkSave').disabled = !doc.boats.length;
     if (document.activeElement !== $('tkTitle')) $('tkTitle').value = doc.title;
+    if (window.SailTaktikUI && SailTaktikUI.onRender) try { SailTaktikUI.onRender(); } catch (e) { /* yeni düzen (taktik-yeni.js) */ }
   }
 
   // ---------- Seçili nesne kartı ----------
@@ -1629,6 +1630,21 @@
   window.addEventListener('pagehide', leave);
   if (window.SailReport) SailReport.source('taktik', () => ({ ozet: `taktik ${doc.id} · ${doc.boats.length} tekne · rüzgar ${doc.wind}°`, doc: T.clean(doc) }));
   if (window.SailTrack) SailTrack.log('taktik', { id: doc.id });
+  // Yeni düzen (kullanıcı 2026-12-31 "yap"): taktik-yeni.js bu köprüyle durumu okur, aynı işleri çağırır
+  window.SailTaktikUI = {
+    doc: () => doc, sel: () => sel, drawing, canUndo: () => undo.length > 0, pvOpen: () => pv.open,
+    select(s) { zoneMode = false; sel = s; drawBoat = -1; render(); },
+    draw(i) { zoneMode = false; sel = { kind: 'boat', i }; drawBoat = i; render(); },
+    stopDraw() { drawBoat = -1; sel = null; render(); },
+    addZone() {                                              // + Bölge: hemen hazır boyda bölge koyar (sürükleyerek çizme yerine)
+      doc.zones = doc.zones || [];
+      if (doc.zones.length >= T.MAX_ZONES) { toast(`En çok ${T.MAX_ZONES} bölge olur.`); return false; }
+      const c = [[730, 320], [270, 320], [500, 260], [730, 520], [270, 520]].find(([x, y]) => !doc.zones.some(z => Math.hypot(z.x - x, z.y - y) < 120)) || [500, 340];
+      doc.zones.push({ sh: zShape === 'r' ? 'r' : 'c', x: c[0], y: c[1], ...(zShape === 'r' ? { w: 260, h: 180 } : { r: 120 }), d: E.norm360(doc.wind + 15) });
+      zoneMode = false; sel = { kind: 'zone', i: doc.zones.length - 1 }; drawBoat = -1; changed(); return true;
+    },
+    changed, render, toast, fit: () => fitAll(), shareLink, esc, openDlg, closeDlg,
+  };
   render();
   // hazır senaryodan kopya (app.js copyToTactic): bir şey değiştirince Taktiklerim'e kendi taktiği olarak girer
   if (qs.get('kopya') && fresh) setTimeout(() => toast('Senaryonun kopyası açıldı. Bir şey değiştirdiğinde Taktiklerim’e kendi taktiğin olarak kaydedilir.', 6500), 500);

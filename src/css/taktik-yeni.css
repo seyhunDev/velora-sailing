@@ -1,0 +1,147 @@
+/* Taktik oluştur – yeni düzen (kullanıcı 2026-12-31, onaylı örnek "yap"). Her şeyden sonra yüklenir.
+   Üstte başlık + rüzgar kartı · ortada deniz (en büyük alan) · altta tek iş düğmesi · yanda + rozetli modeller.
+   Seçim ayarları taktik.js'in alt panelinde (yalnız bir şey seçiliyken görünür, tek düğmenin yerini alır).
+   Ölçüler 390 px telefonda: başlık 30, düğme 330×80 tam yuvarlak, düğme yazısı 28. Tek vurgu rengi: açık yeşil. */
+html body.taktik.tk-yeni { --ty-acc: #d4ff3a; --ty-ink: #0b0b0c; --ty-sea: #0d1f38; --ty-t: 30px; --ty-goh: 80px; --ty-gow: 330px; --ty-gof: 28px;
+  --ty-mod: 64px; --tyhead: 110px; --tyrail: 0px; --tkpanel: 116px; }
+@media (max-width: 600px) { html body.taktik.tk-yeni { --tkpanel: 188px; } }
+@media (max-height: 460px) and (orientation: landscape) { html body.taktik.tk-yeni { --ty-t: 24px; --ty-goh: 60px; --ty-gow: 300px; --ty-gof: 24px; --ty-mod: 52px; --tkpanel: 74px; } }
+@media (min-width: 1000px) and (min-height: 700px) { html body.taktik.tk-yeni { --ty-gow: 380px; --ty-goh: 84px; } }
+
+/* deniz: koyu lacivert, yumuşak ışık */
+html body.taktik.tk-yeni .tk-stage { background: radial-gradient(120% 90% at 50% 35%, #15355c 0%, var(--ty-sea) 72%) !important; }
+html body.taktik.tk-yeni .ty-flow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+html body.taktik.tk-yeni #tkSvg { position: absolute; z-index: 1; top: var(--tyhead) !important; left: var(--tyrail) !important; right: auto !important; bottom: auto !important;
+  width: calc(100% - var(--tyrail)) !important; height: calc(100% - var(--tyhead) - var(--tkbar)) !important; }
+html body.taktik.tk-yeni :is(.tk-wc, .tk-hint, .brand-corner, .tk-top .tk-close, #tkSaved, #tkShare, #tkRef) { display: none !important; }
+
+/* ---------- üst: logo · başlık + rüzgar · geri al · ⋯ ---------- */
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-top { position: relative; z-index: 6; display: grid; grid-template-columns: 124px minmax(0, 1fr) 124px; grid-template-areas: "logo head tools"; align-items: start; gap: 8px;
+  min-height: 0; padding: calc(10px + var(--sat)) calc(12px + var(--sar)) 6px calc(12px + var(--sal)); background: transparent !important; border: 0 !important; box-shadow: none !important; pointer-events: none; }
+html body.taktik.tk-yeni .tk-top > * { pointer-events: auto; }
+html body.taktik.tk-yeni .tk-top .spacer { display: none; }
+html body.taktik.tk-yeni .ty-logo { grid-area: logo; width: 44px; height: 44px; border-radius: 12px; margin-top: 4px; display: block; }
+html body.taktik.tk-yeni .ty-head { grid-area: head; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-top .tk-title { width: 100%; max-width: 640px; flex: none; height: auto; padding: 2px 12px; margin: 0; text-align: center; font-size: var(--ty-t); line-height: 1.2;
+  font-weight: 600; letter-spacing: -.02em; color: #fff !important; background: transparent !important; border: 0 !important; border-radius: 14px !important; box-shadow: none !important; text-overflow: ellipsis; }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-top .tk-title::placeholder { color: rgba(255,255,255,.55); }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-top .tk-title:focus { background: rgba(255,255,255,.08) !important; box-shadow: 0 0 0 2px var(--ty-acc) !important; }
+html body.taktik.tk-yeni .ty-title2 { display: block; width: 100%; text-align: center; font-size: var(--ty-t); line-height: 1.2; font-weight: 600; letter-spacing: -.02em; color: #fff; padding: 2px 12px; }
+html body.taktik.tk-yeni .ty-title2.hidden { display: none; }
+html body.taktik.tk-yeni.ty-sending .tk-title, html body.taktik.tk-yeni.ty-sending .ty-wind { display: none; }
+html body.taktik.tk-yeni .ty-wind { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.08); color: #fff; font: 600 18px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+html body.taktik.tk-yeni .ty-wind svg { width: 26px; height: 26px; color: var(--ty-acc); }
+html body.taktik.tk-yeni .ty-wind:active { transform: scale(.96); }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-top .tool-group { grid-area: tools; justify-self: end; display: flex; gap: 8px; align-items: center; }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-top :is(.tool, .ty-undo) { width: 52px; height: 52px; min-width: 52px; padding: 0; border-radius: 999px !important; display: inline-grid; place-items: center;
+  background: rgba(255,255,255,.1) !important; border: 1px solid rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: none !important; }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-top :is(.tool, .ty-undo) svg { width: 26px; height: 26px; }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-top .ty-undo.hidden { display: none !important; }
+@media (max-width: 600px) {
+  html:not(#z):not(#y) body.taktik.tk-yeni .tk-top { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "logo . tools" "head head head"; row-gap: 4px; }
+}
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-menu { min-width: 250px; border-radius: 20px !important; padding: 8px !important; }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-menu button { min-height: 50px; font-size: 17px !important; gap: 12px; border-radius: 12px; }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-menu button svg { width: 22px; height: 22px; }
+@media (max-height: 460px) and (orientation: landscape) {
+  html:not(#z):not(#y) body.taktik.tk-yeni .tk-top { padding-top: calc(6px + var(--sat)); grid-template-columns: 110px minmax(0, 1fr) 110px; }
+  html body.taktik.tk-yeni .ty-head { flex-direction: row; justify-content: center; gap: 10px; }
+  html:not(#z):not(#y) body.taktik.tk-yeni .tk-top .tk-title { width: auto; flex: 0 1 420px; }
+  html body.taktik.tk-yeni .ty-logo { width: 38px; height: 38px; margin-top: 2px; }
+  html:not(#z):not(#y) body.taktik.tk-yeni .tk-top :is(.tool, .ty-undo) { width: 46px; height: 46px; min-width: 46px; }
+  html body.taktik.tk-yeni .ty-wind { flex: none; }
+  html:not(#z):not(#y) body.taktik.tk-yeni .tk-menu { max-height: calc(100vh - 70px); overflow: auto; }
+  html:not(#z):not(#y) body.taktik.tk-yeni .tk-menu button { min-height: 44px; }
+}
+
+/* ---------- + modeller: geniş ekranda solda sütun, dik telefonda düğmenin üstünde tek sıra ---------- */
+html body.taktik.tk-yeni .ty-rail { position: absolute; z-index: 5; left: calc(12px + var(--sal)); top: calc(var(--tyhead) + 8px); display: flex; flex-direction: column; gap: 10px; }
+html body.taktik.tk-yeni .ty-mod { position: relative; display: grid; justify-items: center; gap: 4px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; font: 600 14px/1.1 Inter, system-ui, sans-serif; }
+html body.taktik.tk-yeni .ty-pic { width: var(--ty-mod); height: var(--ty-mod); border-radius: 20px; display: grid; place-items: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); transition: transform .12s, background .2s; }
+html body.taktik.tk-yeni .ty-pic svg { width: 62%; height: 62%; }
+html body.taktik.tk-yeni .ty-plus { position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--ty-acc); color: var(--ty-ink); font: 700 21px/26px Inter, system-ui, sans-serif; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+html body.taktik.tk-yeni .ty-mod:active .ty-pic { transform: scale(.93); background: rgba(212,255,58,.18); }
+html body.taktik.tk-yeni .ty-lbl { color: rgba(255,255,255,.9); }
+html body.taktik.tk-yeni.ty-sending .ty-rail, html body.taktik.tk-yeni.ty-sheet .ty-rail { opacity: 0; pointer-events: none; }
+html body.taktik.tk-yeni .ty-rail { transition: opacity .2s; }
+@media (max-height: 460px) and (orientation: landscape) {
+  html body.taktik.tk-yeni .ty-rail { gap: 6px; top: calc(var(--tyhead) + 2px); }
+  html body.taktik.tk-yeni .ty-lbl { font-size: 12px; }
+  html body.taktik.tk-yeni .ty-pic { border-radius: 16px; }
+}
+@media (max-height: 460px) and (orientation: landscape) and (max-height: 380px) { html body.taktik.tk-yeni .ty-lbl { display: none; } }
+@media (max-width: 600px) {
+  html body.taktik.tk-yeni .ty-rail { flex-direction: row; justify-content: space-around; top: auto; left: calc(8px + var(--sal)); right: calc(8px + var(--sar));
+    bottom: calc(var(--ty-goh) + 22px + var(--sab)); }
+}
+
+/* ---------- tek iş düğmesi ---------- */
+html body.taktik.tk-yeni .ty-bot { position: absolute; z-index: 5; left: var(--tyrail); right: 0; bottom: calc(12px + var(--sab)); display: flex; justify-content: center; pointer-events: none; transition: opacity .2s; }
+html body.taktik.tk-yeni .ty-go { pointer-events: auto; width: min(var(--ty-gow), calc(100% - 24px)); height: var(--ty-goh); border-radius: 999px; border: 0; background: var(--ty-acc); color: var(--ty-ink);
+  font: 700 var(--ty-gof)/1 Inter, system-ui, sans-serif; letter-spacing: -.01em; box-shadow: 0 10px 30px rgba(0,0,0,.35); cursor: pointer; transition: transform .12s, background .25s, color .25s, box-shadow .25s; }
+html body.taktik.tk-yeni .ty-go:active { transform: scale(.97); }
+html body.taktik.tk-yeni .ty-go.ty-text { background: rgba(255,255,255,.1); color: #fff; box-shadow: none; border: 1px solid rgba(255,255,255,.16); cursor: default; }
+html body.taktik.tk-yeni .ty-go span { display: inline-block; white-space: nowrap; transition: opacity .14s; }
+html body.taktik.tk-yeni .ty-fade { opacity: 0 !important; }
+html body.taktik.tk-yeni.ty-sheet .ty-bot { opacity: 0; pointer-events: none; }
+html body.taktik.tk-yeni.ty-sheet .ty-bot .ty-go { pointer-events: none; }
+
+/* ---------- seçim ayarları: alttan açılan kart (yalnız bir şey seçiliyken) ---------- */
+html body.taktik.taktik.tk-yeni .tk-side { visibility: hidden; opacity: 0; transition: opacity .18s, visibility 0s .18s; left: calc(var(--tyrail) + 8px) !important; }
+html body.taktik.taktik.tk-yeni.ty-sheet .tk-side { visibility: visible; opacity: 1; transition: opacity .18s; }
+html body.taktik.taktik.tk-yeni .tk-side .tk-g { display: none !important; }
+html body.taktik.taktik.tk-yeni .tk-side::before { content: none !important; }
+html body.taktik.taktik.tk-yeni.ty-sheet .tk-side { background: rgba(13,31,56,.94) !important; border: 1px solid rgba(255,255,255,.14) !important; border-radius: 26px !important;
+  box-shadow: 0 -10px 40px rgba(0,0,0,.35) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); pointer-events: auto; }
+@media (max-width: 600px) { html body.taktik.taktik.tk-yeni .tk-side { left: calc(8px + var(--sal)) !important; } }
+html body.taktik.tk-yeni .tk-sel :is(.tb, .tk-pick) { min-height: 48px; font-size: 16px !important; }
+html body.taktik.tk-yeni .tk-sel .tk-ic.sm { width: 48px; height: 48px; }
+html body.taktik.tk-yeni .tk-sel .tk-name { font-size: 17px !important; min-height: 46px; }
+
+/* ---------- Kime gitsin? ---------- */
+html body.taktik.tk-yeni .ty-send { position: absolute; inset: 0; z-index: 4; background: rgba(3,10,22,.72); display: grid; place-items: center; align-content: center; gap: 18px;
+  padding: var(--tyhead) 16px calc(var(--ty-goh) + 40px + var(--sab)); animation: tyIn .22s ease; }
+html body.taktik.tk-yeni .ty-send.hidden { display: none; }
+@keyframes tyIn { from { opacity: 0; } to { opacity: 1; } }
+html body.taktik.tk-yeni .ty-ways { display: flex; gap: clamp(18px, 6vw, 56px); justify-content: center; flex-wrap: wrap; }
+html body.taktik.tk-yeni .ty-way { display: grid; justify-items: center; gap: 10px; border: 0; background: none; color: #fff; cursor: pointer; font: 600 20px/1.1 Inter, system-ui, sans-serif; }
+html body.taktik.tk-yeni .ty-wc { position: relative; width: clamp(96px, 26vw, 132px); height: clamp(96px, 26vw, 132px); border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.22); transition: background .2s, border-color .2s, transform .12s; }
+html body.taktik.tk-yeni .ty-wc svg { width: 48%; height: 48%; }
+html body.taktik.tk-yeni .ty-way:active .ty-wc { transform: scale(.95); }
+html body.taktik.tk-yeni .ty-way.on .ty-wc { background: rgba(212,255,58,.16); border-color: var(--ty-acc); }
+html body.taktik.tk-yeni .ty-tick { position: absolute; right: -2px; top: -2px; width: 36px; height: 36px; border-radius: 50%; background: var(--ty-acc); color: var(--ty-ink); font: 700 22px/36px Inter, system-ui, sans-serif; font-style: normal;
+  text-align: center; opacity: 0; transform: scale(.6); transition: opacity .18s, transform .18s; }
+html body.taktik.tk-yeni .ty-way.on .ty-tick { opacity: 1; transform: none; }
+html body.taktik.tk-yeni .ty-sx { position: absolute; right: calc(16px + var(--sar)); top: calc(var(--tyhead) + 4px); width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
+  background: rgba(255,255,255,.1); color: #fff; display: grid; place-items: center; cursor: pointer; }
+html body.taktik.tk-yeni .ty-sx svg { width: 24px; height: 24px; }
+html body.taktik.tk-yeni .ty-msg { margin: 0; min-height: 1.2em; color: #fff; font-size: 18px; text-align: center; max-width: 560px; overflow-wrap: anywhere; }
+html body.taktik.tk-yeni .ty-code { display: inline-block; padding: 10px 22px; border-radius: 18px; background: rgba(255,255,255,.1); font: 700 40px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; color: var(--ty-acc); }
+html body.taktik.tk-yeni.ty-sending .tk-top .ty-undo { display: none !important; }
+@media (max-height: 460px) and (orientation: landscape) {
+  html body.taktik.tk-yeni .ty-send { gap: 10px; padding-bottom: calc(var(--ty-goh) + 22px + var(--sab)); }
+  html body.taktik.tk-yeni .ty-wc { width: 86px; height: 86px; }
+  html body.taktik.tk-yeni .ty-code { font-size: 30px; }
+}
+
+/* rüzgar penceresi */
+html body.taktik.tk-yeni .ty-wd { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 6px 0 14px; }
+html body.taktik.tk-yeni .ty-wb { width: 60px; height: 60px; border-radius: 50%; border: 1px solid var(--border, rgba(0,0,0,.15)); background: var(--raised, #f2f4f7); color: inherit; font: 600 28px/1 Inter, system-ui, sans-serif; display: grid; place-items: center; cursor: pointer; }
+html body.taktik.tk-yeni .ty-wb svg { width: 28px; height: 28px; }
+html body.taktik.tk-yeni .ty-wv { min-width: 110px; display: grid; justify-items: center; gap: 4px; font-size: 24px; }
+html body.taktik.tk-yeni .ty-wv svg { width: 44px; height: 44px; }
+html body.taktik.tk-yeni .ty-wsh { width: 100%; justify-content: center; min-height: 50px; font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { html body.taktik.tk-yeni :is(.ty-go, .ty-go span, .ty-bot, .tk-side, .ty-rail) { transition: none !important; } }
+/* kartın ✕'i: koyu kartta büyük, yuvarlak */
+html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .tk-sel .tk-sel-x { width: 52px; height: 52px; border-radius: 50% !important; background: rgba(255,255,255,.12) !important; color: #fff !important;
+  box-shadow: 0 0 0 6px rgba(13,31,56,.94), -14px 0 12px 4px rgba(13,31,56,.94) !important; border: 0 !important; }
+html body.taktik.taktik.tk-yeni .tk-side .tk-sel .tk-sel-x svg { width: 22px; height: 22px; }
+html:not(#z):not(#y) body.taktik.tk-yeni .ty-title2 { font-weight: 600 !important; font-family: Inter, system-ui, sans-serif; }
+@media (max-height: 460px) and (orientation: landscape) {
+  html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .tk-body { padding-right: 62px !important; box-sizing: border-box; }
+  html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .tk-sel:not(.hidden) { padding-right: 8px !important; }
+  html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .tk-sel .tk-sel-x { width: 46px; height: 46px; }
+}
+html body.taktik.tk-yeni .tk-dlg-a .tb { min-height: 50px; padding: 0 24px; font-size: 17px; }
