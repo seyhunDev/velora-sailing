@@ -516,7 +516,7 @@
   // Ayar şeridi düzeni (kullanıcı 2026-12-16: "solda bilgi, sağda düğmeler; kapatma hepsinde aynı yerde, sağ üstte"):
   // kart yazıldıktan sonra öğeler iki sütuna taşınır: başlık + açıklama solda, seçimler ve düğmeler sağa yaslı; ✕ hep sağ üst köşede.
   function layoutSel() {
-    const c = $('tkSel'); if (c.classList.contains('hidden') || c.querySelector(':scope > .tk-sel-info')) return;
+    const c = $('tkSel'); if (c.classList.contains('hidden') || c.querySelector(':scope > .tk-sel-info, :scope > .ty-sh')) return;   // .ty-sh: yeni düzenin ortak kartı (taktik-yeni.js)
     const info = document.createElement('div'), ctl = document.createElement('div');
     info.className = 'tk-sel-info'; ctl.className = 'tk-sel-ctl';
     const x = c.querySelector('[data-a="close"], [data-a="zcancel"]');

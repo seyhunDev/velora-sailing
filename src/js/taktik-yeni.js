@@ -20,16 +20,40 @@
     node._tm = setTimeout(() => { node.textContent = txt; node.classList.remove('ty-fade'); fitGo(); }, 140);
   }
 
-  // ---------- başlık ekrana sığsın (30 px'ten 22 px'e kadar küçülür) ----------
-  const title = $('tkTitle'), meas = document.createElement('canvas').getContext('2d');
-  function fitTitle() {
-    const w = title.clientWidth - 24; if (w <= 0) return;
-    const max = parseFloat(getComputedStyle(body).getPropertyValue('--ty-t')) || 30, t = title.value || title.placeholder;
-    let px = max;
-    for (; px > 22; px--) { meas.font = `600 ${px}px Inter, system-ui, sans-serif`; if (meas.measureText(t).width <= w) break; }
-    title.style.setProperty('font-size', px + 'px', 'important');
+  // ---------- taktiğin adı (kullanıcı 2027-01-01: "Taktiğine ad ver yazısını kaldır, ad vermeyi daha mantıklı, pro yap") ----------
+  // Başlık düz yazı: ad yoksa içerikten kendiliğinden bir ad (ör. "Start · 3 tekne"), soluk değil. Dokun → Ad penceresi:
+  // hazır kutu (seçili gelir), önerilen adlar, Kaydet. Sayfadaki eski yazı kutusu (#tkTitle) gizli kalır.
+  const nameBtn = $('tyName'), meas = document.createElement('canvas').getContext('2d');
+  function autoName(d) {
+    const n = d.boats.length, z = (d.zones || []).length, sh = (d.shifts || []).length;
+    const konu = d.line ? 'Start' : d.marks.length > 1 ? 'Parkur' : z ? 'Rüzgar bölgesi' : sh ? 'Rüzgar dönüşü' : n >= 2 ? 'Karşılaşma' : 'Yeni taktik';
+    return n && konu !== 'Yeni taktik' ? `${konu} · ${n} tekne` : konu;
   }
-  title.addEventListener('input', fitTitle);
+  function nameNow() { const d = U.doc(); return (d.title || '').trim() || autoName(d); }
+  function fitTitle() {
+    const txt = nameNow(); $('tyNameT').textContent = txt;
+    const w = nameBtn.parentNode.clientWidth - 70; if (w <= 0) return;
+    const max = parseFloat(getComputedStyle(body).getPropertyValue('--ty-t')) || 30;
+    let px = max;
+    for (; px > 20; px--) { meas.font = `600 ${px}px Inter, system-ui, sans-serif`; if (meas.measureText(txt).width <= w) break; }
+    $('tyNameT').style.fontSize = px + 'px';
+  }
+  nameBtn.onclick = () => {
+    if (sending || playing) return;
+    const d = U.doc(), auto = autoName(d);
+    const ideas = [...new Set([auto, d.line ? 'Start hattı' : null, d.boats.length >= 2 ? 'Sancak / iskele' : null, d.marks.length ? 'Şamandıra dönüşü' : null, (d.shifts || []).length ? 'Rüzgar dönüşü' : null].filter(Boolean))].slice(0, 4);
+    U.openDlg('Taktiğin adı', `<div class="ty-nm">
+        <input id="tyNmIn" class="ty-nm-in" maxlength="60" autocomplete="off" spellcheck="false" value="${U.esc(d.title || '')}" placeholder="${U.esc(auto)}" aria-label="Taktiğin adı">
+        <div class="ty-nm-ideas">${ideas.map(t => `<button class="ty-nm-idea" data-nm="${U.esc(t)}">${U.esc(t)}</button>`).join('')}</div>
+        <div class="tk-dlg-a"><button class="tb primary" id="tyNmOk">Kaydet</button></div></div>`, bx => {
+      const inp = bx.querySelector('#tyNmIn');
+      const done = () => { const v = inp.value.trim(); if (v !== (d.title || '')) { d.title = v; U.changed(); } U.closeDlg(); fitTitle(); };
+      bx.querySelectorAll('[data-nm]').forEach(b => { b.onclick = () => { inp.value = b.dataset.nm; inp.focus(); }; });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(); });
+      bx.querySelector('#tyNmOk').onclick = done;
+      setTimeout(() => { inp.focus(); inp.select(); }, 60);
+    });
+  };
   function fitGo() {
     const s = $('tyGoT'), b = $('tyGo'); s.style.fontSize = '';
     if (s.scrollWidth > b.clientWidth - 32) s.style.fontSize = Math.max(18, parseFloat(getComputedStyle(s).fontSize) * (b.clientWidth - 32) / s.scrollWidth) + 'px';
@@ -117,6 +141,41 @@
   }
   $('tyUndo').onclick = () => { if (!playing) click('tkUndo'); };
 
+  // ---------- ortak ayar kartı (kullanıcı 2027-01-01: "şamandıra ve diğerlerinde açılan pencerelerin her biri için ortak tasarım") ----------
+  // taktik.js her nesne için kendi kartını kurar; burada hepsi aynı üç bölüme dizilir:
+  // üst: simge + ad + ✕ · orta: ayarlar (eşit kutular; bölgenin pusulası tam sıra) · alt: işler, Sil hep en sonda kırmızı. Açıklama paragrafı yok.
+  const selBox = $('tkSel');
+  let shaping = false;
+  function shapeSel() {
+    if (shaping || selBox.classList.contains('hidden') || selBox.querySelector(':scope > .ty-sh')) return;
+    shaping = true;
+    const all = [...selBox.querySelectorAll('*')];
+    const head = document.createElement('div'), opts = document.createElement('div'), acts = document.createElement('div');
+    head.className = 'ty-sh'; opts.className = 'ty-so'; acts.className = 'ty-sa';
+    const x = selBox.querySelector('.tk-sel-x, [data-a="close"], [data-a="zcancel"]');
+    const icon = all.find(n => n.matches('.tk-sel-h > .tk-dot, .tk-sel-h > .tk-zi, .tk-sel-h > .tk-pick-dot'));
+    const name = all.find(n => n.matches('.tk-sel-h > .tk-sel-t, .tk-sel-h > .tk-name'));
+    const sub = selBox.querySelector('.tk-zp');
+    const picks = all.filter(n => n.matches('.tk-pick:not(.tk-pick-dot), .tk-sw') && !(sub && sub.contains(n)));
+    const btns = all.filter(n => n.matches('.tb, .tk-sel-a > button') && !(sub && sub.contains(n)) && n !== x);
+    if (icon) head.appendChild(icon);
+    if (name) head.appendChild(name);
+    const kind = selBox.dataset.kind || '';
+    if (!name) { const t = document.createElement('b'); t.className = 'tk-sel-t'; t.textContent = { boat: 'Tekne', mark: 'Şamandıra', pin: 'Start hattı', zone: 'Bölge', pt: 'Nokta', cls: 'Tekne sınıfı', gust: 'Sağanak' }[kind] || ''; head.appendChild(t); }
+    if (x) { x.className = 'tk-sel-x'; x.title = 'Kapat'; x.setAttribute('aria-label', 'Kapat'); head.appendChild(x); }
+    picks.forEach(n => opts.appendChild(n));
+    if (sub) opts.appendChild(sub);
+    btns.sort((a, b) => a.classList.contains('danger') - b.classList.contains('danger')).forEach(n => {
+      if (n.classList.contains('danger')) { const sp = n.querySelector('span'); if (!sp) n.insertAdjacentHTML('beforeend', '<span>Sil</span>'); else if (n.dataset.a !== 'delpt') sp.textContent = 'Sil'; }
+      acts.appendChild(n);
+    });
+    if (kind === 'pin' && !acts.querySelector('[data-ty="lineDel"]')) acts.insertAdjacentHTML('beforeend', '<button class="tb danger" data-ty="lineDel"><svg><use href="#i-trash"/></svg><span>Start hattını kaldır</span></button>');
+    selBox.replaceChildren(head, ...(opts.children.length ? [opts] : []), ...(acts.children.length ? [acts] : []));
+    shaping = false;
+  }
+  new MutationObserver(() => shapeSel()).observe(selBox, { childList: true });
+  selBox.addEventListener('click', e => { if (e.target.closest('[data-ty="lineDel"]')) click('tkLine'); });
+
   // ---------- tek iş düğmesi ----------
   let playedSig = null, sending = false;
   const sigNow = () => JSON.stringify(T.clean(U.doc()));
@@ -133,7 +192,7 @@
   U.onPlay = st => {
     if (!playing) return;
     lastDur = st.dur || 10;
-    swap($('tyTitle2'), st.txt || U.doc().title || 'Taktik');
+    swap($('tyTitle2'), st.txt || nameNow());
     $('tyTitle2').classList.toggle('ty-rule', !!st.txt);
     const k = st.dur ? st.t / st.dur : 0;
     $('tyPFill').style.transform = `scaleX(${k.toFixed(4)})`;
@@ -150,7 +209,7 @@
   function phase() {
     const d = U.doc(), s = U.sel(), n = d.boats.length;
     if (U.drawing()) { const b = d.boats[s.i]; if (!b || !b.route.length) return { txt: 'Yolu çiz', text: true }; }
-    if (n < 2) return { txt: 'Tekne ekle', go: () => { if (U.drawing()) U.stopDraw(); $('tyRail').querySelector('[data-add=boat]').click(); } };
+    if (!n) return { txt: '', none: true };                 // ekleme yalnız soldaki + modellerle (kullanıcı 2027-01-01: "neden en altta büyük Tekne ekle var")
     const free = d.boats.findIndex(b => !b.route.length);
     if (free >= 0) return { txt: 'Rotayı çiz', go: () => U.draw(free) };
     if (playedSig && playedSig === sigNow()) return { txt: 'Sporcuna yolla', go: () => { if (U.drawing()) U.stopDraw(); sendOpen(); } };
@@ -166,12 +225,14 @@
     // rüzgar kartı
     const d = U.doc();
     $('tyWindArrow').setAttribute('transform', `rotate(${d.wind})`);
+    if ($('tyNameT').textContent !== nameNow()) fitTitle();
     const shn = (d.shifts || []).length;
     $('tyWindT').textContent = `${d.kn} kn${shn ? ' · ' + shn + ' değişim' : ''}`;
     if (sending) { sendDraw(); return; }
     if (playing) return;
     cur = phase();
-    swap($('tyGoT'), cur.txt);
+    $('tyBot').classList.toggle('ty-none', !!cur.none);
+    if (!cur.none) swap($('tyGoT'), cur.txt);
     $('tyGo').classList.toggle('ty-text', !!cur.text);
     $('tyGo').setAttribute('aria-disabled', cur.text ? 'true' : 'false');
   }
@@ -184,7 +245,7 @@
     { k: 'link', ad: 'Bağlantıyla', ic: '<path d="M-6,4 L4,-6 M-9,-1 l-3,3 a5 5 0 0 0 7,7 l3,-3 M9,1 l3,-3 a5 5 0 0 0 -7,-7 l-3,3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>' },
   ];
   let way = null, sent = false, busy = false, code = null, codeSig = null;
-  function sendOpen() { sending = true; way = null; sent = false; $('tyMsg').textContent = ''; body.classList.add('ty-sending'); $('tySend').classList.remove('hidden'); update(); }
+  function sendOpen() { $('tyBot').classList.remove('ty-none'); sending = true; way = null; sent = false; $('tyMsg').textContent = ''; body.classList.add('ty-sending'); $('tySend').classList.remove('hidden'); update(); }
   function sendClose() { sending = false; body.classList.remove('ty-sending'); $('tySend').classList.add('hidden'); $('tyTitle2').classList.add('hidden'); update(); }
   function sendDraw() {
     const t2 = $('tyTitle2'); t2.classList.remove('hidden');

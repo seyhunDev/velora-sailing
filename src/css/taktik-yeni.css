@@ -168,3 +168,73 @@ html body.taktik.tk-yeni .ty-title2.ty-rule { color: var(--ty-acc); }
 @media (max-height: 460px) and (orientation: landscape) {
   html body.taktik.tk-yeni .ty-title2 { width: auto; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* ---------- başlık = taktiğin adı (dokun → Ad penceresi) ---------- */
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-top .tk-title { display: none !important; }
+html body.taktik.tk-yeni .ty-name { display: inline-flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 16px;
+  background: transparent; color: #fff; cursor: pointer; font: 600 var(--ty-t)/1.15 Inter, system-ui, sans-serif; letter-spacing: -.02em; }
+html body.taktik.tk-yeni .ty-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body.taktik.tk-yeni .ty-name svg { flex: none; width: 22px; height: 22px; opacity: .55; transition: opacity .2s; }
+html body.taktik.tk-yeni .ty-name:hover { background: rgba(255,255,255,.06); }
+html body.taktik.tk-yeni .ty-name:hover svg { opacity: .9; }
+html body.taktik.tk-yeni :is(.ty-sending, .ty-playing) .ty-name, html body.taktik.tk-yeni.ty-sending .ty-name, html body.taktik.tk-yeni.ty-playing .ty-name { display: none; }
+@media (max-height: 460px) and (orientation: landscape) { html body.taktik.tk-yeni .ty-name { min-height: 42px; flex: 0 1 auto; min-width: 0; } }
+html body.taktik.tk-yeni .ty-nm-in { width: 100%; box-sizing: border-box; height: 58px; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08);
+  color: inherit; font: 600 20px/1 Inter, system-ui, sans-serif; outline: none; }
+html body.taktik.tk-yeni .ty-nm-in:focus { border-color: var(--ty-acc); box-shadow: 0 0 0 2px rgba(212,255,58,.35); }
+html body.taktik.tk-yeni .ty-nm-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+html body.taktik.tk-yeni .ty-nm-idea { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: inherit; font: 500 16px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+html body.taktik.tk-yeni .ty-nm-idea:active { background: rgba(212,255,58,.18); }
+
+/* ---------- ana düğme yalnız bir iş varken ---------- */
+html body.taktik.tk-yeni .ty-bot.ty-none { opacity: 0; pointer-events: none; }
+html body.taktik.tk-yeni .ty-bot.ty-none .ty-go { pointer-events: none; }
+@media (max-width: 600px) { html body.taktik.tk-yeni:has(.ty-bot.ty-none) .ty-rail { bottom: calc(16px + var(--sab)); } }
+
+/* ---------- ortak ayar kartı: üst (simge · ad · ✕) · ayarlar (eşit kutular) · işler (Sil en sonda) ---------- */
+html body.taktik.tk-yeni { --tybot: calc(var(--ty-goh) + 24px); }
+@media (max-width: 600px) { html body.taktik.tk-yeni { --tybot: calc(var(--ty-goh) + var(--ty-mod) + 56px); } }
+html body.taktik.tk-yeni #tkSvg { height: calc(100% - var(--tyhead) - var(--tybot) - var(--sab)) !important; }
+html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side { height: auto !important; max-height: min(72vh, calc(100% - var(--tyhead) - 16px)); overflow: auto !important; overscroll-behavior: contain;
+  left: 50% !important; right: auto !important; transform: translateX(-50%); width: min(720px, calc(100% - 16px - var(--sal) - var(--sar))); bottom: calc(10px + var(--sab)) !important; padding: 0 !important; display: block !important; }
+html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .tk-body { display: block; position: static !important; height: auto !important; padding: 0 !important; overflow: visible !important; }
+html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .tk-sel:not(.hidden) { display: grid !important; gap: 14px; height: auto; min-height: 0; padding: 14px 16px 16px !important; overflow: visible !important; align-content: start; }
+html body.taktik.tk-yeni .ty-sh { display: flex; align-items: center; gap: 12px; min-width: 0; }
+html body.taktik.tk-yeni .ty-sh > .tk-dot, html body.taktik.tk-yeni .ty-sh > .tk-zi { flex: none; width: 30px; height: 30px; border-radius: 50%; }
+html body.taktik.tk-yeni .ty-sh .tk-pick-dot { flex: none; width: 52px; height: 52px; min-height: 52px !important; padding: 0 !important; justify-content: center; border-radius: 50% !important; }
+html body.taktik.tk-yeni .ty-sh .tk-pick-dot .tk-dot { width: 28px; height: 28px; }
+html body.taktik.tk-yeni .ty-sh .tk-pick-dot .tk-pick-c { display: none; }
+html body.taktik.tk-yeni .ty-sh .tk-sel-t { flex: 1 1 auto; min-width: 0; font: 600 21px/1.2 Inter, system-ui, sans-serif; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:not(#z):not(#y) body.taktik.tk-yeni .ty-sh .tk-name { flex: 1 1 auto; min-width: 0; width: auto; height: 52px; min-height: 52px; font-size: 19px !important; font-weight: 600; border-radius: 14px !important; }
+html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .ty-sh .tk-sel-x { position: static !important; transform: none !important; flex: none; margin-left: auto; box-shadow: none !important; }
+html body.taktik.tk-yeni .ty-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+html:not(#z):not(#y) body.taktik.tk-yeni .ty-so .tk-pick { display: grid !important; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-content: center; justify-items: start; column-gap: 6px; row-gap: 3px;
+  height: 68px; min-height: 68px; padding: 8px 14px !important; border-radius: 16px !important; text-align: left; width: 100%; box-sizing: border-box; }
+html:not(#z):not(#y) body.taktik.tk-yeni .ty-so .tk-pick .tk-pick-l { display: block !important; grid-column: 1; font-size: 14px !important; font-weight: 500; opacity: .7; }
+html:not(#z):not(#y) body.taktik.tk-yeni .ty-so .tk-pick b { grid-column: 1; font-size: 18px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html body.taktik.tk-yeni .ty-so .tk-pick .tk-pick-c { grid-column: 2; grid-row: 1 / 3; align-self: center; width: 16px; height: 16px; }
+html:not(#z):not(#y) body.taktik.tk-yeni .ty-so .tk-sw { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 0 14px; border-radius: 16px; background: rgba(255,255,255,.08); font-size: 17px; box-sizing: border-box; }
+html body.taktik.tk-yeni .ty-so .tk-sw input { width: 24px; height: 24px; accent-color: var(--ty-acc); }
+html body.taktik.tk-yeni .ty-so .tk-zp { grid-column: 1 / -1; display: flex !important; flex-wrap: wrap !important; gap: 14px !important; overflow: visible !important; }
+html body.taktik.tk-yeni .ty-sa { display: flex; flex-wrap: wrap; gap: 10px; }
+html:not(#z):not(#y) body.taktik.tk-yeni .ty-sa > .tb { flex: 1 1 150px; justify-content: center; height: 56px; min-height: 56px; font-size: 16px !important; border-radius: 16px !important; gap: 8px; }
+html:not(#z):not(#y) body.taktik.tk-yeni .ty-sa > .tb span { display: inline !important; }
+html:not(#z):not(#y) body.taktik.tk-yeni .ty-sa > .tb.danger { flex: 0 1 auto; margin-left: auto; padding: 0 18px; }
+html body.taktik.tk-yeni .ty-sa > .tb svg { width: 20px; height: 20px; }
+@media (max-height: 460px) and (orientation: landscape) {
+  html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side { max-height: calc(100% - 60px); width: min(760px, calc(100% - 16px - var(--sal) - var(--sar))); }
+  html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .tk-sel:not(.hidden) { gap: 10px; padding: 10px 12px 12px !important; }
+  html:not(#z):not(#y) body.taktik.tk-yeni .ty-so .tk-pick { height: 56px; min-height: 56px; }
+  html:not(#z):not(#y) body.taktik.tk-yeni .ty-sa > .tb { height: 48px; min-height: 48px; }
+  html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .tk-body { padding-right: 0 !important; }
+}
+html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .tk-sel:not(.hidden) { grid-template-columns: minmax(0, 1fr) !important; grid-auto-flow: row !important; grid-template-areas: none !important; }
+html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side .tk-sel > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+/* yatay telefon: kart sağda dar sütun, seçilen nesne haritada görünür kalsın */
+@media (max-height: 460px) and (orientation: landscape) {
+  html:not(#z):not(#y) body.taktik.taktik.tk-yeni .tk-side { left: auto !important; right: calc(8px + var(--sar)) !important; transform: none; top: calc(var(--tyhead) + 2px); bottom: calc(8px + var(--sab)) !important;
+    width: min(380px, 50%); max-height: none; }
+  html body.taktik.tk-yeni .ty-so { grid-template-columns: minmax(0, 1fr); }
+  html:not(#z):not(#y) body.taktik.tk-yeni .ty-sa > .tb { flex: 1 1 100%; }
+  html:not(#z):not(#y) body.taktik.tk-yeni .ty-sa > .tb.danger { flex: 1 1 100%; margin-left: 0; }
+}
