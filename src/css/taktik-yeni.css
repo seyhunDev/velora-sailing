@@ -263,7 +263,7 @@ html body.taktik.tk-yeni .ty-q.on { background: var(--ty-acc); color: var(--ty-i
 html body.taktik.tk-yeni .ty-q:disabled { opacity: .35; cursor: default; }
 html body.taktik.tk-yeni .ty-q-del { color: #ff9b8a; }
 @media (max-width: 420px) { html body.taktik.tk-yeni .ty-q { width: 58px; font-size: 13px; } }
-html body.taktik.tk-yeni.ty-quick-on .ty-rail, html body.taktik.tk-yeni.ty-quick-on .ty-bot { opacity: 0; pointer-events: none; }
+html body.taktik.tk-yeni.ty-quick-on .ty-bot { opacity: 0; pointer-events: none; }
 html body.taktik.tk-yeni.ty-quick-on.ty-drawing .ty-bot { opacity: 1; }
 
 /* ---------- ayar kartı nesnenin karşı tarafında (nesneyi kapatmasın) ---------- */
@@ -317,3 +317,4 @@ html body.taktik.tk-yeni .ty-wind { white-space: nowrap; }
 @media (max-width: 600px) { html body.taktik.tk-yeni .ty-head { left: 0 !important; right: 0; margin: 0 auto; transform: none !important; width: fit-content; } }
 /* tekne seçiliyken büyük düğme gizli: işler yandaki sütunda, tekne düğmenin altında kalmaz */
 html:not(#z):not(#y) body.taktik.tk-yeni.ty-quick-on:not(.ty-playing):not(.ty-sending) #tyGo { display: none !important; }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-toast { pointer-events: none !important; }   /* bildirim altındaki suya dokunulabilsin */

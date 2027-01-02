@@ -424,7 +424,15 @@
       const sb = prev.scn.boats[i], h = sb.start.h;
       const bg = el('g', { 'data-k': 'boat', 'data-i': i, class: 'tk-drag' + (on ? ' on' : '') }, g);
       el('circle', { cx: b.x, cy: b.y, r: 32 * ui, fill: 'transparent' }, bg);
-      if (on) el('circle', { cx: b.x, cy: b.y, r: 34, fill: 'rgba(255,255,255,.08)', stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '5 4', class: 'tk-pulse' }, bg);
+      // seçili tekne belirgin (kullanıcı 2027-01-02): teknenin renginde yumuşak hale + kalın düz beyaz halka + köşe işaretleri; ötekiler soluklaşır.
+      // oynatmadaki yeşil (yol hakkı) / kırmızı (temas) halkalarla karışmasın diye beyaz ve düz.
+      const anyOn = sel && sel.kind === 'boat';
+      if (anyOn && !on) bg.setAttribute('opacity', '.55');
+      if (on) {
+        el('circle', { cx: b.x, cy: b.y, r: 44, fill: b.color, opacity: .22, 'pointer-events': 'none' }, bg);
+        el('circle', { cx: b.x, cy: b.y, r: 38, fill: 'rgba(255,255,255,.06)', stroke: '#fff', 'stroke-width': 3.5, 'pointer-events': 'none' }, bg);
+        el('circle', { cx: b.x, cy: b.y, r: 42.5, fill: 'none', stroke: b.color, 'stroke-width': 3, 'pointer-events': 'none' }, bg);
+      }
       const tg = el('g', { transform: `translate(${b.x},${b.y}) rotate(${h.toFixed(1)})` }, bg), sw = el('g', {}, tg);
       const seed = E.seedOf(b.id), pose = E.sailPose(h, T.windPt(doc, b), { v: sb.v0, base: 50, t: 0, seed });
       // taktiğin tekne sınıfı (doc.cls); Ayarlar'daki cihaz tercihi yalnız hazır dersler için
@@ -1263,7 +1271,8 @@
       }
       zoneMode = false; changed(); return;
     }
-    if (d.k === 'draw') { if (d.moved) return drawRoute(d.path); }
+    // yeni düzen (kullanıcı 2027-01-02: "rota açık kalıyor, nereye dokunursam rota oraya değişiyor"): parmakla çizilen yol bitince çizim kapanır
+    if (d.k === 'draw') { if (d.moved) { const yeni = document.body.classList.contains('tk-yeni'); if (yeni) drawBoat = -1; drawRoute(d.path); if (yeni) toast('Rota çizildi. Uzatmak için Devam.'); return; } }
     if (d.k === 'mid' && !d.moved) { const b = doc.boats[d.i]; if (b.route.length < T.MAX_PTS) { const a = d.j ? b.route[d.j - 1] : b, q = b.route[d.j]; b.route.splice(d.j, 0, { x: Math.round((a.x + q.x) / 2), y: Math.round((a.y + q.y) / 2) }); T.resnap(b, doc); sel = { kind: 'boat', i: d.i }; changed(); } return; }
     if (d.moved) { if (d.o) changed(); return; }
     if (d.k === 'draw') d.k = 'water';
@@ -1271,7 +1280,7 @@
     // nokta kartı açıkken suya / sağanağa dokunmak tekne kartına döner (yanlışlıkla nokta eklenmesin)
     if (sel && sel.kind === 'pt' && (d.k === 'water' || d.k === 'gust' || d.k === 'zone')) { sel = { kind: 'boat', i: sel.i }; render(); return; }
     if (d.k === 'zone' || d.k === 'zh') { if (drawing()) return addPoint(d.p0); sel = { kind: 'zone', i: d.i }; render(); return; }   // çizim kipinde bölgeye dokunmak rota noktası koyar
-    if (d.k === 'route') { sel = { kind: 'boat', i: d.i }; drawBoat = d.i; render(); return; }
+    if (d.k === 'route') { sel = { kind: 'boat', i: d.i }; drawBoat = document.body.classList.contains('tk-yeni') ? -1 : d.i; render(); return; }   // yeni düzende rotaya dokunmak yalnız seçer, çizime geçirmez
     if (d.k === 'boat') { sel = sel && sel.kind === 'boat' && sel.i === d.i ? null : { kind: 'boat', i: d.i }; drawBoat = sel && !doc.boats[d.i].route.length && !document.body.classList.contains('tk-yeni') ? d.i : -1; }   // yeni düzende seçmek çizime geçirmez: Rota çiz hızlı işlemde
     else if (d.k === 'mark') sel = { kind: 'mark', i: d.i };
     else if (d.k === 'gust') { if (drawing()) return addPoint(d.p0); sel = { kind: 'gust', i: d.i }; }

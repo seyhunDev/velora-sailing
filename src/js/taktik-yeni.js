@@ -246,7 +246,8 @@
       else body.classList.add(a.x > W * 0.5 ? 'ty-at-l' : 'ty-at-r');
     }
     if (showQ) {                                             // dikey sütun, teknenin karşı tarafında (kullanıcı 2027-01-02)
-      const left = !!a && a.x > W * 0.5;
+      // sağda dur (soldaki + modelleri kapanmasın, ikinci tekne eklenebilsin); tekne sütunun altına düşerse sola geç
+      const left = !!a && a.x > W - (quick.offsetWidth || 190) - 40;
       quick.classList.toggle('ty-q-l', left); quick.classList.toggle('ty-q-r', !left);
     }
   }
