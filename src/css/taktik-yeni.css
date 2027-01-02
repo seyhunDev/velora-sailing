@@ -282,3 +282,38 @@ html body.taktik.tk-yeni .ty-q { width: 62px; height: 66px; line-height: 1.05; }
 html body.taktik.tk-yeni .ty-q span { white-space: normal; text-align: center; max-width: 58px; }
 @media (max-width: 420px) { html body.taktik.tk-yeni .ty-q { width: 58px; } html body.taktik.tk-yeni .ty-q span { max-width: 54px; } }
 html:not(#z):not(#y) body.taktik.tk-yeni .tk-toast { max-width: calc(100% - 32px); white-space: normal; text-align: center; box-sizing: border-box; bottom: calc(var(--tybot) + 12px + var(--sab)) !important; font-size: 16px; }
+
+/* ================= 2027-01-02: harita büyük, üstte tek ince sıra (kullanıcı: "yukarıdaki isim alanını kaldır, hazırladığımız alan büyük olsun; rüzgar haritanın üstünde; telefonda işlemler sağda dikey") ================= */
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-top { grid-template-columns: auto minmax(0, 1fr) auto !important; grid-template-areas: "logo head tools" !important; align-items: center; padding-top: calc(8px + var(--sat)); padding-bottom: 4px; }
+html body.taktik.tk-yeni .ty-name { display: none !important; }
+html body.taktik.tk-yeni .ty-head { flex-direction: row !important; justify-content: center; gap: 10px; }
+html body.taktik.tk-yeni .ty-logo { margin-top: 0; width: 40px; height: 40px; }
+html body.taktik.tk-yeni .ty-title2 { width: auto; max-width: 100%; font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 18px; border-radius: 999px; background: rgba(13,31,56,.82); }
+@media (max-width: 600px) {
+  html body.taktik.tk-yeni .ty-head { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); }
+  html body.taktik.tk-yeni .ty-title2 { font-size: 20px; }
+}
+@media (max-height: 460px) and (orientation: landscape) { html body.taktik.tk-yeni .ty-title2 { font-size: 20px; padding: 5px 14px; } }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-menu #tyMName span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* harita: üst sıranın altından ekranın dibine kadar */
+html body.taktik.tk-yeni { --tybot: 0px; }
+html body.taktik.tk-yeni #tkSvg { height: calc(100% - var(--tyhead)) !important; }
+html:not(#z):not(#y) body.taktik.tk-yeni .tk-toast { bottom: calc(var(--ty-goh) + 28px + var(--sab)) !important; }
+/* tekne işlemleri: dikey sütun, teknenin karşı tarafında; simge + tek satır yazı */
+html body.taktik.tk-yeni .ty-quick { flex-direction: column; gap: 2px; transform: none !important; top: calc(var(--tyhead) + 8px); left: auto; right: auto; max-height: calc(100% - var(--tyhead) - 16px - var(--sab)); overflow-y: auto; transition: none; }
+html body.taktik.tk-yeni .ty-quick.ty-q-r { right: calc(10px + var(--sar)); }
+html body.taktik.tk-yeni .ty-quick.ty-q-l { left: calc(10px + var(--sal)); }
+html body.taktik.tk-yeni .ty-q { width: auto !important; min-width: 168px; height: 54px !important; display: flex !important; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 16px 0 14px !important;
+  font: 600 17px/1 Inter, system-ui, sans-serif !important; border-radius: 15px; }
+html body.taktik.tk-yeni .ty-q span { white-space: nowrap !important; max-width: none !important; text-align: left !important; }
+html body.taktik.tk-yeni .ty-q svg { flex: none; width: 24px; height: 24px; }
+html body.taktik.tk-yeni .ty-q.off { opacity: .4; }
+@media (max-height: 460px) and (orientation: landscape) {
+  html body.taktik.tk-yeni .ty-q { height: 46px !important; min-width: 150px; font-size: 16px !important; }
+  html body.taktik.tk-yeni .ty-quick { top: calc(var(--tyhead) + 4px); padding: 4px; }
+}
+@media (max-width: 420px) { html body.taktik.tk-yeni .ty-q { min-width: 0; } }
+html body.taktik.tk-yeni .ty-wind { white-space: nowrap; }
+@media (max-width: 600px) { html body.taktik.tk-yeni .ty-head { left: 0 !important; right: 0; margin: 0 auto; transform: none !important; width: fit-content; } }
+/* tekne seçiliyken büyük düğme gizli: işler yandaki sütunda, tekne düğmenin altında kalmaz */
+html:not(#z):not(#y) body.taktik.tk-yeni.ty-quick-on:not(.ty-playing):not(.ty-sending) #tyGo { display: none !important; }

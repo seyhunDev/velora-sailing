@@ -78,7 +78,7 @@
     const d = U.doc(), k = b.dataset.add;
     if (k === 'boat') {
       if (d.boats.length >= T.MAX_BOATS) { U.toast(`En çok ${T.MAX_BOATS} tekne olur.`); return; }
-      click('tkAddBoat'); U.select(null); placed();
+      click('tkAddBoat'); U.select({ kind: 'boat', i: U.doc().boats.length - 1 }); placed();   // yeni tekne seçili gelir: işlemleri hemen yanda
     } else if (k === 'mark') {
       if (d.marks.length >= T.MAX_MARKS) { U.toast(`En çok ${T.MAX_MARKS} şamandıra olur.`); return; }
       click('tkAddMark'); U.select(null); placed();
@@ -136,6 +136,7 @@
       item('tyMCam', 'i-cam', 'Kamera', () => click('tkCam')),
       item('tyMFit', 'i-fit', 'Hepsini sığdır', () => click('tkZFit')),
     ];
+    first.unshift(item('tyMName', 'i-note', 'Adı değiştir', () => nameBtn.click()));
     first.reverse().forEach(b => m.insertBefore(b, m.firstChild));
     m.appendChild(item('tyMClose', 'i-close', 'Kapat', () => document.querySelector('.tk-top .tk-close').click()));
   }
@@ -244,27 +245,24 @@
       else if (narrow) body.classList.add(a.y > H * 0.5 ? 'ty-at-t' : 'ty-at-b');
       else body.classList.add(a.x > W * 0.5 ? 'ty-at-l' : 'ty-at-r');
     }
-    if (showQ && a) {
-      const qw = quick.offsetWidth, qh = quick.offsetHeight, gap = Math.max(46, 40 * (a.k || 1) + 18);
-      const top = parseFloat(getComputedStyle(body).getPropertyValue('--tyhead')) || 100;
-      let y = a.y - gap - qh; if (y < top + 4) y = a.y + gap;   // üstte yer yoksa altında
-      y = Math.max(top + 4, Math.min(H - qh - 8, y));
-      const x = Math.max(8, Math.min(W - qw - 8, a.x - qw / 2));
-      quick.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+    if (showQ) {                                             // dikey sütun, teknenin karşı tarafında (kullanıcı 2027-01-02)
+      const left = !!a && a.x > W * 0.5;
+      quick.classList.toggle('ty-q-l', left); quick.classList.toggle('ty-q-r', !left);
     }
   }
   function quickDraw(s) {
     const d = U.doc(), b = d.boats[s.i], n = b ? b.route.length : 0, st = U.stopOf(s.i), dr = U.drawing();
-    const set = (q, txt, on, dis) => { const e = quick.querySelector(`[data-q="${q}"]`); if (txt) e.querySelector('span').textContent = txt; e.classList.toggle('on', !!on); e.disabled = !!dis; };
+    const set = (q, txt, on, dis) => { const e = quick.querySelector(`[data-q="${q}"]`); if (txt) e.querySelector('span').textContent = txt; e.classList.toggle('on', !!on); e.classList.toggle('off', !!dis); e.setAttribute('aria-disabled', dis ? 'true' : 'false'); };
     set('draw', dr ? 'Bitti' : n ? 'Devam' : 'Rota çiz', dr);
     set('ruzgar', null, st === 'ruzgar', !n || dr);
     set('auto', null, st === 'auto', !n || dr);
     set('undo', null, false, !n);
   }
   quick.addEventListener('click', e => {
-    const b = e.target.closest('[data-q]'); if (!b || b.disabled) return;
+    const b = e.target.closest('[data-q]'); if (!b) return;
     const s = U.sel(); if (!s || s.kind !== 'boat') return;
     const q = b.dataset.q;
+    if (b.classList.contains('off')) { U.toast(U.drawing() ? 'Önce rotayı bitir: Bitti.' : 'Önce Rota çiz ile teknenin rotasını çiz.'); return; }
     if (q === 'draw') { if (U.drawing()) U.select({ kind: 'boat', i: s.i }); else U.draw(s.i); }
     else if (q === 'ruzgar' || q === 'auto') { const on = U.stopEnd(s.i, q); if (on) U.toast(q === 'ruzgar' ? 'Rotanın sonunda rüzgara dönüp 3 sn durur.' : 'Rotanın sonunda 3 sn durur.', 2600); }
     else if (q === 'undo') U.routeUndo(s.i);
@@ -290,6 +288,7 @@
     const d = U.doc();
     $('tyWindArrow').setAttribute('transform', `rotate(${d.wind})`);
     if ($('tyNameT').textContent !== nameNow()) fitTitle();
+    const mn = $('tyMName'); if (mn) mn.querySelector('span').textContent = `Ad: ${nameNow()}`;
     const shn = (d.shifts || []).length;
     $('tyWindT').textContent = `${d.kn} kn${shn ? ' · ' + shn + ' değişim' : ''}`;
     if (sending) { sendDraw(); return; }

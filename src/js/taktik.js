@@ -1272,7 +1272,7 @@
     if (sel && sel.kind === 'pt' && (d.k === 'water' || d.k === 'gust' || d.k === 'zone')) { sel = { kind: 'boat', i: sel.i }; render(); return; }
     if (d.k === 'zone' || d.k === 'zh') { if (drawing()) return addPoint(d.p0); sel = { kind: 'zone', i: d.i }; render(); return; }   // çizim kipinde bölgeye dokunmak rota noktası koyar
     if (d.k === 'route') { sel = { kind: 'boat', i: d.i }; drawBoat = d.i; render(); return; }
-    if (d.k === 'boat') { sel = sel && sel.kind === 'boat' && sel.i === d.i ? null : { kind: 'boat', i: d.i }; drawBoat = sel && !doc.boats[d.i].route.length ? d.i : -1; }
+    if (d.k === 'boat') { sel = sel && sel.kind === 'boat' && sel.i === d.i ? null : { kind: 'boat', i: d.i }; drawBoat = sel && !doc.boats[d.i].route.length && !document.body.classList.contains('tk-yeni') ? d.i : -1; }   // yeni düzende seçmek çizime geçirmez: Rota çiz hızlı işlemde
     else if (d.k === 'mark') sel = { kind: 'mark', i: d.i };
     else if (d.k === 'gust') { if (drawing()) return addPoint(d.p0); sel = { kind: 'gust', i: d.i }; }
     else if (d.k === 'pt') sel = selBoat(d.i) ? (sel.kind === 'pt' && sel.j === d.j ? { kind: 'boat', i: d.i } : { kind: 'pt', i: d.i, j: d.j }) : { kind: 'boat', i: d.i };   // seçili teknenin noktası: durma kartı
@@ -1669,6 +1669,7 @@
   }
   function playState(t) { return pl.evs.find(e => t >= e.t0 && t <= e.t1) || null; }
   function playDraw() {
+    if (!prev || !pl.boats) { if (pl.on) player.stop(); return; }   // oynarken son tekne silindi: oynatıcı kapanır
     const t = pl.t, scn = prev.scn, ev = playState(t);
     pl.boats.forEach((b, i) => {
       if (!b) return;
